@@ -26,6 +26,7 @@ const parse = require('./lib/parse');
  * @option {Boolean} [options] `block` if `false` strip only line comments, default `true`
  * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
  * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
+ * @option {Boolean} [options] `jsx` With `language: 'js-scanner'`, recognize JSX (default `true`)
  * @return {String} modified input
  * @api public
  */

@@ -72,6 +72,17 @@ console.log(str);
 
 For more use-cases see the [tests](./test)
 
+### JavaScript and TypeScript scanner
+
+The `javascript` profile uses the same regex patterns as the other languages, so it can mistake `//` or `/*` inside a regex literal, a template literal or JSX text for a comment. For JavaScript, TypeScript and JSX, use `language: 'js-scanner'`, which scans those constructs and strips only real comments:
+
+```js
+strip("const re = /[/*]/; // c", { language: 'js-scanner' });
+// => 'const re = /[/*]/; '
+```
+
+JSX is recognized by default. Pass `jsx: false` for `.ts`, `.mts` and `.cts` sources, where `<T>value` is a type assertion. All other options work the same way. When the scanner cannot tell whether something is a comment, it keeps it.
+
 ## API
 
 ### [strip](index.js#L33)
@@ -87,6 +98,7 @@ Strip all code comments from the given `input`, including protected comments tha
 - `block` **{Boolean}**: if `false` strip only line comments, default `true`
 - `keepProtected` **{Boolean}**: Keep ignored comments (e.g. `/*!` and `//!`)
 - `preserveNewlines` **{Boolean}**: Preserve newlines after comments are stripped
+- `jsx` **{Boolean}**: with `language: 'js-scanner'`, recognize JSX, default `true`
 * `returns` **{String}**: modified input
 
 **Example**

@@ -1,0 +1,33 @@
+empty.js const a = ''; const u = 'https://example.com'; // docs
+slash.js const a = '\\\\'; // docs
+star.js const r = /[/*]/; // docs
+double.ts const r = /[//]/; // docs
+tag.ts styled.div`url(//cdn/x.png)`; // docs
+nested.js const x = `outer ${ `/* ${'//'} */` }`; // docs
+text.jsx const x = <p>hi // /* x */{/* doc */}</p>; // docs
+text.tsx const x = <p>hi /* foo</p>; // docs
+expr.ts const x = `${1 /* remove */}`; // docs
+if.js if(ok) /[/*]/.test(a); // docs
+generic.tsx const f = <T,>(x:T)=>x; // docs
+extends.tsx const f = <T extends {}>(x:T)=>x; // docs
+assert.ts const x = <Foo>v; // docs
+nonNull.ts const x = a! / b /* docs */ / c; // docs
+type.tsx type T = Array<string>; const el = <A<T>>//foo</A>; // docs
+block.js if(a){} /[//]/.test(x); // docs
+jsxAttr.tsx const x = <Foo extends="x">//keep</Foo>; // docs
+jsxConst.tsx const x = <Foo const>//keep</Foo>; // docs
+as.ts const a = foo as string / b /* docs */ / c;
+satisfy.ts const a = foo as Array<number> / b /* docs */ / c;
+after.ts const a = foo! / b / 2; // docs
+for.js for (const a of xs) /[//]/.test(a); // docs
+func.js function f() {} /[//]/.test(x); // docs
+jsxReturn.jsx const f = () => <><p>/* hi */</p>{/* docs */}</>; // docs
+jsxType.tsx const a = <Foo<T> title="//">//text</Foo>; // docs
+tsxSlash.tsx const a = <Foo<T> />; // docs
+switch.js switch (x) { case 1: {} /[//]/.test(x); }
+div.js const q = {} / 2 /* docs */ / 3;
+genericRe.tsx const f = <T,>(x:T)=> /[//]/.test(''); // docs
+genericEl.tsx const f = <T,>(x:T)=> <p>//text</p>; // docs
+bang.js #!/usr/bin/env node
+attr2.tsx const x = <Foo extends disabled>//keep</Foo>; // docs
+constParam.tsx const f = <const T,>(x:T)=>x; // docs
