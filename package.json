@@ -32,8 +32,8 @@
   },
   "devDependencies": {
     "gulp-format-md": "^2.0.0",
-    "mocha": "^6.2.2",
-    "nyc": "^14.1.1"
+    "mocha": "^12.0.3",
+    "nyc": "^18.0.0"
   },
   "keywords": [
     "ada comments",
