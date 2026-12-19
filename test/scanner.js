@@ -77,6 +77,23 @@ describe('js-scanner', () => {
       assert.strictEqual(scan(input, { jsx: false }), 'const x = <Foo>v; \nconst u = \'https://example.com\';');
     });
 
+    describe('backslash before a line break', () => {
+      const cases = [
+        ['regex', 'const r = /a\\NL// c\nx; // d'],
+        ['string', "const s = 'a\\NL// c';\nx; // d"],
+        ['template', 'const t = `a\\NL// c`;\nx; // d']
+      ];
+
+      for (const [name, template] of cases) {
+        it(`should give the same result for LF and CRLF in a ${name}`, () => {
+          const lf = scan(template.replace('NL', '\n'));
+          const crlf = scan(template.replace('NL', '\r\n'));
+          assert.strictEqual(crlf, lf.replace('\\\n', '\\\r\n'));
+          assert.ok(lf.includes('// c'), lf);
+        });
+      }
+    });
+
     it('should work on unclosed block comments', () => {
       assert.strictEqual(scan("'foo'; /* I am invalid "), "'foo'; ");
     });
