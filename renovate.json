@@ -1,0 +1,10 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "schedule:weekly", "group:allNonMajor"],
+  "rangeStrategy": "bump",
+  "dependencyDashboard": false,
+  "labels": ["dependencies", "renovate"],
+  "packageRules": [{ "matchDepTypes": ["peerDependencies"], "enabled": false }],
+  "ignoreDeps": ["node"],
+  "minimumReleaseAge": "7 days"
+}
