@@ -1,0 +1,155 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const strip = require('../index');
+const { scanComments } = require('../lib/scanner');
+const { babelRanges, compare } = require('./support/differential');
+
+const scan = (input, options) => strip(input, { language: 'js-scanner', ...options });
+
+describe('js-scanner', () => {
+  describe('yamadashy/repomix#2044', () => {
+    it('should not cut a URL after an empty string', () => {
+      const input = "const a = '';\nconst b = 'https://example.com'; // docs\n";
+      assert.strictEqual(scan(input), "const a = '';\nconst b = 'https://example.com'; \n");
+    });
+
+    it('should not start a string at a quote inside a regex', () => {
+      const input = "const quote = /'/;\nconst url = 'https://example.com'; // trailing\n";
+      assert.strictEqual(scan(input), "const quote = /'/;\nconst url = 'https://example.com'; \n");
+    });
+
+    it('should not start a comment inside a regex character class', () => {
+      const input = 'const re = /[/*]/;\nkeep();\n/* c */\nkeep();\n';
+      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\nkeep();\n');
+    });
+
+    it('should not start a comment inside a tagged template', () => {
+      const input = 'const Box = styled.div`background: url(//cdn.example.com/a.png);`; // c\n';
+      assert.strictEqual(scan(input), 'const Box = styled.div`background: url(//cdn.example.com/a.png);`; \n');
+    });
+
+    it('should not start a comment inside JSX text', () => {
+      const input = 'const e = <p>Docs at https://example.com</p>; // c\n';
+      assert.strictEqual(scan(input), 'const e = <p>Docs at https://example.com</p>; \n');
+    });
+
+    it('should strip comments after a string ending in an escaped backslash', () => {
+      const input = "const BACKSLASH = '\\\\';\n// line comment\n/** block comment */\nconst SPACE = ' ';\n// after\n";
+      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\nconst SPACE = ' ';\n\n");
+      const dq = 'const B = "\\\\";\n// line comment\nconst S = " ";\n';
+      assert.strictEqual(scan(dq), 'const B = "\\\\";\n\nconst S = " ";\n');
+    });
+
+    it('should strip comments between an empty string and the next quote', () => {
+      const input = "const EMPTY = '';\n/** gone */\nconst SPACE = ' ';\n";
+      assert.strictEqual(scan(input), "const EMPTY = '';\nconst SPACE = ' ';\n");
+    });
+  });
+
+  describe('syntax', () => {
+    const cases = [
+      ['nested template', 'const t = `a ${ `/* ${\'//\'} */` } b`; // c\n', 'const t = `a ${ `/* ${\'//\'} */` } b`; \n'],
+      ['comment in template expression', 'const t = `a ${ x /* c */ } // not`; // c', 'const t = `a ${ x  } // not`; '],
+      ['JSX attribute and text', 'const e = <a href="//x">see // this /* and */ that</a>; // c\n', 'const e = <a href="//x">see // this /* and */ that</a>; \n'],
+      ['JSX expression comment', 'const e = <div>{/* c */}it\'s // ok{x /* y */}</div>; // z', 'const e = <div>{}it\'s // ok{x }</div>; '],
+      ['division', 'const x = a / b / c; // c\nconst y = (a + b) / 2; /* d */', 'const x = a / b / c; \nconst y = (a + b) / 2; '],
+      ['regex after if (...)', 'if (ready) /[/*]/.test(s); keep(); // c', 'if (ready) /[/*]/.test(s); keep(); '],
+      ['non-null assertion', 'const v = a! / b; const w = \'/*\'; // c', 'const v = a! / b; const w = \'/*\'; '],
+      ['TSX generic arrow', 'const f = <T,>(x: T) => x; // c\nconst r = /[/*]/;', 'const f = <T,>(x: T) => x; \nconst r = /[/*]/;'],
+      ['TSX extends generic', 'const f = <T extends object>(x: T) => x; // c\nconst r = /[/*]/;', 'const f = <T extends object>(x: T) => x; \nconst r = /[/*]/;'],
+      ['postfix ++ then division', 'x++ / 2; \'/*\'; // c', 'x++ / 2; \'/*\'; '],
+      ['property named return', 'const q = a.return / 2 + \'//\'; /* c */', 'const q = a.return / 2 + \'//\'; '],
+      ['less-than and JSX', 'const ok = a < b; const u = \'x\'; // c\nconst e = i < n ? <i>//</i> : null; // d', 'const ok = a < b; const u = \'x\'; \nconst e = i < n ? <i>//</i> : null; '],
+      ['hashbang', '#!/usr/bin/env node\n// c\nrun();', '#!/usr/bin/env node\n\nrun();']
+    ];
+
+    for (const [name, input, expected] of cases) {
+      it(`should handle ${name}`, () => {
+        assert.strictEqual(scan(input), expected);
+      });
+    }
+
+    it('should treat <T> as a type assertion when jsx is false', () => {
+      const input = 'const x = <Foo>v; // c\nconst u = \'https://example.com\';';
+      assert.strictEqual(scan(input, { jsx: false }), 'const x = <Foo>v; \nconst u = \'https://example.com\';');
+    });
+
+    it('should work on unclosed block comments', () => {
+      assert.strictEqual(scan("'foo'; /* I am invalid "), "'foo'; ");
+    });
+  });
+
+  describe('options', () => {
+    const input = "a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n";
+
+    it('should strip all comments', () => {
+      assert.strictEqual(scan(input), 'a(); \nb(); \nc();\n');
+    });
+
+    it('should strip only block comments with .block', () => {
+      assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\nb(); //! line\nc();\n');
+    });
+
+    it('should strip only line comments with .line', () => {
+      assert.strictEqual(strip.line(input, { language: 'js-scanner' }), 'a(); \n/* block */\nb(); \n/*! block */\nc();\n');
+    });
+
+    it('should not treat // inside a line-kept comment as anything else', () => {
+      assert.strictEqual(strip.block('a(); // x /* y */\nb();', { language: 'js-scanner' }), 'a(); // x /* y */\nb();');
+    });
+
+    it('should keep protected comments', () => {
+      assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \nb(); //! line\n/*! block */\nc();\n');
+    });
+
+    it('should strip only the first comment', () => {
+      assert.strictEqual(strip.first(input, { language: 'js-scanner' }), 'a(); \n/* block */\nb(); //! line\n/*! block */\nc();\n');
+    });
+
+    it('should preserve newlines', () => {
+      const src = 'a(); /* one\ntwo */ b(); // c\nd();\n';
+      assert.strictEqual(scan(src, { preserveNewlines: true }), 'a(); \n b(); \nd();\n');
+    });
+
+    it('should return a CST from .parse', () => {
+      const cst = strip.parse('a(); // c', { language: 'js-scanner', line: true });
+      assert.deepStrictEqual(cst.nodes.map(node => node.type), ['text', 'line']);
+    });
+  });
+
+  describe('adversarial cases', () => {
+    const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
+    const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
+    // Babel finds a comment here that the scanner keeps (safe direction).
+    const kept = new Set(['satisfy.ts', 'div.js']);
+
+    for (const line of lines) {
+      const name = line.slice(0, line.indexOf(' '));
+      const input = line.slice(name.length + 1) + '\nkeep();\n';
+
+      it(`should not cut code in ${name}`, () => {
+        const expected = babelRanges(input, name);
+        const actual = scanComments(input, !/\.ts$/.test(name));
+        assert.ok(expected, 'Babel should parse the case');
+        for (let k = 0; k < actual.length; k += 2) {
+          const found = expected.some((v, idx) => idx % 2 === 0 && v === actual[k] && expected[idx + 1] === actual[k + 1]);
+          assert.ok(found, `removed ${JSON.stringify(input.slice(actual[k], actual[k + 1]))}, which Babel does not see as a comment`);
+        }
+        if (!kept.has(name)) assert.deepStrictEqual(actual, expected);
+      });
+    }
+  });
+
+  describe('differential test against @babel/parser', function() {
+    this.timeout(120000);
+
+    it('should match Babel on the test fixtures and the installed node_modules', () => {
+      const result = compare([path.join(__dirname, 'fixtures'), path.join(__dirname, '../node_modules')]);
+      assert.ok(result.files > 1000, `expected a real corpus, got ${result.files} files`);
+      assert.deepStrictEqual(result.mismatches, []);
+    });
+  });
+});

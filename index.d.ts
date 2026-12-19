@@ -3,10 +3,18 @@
  */
 export interface StripOptions {
   /**
-   * The programming language of the input string
+   * The programming language of the input string. Use `'js-scanner'` for
+   * JavaScript, TypeScript and JSX to scan strings, template literals, regex
+   * literals and JSX text instead of using the shared regex patterns.
    * @default 'javascript'
    */
   language?: string;
+  /**
+   * With `language: 'js-scanner'`, recognize JSX. Set to `false` for `.ts`,
+   * `.mts` and `.cts` sources, where `<T>value` is a type assertion.
+   * @default true
+   */
+  jsx?: boolean;
   /**
    * If `false`, strip only block comments
    * @default true
