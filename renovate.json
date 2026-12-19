@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "forkProcessing": "enabled",
-  "extends": ["config:recommended", "schedule:weekly", "group:allNonMajor"],
+  "extends": ["config:recommended", "group:allNonMajor"],
+  "schedule": ["on saturday", "before 1pm on sunday"],
   "rangeStrategy": "bump",
   "dependencyDashboard": false,
   "labels": ["dependencies", "renovate"],
