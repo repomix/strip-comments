@@ -1,0 +1,107 @@
+'use strict';
+
+const assert = require('assert');
+const fc = require('fast-check');
+const { scanComments } = require('../lib/scanner');
+const { babelRanges } = require('./support/differential');
+
+// Number of generated programs per property. Raise it locally with
+// `FC_NUM_RUNS=100000 npx mocha test/scanner-property.js`.
+const numRuns = Number(process.env.FC_NUM_RUNS) || 300;
+
+// Text pieces that tempt a naive scanner: comment openers, quotes, URLs.
+const TRICKY = ['a', ' ', '/', '*', '//', '/*', '*/', "'", '"', '`', 'https://x.io/a', '#'];
+const pieces = (list, maxLength = 6) => fc.array(fc.constantFrom(...list), { maxLength }).map(p => p.join(''));
+
+const blockComment = pieces([...TRICKY, '\n']).map(s => `/*${s.replace(/\*\//g, '* /')}*/`);
+const lineComment = pieces(TRICKY).map(s => `//${s}\n`);
+// Whitespace or a comment between two tokens.
+const gap = fc.oneof(
+  fc.constantFrom(' ', '\n'),
+  blockComment.map(c => ` ${c} `),
+  lineComment.map(c => ` ${c}`)
+);
+
+const quoted = q => pieces([...TRICKY, '\\']).map(s => q + s.replace(/\\/g, '\\\\').split(q).join('\\' + q) + q);
+const string = fc.oneof(quoted("'"), quoted('"'));
+
+// Regex literals such as /[/*]/, /\/\//, /'/ with optional flags.
+const regex = fc.tuple(
+  fc.array(fc.constantFrom('a', '\\/', '\\*', "'", '"', '`', '[/*]', '[//]', "[/']", '.'), { minLength: 1, maxLength: 4 }),
+  fc.constantFrom('', 'g', 'i')
+).map(([body, flags]) => `/${body.join('')}/${flags}`);
+
+const templateText = pieces(['a', ' ', '//', '/*', '*/', "'", '"', 'https://x.io/a', '\\`', '{', '}', '$x']);
+const jsxText = pieces(['a', ' ', '//', '/*', '*/', "'", '"', 'https://x.io/a', '\n', '&amp;']);
+const attr = fc.constantFrom('', ' href="//x.io/*"', " title='// /*'", ' disabled');
+
+const leaf = fc.oneof(
+  fc.constantFrom('a', 'b', 'value', 'obj.return', '1', '2.5'),
+  string,
+  regex,
+  templateText.map(t => `\`${t}\``)
+);
+
+/**
+ * Expressions for JavaScript (with JSX when `jsx`) or TypeScript (without
+ * JSX, with type assertions and non-null assertions).
+ */
+
+const expression = jsx => fc.letrec(tie => {
+  const expr = fc.oneof({ depthSize: 'small', withCrossShrink: true },
+    leaf,
+    leaf,
+    fc.tuple(tie('expr'), gap, fc.constantFrom('/', '+', '<', '-'), gap, tie('expr')).map(p => p.join('')),
+    tie('expr').map(e => `(${e}) / 2`),
+    tie('expr').map(e => `f(${e})`),
+    tie('expr').map(e => `(() => ${e})`),
+    fc.tuple(templateText, tie('expr'), templateText).map(([a, e, b]) => `\`${a}\${${e}}${b}\``),
+    ...(jsx ? [tie('element').map(el => `(${el})`)] : [
+      tie('expr').map(e => `(<string>${e})`),
+      tie('expr').map(e => `(${e} as string)`),
+      fc.constantFrom('a', 'value').map(id => `${id}! / 2`)
+    ])
+  );
+  const child = fc.oneof(
+    jsxText,
+    tie('expr').map(e => `{${e}}`),
+    blockComment.map(c => `{${c}}`),
+    tie('element')
+  );
+  const element = fc.oneof({ depthSize: 'small' },
+    attr.map(a => `<br${a} />`),
+    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b'), attr, fc.array(tie('child'), { maxLength: 3 }))
+      .map(([name, a, kids]) => `<${name}${a}>${kids.join('')}</${name}>`),
+    fc.array(tie('child'), { maxLength: 3 }).map(kids => `<>${kids.join('')}</>`)
+  );
+  return { expr, child, element };
+}).expr;
+
+const program = jsx => fc.array(
+  fc.oneof(
+    fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
+    fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
+    fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n"),
+    blockComment.map(c => `${c}\n`),
+    lineComment
+  ),
+  { minLength: 1, maxLength: 5 }
+).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`)).join(''));
+
+const sameAsBabel = (input, file, jsx) => {
+  const expected = babelRanges(input, file);
+  assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
+  assert.deepStrictEqual(scanComments(input, jsx), expected, input);
+};
+
+describe('js-scanner property tests against @babel/parser', function() {
+  this.timeout(120000);
+
+  it('should find the same comments as Babel in generated JavaScript and JSX', () => {
+    fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.jsx', true)), { numRuns });
+  });
+
+  it('should find the same comments as Babel in generated TypeScript', () => {
+    fc.assert(fc.property(program(false), input => sameAsBabel(input, 'generated.ts', false)), { numRuns });
+  });
+});
