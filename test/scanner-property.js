@@ -17,7 +17,7 @@ const blockComment = pieces([...TRICKY, '\n']).map(s => `/*${s.replace(/\*\//g, 
 const lineComment = pieces(TRICKY).map(s => `//${s}\n`);
 // Whitespace or a comment between two tokens.
 const gap = fc.oneof(
-  fc.constantFrom(' ', '\n'),
+  fc.constantFrom(' ', '\n', '\u00a0', '\u3000'),
   blockComment.map(c => ` ${c} `),
   lineComment.map(c => ` ${c}`)
 );
@@ -33,7 +33,7 @@ const regex = fc.tuple(
 
 const templateText = pieces(['a', ' ', '//', '/*', '*/', "'", '"', 'https://x.io/a', '\\`', '{', '}', '$x']);
 const jsxText = pieces(['a', ' ', '//', '/*', '*/', "'", '"', 'https://x.io/a', '\n', '&amp;']);
-const attr = fc.constantFrom('', ' href="//x.io/*"', " title='// /*'", ' disabled');
+const attr = fc.constantFrom('', ' href="//x.io/*"', " title='// /*'", ' disabled', ' extends', ' extends disabled');
 
 const leaf = fc.oneof(
   fc.constantFrom('a', 'b', 'value', 'obj.return', '1', '2.5'),
@@ -95,7 +95,7 @@ const program = jsx => fc.array(
     // a block `}` followed by a regex
     fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }'), gap, regex)
       .map(([block, g, r]) => `${block}${g}${r}.test(s);\n`),
-    fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n"),
+    fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
     blockComment.map(c => `${c}\n`),
     lineComment
   ),

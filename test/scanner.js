@@ -127,6 +127,21 @@ describe('js-scanner', () => {
       assert.strictEqual(scan('x(); // c \n{} /[//]/.test(x); // d'), 'x(); \n{} /[//]/.test(x); ');
     });
 
+    it('should treat Unicode spaces between tokens as whitespace', () => {
+      assert.strictEqual(scan("x = (a)\u00a0/ 2; const g = 'src/*'; // c"), "x = (a)\u00a0/ 2; const g = 'src/*'; ");
+      assert.strictEqual(scan("x = a\u3000/ 2 /* c */;"), "x = a\u3000/ 2 ;");
+    });
+
+    it('should treat an identifier named of as a value outside for-of', () => {
+      assert.strictEqual(scan("const of = 4; x = of / 2; const g = 'src/*'; // c"), "const of = 4; x = of / 2; const g = 'src/*'; ");
+      assert.strictEqual(scan('for (const x of /a/.exec(s)) {} // c'), 'for (const x of /a/.exec(s)) {} ');
+    });
+
+    it('should treat <br extends /> and <br extends disabled /> as JSX elements', () => {
+      assert.strictEqual(scan("const e = <br extends />; const u = 'https://x.io'; // c"), "const e = <br extends />; const u = 'https://x.io'; ");
+      assert.strictEqual(scan("const f = <br extends disabled />; const u = 'https://x.io'; // c"), "const f = <br extends disabled />; const u = 'https://x.io'; ");
+    });
+
     it('should not match a longer closing tag to a generic type parameter', () => {
       const input = 'const f = <T extends unknown>(x: T) => x; // c1\nconst g = <T>(x: T) => x; // c2\nconst e = <Table><Text>x</Text></Table>; // c3\n';
       assert.strictEqual(scan(input), 'const f = <T extends unknown>(x: T) => x; \nconst g = <T>(x: T) => x; \nconst e = <Table><Text>x</Text></Table>; \n');
