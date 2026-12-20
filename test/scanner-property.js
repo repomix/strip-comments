@@ -86,6 +86,10 @@ const program = jsx => fc.array(
     // an object literal `}` followed by a division: `const v = {} / 2`
     fc.tuple(fc.constantFrom('{}', '{ a: 1 }', '{ a: { b: 1 } }'), gap, expression(jsx), gap)
       .map(([o, g, e, g2]) => `const v = ${o}${g}/ ${e};${g2}\n`),
+    // the same after a ternary `:`, inside a block, a case body and next to a label
+    fc.tuple(expression(jsx), gap, expression(jsx)).map(([c, g, e]) => `if (a) { const w = ${c} ? b : {}${g}/ ${e}; }\n`),
+    fc.tuple(expression(jsx), gap).map(([c, g]) => `switch (a) { case 1: z = ${c} ? b : {}${g}/ 2; break; case 2: {} /[//]/.test(s); }\n`),
+    fc.tuple(expression(jsx), gap).map(([c, g]) => `{ ${c} ? a : {} / 2; lbl: {}${g}/[/*]/.test(s); }\n`),
     fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
     fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
     // a block `}` followed by a regex

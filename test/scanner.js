@@ -108,6 +108,25 @@ describe('js-scanner', () => {
       assert.strictEqual(scan('const f = () => {}\n/[//]/.test(x); // c'), 'const f = () => {}\n/[//]/.test(x); ');
     });
 
+    it('should treat {} after a ternary : as an object literal, also inside blocks', () => {
+      const input = "if (x) { const n = c ? a : {} / 2; const glob = 'src/foo/*'; const keep = 1; }";
+      assert.strictEqual(scan(input), input);
+      assert.strictEqual(scan('{ const n = c ? d ? 1 : {} / 2 /* k */ : {} / 3 /* k */; }'), '{ const n = c ? d ? 1 : {} / 2  : {} / 3 ; }');
+      assert.strictEqual(scan('switch (x) { case 1: y = c ? a : {} / 2 /* k */; break; }'), 'switch (x) { case 1: y = c ? a : {} / 2 ; break; }');
+      assert.strictEqual(scan('function f(p?: number): number { return c ? {} / 2 /* k */ : a?.b ?? 0; }', { jsx: false }), 'function f(p?: number): number { return c ? {} / 2  : a?.b ?? 0; }');
+    });
+
+    it('should still treat {} after case and labels as a block', () => {
+      assert.strictEqual(scan('switch (x) { case 1: {} /[//]/.test(x); } // c'), 'switch (x) { case 1: {} /[//]/.test(x); } ');
+      assert.strictEqual(scan('lbl: {} /[//]/.test(x); // c'), 'lbl: {} /[//]/.test(x); ');
+      assert.strictEqual(scan('{ c ? a : b; lbl: {} /[//]/.test(x); } // c'), '{ c ? a : b; lbl: {} /[//]/.test(x); } ');
+      assert.strictEqual(scan('switch (x) { case 1: y = c ? a : b; break; case 2: {} /[//]/.test(x); } // c'), 'switch (x) { case 1: y = c ? a : b; break; case 2: {} /[//]/.test(x); } ');
+    });
+
+    it('should skip a comment that ends in spaces when deciding about a {', () => {
+      assert.strictEqual(scan('x(); // c \n{} /[//]/.test(x); // d'), 'x(); \n{} /[//]/.test(x); ');
+    });
+
     it('should not match a longer closing tag to a generic type parameter', () => {
       const input = 'const f = <T extends unknown>(x: T) => x; // c1\nconst g = <T>(x: T) => x; // c2\nconst e = <Table><Text>x</Text></Table>; // c3\n';
       assert.strictEqual(scan(input), 'const f = <T extends unknown>(x: T) => x; \nconst g = <T>(x: T) => x; \nconst e = <Table><Text>x</Text></Table>; \n');
