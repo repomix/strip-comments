@@ -308,13 +308,29 @@ describe('js-scanner', () => {
       ['comparison in a class heritage argument', 'a.js', 'const f = class extends f(a < b) {} / /[//]/.test(s); const g = class extends f(a < b) {} / 2 /*c*/'],
       ['function type in type arguments', 'a.ts', 'x as A<() => B> / /[//]/.test(s); x as A<() => B> / 2 //hi'],
       ['line continuation in a heritage string, CRLF', 'a.js', "const x = class extends f('a\\\r\nb') {} / /[//]/.test(s); // c"],
-      ['comparison continued on the next line', 'a.js', 'const x = a\n  < b && c; /* c */']
+      ['comparison continued on the next line', 'a.js', 'const x = a\n  < b && c; /* c */'],
+      // round 7
+      ['function type annotation then regex', 'a.ts', 'let x: () => T\n/[//]/; // c'],
+      ['function type annotation then JSX', 'a.tsx', 'let x: () => T\n<A>https://x</A>; // c'],
+      ['negative number type argument', 'a.tsx', 'foo<-1> / "a///b".length; f<-1> / 2 //real'],
+      ['type arguments after parentheses', 'a.ts', '(f)<T> / /[//]/; (f)<T> / 2 //real'],
+      ['comparison then an object literal in JavaScript', 'a.jsx', 'a<b> {} / "///".length; a<b> {} / 2 /*c*/;'],
+      ['regex after typeof in a generic arrow default', 'a.tsx', 'const f = <T extends {}>(x = typeof /[)]/) => x; //ok'],
+      ['long template in a generic arrow default, LF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\n'.repeat(1100) + '`) => x; //ok'],
+      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on many commas after an unclosed <', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('a<' + ' '.repeat(32000) + 'typeof />/' + ',b'.repeat(32000) + ';', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on many unclosed /* in JSX text', function() {
       this.timeout(10000);

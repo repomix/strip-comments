@@ -152,7 +152,11 @@ const REVIEW_SHAPES = [
   "const v = class extends f(a < b) {}$G/ $E; '//';",
   "const v = x as A<() => B>$G/ $E; '//';",
   "const v = class extends f('a\\\nb') {}$G/ $E; '//';",
-  "const v = a\n  < b && c; '//';"
+  "const v = a\n  < b && c; '//';",
+  "{ let x: () => T\n/[//]/.test(s); }",
+  "const v = foo<-1>$G/ $E; '//';",
+  "const v = (f)<T>$G/ $E; '//';",
+  "const v = (<T extends {}>(p = typeof /[)]/) => p); '//';"
 ];
 
 const program = jsx => fc.array(
