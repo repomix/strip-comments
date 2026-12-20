@@ -196,6 +196,22 @@ const sameAsBabel = (input, file, jsx) => {
   assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
 };
 
+// Scripts that use contextual keywords as names (`const await = 2`). They
+// stay apart from the main programs, which use `await` and `yield` as keywords.
+const NAMED_KEYWORD_SHAPES = [
+  "var await = 2; x = await$G/ $E; '/*';",
+  "var yield = 3; x = yield$G/ $E; '//';",
+  "function f(await) { return await$G/ 2; } '//';",
+  "function await() {} x = await$G/ $E; '/*';",
+  "var let = 1; x = let / 2; '//';",
+  "var async = 1, get = 2, set = 3, of = 4, type = 5; x = async / get / set / of / type$G/ $E; '/*';",
+  "var as = 1, satisfies = 2, static_ = 3; x = as / satisfies$G/ $E; '//';"
+];
+const namedKeywordProgram = fc.array(
+  fc.tuple(fc.constantFrom(...NAMED_KEYWORD_SHAPES), gap, leaf).map(([t, g, e]) => t.replace(/\$G/g, g).replace(/\$E/g, e) + '\n'),
+  { minLength: 1, maxLength: 4 }
+).map(lines => lines.join(''));
+
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
 
@@ -205,5 +221,13 @@ describe('js-scanner property tests against @babel/parser', function() {
 
   it('should find the same comments as Babel in generated TypeScript', () => {
     fc.assert(fc.property(program(false), input => sameAsBabel(input, 'generated.ts', false)), { numRuns });
+  });
+
+  it('should find the same comments as Babel in scripts that use contextual keywords as names', () => {
+    fc.assert(fc.property(namedKeywordProgram, input => {
+      const expected = babelRanges(input, 'generated.js');
+      assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
+      assert.deepStrictEqual(scanComments(input, true, false), expected, input);
+    }), { numRuns });
   });
 });

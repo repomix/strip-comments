@@ -317,7 +317,16 @@ describe('js-scanner', () => {
       ['comparison then an object literal in JavaScript', 'a.jsx', 'a<b> {} / "///".length; a<b> {} / 2 /*c*/;'],
       ['regex after typeof in a generic arrow default', 'a.tsx', 'const f = <T extends {}>(x = typeof /[)]/) => x; //ok'],
       ['long template in a generic arrow default, LF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\n'.repeat(1100) + '`) => x; //ok'],
-      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok']
+      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok'],
+      // contextual keywords used as names
+      ['await declared as a name', 'a.js', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; const keep = 1; // c"],
+      ['await declared as a name, TypeScript', 'a.ts', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; // c"],
+      ['await as a parameter', 'a.js', 'function f(await){ return await / 2 /* c */; }'],
+      ['await as a function name', 'a.js', "function await(){} x = await / 2; '//'; // c"],
+      ['yield declared as a name', 'a.js', "var yield = 4; x = yield / 2; '/*'; // c"],
+      ['top-level await then regex', 'a.js', 'const r = await /[/*]/.exec(s); // c'],
+      ['await in an async function then regex', 'a.js', 'async function f(){ return await /[//]/.test(s); } // c'],
+      ['yield in a generator then regex', 'a.js', 'function* g(){ yield /[//]/; } // c']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
