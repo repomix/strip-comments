@@ -23,7 +23,7 @@ describe('js-scanner', () => {
 
     it('should not start a comment inside a regex character class', () => {
       const input = 'const re = /[/*]/;\nkeep();\n/* c */\nkeep();\n';
-      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\nkeep();\n');
+      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\n\nkeep();\n');
     });
 
     it('should not start a comment inside a tagged template', () => {
@@ -38,14 +38,14 @@ describe('js-scanner', () => {
 
     it('should strip comments after a string ending in an escaped backslash', () => {
       const input = "const BACKSLASH = '\\\\';\n// line comment\n/** block comment */\nconst SPACE = ' ';\n// after\n";
-      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\nconst SPACE = ' ';\n\n");
+      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\n\nconst SPACE = ' ';\n\n");
       const dq = 'const B = "\\\\";\n// line comment\nconst S = " ";\n';
       assert.strictEqual(scan(dq), 'const B = "\\\\";\n\nconst S = " ";\n');
     });
 
     it('should strip comments between an empty string and the next quote', () => {
       const input = "const EMPTY = '';\n/** gone */\nconst SPACE = ' ';\n";
-      assert.strictEqual(scan(input), "const EMPTY = '';\nconst SPACE = ' ';\n");
+      assert.strictEqual(scan(input), "const EMPTY = '';\n\nconst SPACE = ' ';\n");
     });
   });
 
@@ -137,6 +137,52 @@ describe('js-scanner', () => {
       assert.strictEqual(scan('for (const x of /a/.exec(s)) {} // c'), 'for (const x of /a/.exec(s)) {} ');
     });
 
+    it('should treat / after a function or class expression as division', () => {
+      const input = "const n = function(){} / 2; const glob = 'src/foo/*';\nrun();";
+      assert.strictEqual(scan(input), input);
+      assert.strictEqual(scan(input, { jsx: false }), input);
+      const forms = [
+        'x = async function* g(a = {}, { b }) { { } lbl: {} } / 2 /* c */;',
+        'x = class extends B { m() {} } / 2 /* c */;',
+        'f(function () {} / 2 /* c */, class {} / 3 /* c */);',
+        'o = { a: function () {} / 2 /* c */, b: c ? function () {} / 2 /* c */ : 0 };',
+        'x = [function () {} / 2 /* c */];',
+        'x = (function () {})() / 2 /* c */;',
+        'function g() { return function () {} / 2 /* c */; }'
+      ];
+      for (const form of forms) assert.strictEqual(scan(form), form.replace(/ \/\* c \*\//g, ' '), form);
+    });
+
+    it('should find the body of a function or class expression after a TypeScript type', () => {
+      const input = "const n = function (): { a: 1 } { return { a: 1 } } / 2; const glob = 'src/foo/*'; // c";
+      assert.strictEqual(scan(input, { jsx: false }), input.replace(' // c', ' '));
+      assert.strictEqual(scan(input), input.replace(' // c', ' '));
+      const forms = [
+        'x = function <T>(a: T = {} as T, { b }: { b: 1 }): Promise<{ a: () => void }> | { b: 2 } { {} } / 2 /* c */;',
+        'x = class extends B<{ a: 1 }> implements I { m(): { a: 1 } { return { a: 1 }; } } / 2 /* c */;'
+      ];
+      for (const form of forms) assert.strictEqual(scan(form, { jsx: false }), form.replace(' /* c */', ' '), form);
+    });
+
+    it('should not close JSX type arguments at the > of =>', () => {
+      assert.strictEqual(scan("const e = <Box<() => void> />; // c\nconst u = 'https://x.io'; // d"), "const e = <Box<() => void> />; \nconst u = 'https://x.io'; ");
+    });
+
+    it('should tell a generic arrow from an element with the same name', () => {
+      assert.strictEqual(scan('const f = <T extends unknown>(x: T) => x; // c1\nconst e = <T>hello</T>; // c2'), 'const f = <T extends unknown>(x: T) => x; \nconst e = <T>hello</T>; ');
+      assert.strictEqual(scan('const f = <T extends unknown>(x: T): { a: T } => ({ a: x }); // c1\nconst e = <T>hi</T>; // c2'), 'const f = <T extends unknown>(x: T): { a: T } => ({ a: x }); \nconst e = <T>hi</T>; ');
+      assert.strictEqual(scan('const e = <Foo extends bar>(hello)</Foo>; // c'), 'const e = <Foo extends bar>(hello)</Foo>; ');
+    });
+
+    it('should keep a regex after function and class declarations', () => {
+      const declarations = ['function f() {}', 'async function f() {}', 'function* f() {}', 'class A { m() {} }',
+        'export default function () {}', 'export function f() {}', 'x = 1\nfunction f() {}', '{ function f() {} }'];
+      for (const declaration of declarations) {
+        const input = `${declaration}\n/[/*]/.test(x); // c`;
+        assert.strictEqual(scan(input), `${declaration}\n/[/*]/.test(x); `, declaration);
+      }
+    });
+
     it('should treat <br extends /> and <br extends disabled /> as JSX elements', () => {
       assert.strictEqual(scan("const e = <br extends />; const u = 'https://x.io'; // c"), "const e = <br extends />; const u = 'https://x.io'; ");
       assert.strictEqual(scan("const f = <br extends disabled />; const u = 'https://x.io'; // c"), "const f = <br extends disabled />; const u = 'https://x.io'; ");
@@ -163,15 +209,191 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('review of the whole scanner, round 1', () => {
+    // [name, file, input]: the scanner must report exactly Babel's comments
+    const cases = [
+      ['optional chaining then division', 'a.js', 'obj?.default / count; const url = "/api/*v1*/"; // c'],
+      ['optional chaining keeps comments', 'a.js', 'const n = obj?.default / 2; /* units */'],
+      ['comment between . and a keyword-like name', 'a.js', 'const x = foo. /*c*/ default / 2; // tail'],
+      ['private name like a keyword', 'a.js', 'class A { #return=4; f(){return this.#return / 2; // hi\n}}'],
+      ['spread right after the tag name', 'a.jsx', 'const s = <p{...props}>https://example.com</p>;'],
+      ['space in a closing tag', 'a.jsx', 'const s = <p>/*hello*/</ p>; // c'],
+      ['space after <', 'a.jsx', 'const x = < p>//ok</p>; // c'],
+      ['element named const', 'a.jsx', 'const x = <const a>//ok</const>; // c'],
+      ['comments in a closing tag', 'a.jsx', 'const s = <p>//ok</p /* > */>; const u="/api//v1"; // c'],
+      ['for await then regex', 'a.js', 'for await (const path of paths) /[/*]/.test(path);\nsave(); // c'],
+      ['import then regex', 'a.js', 'import "setup"\n/[/*]/.test(path);\nsave(); // c'],
+      ['debugger then regex', 'a.js', 'debugger\n/[//]/.test(s); // c'],
+      ['let without initializer then regex', 'a.js', 'let x\n/[//]/.test(s); // c'],
+      ['break then regex', 'a.js', 'while(x){break\n/[//]/.test(s)} // c'],
+      ['return, line break, block', 'a.js', 'function f(){return\n{}\n/[//]/.test(s)} // c'],
+      ['type alias then regex', 'a.ts', 'type T = string\n/[//]/.test(s); // c'],
+      ['object type alias then regex', 'a.ts', 'type X = {} \n/[//]/.test(s); // c'],
+      ['type alias then division on the next line', 'a.ts', 'type T = string\nconst a = b\n/ 2; /* c */'],
+      ['instantiation expression then division', 'a.ts', 'const x = fn<T> / n; log("/api//v1"); // c'],
+      ['as with type arguments then division', 'a.ts', 'const x = n as Box<T> / d; log("/api//v1"); // c'],
+      ['nested function expression in a default', 'a.js', 'const f = function(a=function(){}){} / n; log("/api//v1"); // c'],
+      ['comparison then object literal', 'a.js', 'const x = a > {} / n; log("/api//v1"); // c'],
+      ['class with type parameters then regex', 'a.ts', 'class A<T> {}\n/[//]/.test(s); // c'],
+      ['identifier of inside if', 'a.js', 'if (of / 2) log("/api//v1"); // c'],
+      ['comment in a type parameter list', 'a.tsx', 'const f = <T /* x */,>(x:T)=>x; // hi'],
+      ['comment after extends', 'a.tsx', 'const f = <T extends /*c*/ U>(x:T)=>x; // tail'],
+      ['hashbang ending in CR', 'a.js', '#!/bin/node\r// hello\nx()'],
+      ['long return type with CRLF', 'a.ts', 'const f = function():' + '\r\n'.repeat(512) + 'number {return 1} / n; log("/api//v1"); // tail'],
+      // round 2
+      ['comparison then regex in JavaScript', 'a.js', 'a<b>/[//]/; x<y>/[/*]/; // c'],
+      ['comparison over a long gap, LF', 'a.js', 'a<\n' + ' '.repeat(252) + 'b>/[//]/; // c'],
+      ['comparison over a long gap, CRLF', 'a.js', 'a<\r\n' + ' '.repeat(252) + 'b>/[//]/; // c'],
+      ['! after a line break', 'a.js', 'x\n! /[//]/; // c'],
+      ['spread then typeof', 'a.js', '[...typeof /[//]/]; // c'],
+      ['identifier of in a for header', 'a.js', 'for(of / /[//]/;;); for(of / 2 //c\n;;);'],
+      ['labeled break then regex', 'a.js', 'L:while(x){break L\n/[//]/;} // c'],
+      ['annotated declaration then regex', 'a.ts', 'let x:T\n/[//]/; // c'],
+      ['annotated declaration then division', 'a.ts', 'let x: T, y = a\n/ 2; /* c */ let z: number = a / b; /* d */'],
+      ['as with a type literal', 'a.ts', 'x as {} / /[//]/; x as {} / 2 //c'],
+      ['as with a string type argument', 'a.ts', 'const a = x as Foo<"a"> / /[//]/.source.length; // c'],
+      ['fragment with a space', 'a.jsx', '< >//hi</>; // c'],
+      ['closing tag with spaces and comments', 'a.jsx', '<X>//hi< /X>; <X>//hi</ /*c*/ X>; // c'],
+      ['element as an attribute value', 'a.tsx', '<X a=<Y>//hi</Y> b="//" />; // c'],
+      ['type literal with ; in a generic arrow', 'a.tsx', 'const f=<T extends {a:1;b:2}>(x:T)=>x; //c\n<T></T>; /*d*/'],
+      // round 3
+      ['for const of then regex', 'a.js', 'for (const x of /[//]/.exec(s)) {} for (const y of /a//**/.exec(s)) {} // c'],
+      ['for let of then JSX', 'a.jsx', 'for (let x of <p>/* text */</p>) {} // c'],
+      ['several declared names then regex', 'a.js', 'let a,b\n/[/*]/.test(x); // c'],
+      ['commas inside a declaration initializer', 'a.js', 'const x = [a, b / 2]; const u = "http://x"; // c'],
+      ['definite assignment then regex', 'a.ts', 'let x!: number\n/[/*]/.test(y); // c'],
+      ['comparison then a regex starting with a space', 'a.js', 'a<b>/ [/*]/.test(s); // c'],
+      ['object type argument after as', 'a.ts', 'x as Foo<{}> / "a///b"; x as Foo<{}> / 2 /* c */'],
+      ['nested type arguments in a declaration', 'a.tsx', 'const x = n as Map<K, Box<V>> / d; log("/api//v1"); // c'],
+      ['long type arguments, LF', 'a.ts', 'fn<T' + '\n'.repeat(33000) + '> / "a///b"; // c'],
+      ['long type arguments, CRLF', 'a.ts', 'fn<T' + '\r\n'.repeat(33000) + '> / "a///b"; // c'],
+      ['type alias then a parenthesized line', 'a.ts', 'type T = string\n(x) / "a///b"; type U = string\n(x) / 2 /* c */'],
+      ['escaped identifier then regex', 'a.js', 'let \\u0061\n/[/*]/.test(s); // c'],
+      ['code point escape then division', 'a.js', 'const v = \\u{61} / 2 /*ok*/'],
+      ['closing member tag with spaces', 'a.jsx', '<A.B>/* text */</A . B>; // c'],
+      ['comment before a tag name', 'a.jsx', '< /*c*/ A>/* text */</A>; // c'],
+      ['self-closing tag with a space', 'a.jsx', '<A / >; /* c */'],
+      ['const type parameter after a long gap, LF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\n,>(x = a < b) => x; /* c */'],
+      ['const type parameter after a long gap, CRLF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\r\n,>(x = a < b) => x; /* c */'],
+      // round 4
+      ['comparison then a spaced regex', 'a.js', 'a<b> / [/*]/.test(x);\nrun(); // c'],
+      ['TSX type arguments then division', 'a.tsx', 'const v=f<T>/"a///b"; const w=f<T>/2; // c'],
+      ['tuple type annotation then regex', 'a.ts', 'let x: [A,B]\n/[//]/; // c'],
+      ['generic type annotation then regex', 'a.ts', 'let x: Foo<A,B>\n/[//]/; // c'],
+      ['declared function then regex', 'a.ts', 'declare function f(): string\n/[//]/; // c'],
+      ['return types end at the body', 'a.ts', 'function f(): T {} const y = a / b /* c */; const g = (a): number => a / 2 /* d */;'],
+      ['<// inside a comment before JSX', 'a.jsx', '/* <// */ <A>//text</A>; // c'],
+      ['fragment with a comment', 'a.jsx', '< /*c*/ >//text</>; // c'],
+      ['template type in JSX type arguments', 'a.tsx', 'const x = <Box<`/*abc*/`> />; // c'],
+      ['escaped quote in JSX type arguments', 'a.tsx', 'const x = <Box<"a\\"//"> />; // c'],
+      ['comments after / in a self-closing tag', 'a.jsx', '<A / /*c*/ >; <B / //d\n>; // e'],
+      ['regex in a class heritage argument', 'a.js', 'const x = class extends f(/\\)/) {} / 2; //c'],
+      // round 5
+      ['Unicode space in a closing tag', 'a.jsx', '<A>/*x*/</\u00a0A>; // c'],
+      ['line comment in a closing tag', 'a.jsx', '<A>/*x*/</ //c\nA>; // d'],
+      ['long comment in a closing tag, LF', 'a.jsx', '<A>/*x*/</ /*\n' + 'a'.repeat(253) + '*/ A>; // c'],
+      ['long comment in a closing tag, CRLF', 'a.jsx', '<A>/*x*/</ /*\r\n' + 'a'.repeat(253) + '*/ A>; // c'],
+      ['type arguments after a space', 'a.ts', "f <T> / 'https://a//b'; f <T> / 2 /*ok*/;"],
+      ['comparisons that are not type arguments', 'a.ts', 'if (a < b && c > /[//]/.test(s)) {} x = a < b > c; /* c */'],
+      ['comment before a return type', 'a.ts', 'declare function f() /*c*/: T\n/[//]/.test(x); // d'],
+      ['comment in a template literal type', 'a.tsx', '<Box<`x${/*ok*/ T}`> />; // c'],
+      // round 6
+      ['for const destructuring of JSX', 'a.jsx', 'for (const {x} of <A>/*text*/</A>) {} // c'],
+      ['for const destructuring of a regex', 'a.js', 'for (const {x} of /[/*]/.exec(s)) {} // c'],
+      ['comparison then a declared name', 'a.js', 'let x=a<b,y\n/[//]/; // c'],
+      ['comparison then a declared name, TypeScript', 'a.ts', 'let x=a<b,y\n/[//]/; // c'],
+      ['comparison then a declared name then JSX', 'a.jsx', 'let x=a<b,y\n<A>/*text*/</A>; // c'],
+      ['type annotation then JSX', 'a.tsx', 'let x: T\n<A>/*text*/</A>; type B = string\n<B>/*t*/</B>; // c'],
+      ['form feed and vertical tab in tags', 'a.jsx', '<A\f>/*text*/</A>; <\u000bB>//txt</B>; // c'],
+      ['comparison in a class heritage argument', 'a.js', 'const f = class extends f(a < b) {} / /[//]/.test(s); const g = class extends f(a < b) {} / 2 /*c*/'],
+      ['function type in type arguments', 'a.ts', 'x as A<() => B> / /[//]/.test(s); x as A<() => B> / 2 //hi'],
+      ['line continuation in a heritage string, CRLF', 'a.js', "const x = class extends f('a\\\r\nb') {} / /[//]/.test(s); // c"],
+      ['comparison continued on the next line', 'a.js', 'const x = a\n  < b && c; /* c */'],
+      // round 7
+      ['function type annotation then regex', 'a.ts', 'let x: () => T\n/[//]/; // c'],
+      ['function type annotation then JSX', 'a.tsx', 'let x: () => T\n<A>https://x</A>; // c'],
+      ['negative number type argument', 'a.tsx', 'foo<-1> / "a///b".length; f<-1> / 2 //real'],
+      ['type arguments after parentheses', 'a.ts', '(f)<T> / /[//]/; (f)<T> / 2 //real'],
+      ['comparison then an object literal in JavaScript', 'a.jsx', 'a<b> {} / "///".length; a<b> {} / 2 /*c*/;'],
+      ['regex after typeof in a generic arrow default', 'a.tsx', 'const f = <T extends {}>(x = typeof /[)]/) => x; //ok'],
+      ['long template in a generic arrow default, LF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\n'.repeat(1100) + '`) => x; //ok'],
+      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok']
+    ];
+    for (const [name, file, input] of cases) {
+      it(`should match Babel: ${name}`, () => {
+        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
+      });
+    }
+
+    it('should stay linear on many commas after an unclosed <', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('a<' + ' '.repeat(32000) + 'typeof />/' + ',b'.repeat(32000) + ';', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should stay linear on many unclosed /* in JSX text', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<A>/*</A>;'.repeat(64000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should stay linear on many unclosed block comment openers after <', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<A></A>;"' + '< /*'.repeat(64000) + '";', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should stay linear on class expressions whose heritage holds a regex with a quote', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments("x=class extends f(/\\'/) {};\n".repeat(32000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should apply TypeScript-only readings only with the typescript option', () => {
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; ');
+      // JavaScript: `f < T > /2; // c` holds a regex, not a comment
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true }), 'const v = f<T>/2; // c');
+      assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner' }), 'a<b>/[//]/; ');
+      // jsx: false keeps defaulting to TypeScript
+      assert.strictEqual(strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }), 'const v = f<T> / n; "//"; ');
+    });
+
+    it('should stay linear on many closing-tag look-alikes in a string', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<a></a>;"' + '<//'.repeat(64000) + '"; // c', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should stay linear on many object properties named function', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('({function:0});'.repeat(50000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should stay linear when a regex scan keeps failing on one line', function() {
+      this.timeout(10000);
+      const input = 'obj?.return / "[";x = a; return / "[";'.repeat(20000);
+      const start = Date.now();
+      scanComments(input, true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+  });
+
   describe('options', () => {
     const input = "a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n";
 
     it('should strip all comments', () => {
-      assert.strictEqual(scan(input), 'a(); \nb(); \nc();\n');
+      assert.strictEqual(scan(input), 'a(); \n\nb(); \n\nc();\n');
     });
 
     it('should strip only block comments with .block', () => {
-      assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\nb(); //! line\nc();\n');
+      assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\n\nb(); //! line\n\nc();\n');
     });
 
     it('should strip only line comments with .line', () => {
@@ -183,7 +405,23 @@ describe('js-scanner', () => {
     });
 
     it('should keep protected comments', () => {
-      assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \nb(); //! line\n/*! block */\nc();\n');
+      assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \n\nb(); //! line\n/*! block */\nc();\n');
+      assert.strictEqual(scan('/*! keep */x(); // end', { keepProtected: true, preserveNewlines: true }), '/*! keep */x(); ');
+    });
+
+    it('should keep the line break after a block comment, for LF and CRLF alike', () => {
+      assert.strictEqual(scan('foo()/* x */\nbar()'), 'foo()\nbar()');
+      assert.strictEqual(scan('foo()/* x */\r\nbar()'), 'foo()\r\nbar()');
+    });
+
+    it('should keep CRLF line breaks of a removed block comment with preserveNewlines', () => {
+      assert.strictEqual(scan('a();/*a\r\nb*/b();', { preserveNewlines: true }), 'a();\r\nb();');
+      assert.strictEqual(scan('a();/*a\nb*/b();', { preserveNewlines: true }), 'a();\nb();');
+    });
+
+    it('should strip only the first removable comment with .first', () => {
+      assert.strictEqual(strip.first('//! keep\nx(); // remove\ny(); // stay', { language: 'js-scanner', keepProtected: true }), '//! keep\nx(); \ny(); // stay');
+      assert.strictEqual(strip.first('/*a*/x();/*b*/', { language: 'js-scanner', preserveNewlines: true }), 'x();/*b*/');
     });
 
     it('should strip only the first comment', () => {
@@ -204,8 +442,8 @@ describe('js-scanner', () => {
   describe('adversarial cases', () => {
     const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
-    // Babel finds a comment here that the scanner keeps (safe direction).
-    const kept = new Set(['satisfy.ts']);
+    // cases where the scanner may keep a comment Babel finds (none at the moment)
+    const kept = new Set();
 
     for (const line of lines) {
       const name = line.slice(0, line.indexOf(' '));
@@ -213,7 +451,7 @@ describe('js-scanner', () => {
 
       it(`should not cut code in ${name}`, () => {
         const expected = babelRanges(input, name);
-        const actual = scanComments(input, !/\.ts$/.test(name));
+        const actual = scanComments(input, !/\.ts$/.test(name), /\.tsx?$/.test(name));
         assert.ok(expected, 'Babel should parse the case');
         for (let k = 0; k < actual.length; k += 2) {
           const found = expected.some((v, idx) => idx % 2 === 0 && v === actual[k] && expected[idx + 1] === actual[k + 1]);

@@ -74,12 +74,90 @@ const expression = jsx => fc.letrec(tie => {
   );
   const element = fc.oneof({ depthSize: 'small' },
     attr.map(a => `<br${a} />`),
-    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b', 'Table', 'Text'), attr, fc.array(tie('child'), { maxLength: 3 }))
+    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b', 'Table', 'Text', 'T'), attr, fc.array(tie('child'), { maxLength: 3 }))
       .map(([name, a, kids]) => `<${name}${a}>${kids.join('')}</${name}>`),
+    // a function type in the type arguments of an element
+    attr.map(a => `<Box<() => void>${a} />`),
     fc.array(tie('child'), { maxLength: 3 }).map(kids => `<>${kids.join('')}</>`)
   );
   return { expr, child, element };
 }).expr;
+
+const REVIEW_SHAPES = [
+  "const v = obj?.default$G/ $E; '/*';",
+  "const v = foo. /* c */ default / $E; '//';",
+  "{ class P { #return = 4; f() { return this.#return$G/ 2; } } }",
+  "const v = <p{...props}>https://x.io/*a*/</p>;",
+  "const v = <p>//t</ p>;",
+  "const v = <p>//ok</p /* > */>; '//';",
+  "{ async function F() { for await (const p of ps)$G/[/*]/.test(p); } }",
+  "import 'setup'\n/[/*]/.test(p);",
+  "{ debugger\n/[//]/.test(s); }",
+  "{ let x$G\n/[//]/.test(s); }",
+  "while (a) { break\n/[//]/.test(s) }",
+  "{ function F() { return\n{}\n/[//]/.test(s) } }",
+  "{ type T = string\n/[//]/.test(s); }",
+  "{ type X = {} \n/[//]/.test(s); }",
+  "const v = fn<T> / $E; '//';",
+  "const v = n as Box<T>$G/ $E; '/*';",
+  "const v = function (a = function () {}) {}$G/ $E;",
+  "const v = a > {}$G/ $E;",
+  "if (of / 2) x('//');",
+  "const v = (<T /* x */,>(p: T) => p);",
+  "const v = (<T extends /* c */ unknown>(p: T) => p);",
+  "const v = [...typeof /[//]/];",
+  "for (of / /[//]/;;) break;",
+  "L: while (a) { break L\n/[//]/.test(s); }",
+  "{ let x: T$G\n/[//]/.test(s); }",
+  "{ let x: T, y = a\n/ 2; '/*'; }",
+  "const v = x as {}$G/ $E; '//';",
+  "const v = x as Foo<'a'>$G/ $E; '/*';",
+  "const v = < >//hi</>;",
+  "const v = <X>//hi< /X>;",
+  "const v = <X>//hi</ /*c*/ X>;",
+  "const v = <X a=<Y>//hi</Y> b='//' />;",
+  "const v = (<T extends { a: 1; b: 2 }>(p: T) => p);",
+  "for (const x of /[//]/.exec(s)) {}",
+  "for (let x of <p>/* t */</p>) {}",
+  "{ let a, b\n/[/*]/.test(x); }",
+  "{ let x!: number\n/[/*]/.test(y); }",
+  "const v = x as Foo<{}>$G/ $E; '//';",
+  "const v = n as Map<K, Box<V>> / $E; '//';",
+  "const v = [a, b / 2]; '//';",
+  "{ type T = string\n(x) / 2; '/*'; }",
+  "{ let \\u0061\n/[/*]/.test(s); }",
+  "const v = \\u{61} / 2; '//';",
+  "const v = <X.Y>/* t */</X . Y>;",
+  "const v = <X / >; '//';",
+  "{ let x: [A, B]\n/[//]/.test(s); }",
+  "{ let x: Foo<A, B>\n/[//]/.test(s); }",
+  "declare function F(): string\n/[//]/.test(s);",
+  "function F(): T {} const v = a / b; '//';",
+  "const v = f<T>/2; '//';",
+  "const v = <Box<`/*a*/`> />;",
+  "const v = <Box<\"a\\\"//\"> />;",
+  "const v = <X / /*c*/ >; '//';",
+  "/* <// */ const v = <X>//t</X>;",
+  "const v = class extends f(/\\)/) {}$G/ $E; '//';",
+  "const v = <X>/*t*/</\u00a0X>;",
+  "const v = <X>/*t*/</ //c\nX>;",
+  "const v = f <T> / $E; '//';",
+  "x = a < b > c; '//';",
+  "declare function F() /*c*/: T\n/[//]/.test(s);",
+  "const v = <Box<`x${/*c*/ T}`> />;",
+  "for (const {x} of /[/*]/.exec(s)) {}",
+  "for (const {x} of <X>/*t*/</X>) {}",
+  "{ let x = a<b, y\n/[//]/.test(s); }",
+  "{ let x: T\n<X>/*t*/</X>; }",
+  "const v = class extends f(a < b) {}$G/ $E; '//';",
+  "const v = x as A<() => B>$G/ $E; '//';",
+  "const v = class extends f('a\\\nb') {}$G/ $E; '//';",
+  "const v = a\n  < b && c; '//';",
+  "{ let x: () => T\n/[//]/.test(s); }",
+  "const v = foo<-1>$G/ $E; '//';",
+  "const v = (f)<T>$G/ $E; '//';",
+  "const v = (<T extends {}>(p = typeof /[)]/) => p); '//';"
+];
 
 const program = jsx => fc.array(
   fc.oneof(
@@ -93,19 +171,29 @@ const program = jsx => fc.array(
     fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
     fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
     // a block `}` followed by a regex
-    fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }'), gap, regex)
+    fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }', 'class C {}', 'async function* g() {}'), gap, regex)
       .map(([block, g, r]) => `${block}${g}${r}.test(s);\n`),
+    // a function or class expression `}` followed by division
+    fc.tuple(fc.constantFrom('function () {}', 'async function (a = {}) { {} }', 'class extends B { m() {} }', 'function* g() {}',
+      'function (): { a: 1 } { return { a: 1 }; }', 'function <U>(p: U = {} as U): Promise<{ a: () => void }> | { b: 2 } { {} }',
+      'class extends B<{ a: 1 }> implements I { m(): { a: 1 } { return { a: 1 }; } }'), gap, expression(jsx))
+      .map(([fn, g, e]) => `const v = ${fn}${g}/ ${e};\n`),
+    fc.tuple(fc.constantFrom('function () {}', 'class {}'), gap, expression(jsx))
+      .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
+    // shapes from a review of the whole scanner: `$G` is a gap, `$E` an expression
+    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !/<p|<X|< >|<Box/.test(t))), gap, expression(jsx))
+      .map(([t, g, e]) => t.replace(/\$G/g, g).replace(/\$E/g, e) + '\n'),
     blockComment.map(c => `${c}\n`),
     lineComment
   ),
   { minLength: 1, maxLength: 5 }
-).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`)).join(''));
+).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `).replace('function f()', `function f${i}()`).replace('function* g()', `function* g${i}()`)).join(''));
 
 const sameAsBabel = (input, file, jsx) => {
   const expected = babelRanges(input, file);
   assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-  assert.deepStrictEqual(scanComments(input, jsx), expected, input);
+  assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
 };
 
 describe('js-scanner property tests against @babel/parser', function() {

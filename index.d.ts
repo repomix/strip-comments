@@ -16,6 +16,13 @@ export interface StripOptions {
    */
   jsx?: boolean;
   /**
+   * With `language: 'js-scanner'`, apply TypeScript-only readings, such as
+   * `f<T>/x` being type arguments and a division. Set to `true` for `.ts`,
+   * `.tsx`, `.mts` and `.cts` sources. Independent of `jsx`.
+   * @default !jsx
+   */
+  typescript?: boolean;
+  /**
    * If `false`, strip only block comments
    * @default true
    */
