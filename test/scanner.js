@@ -204,8 +204,12 @@ describe('js-scanner', () => {
       assert.strictEqual(ranges.length, 100000);
     });
 
-    it('should work on unclosed block comments', () => {
-      assert.strictEqual(scan("'foo'; /* I am invalid "), "'foo'; ");
+    it('should keep an unclosed block comment and everything after it', () => {
+      const tail = "/* no close\r\nkeep(); // still here";
+      assert.strictEqual(scan("/* strip */" + tail), tail);
+      assert.deepStrictEqual(scanComments(tail), []);
+      assert.strictEqual(scan('/*/'), '/*/');
+      assert.strictEqual(scan('x(); // EOF'), 'x(); ');
     });
   });
 
