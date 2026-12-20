@@ -296,13 +296,32 @@ describe('js-scanner', () => {
       ['type arguments after a space', 'a.ts', "f <T> / 'https://a//b'; f <T> / 2 /*ok*/;"],
       ['comparisons that are not type arguments', 'a.ts', 'if (a < b && c > /[//]/.test(s)) {} x = a < b > c; /* c */'],
       ['comment before a return type', 'a.ts', 'declare function f() /*c*/: T\n/[//]/.test(x); // d'],
-      ['comment in a template literal type', 'a.tsx', '<Box<`x${/*ok*/ T}`> />; // c']
+      ['comment in a template literal type', 'a.tsx', '<Box<`x${/*ok*/ T}`> />; // c'],
+      // round 6
+      ['for const destructuring of JSX', 'a.jsx', 'for (const {x} of <A>/*text*/</A>) {} // c'],
+      ['for const destructuring of a regex', 'a.js', 'for (const {x} of /[/*]/.exec(s)) {} // c'],
+      ['comparison then a declared name', 'a.js', 'let x=a<b,y\n/[//]/; // c'],
+      ['comparison then a declared name, TypeScript', 'a.ts', 'let x=a<b,y\n/[//]/; // c'],
+      ['comparison then a declared name then JSX', 'a.jsx', 'let x=a<b,y\n<A>/*text*/</A>; // c'],
+      ['type annotation then JSX', 'a.tsx', 'let x: T\n<A>/*text*/</A>; type B = string\n<B>/*t*/</B>; // c'],
+      ['form feed and vertical tab in tags', 'a.jsx', '<A\f>/*text*/</A>; <\u000bB>//txt</B>; // c'],
+      ['comparison in a class heritage argument', 'a.js', 'const f = class extends f(a < b) {} / /[//]/.test(s); const g = class extends f(a < b) {} / 2 /*c*/'],
+      ['function type in type arguments', 'a.ts', 'x as A<() => B> / /[//]/.test(s); x as A<() => B> / 2 //hi'],
+      ['line continuation in a heritage string, CRLF', 'a.js', "const x = class extends f('a\\\r\nb') {} / /[//]/.test(s); // c"],
+      ['comparison continued on the next line', 'a.js', 'const x = a\n  < b && c; /* c */']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on many unclosed /* in JSX text', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<A>/*</A>;'.repeat(64000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on many unclosed block comment openers after <', function() {
       this.timeout(10000);

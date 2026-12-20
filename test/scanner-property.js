@@ -144,7 +144,15 @@ const REVIEW_SHAPES = [
   "const v = f <T> / $E; '//';",
   "x = a < b > c; '//';",
   "declare function F() /*c*/: T\n/[//]/.test(s);",
-  "const v = <Box<`x${/*c*/ T}`> />;"
+  "const v = <Box<`x${/*c*/ T}`> />;",
+  "for (const {x} of /[/*]/.exec(s)) {}",
+  "for (const {x} of <X>/*t*/</X>) {}",
+  "{ let x = a<b, y\n/[//]/.test(s); }",
+  "{ let x: T\n<X>/*t*/</X>; }",
+  "const v = class extends f(a < b) {}$G/ $E; '//';",
+  "const v = x as A<() => B>$G/ $E; '//';",
+  "const v = class extends f('a\\\nb') {}$G/ $E; '//';",
+  "const v = a\n  < b && c; '//';"
 ];
 
 const program = jsx => fc.array(
