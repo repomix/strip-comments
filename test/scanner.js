@@ -94,6 +94,36 @@ describe('js-scanner', () => {
       }
     });
 
+    it('should treat / after an object literal as division', () => {
+      const input = "const n = {} / 2; const glob = 'src/foo/*'; const keep = 1;";
+      assert.strictEqual(scan(input), input);
+      assert.strictEqual(scan('const o = { a: { b: 1 } / 2 /* c */ };'), 'const o = { a: { b: 1 } / 2  };');
+      assert.strictEqual(scan('const t = `${{ a: 1 } / 2 /* c */}`;'), 'const t = `${{ a: 1 } / 2 }`;');
+    });
+
+    it('should treat / after a block as the start of a regex', () => {
+      assert.strictEqual(scan('if (a) {} /[/*]/.test(x); // c\nkeep();'), 'if (a) {} /[/*]/.test(x); \nkeep();');
+      assert.strictEqual(scan('function f() {}\n/[//]/.test(x); // c'), 'function f() {}\n/[//]/.test(x); ');
+      assert.strictEqual(scan('switch (x) { case 1: {} /[//]/.test(x); } // c'), 'switch (x) { case 1: {} /[//]/.test(x); } ');
+      assert.strictEqual(scan('const f = () => {}\n/[//]/.test(x); // c'), 'const f = () => {}\n/[//]/.test(x); ');
+    });
+
+    it('should not match a longer closing tag to a generic type parameter', () => {
+      const input = 'const f = <T extends unknown>(x: T) => x; // c1\nconst g = <T>(x: T) => x; // c2\nconst e = <Table><Text>x</Text></Table>; // c3\n';
+      assert.strictEqual(scan(input), 'const f = <T extends unknown>(x: T) => x; \nconst g = <T>(x: T) => x; \nconst e = <Table><Text>x</Text></Table>; \n');
+    });
+
+    it('should stay linear on many generics without a closing tag', function() {
+      this.timeout(10000);
+      const lines = [];
+      for (let k = 0; k < 50000; k++) lines.push(`const f${k} = <T>(x: T) => x; // c`);
+      const start = Date.now();
+      const ranges = scanComments(lines.join('\n'), true);
+      // the old indexOf per generic took several seconds here
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+      assert.strictEqual(ranges.length, 100000);
+    });
+
     it('should work on unclosed block comments', () => {
       assert.strictEqual(scan("'foo'; /* I am invalid "), "'foo'; ");
     });
@@ -141,7 +171,7 @@ describe('js-scanner', () => {
     const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
     // Babel finds a comment here that the scanner keeps (safe direction).
-    const kept = new Set(['satisfy.ts', 'div.js']);
+    const kept = new Set(['satisfy.ts']);
 
     for (const line of lines) {
       const name = line.slice(0, line.indexOf(' '));

@@ -53,10 +53,14 @@ const expression = jsx => fc.letrec(tie => {
     leaf,
     fc.tuple(tie('expr'), gap, fc.constantFrom('/', '+', '<', '-'), gap, tie('expr')).map(p => p.join('')),
     tie('expr').map(e => `(${e}) / 2`),
+    tie('expr').map(e => `({ a: ${e} })`),
     tie('expr').map(e => `f(${e})`),
     tie('expr').map(e => `(() => ${e})`),
     fc.tuple(templateText, tie('expr'), templateText).map(([a, e, b]) => `\`${a}\${${e}}${b}\``),
-    ...(jsx ? [tie('element').map(el => `(${el})`)] : [
+    ...(jsx ? [
+      tie('element').map(el => `(${el})`),
+      tie('expr').map(e => `(<T extends unknown>(x: T) => ${e})`)
+    ] : [
       tie('expr').map(e => `(<string>${e})`),
       tie('expr').map(e => `(${e} as string)`),
       fc.constantFrom('a', 'value').map(id => `${id}! / 2`)
@@ -70,7 +74,7 @@ const expression = jsx => fc.letrec(tie => {
   );
   const element = fc.oneof({ depthSize: 'small' },
     attr.map(a => `<br${a} />`),
-    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b'), attr, fc.array(tie('child'), { maxLength: 3 }))
+    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b', 'Table', 'Text'), attr, fc.array(tie('child'), { maxLength: 3 }))
       .map(([name, a, kids]) => `<${name}${a}>${kids.join('')}</${name}>`),
     fc.array(tie('child'), { maxLength: 3 }).map(kids => `<>${kids.join('')}</>`)
   );
@@ -79,8 +83,14 @@ const expression = jsx => fc.letrec(tie => {
 
 const program = jsx => fc.array(
   fc.oneof(
+    // an object literal `}` followed by a division: `const v = {} / 2`
+    fc.tuple(fc.constantFrom('{}', '{ a: 1 }', '{ a: { b: 1 } }'), gap, expression(jsx), gap)
+      .map(([o, g, e, g2]) => `const v = ${o}${g}/ ${e};${g2}\n`),
     fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
     fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
+    // a block `}` followed by a regex
+    fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }'), gap, regex)
+      .map(([block, g, r]) => `${block}${g}${r}.test(s);\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n"),
     blockComment.map(c => `${c}\n`),
     lineComment
@@ -97,8 +107,8 @@ const sameAsBabel = (input, file, jsx) => {
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
 
-  it('should find the same comments as Babel in generated JavaScript and JSX', () => {
-    fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.jsx', true)), { numRuns });
+  it('should find the same comments as Babel in generated JavaScript and TSX', () => {
+    fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });
   });
 
   it('should find the same comments as Babel in generated TypeScript', () => {
