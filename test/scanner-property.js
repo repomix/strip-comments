@@ -3,6 +3,7 @@
 const assert = require('assert');
 const fc = require('fast-check');
 const strip = require('..');
+const { parse } = require('@babel/parser');
 const { scanComments } = require('../lib/scanner');
 const { babelRanges } = require('./support/differential');
 
@@ -243,6 +244,24 @@ const namedKeywordProgram = fc.array(
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
 
+  it('should preserve the Babel AST across multiline block comments', () => {
+    const shape = fc.constantFrom(
+      'function f(){ return$Cx; }', 'function* g(){ yield$Cx; }',
+      'l: while (x) { continue$Cl; }', 'l: while (x) { break$Cl; }',
+      'async$Cx => x', 'a$C++b', 'a$C--b'
+    );
+    const lines = fc.array(fc.constantFrom('\n', '\r\n', '\r', '\u2028', '\u2029'), { minLength: 1, maxLength: 4 });
+    const ast = code => JSON.stringify(parse(code, { attachComment: false }).program,
+      (key, value) => key === 'start' || key === 'end' || key === 'loc' ? undefined : value);
+    fc.assert(fc.property(shape, lines, (source, breaks) => {
+      const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
+      const expected = ast(input);
+      for (const preserveNewlines of [false, true]) {
+        assert.strictEqual(ast(strip(input, { language: 'js-scanner', preserveNewlines })), expected, input);
+      }
+    }), { numRuns });
+  });
+
   it('should separate tokens only where removing a block comment would merge them', () => {
     const boundary = fc.constantFrom(
       ['typeof', 'value', ' '], ['a +', '+b', ' '], ['a -', '-b', ' '],
@@ -251,7 +270,7 @@ describe('js-scanner property tests against @babel/parser', function() {
     fc.assert(fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
       const wrap = text => template ? '`${' + text + '}`' : text;
       const input = wrap(a + comment + b);
-      assert.strictEqual(strip(input, { language: 'js-scanner' }), wrap(a + space + b));
+      assert.strictEqual(strip(input, { language: 'js-scanner' }), wrap(a + (comment.includes('\n') ? '\n' : space) + b));
     }), { numRuns });
   });
 

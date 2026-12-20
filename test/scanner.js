@@ -487,6 +487,48 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('top-level await without a declared binding', () => {
+    for (const [name, expression] of [
+      ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();"],
+      ['a quoted comment marker after a semicolon', "await / 2; '/*'; keep();"],
+      ['a regex divisor starting with a character class', 'await / /[//]/.source.length;'],
+      ['division assignment and a slash followed by a digit', 'await /= 4; await / 2; await / 2 + /[//]/.source.length;'],
+      ['a product of regex literals', 'await /a/*b*/c/;']
+    ]) {
+      it(`should recognize ${name}`, () => {
+        const input = expression + ' /* real */';
+        assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'));
+        assert.strictEqual(scan(input), expression + ' ');
+      });
+    }
+  });
+
+  describe('line terminators inside block comments', () => {
+    for (const [before, after] of [
+      ['function f(){ return', 'x; }'],
+      ['function* g(){ yield', 'x; }'],
+      ['l: while (x) { continue', 'l; }'],
+      ['l: while (x) { break', 'l; }'],
+      ['async', 'x => x'],
+      ['a', '++b'],
+      ['throw', 'x;'] // Keep the original line break even in invalid input.
+    ]) {
+      it(`should retain the line break after ${before}`, () => {
+        for (const line of ['\n', '\r\n', '\r', '\u2028', '\u2029']) {
+          const input = before + '/*' + line + 'more\n*/' + after;
+          assert.strictEqual(scan(input), before + line + after);
+          assert.strictEqual(scan(input, { preserveNewlines: true }), before + line + '\n' + after);
+        }
+      });
+    }
+
+    it('should keep one break per removed comment and respect protected comments', () => {
+      const input = 'a/**//*\r\n\n*//*!\n*/b';
+      assert.strictEqual(scan(input), 'a\r\n\nb');
+      assert.strictEqual(scan(input, { keepProtected: true }), 'a\r\n/*!\n*/b');
+    });
+  });
+
   describe('token boundaries', () => {
     for (const [input, expected] of [
       ['a</**/!--b; run();', 'a< !--b; run();'],

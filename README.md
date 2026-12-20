@@ -89,7 +89,7 @@ JSX is recognized by default. Pass `jsx: false` for `.ts`, `.mts` and `.cts` sou
 | `.tsx` | `true` (default) | `true` |
 | `.ts`, `.mts`, `.cts` | `false` | `true` |
 
-When `typescript` is not given, it defaults to `!jsx`, as in earlier versions. The scanner keeps the line break after a removed block comment. With `preserveNewlines`, it also keeps line breaks inside the comment as written (`\r\n` stays `\r\n`).
+When `typescript` is not given, it defaults to `!jsx`, as in earlier versions. The scanner keeps the first line break inside a removed block comment so that JavaScript's automatic semicolon insertion still works. With `preserveNewlines: true`, it keeps every line break inside the comment. In both modes, `\r\n` stays `\r\n` and any line break after the comment is preserved.
 
 When removing a block comment would join two tokens, `js-scanner` inserts a space. For example, `typeof/* note */value` becomes `typeof value` and `a +/* note */+b` becomes `a + +b`.
 
