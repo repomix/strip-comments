@@ -84,6 +84,13 @@ const expression = jsx => fc.letrec(tie => {
 }).expr;
 
 const REVIEW_SHAPES = [
+  "const v = x as void$G/ $E; '//';",
+  "const v = x satisfies await$G/ $E; '//';",
+  "const v = function():is{}$G/ $E; '//';",
+  "{ interface satisfies {}$G/[//]/; }",
+  "{ class as {}$G/[//]/; }",
+  "const v = {let: 0, x: 1$G/ $E}; '//';",
+  "function* g(){ (yield); yield$G/[//]/; }",
   "const v = obj?.default$G/ $E; '/*';",
   "const v = foo. /* c */ default / $E; '//';",
   "{ class P { #return = 4; f() { return this.#return$G/ 2; } } }",
@@ -199,6 +206,12 @@ const sameAsBabel = (input, file, jsx) => {
 // Scripts that use contextual keywords as names (`const await = 2`). They
 // stay apart from the main programs, which use `await` and `yield` as keywords.
 const NAMED_KEYWORD_SHAPES = [
+  "var await; async function f(){ await$G/[//]/; }",
+  "var yield; function* g(){ yield$G<X>/*text*/</X>; }",
+  "function f({yield}){ return yield$G/ $E; } '//';",
+  "{ const [await] = a; await$G< x > y /*c*/; }",
+  "for (yield of$G/[//]/) {}",
+  "await$G/ 2 /*c*/;",
   "var await = 2; x = await$G/ $E; '/*';",
   "var yield = 3; x = yield$G/ $E; '//';",
   "function f(await) { return await$G/ 2; } '//';",
