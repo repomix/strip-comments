@@ -116,7 +116,19 @@ const REVIEW_SHAPES = [
   "const v = <X>//hi< /X>;",
   "const v = <X>//hi</ /*c*/ X>;",
   "const v = <X a=<Y>//hi</Y> b='//' />;",
-  "const v = (<T extends { a: 1; b: 2 }>(p: T) => p);"
+  "const v = (<T extends { a: 1; b: 2 }>(p: T) => p);",
+  "for (const x of /[//]/.exec(s)) {}",
+  "for (let x of <p>/* t */</p>) {}",
+  "{ let a, b\n/[/*]/.test(x); }",
+  "{ let x!: number\n/[/*]/.test(y); }",
+  "const v = x as Foo<{}>$G/ $E; '//';",
+  "const v = n as Map<K, Box<V>> / $E; '//';",
+  "const v = [a, b / 2]; '//';",
+  "{ type T = string\n(x) / 2; '/*'; }",
+  "{ let \\u0061\n/[/*]/.test(s); }",
+  "const v = \\u{61} / 2; '//';",
+  "const v = <X.Y>/* t */</X . Y>;",
+  "const v = <X / >; '//';"
 ];
 
 const program = jsx => fc.array(

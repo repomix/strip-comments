@@ -255,13 +255,39 @@ describe('js-scanner', () => {
       ['fragment with a space', 'a.jsx', '< >//hi</>; // c'],
       ['closing tag with spaces and comments', 'a.jsx', '<X>//hi< /X>; <X>//hi</ /*c*/ X>; // c'],
       ['element as an attribute value', 'a.tsx', '<X a=<Y>//hi</Y> b="//" />; // c'],
-      ['type literal with ; in a generic arrow', 'a.tsx', 'const f=<T extends {a:1;b:2}>(x:T)=>x; //c\n<T></T>; /*d*/']
+      ['type literal with ; in a generic arrow', 'a.tsx', 'const f=<T extends {a:1;b:2}>(x:T)=>x; //c\n<T></T>; /*d*/'],
+      // round 3
+      ['for const of then regex', 'a.js', 'for (const x of /[//]/.exec(s)) {} for (const y of /a//**/.exec(s)) {} // c'],
+      ['for let of then JSX', 'a.jsx', 'for (let x of <p>/* text */</p>) {} // c'],
+      ['several declared names then regex', 'a.js', 'let a,b\n/[/*]/.test(x); // c'],
+      ['commas inside a declaration initializer', 'a.js', 'const x = [a, b / 2]; const u = "http://x"; // c'],
+      ['definite assignment then regex', 'a.ts', 'let x!: number\n/[/*]/.test(y); // c'],
+      ['comparison then a regex starting with a space', 'a.js', 'a<b>/ [/*]/.test(s); // c'],
+      ['object type argument after as', 'a.ts', 'x as Foo<{}> / "a///b"; x as Foo<{}> / 2 /* c */'],
+      ['nested type arguments in a declaration', 'a.tsx', 'const x = n as Map<K, Box<V>> / d; log("/api//v1"); // c'],
+      ['long type arguments, LF', 'a.ts', 'fn<T' + '\n'.repeat(33000) + '> / "a///b"; // c'],
+      ['long type arguments, CRLF', 'a.ts', 'fn<T' + '\r\n'.repeat(33000) + '> / "a///b"; // c'],
+      ['type alias then a parenthesized line', 'a.ts', 'type T = string\n(x) / "a///b"; type U = string\n(x) / 2 /* c */'],
+      ['escaped identifier then regex', 'a.js', 'let \\u0061\n/[/*]/.test(s); // c'],
+      ['code point escape then division', 'a.js', 'const v = \\u{61} / 2 /*ok*/'],
+      ['closing member tag with spaces', 'a.jsx', '<A.B>/* text */</A . B>; // c'],
+      ['comment before a tag name', 'a.jsx', '< /*c*/ A>/* text */</A>; // c'],
+      ['self-closing tag with a space', 'a.jsx', '<A / >; /* c */'],
+      ['const type parameter after a long gap, LF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\n,>(x = a < b) => x; /* c */'],
+      ['const type parameter after a long gap, CRLF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\r\n,>(x = a < b) => x; /* c */']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on many closing-tag look-alikes in a string', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<a></a>;"' + '<//'.repeat(64000) + '"; // c', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on many object properties named function', function() {
       this.timeout(10000);
