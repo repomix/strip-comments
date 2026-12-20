@@ -205,7 +205,16 @@ const sameAsBabel = (input, file, jsx) => {
 
 // Scripts that use contextual keywords as names (`const await = 2`). They
 // stay apart from the main programs, which use `await` and `yield` as keywords.
+// Include script-only `with` alongside the other control statements.
+const controlBlocks = [
+  'if (x) { BODY }', 'while (x) { BODY }', 'for (;x;) { BODY }',
+  'with (x) { BODY }', 'try {} catch (e) { BODY }', 'switch (x) { default: BODY }',
+  'foo()\n{ BODY }'
+];
 const NAMED_KEYWORD_SHAPES = [
+  ...controlBlocks.map(block => `async function f(){ ${block.replace('BODY', 'await$G/[//]/;')} }`),
+  ...controlBlocks.map(block => `function* g(){ ${block.replace('BODY', 'yield$G/[//]/;')} }`),
+  "async function f(){ try {} catch(e){ await$G<p>//t</p>; } }",
   "var await; async function f(){ await$G/[//]/; }",
   "var yield; function* g(){ yield$G<X>/*text*/</X>; }",
   "function f({yield}){ return yield$G/ $E; } '//';",
