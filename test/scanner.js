@@ -313,7 +313,7 @@ describe('js-scanner', () => {
   describe('adversarial cases', () => {
     const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
-    // Babel finds a comment here that the scanner keeps (safe direction).
+    // cases where the scanner may keep a comment Babel finds (none at the moment)
     const kept = new Set();
 
     for (const line of lines) {
