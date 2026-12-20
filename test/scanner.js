@@ -153,6 +153,27 @@ describe('js-scanner', () => {
       for (const form of forms) assert.strictEqual(scan(form), form.replace(/ \/\* c \*\//g, ' '), form);
     });
 
+    it('should find the body of a function or class expression after a TypeScript type', () => {
+      const input = "const n = function (): { a: 1 } { return { a: 1 } } / 2; const glob = 'src/foo/*'; // c";
+      assert.strictEqual(scan(input, { jsx: false }), input.replace(' // c', ' '));
+      assert.strictEqual(scan(input), input.replace(' // c', ' '));
+      const forms = [
+        'x = function <T>(a: T = {} as T, { b }: { b: 1 }): Promise<{ a: () => void }> | { b: 2 } { {} } / 2 /* c */;',
+        'x = class extends B<{ a: 1 }> implements I { m(): { a: 1 } { return { a: 1 }; } } / 2 /* c */;'
+      ];
+      for (const form of forms) assert.strictEqual(scan(form, { jsx: false }), form.replace(' /* c */', ' '), form);
+    });
+
+    it('should not close JSX type arguments at the > of =>', () => {
+      assert.strictEqual(scan("const e = <Box<() => void> />; // c\nconst u = 'https://x.io'; // d"), "const e = <Box<() => void> />; \nconst u = 'https://x.io'; ");
+    });
+
+    it('should tell a generic arrow from an element with the same name', () => {
+      assert.strictEqual(scan('const f = <T extends unknown>(x: T) => x; // c1\nconst e = <T>hello</T>; // c2'), 'const f = <T extends unknown>(x: T) => x; \nconst e = <T>hello</T>; ');
+      assert.strictEqual(scan('const f = <T extends unknown>(x: T): { a: T } => ({ a: x }); // c1\nconst e = <T>hi</T>; // c2'), 'const f = <T extends unknown>(x: T): { a: T } => ({ a: x }); \nconst e = <T>hi</T>; ');
+      assert.strictEqual(scan('const e = <Foo extends bar>(hello)</Foo>; // c'), 'const e = <Foo extends bar>(hello)</Foo>; ');
+    });
+
     it('should keep a regex after function and class declarations', () => {
       const declarations = ['function f() {}', 'async function f() {}', 'function* f() {}', 'class A { m() {} }',
         'export default function () {}', 'export function f() {}', 'x = 1\nfunction f() {}', '{ function f() {} }'];

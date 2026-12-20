@@ -74,8 +74,10 @@ const expression = jsx => fc.letrec(tie => {
   );
   const element = fc.oneof({ depthSize: 'small' },
     attr.map(a => `<br${a} />`),
-    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b', 'Table', 'Text'), attr, fc.array(tie('child'), { maxLength: 3 }))
+    fc.tuple(fc.constantFrom('p', 'Foo', 'a.b', 'Table', 'Text', 'T'), attr, fc.array(tie('child'), { maxLength: 3 }))
       .map(([name, a, kids]) => `<${name}${a}>${kids.join('')}</${name}>`),
+    // a function type in the type arguments of an element
+    attr.map(a => `<Box<() => void>${a} />`),
     fc.array(tie('child'), { maxLength: 3 }).map(kids => `<>${kids.join('')}</>`)
   );
   return { expr, child, element };
@@ -96,7 +98,9 @@ const program = jsx => fc.array(
     fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }', 'class C {}', 'async function* g() {}'), gap, regex)
       .map(([block, g, r]) => `${block}${g}${r}.test(s);\n`),
     // a function or class expression `}` followed by division
-    fc.tuple(fc.constantFrom('function () {}', 'async function (a = {}) { {} }', 'class extends B { m() {} }', 'function* g() {}'), gap, expression(jsx))
+    fc.tuple(fc.constantFrom('function () {}', 'async function (a = {}) { {} }', 'class extends B { m() {} }', 'function* g() {}',
+      'function (): { a: 1 } { return { a: 1 }; }', 'function <U>(p: U = {} as U): Promise<{ a: () => void }> | { b: 2 } { {} }',
+      'class extends B<{ a: 1 }> implements I { m(): { a: 1 } { return { a: 1 }; } }'), gap, expression(jsx))
       .map(([fn, g, e]) => `const v = ${fn}${g}/ ${e};\n`),
     fc.tuple(fc.constantFrom('function () {}', 'class {}'), gap, expression(jsx))
       .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
