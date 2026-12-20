@@ -204,8 +204,12 @@ describe('js-scanner', () => {
       assert.strictEqual(ranges.length, 100000);
     });
 
-    it('should work on unclosed block comments', () => {
-      assert.strictEqual(scan("'foo'; /* I am invalid "), "'foo'; ");
+    it('should keep an unclosed block comment and everything after it', () => {
+      const tail = "/* no close\r\nkeep(); // still here";
+      assert.strictEqual(scan("/* strip */" + tail), tail);
+      assert.deepStrictEqual(scanComments(tail), []);
+      assert.strictEqual(scan('/*/'), '/*/');
+      assert.strictEqual(scan('x(); // EOF'), 'x(); ');
     });
   });
 
@@ -317,13 +321,88 @@ describe('js-scanner', () => {
       ['comparison then an object literal in JavaScript', 'a.jsx', 'a<b> {} / "///".length; a<b> {} / 2 /*c*/;'],
       ['regex after typeof in a generic arrow default', 'a.tsx', 'const f = <T extends {}>(x = typeof /[)]/) => x; //ok'],
       ['long template in a generic arrow default, LF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\n'.repeat(1100) + '`) => x; //ok'],
-      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok']
+      ['long template in a generic arrow default, CRLF', 'a.tsx', 'const f = <T extends {}>(x = `' + '\r\n'.repeat(1100) + '`) => x; //ok'],
+      ['async catch', 'a.js', 'async function f(){ try {} catch (e) { await /[//]/.test(s); } } // c'],
+      ['async switch', 'a.js', 'async function f(){ switch (x) { case 1: await /[//]/.test(s); } } // c'],
+      ['generator catch', 'a.js', 'function* g(){ try {} catch (e) { yield /[//]/; } } // c'],
+      ['generator switch', 'a.js', 'function* g(){ switch (x) { default: yield /[//]/; } } // c'],
+      ['async catch then JSX', 'a.js', 'async function f(){ try {} catch (e) { return await <p>//t</p>; } } // c'],
+      ['call then standalone block in async function', 'a.js', 'async function f(){ foo()\n{ await /[//]/.test(s); } } // c'],
+      ['call named async then standalone block', 'a.js', 'async function f(){ async()\n{ await /[//]/; } }'],
+      ['call then standalone block in generator', 'a.js', 'function* g(){ foo() /*\r\n*/ { yield /[//]/; } } // c'],
+      ['class method with newline inside generator', 'a.js', 'function* g(){ class C { m()\n{ return await / 2 /*c*/; } } }'],
+      ['object method named switch', 'a.js', 'async function f(){ return { switch(await){ return await / 2 /*c*/; } }; }'],
+      ['await then product of two regexes', 'a.js', 'await /a/*b*/c/;'],
+      ['await then regex divisor', 'a.js', 'await / /[//]/.source.length;'],
+      ['await comparison without closing tag', 'a.js', 'await < x > y /*c*/;'],
+      ['await paired JSX element', 'a.js', 'await <x>//t</x>;'],
+      // contextual keywords used as names
+      ['outer await binding and async function', 'a.js', 'var await; async function f(){await /[//]/}'],
+      ['await parameter and separate async function', 'a.js', 'function f(await){} async function g(){await /[//]/}'],
+      ['parenthesized yield in generator', 'a.js', 'function* f(){(yield); yield /[//]/;}'],
+      ['outer yield binding and generator JSX', 'a.js', 'var yield; function* f(){yield <X>/*text*/</X>}'],
+      ['parenthesized yield then JSX', 'a.js', 'function* f(){(yield); yield <p>//ok</p>}'],
+      ['unbound await in script', 'a.js', 'await / 2 /*c*/;'],
+      ['destructured yield parameter', 'a.js', 'function f({yield}){return yield / /[//]/.source.length}'],
+      ['array binding then comparison', 'a.js', 'const [await]=a; await < x > y /*c*/;'],
+      ['typed await parameter', 'a.ts', 'function f(await:number){return await / 2 /*c*/}'],
+      ['await then function declaration', 'a.js', 'await\nfunction f(){} /[//]/;'],
+      ['let and await keys', 'a.js', 'const o={let:0,await:1}; await /[//]/;'],
+      ['renamed let and await keys', 'a.js', 'const {let:a, await:b}=o; await /[//]/;'],
+      ['var key and yield method', 'a.js', 'const o={var:0, yield(){}}; function* f(){yield /[//]/}'],
+      ['division after let key', 'a.js', 'const o={let:0,x:1 / 2 /*c*/};'],
+      ['regex divisor after let key', 'a.js', 'const o={let:0,x:1 / /[//]/.source.length};'],
+      ['let and await in type literal', 'a.ts', 'type T = {let:0,await:1}; await /[//]/;'],
+      ['class named as', 'a.js', 'class as {} /[//]/;'],
+      ['satisfies before standalone block', 'a.js', 'satisfies\n{} /[//]/;'],
+      ['heritage named as', 'a.js', 'class C extends as {} /[//]/;'],
+      ['interface named as', 'a.ts', 'interface as {} /[//]/;'],
+      ['interface named satisfies before JSX', 'a.tsx', 'interface satisfies {} <p>/*x*/</p>;'],
+      ['regex times identifier after class', 'a.js', 'class as {} /a/*b;'],
+      ['real comment after class', 'a.js', 'class as {} /[//]/; /*real*/'],
+      ['yield as for-of target', 'a.js', 'for (yield of /[//]/) {}'],
+      ['await as for-of target', 'a.js', 'for (await of <p>/*x*/</p>) {}'],
+      ['void assertion', 'a.ts', 'x as void / 2 /*c*/;'],
+      ['await as type name', 'a.ts', 'x satisfies await / 2 /*c*/;'],
+      ['regex divisor after void assertion', 'a.ts', 'x as void / /[//]/.source.length;'],
+      ['comparison after void assertion', 'a.tsx', 'x as void < y > z /*c*/;'],
+      ['namespace named await', 'a.ts', 'namespace await {} /[//]/;'],
+      ['enum named yield', 'a.ts', 'enum yield {} /[//]/;'],
+      ['return type named is', 'a.ts', 'const f=function():is{} / 2 /*c*/;'],
+      ['regex divisor after return type named is', 'a.ts', 'const f=function():is{} / /[//]/.source.length;'],
+      ['return type named implements', 'a.ts', 'const f=function():implements{} / 2 /*c*/;'],
+      ['nested functions restore generator context', 'a.js', 'function* g(){function f(yield){return yield / 2 /*c*/} yield /[//]/}'],
+      ['async arrow after script binding', 'a.js', 'var await; async x => await /[//]/; await / 2 /*c*/;'],
+      ['async arrow in plain function', 'a.js', 'function f(){return async () => await /[//]/}'],
+      ['computed generator method', 'a.js', 'var yield; const o={*[key](){yield /[//]/}};'],
+      ['async generator method', 'a.js', 'var await, yield; const o={async *g(){await /[//]/; yield /[//]/}};'],
+      ['await in a tuple type', 'a.ts', 'type T = [await]; await /[//]/;'],
+      ['unbound await before glob', 'a.js', "await / 2; const glob = 'src/foo/*'; keep();"],
+      ['class field named await', 'a.js', 'class X {await = 2} await /[//]/;'],
+      ['plain method nested in async function', 'a.js', 'async function f(){const obj={m(await){return await / 2 /*c*/}}}'],
+      ['async arrow with return type', 'a.ts', 'function f(){ return async (x: string): Promise<T> => await /[//]/ }'],
+      ['await then regex and multiplication', 'a.js', 'await /a/*b; /*real*/'],
+      ['await declared as a name', 'a.js', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; const keep = 1; // c"],
+      ['await declared as a name, TypeScript', 'a.ts', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; // c"],
+      ['await as a parameter', 'a.js', 'function f(await){ return await / 2 /* c */; }'],
+      ['await as a function name', 'a.js', "function await(){} x = await / 2; '//'; // c"],
+      ['yield declared as a name', 'a.js', "var yield = 4; x = yield / 2; '/*'; // c"],
+      ['top-level await then regex', 'a.js', 'const r = await /[/*]/.exec(s); // c'],
+      ['await in an async function then regex', 'a.js', 'async function f(){ return await /[//]/.test(s); } // c'],
+      ['yield in a generator then regex', 'a.js', 'function* g(){ yield /[//]/; } // c']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on repeated // in JSX text on one line', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      assert.deepStrictEqual(scanComments('x = <a>//t</a>; '.repeat(16000), true), []);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on many commas after an unclosed <', function() {
       this.timeout(10000);

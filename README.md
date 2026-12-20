@@ -89,7 +89,9 @@ JSX is recognized by default. Pass `jsx: false` for `.ts`, `.mts` and `.cts` sou
 | `.tsx` | `true` (default) | `true` |
 | `.ts`, `.mts`, `.cts` | `false` | `true` |
 
-When `typescript` is not given, it defaults to `!jsx`, as in earlier versions. Other options work the same way, with two differences from the regex languages: the line break after a removed block comment is kept, and `preserveNewlines` keeps the line breaks of a removed block comment as they were (`\r\n` stays `\r\n`). When the scanner cannot tell whether something is a comment, it keeps it.
+When `typescript` is not given, it defaults to `!jsx`, as in earlier versions. The scanner keeps the line break after a removed block comment. With `preserveNewlines`, it also keeps line breaks inside the comment as written (`\r\n` stays `\r\n`).
+
+If `/*` has no matching `*/`, `js-scanner` keeps the opener and everything through the end of the file. This protects code if the scanner mistakes part of a literal for a comment. The regex-based `javascript` profile still removes an unclosed block comment through the end of the file.
 
 ## API
 
