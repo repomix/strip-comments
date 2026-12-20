@@ -104,7 +104,19 @@ const REVIEW_SHAPES = [
   "const v = a > {}$G/ $E;",
   "if (of / 2) x('//');",
   "const v = (<T /* x */,>(p: T) => p);",
-  "const v = (<T extends /* c */ unknown>(p: T) => p);"
+  "const v = (<T extends /* c */ unknown>(p: T) => p);",
+  "const v = [...typeof /[//]/];",
+  "for (of / /[//]/;;) break;",
+  "L: while (a) { break L\n/[//]/.test(s); }",
+  "{ let x: T$G\n/[//]/.test(s); }",
+  "{ let x: T, y = a\n/ 2; '/*'; }",
+  "const v = x as {}$G/ $E; '//';",
+  "const v = x as Foo<'a'>$G/ $E; '/*';",
+  "const v = < >//hi</>;",
+  "const v = <X>//hi< /X>;",
+  "const v = <X>//hi</ /*c*/ X>;",
+  "const v = <X a=<Y>//hi</Y> b='//' />;",
+  "const v = (<T extends { a: 1; b: 2 }>(p: T) => p);"
 ];
 
 const program = jsx => fc.array(
@@ -130,7 +142,7 @@ const program = jsx => fc.array(
       .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
     // shapes from a review of the whole scanner: `$G` is a gap, `$E` an expression
-    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !t.includes('<p'))), gap, expression(jsx))
+    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !/<p|<X|< >/.test(t))), gap, expression(jsx))
       .map(([t, g, e]) => t.replace(/\$G/g, g).replace(/\$E/g, e) + '\n'),
     blockComment.map(c => `${c}\n`),
     lineComment

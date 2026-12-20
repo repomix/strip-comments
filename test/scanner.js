@@ -239,13 +239,36 @@ describe('js-scanner', () => {
       ['comment in a type parameter list', 'a.tsx', 'const f = <T /* x */,>(x:T)=>x; // hi'],
       ['comment after extends', 'a.tsx', 'const f = <T extends /*c*/ U>(x:T)=>x; // tail'],
       ['hashbang ending in CR', 'a.js', '#!/bin/node\r// hello\nx()'],
-      ['long return type with CRLF', 'a.ts', 'const f = function():' + '\r\n'.repeat(512) + 'number {return 1} / n; log("/api//v1"); // tail']
+      ['long return type with CRLF', 'a.ts', 'const f = function():' + '\r\n'.repeat(512) + 'number {return 1} / n; log("/api//v1"); // tail'],
+      // round 2
+      ['comparison then regex in JavaScript', 'a.js', 'a<b>/[//]/; x<y>/[/*]/; // c'],
+      ['comparison over a long gap, LF', 'a.js', 'a<\n' + ' '.repeat(252) + 'b>/[//]/; // c'],
+      ['comparison over a long gap, CRLF', 'a.js', 'a<\r\n' + ' '.repeat(252) + 'b>/[//]/; // c'],
+      ['! after a line break', 'a.js', 'x\n! /[//]/; // c'],
+      ['spread then typeof', 'a.js', '[...typeof /[//]/]; // c'],
+      ['identifier of in a for header', 'a.js', 'for(of / /[//]/;;); for(of / 2 //c\n;;);'],
+      ['labeled break then regex', 'a.js', 'L:while(x){break L\n/[//]/;} // c'],
+      ['annotated declaration then regex', 'a.ts', 'let x:T\n/[//]/; // c'],
+      ['annotated declaration then division', 'a.ts', 'let x: T, y = a\n/ 2; /* c */ let z: number = a / b; /* d */'],
+      ['as with a type literal', 'a.ts', 'x as {} / /[//]/; x as {} / 2 //c'],
+      ['as with a string type argument', 'a.ts', 'const a = x as Foo<"a"> / /[//]/.source.length; // c'],
+      ['fragment with a space', 'a.jsx', '< >//hi</>; // c'],
+      ['closing tag with spaces and comments', 'a.jsx', '<X>//hi< /X>; <X>//hi</ /*c*/ X>; // c'],
+      ['element as an attribute value', 'a.tsx', '<X a=<Y>//hi</Y> b="//" />; // c'],
+      ['type literal with ; in a generic arrow', 'a.tsx', 'const f=<T extends {a:1;b:2}>(x:T)=>x; //c\n<T></T>; /*d*/']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on many object properties named function', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('({function:0});'.repeat(50000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear when a regex scan keeps failing on one line', function() {
       this.timeout(10000);
