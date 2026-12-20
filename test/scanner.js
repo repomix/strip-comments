@@ -336,6 +336,21 @@ describe('js-scanner', () => {
       ['await then regex divisor', 'a.js', 'await / /[//]/.source.length;'],
       ['await comparison without closing tag', 'a.js', 'await < x > y /*c*/;'],
       ['await paired JSX element', 'a.js', 'await <x>//t</x>;'],
+      ...['arr[0]', 'obj?.[x]', 'f()', 'o.name', 'obj?.name', 'fn!', '[fn]', '{}', '"x"', '/abc/', '`x`'].map(expr =>
+        [`instantiation after ${expr}`, 'a.ts', `const n = ${expr}<T> / 2; const glob = 'src/foo/*'; run(); /* end */`]),
+      ['computed member with trivia', 'a.tsx', 'const n = arr[0] /*a*/ <T> / /[//]/.source.length;'],
+      ['postfix update then comparison', 'a.ts', 'a++<T>/[//]/.test(s); // real'],
+      ['JS comparison after computed member', 'a.js', 'arr[0]<T>/[//]/.test(s); // real'],
+      ...['await = 4;', 'await += 4;', 'await;', 'await.x;', ''].map(prefix =>
+        [`script await after ${prefix || 'no declaration'}`, 'a.js', `${prefix} const n = await / 2 + 1; const glob = 'src/foo/*'; run(); /* end */`]),
+      ['await regex starting with equals', 'a.js', 'await /=[//]/; run(); // real'],
+      ['await regex with embedded semicolon and quote', 'a.js', 'await /a+;[//]"/; run(); // real'],
+      ['module await after equals regex', 'a.js', 'await /=x/; await /[//]/; run();'],
+      ['await with a compound divisor and comment', 'a.js', 'await / 2 + 1 /*c*/;'],
+      ['bare await before a slash in a string', 'a.js', "await / 2; '/*'; run(); /*end*/"],
+      ['await division assignment', 'a.js', "await /= 4; await / 2; 'src/foo/*'; run(); /*end*/"],
+      ['await assignment and async function', 'a.js', 'await = 4; async function f(){await /[//]/;} await / 2 /*c*/;'],
+      ['module await after class field', 'a.js', 'class C {await = 4;} await /[//]/;'],
       // contextual keywords used as names
       ['outer await binding and async function', 'a.js', 'var await; async function f(){await /[//]/}'],
       ['await parameter and separate async function', 'a.js', 'function f(await){} async function g(){await /[//]/}'],
@@ -396,6 +411,14 @@ describe('js-scanner', () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on repeated ambiguous await expressions', function() {
+      this.timeout(10000);
+      const input = 'await / a + "["; "x";'.repeat(16000) + '"]"; /x/;';
+      const start = Date.now();
+      assert.deepStrictEqual(scanComments(input), []);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on repeated // in JSX text on one line', function() {
       this.timeout(10000);
@@ -461,6 +484,91 @@ describe('js-scanner', () => {
       const start = Date.now();
       scanComments(input, true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+  });
+
+  describe('top-level await without a declared binding', () => {
+    for (const [name, expression] of [
+      ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();"],
+      ['a quoted comment marker after a semicolon', "await / 2; '/*'; keep();"],
+      ['a regex divisor starting with a character class', 'await / /[//]/.source.length;'],
+      ['division assignment and a slash followed by a digit', 'await /= 4; await / 2; await / 2 + /[//]/.source.length;'],
+      ['a product of regex literals', 'await /a/*b*/c/;']
+    ]) {
+      it(`should recognize ${name}`, () => {
+        const input = expression + ' /* real */';
+        assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'));
+        assert.strictEqual(scan(input), expression + ' ');
+      });
+    }
+  });
+
+  describe('line terminators inside block comments', () => {
+    for (const [before, after] of [
+      ['function f(){ return', 'x; }'],
+      ['function* g(){ yield', 'x; }'],
+      ['l: while (x) { continue', 'l; }'],
+      ['l: while (x) { break', 'l; }'],
+      ['async', 'x => x'],
+      ['a', '++b'],
+      ['throw', 'x;'] // Keep the original line break even in invalid input.
+    ]) {
+      it(`should retain the line break after ${before}`, () => {
+        for (const line of ['\n', '\r\n', '\r', '\u2028', '\u2029']) {
+          const input = before + '/*' + line + 'more\n*/' + after;
+          assert.strictEqual(scan(input), before + line + after);
+          assert.strictEqual(scan(input, { preserveNewlines: true }), before + line + '\n' + after);
+        }
+      });
+    }
+
+    it('should keep one break per removed comment and respect protected comments', () => {
+      const input = 'a/**//*\r\n\n*//*!\n*/b';
+      assert.strictEqual(scan(input), 'a\r\n\nb');
+      assert.strictEqual(scan(input, { keepProtected: true }), 'a\r\n/*!\n*/b');
+    });
+  });
+
+  describe('token boundaries', () => {
+    for (const [input, expected] of [
+      ['a</**/!--b; run();', 'a< !--b; run();'],
+      ['a<!/**/--b; run();', 'a<! --b; run();'],
+      ['\\u{61}/**/in obj;', '\\u{61} in obj;'],
+      ['typeof/* note */value', 'typeof value'],
+      ['return/*a*//*b*/π', 'return π'],
+      ['a +/* n */+b', 'a + +b'],
+      ['a -/**/-b', 'a - -b'],
+      ['a++/**/+b', 'a+++b'],
+      ['a+++/**/+b', 'a+++ +b'],
+      ['_1/**/.name', '_1.name'],
+      ['a +/**/++b', 'a + ++b'],
+      ['x = 1/**/.toString()', 'x = 1 .toString()'],
+      ['x1/**/.y', 'x1.y'],
+      ['x/**/=y', 'x=y'],
+      ['/x//**//**/.test(s)', '/x/.test(s)'],
+      ['/x//**/===re', '/x/===re'],
+      ['/x//**/in obj', '/x/ in obj'],
+      ['a ?/**/.5 : b', 'a ?.5 : b'],
+      ['typeof/**/(x)', 'typeof(x)'],
+      ['const t = `${typeof/**/x} ${a +/**/+b}`', 'const t = `${typeof x} ${a + +b}`'],
+      ['const/**/\\u0061=1', 'const \\u0061=1'],
+      ['x/**/ y', 'x y'],
+      ['x /**/y', 'x y'],
+      ['x/**/', 'x']
+    ]) {
+      it(`should preserve token boundaries in ${input}`, () => assert.strictEqual(scan(input), expected));
+    }
+    it('should produce the same output from ranges and the public CST', () => {
+      const input = 'typeof/**/x; a +/**/+b; /*end*/';
+      const options = { language: 'js-scanner', line: true, block: true };
+      const tree = strip.parse(input, options);
+      assert.strictEqual(require('../lib/compile')(tree, options), scan(input));
+    });
+
+    it('should respect retained comments and newlines', () => {
+      assert.strictEqual(scan('a/*\r\n*/b', { preserveNewlines: true }), 'a\r\nb');
+      assert.strictEqual(scan('a/**//*!b*/c', { keepProtected: true }), 'a/*!b*/c');
+      assert.strictEqual(strip.first('a/**//**/b', { language: 'js-scanner' }), 'a/**/b');
     });
   });
 

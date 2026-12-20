@@ -2,6 +2,8 @@
 
 const assert = require('assert');
 const fc = require('fast-check');
+const strip = require('..');
+const { parse } = require('@babel/parser');
 const { scanComments } = require('../lib/scanner');
 const { babelRanges } = require('./support/differential');
 
@@ -84,6 +86,9 @@ const expression = jsx => fc.letrec(tie => {
 }).expr;
 
 const REVIEW_SHAPES = [
+  "const v = arr[0]$G<T> / $E; 'src/foo/*'; /* end */",
+  "const v = obj?.[x]$G<T> / $E; 'src/foo/*'; /* end */",
+  "const v = fn!<T>$G/ $E; 'src/foo/*'; /* end */",
   "const v = x as void$G/ $E; '//';",
   "const v = x satisfies await$G/ $E; '//';",
   "const v = function():is{}$G/ $E; '//';",
@@ -212,6 +217,8 @@ const controlBlocks = [
   'foo()\n{ BODY }'
 ];
 const NAMED_KEYWORD_SHAPES = [
+  "await$G= 4; x = await / 2 + 1; 'src/foo/*'; run(); /* end */",
+  "await += 4; x = await$G/ $E; 'src/foo/*'; /* end */",
   ...controlBlocks.map(block => `async function f(){ ${block.replace('BODY', 'await$G/[//]/;')} }`),
   ...controlBlocks.map(block => `function* g(){ ${block.replace('BODY', 'yield$G/[//]/;')} }`),
   "async function f(){ try {} catch(e){ await$G<p>//t</p>; } }",
@@ -236,6 +243,36 @@ const namedKeywordProgram = fc.array(
 
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
+
+  it('should preserve the Babel AST across multiline block comments', () => {
+    const shape = fc.constantFrom(
+      'function f(){ return$Cx; }', 'function* g(){ yield$Cx; }',
+      'l: while (x) { continue$Cl; }', 'l: while (x) { break$Cl; }',
+      'async$Cx => x', 'a$C++b', 'a$C--b'
+    );
+    const lines = fc.array(fc.constantFrom('\n', '\r\n', '\r', '\u2028', '\u2029'), { minLength: 1, maxLength: 4 });
+    const ast = code => JSON.stringify(parse(code, { attachComment: false }).program,
+      (key, value) => key === 'start' || key === 'end' || key === 'loc' ? undefined : value);
+    fc.assert(fc.property(shape, lines, (source, breaks) => {
+      const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
+      const expected = ast(input);
+      for (const preserveNewlines of [false, true]) {
+        assert.strictEqual(ast(strip(input, { language: 'js-scanner', preserveNewlines })), expected, input);
+      }
+    }), { numRuns });
+  });
+
+  it('should separate tokens only where removing a block comment would merge them', () => {
+    const boundary = fc.constantFrom(
+      ['typeof', 'value', ' '], ['a +', '+b', ' '], ['a -', '-b', ' '],
+      ['1', '.toString()', ' '], ['obj', '.name', ''], ['typeof', '(x)', '']
+    );
+    fc.assert(fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
+      const wrap = text => template ? '`${' + text + '}`' : text;
+      const input = wrap(a + comment + b);
+      assert.strictEqual(strip(input, { language: 'js-scanner' }), wrap(a + (comment.includes('\n') ? '\n' : space) + b));
+    }), { numRuns });
+  });
 
   it('should find the same comments as Babel in generated JavaScript and TSX', () => {
     fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });

@@ -8,6 +8,7 @@
 
 const compile = require('./lib/compile');
 const parse = require('./lib/parse');
+const { stripScanner } = require('./lib/scanner');
 
 /**
  * Strip all code comments from the given `input`, including protected
@@ -34,6 +35,7 @@ const parse = require('./lib/parse');
 
 const strip = module.exports = (input, options) => {
   const opts = { ...options, block: true, line: true };
+  if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
   return compile(parse(input, opts), opts);
 };
 
