@@ -2,6 +2,7 @@
 
 const assert = require('assert');
 const fc = require('fast-check');
+const strip = require('..');
 const { scanComments } = require('../lib/scanner');
 const { babelRanges } = require('./support/differential');
 
@@ -241,6 +242,18 @@ const namedKeywordProgram = fc.array(
 
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
+
+  it('should separate tokens only where removing a block comment would merge them', () => {
+    const boundary = fc.constantFrom(
+      ['typeof', 'value', ' '], ['a +', '+b', ' '], ['a -', '-b', ' '],
+      ['1', '.toString()', ' '], ['obj', '.name', ''], ['typeof', '(x)', '']
+    );
+    fc.assert(fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
+      const wrap = text => template ? '`${' + text + '}`' : text;
+      const input = wrap(a + comment + b);
+      assert.strictEqual(strip(input, { language: 'js-scanner' }), wrap(a + space + b));
+    }), { numRuns });
+  });
 
   it('should find the same comments as Babel in generated JavaScript and TSX', () => {
     fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });

@@ -487,6 +487,49 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('token boundaries', () => {
+    for (const [input, expected] of [
+      ['a</**/!--b; run();', 'a< !--b; run();'],
+      ['a<!/**/--b; run();', 'a<! --b; run();'],
+      ['\\u{61}/**/in obj;', '\\u{61} in obj;'],
+      ['typeof/* note */value', 'typeof value'],
+      ['return/*a*//*b*/π', 'return π'],
+      ['a +/* n */+b', 'a + +b'],
+      ['a -/**/-b', 'a - -b'],
+      ['a++/**/+b', 'a+++b'],
+      ['a+++/**/+b', 'a+++ +b'],
+      ['_1/**/.name', '_1.name'],
+      ['a +/**/++b', 'a + ++b'],
+      ['x = 1/**/.toString()', 'x = 1 .toString()'],
+      ['x1/**/.y', 'x1.y'],
+      ['x/**/=y', 'x=y'],
+      ['/x//**//**/.test(s)', '/x/.test(s)'],
+      ['/x//**/===re', '/x/===re'],
+      ['/x//**/in obj', '/x/ in obj'],
+      ['a ?/**/.5 : b', 'a ?.5 : b'],
+      ['typeof/**/(x)', 'typeof(x)'],
+      ['const t = `${typeof/**/x} ${a +/**/+b}`', 'const t = `${typeof x} ${a + +b}`'],
+      ['const/**/\\u0061=1', 'const \\u0061=1'],
+      ['x/**/ y', 'x y'],
+      ['x /**/y', 'x y'],
+      ['x/**/', 'x']
+    ]) {
+      it(`should preserve token boundaries in ${input}`, () => assert.strictEqual(scan(input), expected));
+    }
+    it('should produce the same output from ranges and the public CST', () => {
+      const input = 'typeof/**/x; a +/**/+b; /*end*/';
+      const options = { language: 'js-scanner', line: true, block: true };
+      const tree = strip.parse(input, options);
+      assert.strictEqual(require('../lib/compile')(tree, options), scan(input));
+    });
+
+    it('should respect retained comments and newlines', () => {
+      assert.strictEqual(scan('a/*\r\n*/b', { preserveNewlines: true }), 'a\r\nb');
+      assert.strictEqual(scan('a/**//*!b*/c', { keepProtected: true }), 'a/*!b*/c');
+      assert.strictEqual(strip.first('a/**//**/b', { language: 'js-scanner' }), 'a/**/b');
+    });
+  });
+
   describe('options', () => {
     const input = "a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n";
 
