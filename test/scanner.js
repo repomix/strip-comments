@@ -137,6 +137,31 @@ describe('js-scanner', () => {
       assert.strictEqual(scan('for (const x of /a/.exec(s)) {} // c'), 'for (const x of /a/.exec(s)) {} ');
     });
 
+    it('should treat / after a function or class expression as division', () => {
+      const input = "const n = function(){} / 2; const glob = 'src/foo/*';\nrun();";
+      assert.strictEqual(scan(input), input);
+      assert.strictEqual(scan(input, { jsx: false }), input);
+      const forms = [
+        'x = async function* g(a = {}, { b }) { { } lbl: {} } / 2 /* c */;',
+        'x = class extends B { m() {} } / 2 /* c */;',
+        'f(function () {} / 2 /* c */, class {} / 3 /* c */);',
+        'o = { a: function () {} / 2 /* c */, b: c ? function () {} / 2 /* c */ : 0 };',
+        'x = [function () {} / 2 /* c */];',
+        'x = (function () {})() / 2 /* c */;',
+        'function g() { return function () {} / 2 /* c */; }'
+      ];
+      for (const form of forms) assert.strictEqual(scan(form), form.replace(/ \/\* c \*\//g, ' '), form);
+    });
+
+    it('should keep a regex after function and class declarations', () => {
+      const declarations = ['function f() {}', 'async function f() {}', 'function* f() {}', 'class A { m() {} }',
+        'export default function () {}', 'export function f() {}', 'x = 1\nfunction f() {}', '{ function f() {} }'];
+      for (const declaration of declarations) {
+        const input = `${declaration}\n/[/*]/.test(x); // c`;
+        assert.strictEqual(scan(input), `${declaration}\n/[/*]/.test(x); `, declaration);
+      }
+    });
+
     it('should treat <br extends /> and <br extends disabled /> as JSX elements', () => {
       assert.strictEqual(scan("const e = <br extends />; const u = 'https://x.io'; // c"), "const e = <br extends />; const u = 'https://x.io'; ");
       assert.strictEqual(scan("const f = <br extends disabled />; const u = 'https://x.io'; // c"), "const f = <br extends disabled />; const u = 'https://x.io'; ");

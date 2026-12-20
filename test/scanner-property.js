@@ -93,14 +93,19 @@ const program = jsx => fc.array(
     fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
     fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
     // a block `}` followed by a regex
-    fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }'), gap, regex)
+    fc.tuple(fc.constantFrom('if (a) {}', 'function f() {}', 'if (a) { b(); }', 'class C {}', 'async function* g() {}'), gap, regex)
       .map(([block, g, r]) => `${block}${g}${r}.test(s);\n`),
+    // a function or class expression `}` followed by division
+    fc.tuple(fc.constantFrom('function () {}', 'async function (a = {}) { {} }', 'class extends B { m() {} }', 'function* g() {}'), gap, expression(jsx))
+      .map(([fn, g, e]) => `const v = ${fn}${g}/ ${e};\n`),
+    fc.tuple(fc.constantFrom('function () {}', 'class {}'), gap, expression(jsx))
+      .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
     blockComment.map(c => `${c}\n`),
     lineComment
   ),
   { minLength: 1, maxLength: 5 }
-).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`)).join(''));
+).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `)).join(''));
 
 const sameAsBabel = (input, file, jsx) => {
   const expected = babelRanges(input, file);
