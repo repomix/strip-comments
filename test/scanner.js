@@ -393,6 +393,13 @@ describe('js-scanner', () => {
       });
     }
 
+    it('should stay linear on repeated // in JSX text on one line', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      assert.deepStrictEqual(scanComments('x = <a>//t</a>; '.repeat(16000), true), []);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
     it('should stay linear on many commas after an unclosed <', function() {
       this.timeout(10000);
       const start = Date.now();
