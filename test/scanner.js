@@ -23,7 +23,7 @@ describe('js-scanner', () => {
 
     it('should not start a comment inside a regex character class', () => {
       const input = 'const re = /[/*]/;\nkeep();\n/* c */\nkeep();\n';
-      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\nkeep();\n');
+      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\n\nkeep();\n');
     });
 
     it('should not start a comment inside a tagged template', () => {
@@ -38,14 +38,14 @@ describe('js-scanner', () => {
 
     it('should strip comments after a string ending in an escaped backslash', () => {
       const input = "const BACKSLASH = '\\\\';\n// line comment\n/** block comment */\nconst SPACE = ' ';\n// after\n";
-      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\nconst SPACE = ' ';\n\n");
+      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\n\nconst SPACE = ' ';\n\n");
       const dq = 'const B = "\\\\";\n// line comment\nconst S = " ";\n';
       assert.strictEqual(scan(dq), 'const B = "\\\\";\n\nconst S = " ";\n');
     });
 
     it('should strip comments between an empty string and the next quote', () => {
       const input = "const EMPTY = '';\n/** gone */\nconst SPACE = ' ';\n";
-      assert.strictEqual(scan(input), "const EMPTY = '';\nconst SPACE = ' ';\n");
+      assert.strictEqual(scan(input), "const EMPTY = '';\n\nconst SPACE = ' ';\n");
     });
   });
 
@@ -209,15 +209,62 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('review of the whole scanner, round 1', () => {
+    // [name, file, input]: the scanner must report exactly Babel's comments
+    const cases = [
+      ['optional chaining then division', 'a.js', 'obj?.default / count; const url = "/api/*v1*/"; // c'],
+      ['optional chaining keeps comments', 'a.js', 'const n = obj?.default / 2; /* units */'],
+      ['comment between . and a keyword-like name', 'a.js', 'const x = foo. /*c*/ default / 2; // tail'],
+      ['private name like a keyword', 'a.js', 'class A { #return=4; f(){return this.#return / 2; // hi\n}}'],
+      ['spread right after the tag name', 'a.jsx', 'const s = <p{...props}>https://example.com</p>;'],
+      ['space in a closing tag', 'a.jsx', 'const s = <p>/*hello*/</ p>; // c'],
+      ['space after <', 'a.jsx', 'const x = < p>//ok</p>; // c'],
+      ['element named const', 'a.jsx', 'const x = <const a>//ok</const>; // c'],
+      ['comments in a closing tag', 'a.jsx', 'const s = <p>//ok</p /* > */>; const u="/api//v1"; // c'],
+      ['for await then regex', 'a.js', 'for await (const path of paths) /[/*]/.test(path);\nsave(); // c'],
+      ['import then regex', 'a.js', 'import "setup"\n/[/*]/.test(path);\nsave(); // c'],
+      ['debugger then regex', 'a.js', 'debugger\n/[//]/.test(s); // c'],
+      ['let without initializer then regex', 'a.js', 'let x\n/[//]/.test(s); // c'],
+      ['break then regex', 'a.js', 'while(x){break\n/[//]/.test(s)} // c'],
+      ['return, line break, block', 'a.js', 'function f(){return\n{}\n/[//]/.test(s)} // c'],
+      ['type alias then regex', 'a.ts', 'type T = string\n/[//]/.test(s); // c'],
+      ['object type alias then regex', 'a.ts', 'type X = {} \n/[//]/.test(s); // c'],
+      ['type alias then division on the next line', 'a.ts', 'type T = string\nconst a = b\n/ 2; /* c */'],
+      ['instantiation expression then division', 'a.ts', 'const x = fn<T> / n; log("/api//v1"); // c'],
+      ['as with type arguments then division', 'a.ts', 'const x = n as Box<T> / d; log("/api//v1"); // c'],
+      ['nested function expression in a default', 'a.js', 'const f = function(a=function(){}){} / n; log("/api//v1"); // c'],
+      ['comparison then object literal', 'a.js', 'const x = a > {} / n; log("/api//v1"); // c'],
+      ['class with type parameters then regex', 'a.ts', 'class A<T> {}\n/[//]/.test(s); // c'],
+      ['identifier of inside if', 'a.js', 'if (of / 2) log("/api//v1"); // c'],
+      ['comment in a type parameter list', 'a.tsx', 'const f = <T /* x */,>(x:T)=>x; // hi'],
+      ['comment after extends', 'a.tsx', 'const f = <T extends /*c*/ U>(x:T)=>x; // tail'],
+      ['hashbang ending in CR', 'a.js', '#!/bin/node\r// hello\nx()'],
+      ['long return type with CRLF', 'a.ts', 'const f = function():' + '\r\n'.repeat(512) + 'number {return 1} / n; log("/api//v1"); // tail']
+    ];
+    for (const [name, file, input] of cases) {
+      it(`should match Babel: ${name}`, () => {
+        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file)), babelRanges(input, file));
+      });
+    }
+
+    it('should stay linear when a regex scan keeps failing on one line', function() {
+      this.timeout(10000);
+      const input = 'obj?.return / "[";x = a; return / "[";'.repeat(20000);
+      const start = Date.now();
+      scanComments(input, true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+  });
+
   describe('options', () => {
     const input = "a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n";
 
     it('should strip all comments', () => {
-      assert.strictEqual(scan(input), 'a(); \nb(); \nc();\n');
+      assert.strictEqual(scan(input), 'a(); \n\nb(); \n\nc();\n');
     });
 
     it('should strip only block comments with .block', () => {
-      assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\nb(); //! line\nc();\n');
+      assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\n\nb(); //! line\n\nc();\n');
     });
 
     it('should strip only line comments with .line', () => {
@@ -229,7 +276,23 @@ describe('js-scanner', () => {
     });
 
     it('should keep protected comments', () => {
-      assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \nb(); //! line\n/*! block */\nc();\n');
+      assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \n\nb(); //! line\n/*! block */\nc();\n');
+      assert.strictEqual(scan('/*! keep */x(); // end', { keepProtected: true, preserveNewlines: true }), '/*! keep */x(); ');
+    });
+
+    it('should keep the line break after a block comment, for LF and CRLF alike', () => {
+      assert.strictEqual(scan('foo()/* x */\nbar()'), 'foo()\nbar()');
+      assert.strictEqual(scan('foo()/* x */\r\nbar()'), 'foo()\r\nbar()');
+    });
+
+    it('should keep CRLF line breaks of a removed block comment with preserveNewlines', () => {
+      assert.strictEqual(scan('a();/*a\r\nb*/b();', { preserveNewlines: true }), 'a();\r\nb();');
+      assert.strictEqual(scan('a();/*a\nb*/b();', { preserveNewlines: true }), 'a();\nb();');
+    });
+
+    it('should strip only the first removable comment with .first', () => {
+      assert.strictEqual(strip.first('//! keep\nx(); // remove\ny(); // stay', { language: 'js-scanner', keepProtected: true }), '//! keep\nx(); \ny(); // stay');
+      assert.strictEqual(strip.first('/*a*/x();/*b*/', { language: 'js-scanner', preserveNewlines: true }), 'x();/*b*/');
     });
 
     it('should strip only the first comment', () => {
@@ -251,7 +314,7 @@ describe('js-scanner', () => {
     const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
     // Babel finds a comment here that the scanner keeps (safe direction).
-    const kept = new Set(['satisfy.ts']);
+    const kept = new Set();
 
     for (const line of lines) {
       const name = line.slice(0, line.indexOf(' '));

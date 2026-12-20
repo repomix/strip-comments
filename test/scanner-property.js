@@ -83,6 +83,30 @@ const expression = jsx => fc.letrec(tie => {
   return { expr, child, element };
 }).expr;
 
+const REVIEW_SHAPES = [
+  "const v = obj?.default$G/ $E; '/*';",
+  "const v = foo. /* c */ default / $E; '//';",
+  "{ class P { #return = 4; f() { return this.#return$G/ 2; } } }",
+  "const v = <p{...props}>https://x.io/*a*/</p>;",
+  "const v = <p>//t</ p>;",
+  "const v = <p>//ok</p /* > */>; '//';",
+  "{ async function F() { for await (const p of ps)$G/[/*]/.test(p); } }",
+  "import 'setup'\n/[/*]/.test(p);",
+  "{ debugger\n/[//]/.test(s); }",
+  "{ let x$G\n/[//]/.test(s); }",
+  "while (a) { break\n/[//]/.test(s) }",
+  "{ function F() { return\n{}\n/[//]/.test(s) } }",
+  "{ type T = string\n/[//]/.test(s); }",
+  "{ type X = {} \n/[//]/.test(s); }",
+  "const v = fn<T> / $E; '//';",
+  "const v = n as Box<T>$G/ $E; '/*';",
+  "const v = function (a = function () {}) {}$G/ $E;",
+  "const v = a > {}$G/ $E;",
+  "if (of / 2) x('//');",
+  "const v = (<T /* x */,>(p: T) => p);",
+  "const v = (<T extends /* c */ unknown>(p: T) => p);"
+];
+
 const program = jsx => fc.array(
   fc.oneof(
     // an object literal `}` followed by a division: `const v = {} / 2`
@@ -105,11 +129,14 @@ const program = jsx => fc.array(
     fc.tuple(fc.constantFrom('function () {}', 'class {}'), gap, expression(jsx))
       .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
+    // shapes from a review of the whole scanner: `$G` is a gap, `$E` an expression
+    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !t.includes('<p'))), gap, expression(jsx))
+      .map(([t, g, e]) => t.replace(/\$G/g, g).replace(/\$E/g, e) + '\n'),
     blockComment.map(c => `${c}\n`),
     lineComment
   ),
   { minLength: 1, maxLength: 5 }
-).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `)).join(''));
+).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `).replace('function f()', `function f${i}()`).replace('function* g()', `function* g${i}()`)).join(''));
 
 const sameAsBabel = (input, file, jsx) => {
   const expected = babelRanges(input, file);
