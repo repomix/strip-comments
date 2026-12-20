@@ -128,7 +128,17 @@ const REVIEW_SHAPES = [
   "{ let \\u0061\n/[/*]/.test(s); }",
   "const v = \\u{61} / 2; '//';",
   "const v = <X.Y>/* t */</X . Y>;",
-  "const v = <X / >; '//';"
+  "const v = <X / >; '//';",
+  "{ let x: [A, B]\n/[//]/.test(s); }",
+  "{ let x: Foo<A, B>\n/[//]/.test(s); }",
+  "declare function F(): string\n/[//]/.test(s);",
+  "function F(): T {} const v = a / b; '//';",
+  "const v = f<T>/2; '//';",
+  "const v = <Box<`/*a*/`> />;",
+  "const v = <Box<\"a\\\"//\"> />;",
+  "const v = <X / /*c*/ >; '//';",
+  "/* <// */ const v = <X>//t</X>;",
+  "const v = class extends f(/\\)/) {}$G/ $E; '//';"
 ];
 
 const program = jsx => fc.array(
@@ -154,7 +164,7 @@ const program = jsx => fc.array(
       .map(([fn, g, e]) => `f(${fn}${g}/ ${e}, { a: ${fn}${g}/ 2 });\n`),
     fc.constantFrom("x++ / 2; '//'; // c\n", "obj.return / 2; '/*'; // c\n", "{ const of = 4; x = of / 2; '/*'; } // c\n"),
     // shapes from a review of the whole scanner: `$G` is a gap, `$E` an expression
-    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !/<p|<X|< >/.test(t))), gap, expression(jsx))
+    fc.tuple(fc.constantFrom(...REVIEW_SHAPES.filter(t => jsx || !/<p|<X|< >|<Box/.test(t))), gap, expression(jsx))
       .map(([t, g, e]) => t.replace(/\$G/g, g).replace(/\$E/g, e) + '\n'),
     blockComment.map(c => `${c}\n`),
     lineComment
@@ -165,7 +175,7 @@ const program = jsx => fc.array(
 const sameAsBabel = (input, file, jsx) => {
   const expected = babelRanges(input, file);
   assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-  assert.deepStrictEqual(scanComments(input, jsx), expected, input);
+  assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
 };
 
 describe('js-scanner property tests against @babel/parser', function() {

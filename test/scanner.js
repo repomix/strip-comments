@@ -274,13 +274,42 @@ describe('js-scanner', () => {
       ['comment before a tag name', 'a.jsx', '< /*c*/ A>/* text */</A>; // c'],
       ['self-closing tag with a space', 'a.jsx', '<A / >; /* c */'],
       ['const type parameter after a long gap, LF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\n,>(x = a < b) => x; /* c */'],
-      ['const type parameter after a long gap, CRLF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\r\n,>(x = a < b) => x; /* c */']
+      ['const type parameter after a long gap, CRLF', 'a.tsx', 'const f = <const T' + ' '.repeat(253) + '\r\n,>(x = a < b) => x; /* c */'],
+      // round 4
+      ['comparison then a spaced regex', 'a.js', 'a<b> / [/*]/.test(x);\nrun(); // c'],
+      ['TSX type arguments then division', 'a.tsx', 'const v=f<T>/"a///b"; const w=f<T>/2; // c'],
+      ['tuple type annotation then regex', 'a.ts', 'let x: [A,B]\n/[//]/; // c'],
+      ['generic type annotation then regex', 'a.ts', 'let x: Foo<A,B>\n/[//]/; // c'],
+      ['declared function then regex', 'a.ts', 'declare function f(): string\n/[//]/; // c'],
+      ['return types end at the body', 'a.ts', 'function f(): T {} const y = a / b /* c */; const g = (a): number => a / 2 /* d */;'],
+      ['<// inside a comment before JSX', 'a.jsx', '/* <// */ <A>//text</A>; // c'],
+      ['fragment with a comment', 'a.jsx', '< /*c*/ >//text</>; // c'],
+      ['template type in JSX type arguments', 'a.tsx', 'const x = <Box<`/*abc*/`> />; // c'],
+      ['escaped quote in JSX type arguments', 'a.tsx', 'const x = <Box<"a\\"//"> />; // c'],
+      ['comments after / in a self-closing tag', 'a.jsx', '<A / /*c*/ >; <B / //d\n>; // e'],
+      ['regex in a class heritage argument', 'a.js', 'const x = class extends f(/\\)/) {} / 2; //c']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
-        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file)), babelRanges(input, file));
+        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on class expressions whose heritage holds a regex with a quote', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments("x=class extends f(/\\'/) {};\n".repeat(32000), true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+
+    it('should apply TypeScript-only readings only with the typescript option', () => {
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; ');
+      // JavaScript: `f < T > /2; // c` holds a regex, not a comment
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true }), 'const v = f<T>/2; // c');
+      assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner' }), 'a<b>/[//]/; ');
+      // jsx: false keeps defaulting to TypeScript
+      assert.strictEqual(strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }), 'const v = f<T> / n; "//"; ');
+    });
 
     it('should stay linear on many closing-tag look-alikes in a string', function() {
       this.timeout(10000);
@@ -371,7 +400,7 @@ describe('js-scanner', () => {
 
       it(`should not cut code in ${name}`, () => {
         const expected = babelRanges(input, name);
-        const actual = scanComments(input, !/\.ts$/.test(name));
+        const actual = scanComments(input, !/\.ts$/.test(name), /\.tsx?$/.test(name));
         assert.ok(expected, 'Babel should parse the case');
         for (let k = 0; k < actual.length; k += 2) {
           const found = expected.some((v, idx) => idx % 2 === 0 && v === actual[k] && expected[idx + 1] === actual[k + 1]);

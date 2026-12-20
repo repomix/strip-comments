@@ -23,6 +23,7 @@ const NO_JSX = new Set(['.ts', '.mts', '.cts']);
 const MAX_SIZE = 2e6;
 
 const isJsx = file => !NO_JSX.has(path.extname(file));
+const isTypeScript = file => /\.[mc]?tsx?$/.test(file);
 
 /**
  * Returns Babel's comment ranges as `[start, end, ...]`, or `null` if Babel
@@ -85,8 +86,8 @@ const compareFiles = files => {
     result.files++;
     result.bytes += input.length;
     result.comments += expected.length / 2;
-    result.docs.push({ input, jsx });
-    if (scanComments(input, jsx).join(',') !== expected.join(',')) {
+    result.docs.push({ input, jsx, typescript: isTypeScript(file) });
+    if (scanComments(input, jsx, isTypeScript(file)).join(',') !== expected.join(',')) {
       result.mismatches.push(file);
     }
   }
@@ -117,9 +118,9 @@ if (require.main === module) {
     }
     console.log(`${name.padEnd(12)} ${best.toFixed(1)} ms  ${(stats.bytes / 1e3 / best).toFixed(0)} MB/s`);
   };
-  const run = language => ({ input, jsx }) => {
+  const run = language => ({ input, jsx, typescript }) => {
     try {
-      strip(input, { language, jsx, preserveNewlines: true });
+      strip(input, { language, jsx, typescript, preserveNewlines: true });
     } catch (err) {
       // the regex profile throws on some inputs; ignore for timing
     }

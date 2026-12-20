@@ -81,7 +81,15 @@ strip("const re = /[/*]/; // c", { language: 'js-scanner' });
 // => 'const re = /[/*]/; '
 ```
 
-JSX is recognized by default. Pass `jsx: false` for `.ts`, `.mts` and `.cts` sources, where `<T>value` is a type assertion. All other options work the same way. When the scanner cannot tell whether something is a comment, it keeps it.
+JSX is recognized by default. Pass `jsx: false` for `.ts`, `.mts` and `.cts` sources, where `<T>value` is a type assertion. Pass `typescript: true` for TypeScript sources (`.ts`, `.tsx`, `.mts`, `.cts`), so TypeScript-only readings apply: `f<T>/x` is type arguments and a division in TypeScript, but a comparison and a regex in JavaScript. The two options are independent:
+
+| File | `jsx` | `typescript` |
+| --- | --- | --- |
+| `.js`, `.jsx`, `.mjs`, `.cjs` | `true` (default) | `false` |
+| `.tsx` | `true` (default) | `true` |
+| `.ts`, `.mts`, `.cts` | `false` | `true` |
+
+When `typescript` is not given, it defaults to `!jsx`, as in earlier versions. Other options work the same way, with two differences from the regex languages: the line break after a removed block comment is kept, and `preserveNewlines` keeps the line breaks of a removed block comment as they were (`\r\n` stays `\r\n`). When the scanner cannot tell whether something is a comment, it keeps it.
 
 ## API
 
@@ -99,6 +107,7 @@ Strip all code comments from the given `input`, including protected comments tha
 - `keepProtected` **{Boolean}**: Keep ignored comments (e.g. `/*!` and `//!`)
 - `preserveNewlines` **{Boolean}**: Preserve newlines after comments are stripped
 - `jsx` **{Boolean}**: with `language: 'js-scanner'`, recognize JSX, default `true`
+- `typescript` **{Boolean}**: with `language: 'js-scanner'`, apply TypeScript-only readings, default `!jsx`
 * `returns` **{String}**: modified input
 
 **Example**

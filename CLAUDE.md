@@ -28,7 +28,7 @@ The library uses a parse-then-compile architecture:
 - **lib/compile.js** - Compiles the CST back to a string with comments removed
 - **lib/languages.js** - Language-specific regex patterns for comment detection (block open/close, line comments)
 - **lib/Node.js** - Node class for CST representation
-- **lib/scanner.js** - Dedicated JS/TS/JSX comment scanner behind `language: 'js-scanner'` (with `jsx` option). It builds the same CST shape, so compile.js is shared. The regex path in parse.js must stay unchanged for every other language
+- **lib/scanner.js** - Dedicated JS/TS/JSX comment scanner behind `language: 'js-scanner'` (with `jsx` and `typescript` options). It builds the same CST shape for `strip.parse`, and compile.js hands its CST back to the scanner's own compile step. The regex path in parse.js and compile.js must stay unchanged for every other language
 
 ### Adding Language Support
 
