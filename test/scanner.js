@@ -287,13 +287,29 @@ describe('js-scanner', () => {
       ['template type in JSX type arguments', 'a.tsx', 'const x = <Box<`/*abc*/`> />; // c'],
       ['escaped quote in JSX type arguments', 'a.tsx', 'const x = <Box<"a\\"//"> />; // c'],
       ['comments after / in a self-closing tag', 'a.jsx', '<A / /*c*/ >; <B / //d\n>; // e'],
-      ['regex in a class heritage argument', 'a.js', 'const x = class extends f(/\\)/) {} / 2; //c']
+      ['regex in a class heritage argument', 'a.js', 'const x = class extends f(/\\)/) {} / 2; //c'],
+      // round 5
+      ['Unicode space in a closing tag', 'a.jsx', '<A>/*x*/</\u00a0A>; // c'],
+      ['line comment in a closing tag', 'a.jsx', '<A>/*x*/</ //c\nA>; // d'],
+      ['long comment in a closing tag, LF', 'a.jsx', '<A>/*x*/</ /*\n' + 'a'.repeat(253) + '*/ A>; // c'],
+      ['long comment in a closing tag, CRLF', 'a.jsx', '<A>/*x*/</ /*\r\n' + 'a'.repeat(253) + '*/ A>; // c'],
+      ['type arguments after a space', 'a.ts', "f <T> / 'https://a//b'; f <T> / 2 /*ok*/;"],
+      ['comparisons that are not type arguments', 'a.ts', 'if (a < b && c > /[//]/.test(s)) {} x = a < b > c; /* c */'],
+      ['comment before a return type', 'a.ts', 'declare function f() /*c*/: T\n/[//]/.test(x); // d'],
+      ['comment in a template literal type', 'a.tsx', '<Box<`x${/*ok*/ T}`> />; // c']
     ];
     for (const [name, file, input] of cases) {
       it(`should match Babel: ${name}`, () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on many unclosed block comment openers after <', function() {
+      this.timeout(10000);
+      const start = Date.now();
+      scanComments('<A></A>;"' + '< /*'.repeat(64000) + '";', true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on class expressions whose heritage holds a regex with a quote', function() {
       this.timeout(10000);

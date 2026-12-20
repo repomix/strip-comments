@@ -138,7 +138,13 @@ const REVIEW_SHAPES = [
   "const v = <Box<\"a\\\"//\"> />;",
   "const v = <X / /*c*/ >; '//';",
   "/* <// */ const v = <X>//t</X>;",
-  "const v = class extends f(/\\)/) {}$G/ $E; '//';"
+  "const v = class extends f(/\\)/) {}$G/ $E; '//';",
+  "const v = <X>/*t*/</\u00a0X>;",
+  "const v = <X>/*t*/</ //c\nX>;",
+  "const v = f <T> / $E; '//';",
+  "x = a < b > c; '//';",
+  "declare function F() /*c*/: T\n/[//]/.test(s);",
+  "const v = <Box<`x${/*c*/ T}`> />;"
 ];
 
 const program = jsx => fc.array(
