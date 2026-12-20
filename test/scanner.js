@@ -336,6 +336,21 @@ describe('js-scanner', () => {
       ['await then regex divisor', 'a.js', 'await / /[//]/.source.length;'],
       ['await comparison without closing tag', 'a.js', 'await < x > y /*c*/;'],
       ['await paired JSX element', 'a.js', 'await <x>//t</x>;'],
+      ...['arr[0]', 'obj?.[x]', 'f()', 'o.name', 'obj?.name', 'fn!', '[fn]', '{}', '"x"', '/abc/', '`x`'].map(expr =>
+        [`instantiation after ${expr}`, 'a.ts', `const n = ${expr}<T> / 2; const glob = 'src/foo/*'; run(); /* end */`]),
+      ['computed member with trivia', 'a.tsx', 'const n = arr[0] /*a*/ <T> / /[//]/.source.length;'],
+      ['postfix update then comparison', 'a.ts', 'a++<T>/[//]/.test(s); // real'],
+      ['JS comparison after computed member', 'a.js', 'arr[0]<T>/[//]/.test(s); // real'],
+      ...['await = 4;', 'await += 4;', 'await;', 'await.x;', ''].map(prefix =>
+        [`script await after ${prefix || 'no declaration'}`, 'a.js', `${prefix} const n = await / 2 + 1; const glob = 'src/foo/*'; run(); /* end */`]),
+      ['await regex starting with equals', 'a.js', 'await /=[//]/; run(); // real'],
+      ['await regex with embedded semicolon and quote', 'a.js', 'await /a+;[//]"/; run(); // real'],
+      ['module await after equals regex', 'a.js', 'await /=x/; await /[//]/; run();'],
+      ['await with a compound divisor and comment', 'a.js', 'await / 2 + 1 /*c*/;'],
+      ['bare await before a slash in a string', 'a.js', "await / 2; '/*'; run(); /*end*/"],
+      ['await division assignment', 'a.js', "await /= 4; await / 2; 'src/foo/*'; run(); /*end*/"],
+      ['await assignment and async function', 'a.js', 'await = 4; async function f(){await /[//]/;} await / 2 /*c*/;'],
+      ['module await after class field', 'a.js', 'class C {await = 4;} await /[//]/;'],
       // contextual keywords used as names
       ['outer await binding and async function', 'a.js', 'var await; async function f(){await /[//]/}'],
       ['await parameter and separate async function', 'a.js', 'function f(await){} async function g(){await /[//]/}'],
@@ -396,6 +411,14 @@ describe('js-scanner', () => {
         assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
+
+    it('should stay linear on repeated ambiguous await expressions', function() {
+      this.timeout(10000);
+      const input = 'await / a + "["; "x";'.repeat(16000) + '"]"; /x/;';
+      const start = Date.now();
+      assert.deepStrictEqual(scanComments(input), []);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
 
     it('should stay linear on repeated // in JSX text on one line', function() {
       this.timeout(10000);

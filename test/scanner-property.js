@@ -84,6 +84,9 @@ const expression = jsx => fc.letrec(tie => {
 }).expr;
 
 const REVIEW_SHAPES = [
+  "const v = arr[0]$G<T> / $E; 'src/foo/*'; /* end */",
+  "const v = obj?.[x]$G<T> / $E; 'src/foo/*'; /* end */",
+  "const v = fn!<T>$G/ $E; 'src/foo/*'; /* end */",
   "const v = x as void$G/ $E; '//';",
   "const v = x satisfies await$G/ $E; '//';",
   "const v = function():is{}$G/ $E; '//';",
@@ -212,6 +215,8 @@ const controlBlocks = [
   'foo()\n{ BODY }'
 ];
 const NAMED_KEYWORD_SHAPES = [
+  "await$G= 4; x = await / 2 + 1; 'src/foo/*'; run(); /* end */",
+  "await += 4; x = await$G/ $E; 'src/foo/*'; /* end */",
   ...controlBlocks.map(block => `async function f(){ ${block.replace('BODY', 'await$G/[//]/;')} }`),
   ...controlBlocks.map(block => `function* g(){ ${block.replace('BODY', 'yield$G/[//]/;')} }`),
   "async function f(){ try {} catch(e){ await$G<p>//t</p>; } }",
