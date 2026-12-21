@@ -31,24 +31,48 @@ const type = depth => depth === 0 ? leaf : fc.oneof(leaf,
 
 const contexts = [
   'x as Box<$>', 'x satisfies Box<$>', 'fn<$>', 'a[0]<$>', 'fn<$>(x)',
-  'const f = (x: T): Box<$> => x', 'const x: Box<$> = value',
-  'class C { x: Box<$> = value; method(): Box<$> { return x } }\nx',
-  'const f = async <T,>(x: T): Box<$> => x', 'const el = <C<Box<$>> />; x'
+  'const f = (x: T): Box<$> => x as Box<$>', 'const x: Box<$> = value as Box<$>',
+  'class C { x: Box<$> = value; method(): Box<$> { return x } }\nx as Box<$>',
+  'const f = async <T,>(x: T): Box<$> => x satisfies Box<$>', 'const el = <C<Box<$>> />; x as Box<$>'
 ];
 const typed = fc.tuple(fc.boolean(), type(3), fc.constantFrom(...contexts))
   .map(([jsx, t, context]) => {
     const tag = context.startsWith('const el');
-    return { jsx: jsx || tag, input: context.replace('$', () => t) + " / 2; 'a/b//c'; 'a/b/*'; f(); /* end */" };
+    return { jsx: jsx || tag, input: context.replaceAll('$', () => t) + " / 2; 'a/b//c'; 'a/b/*'; f(); /* end */" };
   });
 
 const names = ['await', 'yield', 'let', 'static', 'implements', 'package', 'async', 'of', 'get',
   'set', 'interface', 'private', 'protected', 'public', 'as', 'satisfies', 'type', 'from'];
+const flags = fc.constantFrom('g', 'im', 'd', 'y', 'su', 'gi');
+const path = fc.tuple(fc.constantFrom('"', "'", '`'), flags,
+  fc.array(fc.constantFrom('dir', 'src', 'foo.bar', 'g'), { maxLength: 4 }),
+  fc.constantFrom('//b', '/*b', '/child', '-foo//x'))
+  .map(([quote, prefix, parts, tail]) => quote + ['a', prefix, ...parts].join('/') + tail + quote);
+
+const comparison = fc.tuple(fc.constantFrom('typeof', 'void', 'b instanceof', 'b in'),
+  fc.constantFrom('is()', 'is -1', 'is - 1n'), fc.constantFrom(' ', ' /* gap */ ', '\n'))
+  .map(([op, value, gap]) => `a<${op}${gap}${value}> /[//]/; // real`);
+
+const regex = fc.tuple(flags, fc.constantFrom('[//]', '[/*]', '[a//b]', '[/]+'), fc.constantFrom('', 'g', 'i'))
+  .map(([prefix, cls, suffix]) => `/${prefix}${cls}/${suffix}`);
+
+const ambiguous = fc.oneof(
+  fc.tuple(path, fc.constantFrom('if(x)Q', 'while(x)Q', 'f()Q', 'obj[k]Q', '[Q]', 'const p=[Q]'))
+    .map(([quoted, form]) => {
+      // A ] inside a string can close an apparent regex character class.
+      if (form.includes('[Q]')) quoted = quoted.replace('a/', 'a]/');
+      if (form === 'f()Q' || form === 'obj[k]Q') quoted = '`' + quoted.slice(1, -1) + '`';
+      return 'await / 2; ' + form.replace('Q', quoted) + '; run(); /**/';
+    }),
+  regex.map(value => 'await / ' + value + '.source.length; run(); /**/')
+);
+
 const scripts = fc.tuple(fc.constantFrom(...names), fc.constantFrom(
   'N / 2', 'N / 2 + 1', 'N / /[//]/.source.length', 'N < x > y', 'N < x > y; const el = <p>//x</p>', 'N / 2 + "a/*b"', 'N(x) / 2',
   'N\n/ 2', 'N\n(x) / 2', 'N\n!run()', 'N / "a/g//b"', 'N / 2 + "a/i/*b"'
 ), fc.constantFrom('EXPR', 'function f(){ EXPR }', 'const f = () => { EXPR };', '({m(){ EXPR }});'),
 fc.constantFrom('', 'globalThis.N = 4; ', 'var N = 4; '),
-fc.constantFrom("'a/g//b'", '"a/im/*b"', '`a/y//b`', "'a//b'", "'a/foo/*b'", "'a/g/dir//b'", "'a/g/dir/*b'", "'a/g/child'", "'a/d///b'", "'a/g'", "'a/g-foo//x'"))
+fc.oneof(path, fc.constantFrom("'a/g//b'", '"a/im/*b"', '`a/y//b`', "'a//b'", "'a/foo/*b'", "'a/g/dir//b'", "'a/g/dir/*b'", "'a/g/child'", "'a/d///b'", "'a/g'", "'a/g-foo//x'")))
   .map(([name, expr, wrapper, prefix, path]) => (prefix + wrapper.replace('EXPR', expr + '; const p=' + path + "; 'x/y//b'; f();") + ' /* end */').replace(/N/g, name));
 
 const ranges = (input, sourceType, plugins) => parse(input, { sourceType, plugins, attachComment: false })
@@ -59,6 +83,7 @@ describe('scanner grammar properties', function() {
 
   for (const jsx of [false, true]) {
     for (const t of ['(x:T)=>x is (A|B)', '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)',
+      '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
       '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }']) {
       it(`should preserve division after ${t} in ${jsx ? 'TSX' : 'TS'}`, () => {
         const input = `x as T<${t}> / 2; 'a/b//c'; f(); /* end */`;
@@ -66,6 +91,28 @@ describe('scanner grammar properties', function() {
       });
     }
   }
+
+  for (const jsx of [false, true]) {
+    for (const operand of ['typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()']) {
+      it(`should keep a regex after a comparison with ${operand} (jsx=${jsx})`, () => {
+        const input = `a<${operand}> /[//]/; // real`;
+        for (const mode of ['script', 'module']) {
+          assert.deepStrictEqual(scanComments(input, jsx, true),
+            ranges(input, mode, jsx ? ['typescript', 'jsx'] : ['typescript']));
+        }
+      });
+    }
+  }
+
+  it('should scan repeated JSX probes before long indentation in linear time', function() {
+    this.timeout(2000);
+    for (const n of [4000, 8000, 16000, 32000]) {
+      for (const probe of ['<//', '<//\n//', '<//\n/* gap */ //']) {
+        const input = 'await <x>y; //' + probe.repeat(n) + '\n' + ' '.repeat(n) + 'run()';
+        assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'script', ['jsx']));
+      }
+    }
+  });
 
   for (const input of [
     'const el = <C<Box<{ <U>(): U }>> />; run(); // bye',
@@ -78,6 +125,12 @@ describe('scanner grammar properties', function() {
   }
 
   for (const input of [
+    'await / 2; if(x)"a/g/*";run();/**/',
+    'await / 2; ["a]/g/*"];run();/**/',
+    'await / 2; const p=["a]/g//b"];run()',
+    'await / 2; f()`a/g/*`;run();/**/',
+    'await / 2; obj[k]`a/g/*`;run();/**/',
+    'await / /g[//]/;run()',
     "globalThis.await=4; const n=await / 2; const p='a/g//b'; f();",
     "await / 2; 'a/g/dir//b'; run(); /* keep */",
     "await / 'a/im/*b'; f(); /* keep */",
@@ -107,7 +160,7 @@ describe('scanner grammar properties', function() {
   });
 
   it('should recognize module await and generator yield', () => {
-    const expr = fc.constantFrom('/[//]/', '/["\']/g', '/a+;[//]"/', '<p>//text</p>', 'f() / 2');
+    const expr = fc.oneof(regex, fc.constantFrom('/[//]/', '/["\']/g', '/a+;[//]"/', '<p>//text</p>', 'f() / 2'));
     const wrapper = fc.constantFrom('await X', 'await X;', 'async function f(){ await X; }', 'function* f(){ yield X; }');
     fc.assert(fc.property(expr, wrapper, fc.constantFrom(' ', '\n', ' /* gap */ '), (value, form, gap) => {
       const input = form.replace(' X', gap + value) + '// real';
@@ -115,13 +168,30 @@ describe('scanner grammar properties', function() {
     }), { seed: 260, numRuns });
   });
 
+  it('should reject comparisons as type arguments in TS and TSX', () => {
+    fc.assert(fc.property(comparison, input => {
+      for (const jsx of [false, true]) {
+        assert.deepStrictEqual(scanComments(input, jsx, true),
+          ranges(input, 'module', jsx ? ['typescript', 'jsx'] : ['typescript']), input);
+      }
+    }), { seed: 261, numRuns });
+  });
+
+  it('should keep the tail when a script literal crosses an apparent module regex boundary', () => {
+    fc.assert(fc.property(ambiguous, input => {
+      assert.deepStrictEqual(ranges(input, 'script', ['jsx']), [input.length - 4, input.length]);
+      assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
+    }), { seed: 262, numRuns });
+  });
+
   it('should preserve script identifiers', () => {
     fc.assert(fc.property(scripts, input => {
       const expected = ranges(input, 'script', ['jsx']);
       const actual = scanComments(input, true, false);
       if (actual.length === 0) {
-        // With no sourceType option either interpretation must keep all code.
-        assert.match(input, /^(?:globalThis\.await = 4; )?await\s*\//);
+        // Only a quoted path crossing a possible top-level module
+        // regex delimiter with flag-like text permits keeping the tail.
+        assert.match(input, /^(?:globalThis\.await = 4; )?await\s*\/[^/]*["'`]a\/[dgimsuvy]*(?!\w)/);
         assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
       } else {
         assert.deepStrictEqual(actual, expected, input);
