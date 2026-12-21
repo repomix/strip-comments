@@ -86,6 +86,9 @@ const expression = jsx => fc.letrec(tie => {
 }).expr;
 
 const REVIEW_SHAPES = [
+  "const v = value as Size<<T>(x:T)=>T>$G/ $E; 'src/foo/*'; /* end */",
+  "const v = Size<new <T>() => T>$G/ $E; 'src/foo/*'; /* end */",
+  "const v = Size<1e+5>$G/ $E; 'src/foo/*'; /* end */",
   "{ interface F { <T>$G(x: T): T } } const v = '{/* keep */}'; // bye",
   "{ type F = { new <T>$G(x: T): T; m?<U>(x: U): U }; } const v = '{/* keep */}'; // bye",
   "{ let f: { <T extends {}>$G(x: T): T }; } const v = '{/* keep */}'; // bye",
@@ -207,10 +210,10 @@ const program = jsx => fc.array(
   { minLength: 1, maxLength: 5 }
 ).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `).replace('function f()', `function f${i}()`).replace('function* g()', `function* g${i}()`)).join(''));
 
-const sameAsBabel = (input, file, jsx) => {
+const sameAsBabel = (input, file, jsx, typescript = true) => {
   const expected = babelRanges(input, file);
   assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-  assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+  assert.deepStrictEqual(scanComments(input, jsx, typescript), expected, input);
 };
 
 // Scripts that use contextual keywords as names (`const await = 2`). They
@@ -279,7 +282,28 @@ describe('js-scanner property tests against @babel/parser', function() {
     }), { numRuns });
   });
 
-  it('should find the same comments as Babel in generated JavaScript and TSX', () => {
+  it('should preserve plain JavaScript in script and module mode', () => {
+    const shapes = fc.constantFrom(
+      'async function f(){x=>x\nawait /[//]/;}', 'function* f(){x=>x\nyield /[//]/;}',
+      'async function f(){x?y=>y:await /[//]/;}', 'class C{*#f(){yield /[//]/;}}',
+      'let a=()=>{let x},b\n/[//]/;', 'x=class extends class{}{} / 2;',
+      'x=class extends f(a=>/[(]/){} / 2;', 'a</**/!/**/--b;', 'a<b()> /[//]/;',
+      'x=<x-/**/y/>;', 'x=<A a-/**/b/>;', 'x=()=>({a:1}) / 2;'
+    );
+    const ast = (code, sourceType) => JSON.stringify(parse(code, {
+      sourceType, plugins: ['jsx'], attachComment: false
+    }).program, (key, value) => ['start', 'end', 'loc', 'extra'].includes(key) ? undefined : value);
+    fc.assert(fc.property(shapes, gap, leaf, (shape, space, value) => {
+      const input = shape + space + 'use(' + value + '); // tail';
+      sameAsBabel(input, 'generated.js', true, false);
+      const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
+      for (const mode of ['script', 'module']) {
+        assert.strictEqual(ast(output, mode), ast(input, mode), input);
+      }
+    }), { numRuns });
+  });
+
+  it('should find the same comments as Babel in generated TSX', () => {
     fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });
   });
 

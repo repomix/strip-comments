@@ -523,6 +523,171 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('typed async and generator bodies', () => {
+    const signatures = ['', '<T>', '<T,>', '<T extends U>'];
+    const returns = [
+      '', ': T', ': (T | U)', ': (T) => T', ': Promise<T>', ': T | U', ': (() => T) | U',
+      ': () => T', ': (x: T) => T', ': (x?: T) => T', ': (...xs: T[]) => T',
+      ': (x: T) => () => T', ': <U>(u: U) => T', ': ({x}: {x: T}) => T'
+    ];
+    for (const jsx of [false, true]) {
+      const file = jsx ? 'a.tsx' : 'a.ts';
+      const options = { jsx, typescript: true };
+      it(`should keep an awaited regex in a typed generic arrow in ${file}`, () => {
+        const input = 'const f = async <T,>(x: T): T => { await /[//]/.test(s); }; // c';
+        assert.strictEqual(scan(input, options), input.slice(0, -4));
+      });
+      for (const params of signatures) {
+        it(`should match Babel across return types for ${params || 'non-generic'} headers in ${file}`, () => {
+          for (const result of returns) {
+            const head = `${params}(x: T)${result}`;
+            const awaited = 'await /[//]/.test(s)';
+            const yielded = 'yield /[//]/.test(s)';
+            const bodies = [
+              `const f = async ${head} => { ${awaited}; };`,
+              `const f = async ${head} => ${awaited};`,
+              `async function f${head} { ${awaited}; }`,
+              `function* f${head} { ${yielded}; }`,
+              `async function* f${head} { ${awaited}; ${yielded}; }`,
+              `class C { async f${head} { ${awaited}; } }`,
+              `class C { *f${head} { ${yielded}; } }`,
+              `class C { async *f${head} { ${awaited}; ${yielded}; } }`
+            ];
+            for (const body of bodies) {
+              const input = body + ' // c';
+              const expected = babelRanges(input, file);
+              assert.ok(expected, input);
+              assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+              assert.strictEqual(scan(input, options), body + ' ', input);
+            }
+          }
+        });
+      }
+    }
+  });
+
+  describe('Annex B ambiguity in modules', () => {
+    for (const ext of ['js', 'ts', 'tsx']) {
+      const options = { jsx: ext !== 'ts', typescript: ext !== 'js' };
+      for (const [style, newline] of [['LF', '\n'], ['CRLF', '\r\n']]) {
+        const cases = [
+          ['template', 'const t = a <!--b ? `\n//x\n` : 0;'],
+          ['continued string', "const t = a <!--b ? 'x\\\n//y' : 0;"],
+          ['open block', 'const t = a <!--b /*\n//x\n*/ ? 1 : 0;'],
+          ['nested template', 'const t = a <!--b ? `x${1}\n/*keep*/` : 0;']
+        ];
+        if (options.jsx) cases.push(['JSX text', 'const t = a <!--b ? <p>\n//x\n</p> : null;']);
+        for (const [name, source] of cases) {
+          it(`should preserve the ${name} after <!-- in ${ext} with ${style}`, () => {
+            const input = source.replace(/\n/g, newline);
+            assert.ok(babelRanges(input, 'a.' + ext));
+            assert.strictEqual(scan(input, options), input);
+          });
+        }
+        it(`should limit the fallback to an ambiguous tail in ${ext} with ${style}`, () => {
+          const input = ['a <!--b; /* ok */', 'run(); // bye', 'x <!--b ? `', '//x', '` : 0; // keep'].join(newline);
+          assert.strictEqual(scan(input, options), input.replace('// bye', ''));
+        });
+        it(`should resume after plain HTML lines in ${ext} with ${style}`, () => {
+          const input = ['<!-- /*', 'run();', '--> /*', 'keep(); // bye'].join(newline);
+          assert.strictEqual(scan(input, options), input.replace('// bye', ''));
+        });
+      }
+    }
+  });
+
+  describe('scanner review regressions', () => {
+    const division = " / 2; 'x/y//';";
+    const cases = [
+      ['js', 'async function f(){x=>x\nawait /[//]/}'],
+      ['js', 'async function f(){x?y=>y:await /[//]/}'],
+      ['js', 'async function f(){x=>x?y:z\nawait /[//]/}'],
+      ['js', 'function* f(){x=>x\nyield /[//]/}'],
+      ['ts', 'async function f(){let x:()=>T\nawait /[//]/}'],
+      ...['#f', '1', '\\u0061', '1e+5', '0x1F', '1n'].map(name => ['js', `class C{*${name}(){yield /[//]/}}`]),
+      ['js', 'let a=()=>{let x},b\n/[//]/'],
+      ['js', "const x=()=>await / 'a/g//';"],
+      ['js', "const x={f(){return await / 'a/g//';}};"],
+      ...['{}', 'function(){}', 'class {}'].map(body => ['js', 'await\n' + body + division]),
+      ...['class{}', 'function(){}', 'f(a=>/[(]/)'].map(base => ['js', 'x=class extends ' + base + '{}' + division]),
+      ...['b()', 'b??c', 'b?c:d', 'b-1'].map(expr => ['ts', 'a<' + expr + '> /[//]/']),
+      ['tsx', 'a<b()> <X>//</X>'],
+      ['ts', 'a<b> {}' + division],
+      ['ts', 'a << b > (c) > /[//]/.test(s);'],
+      ['js', 'async function f(){x=>x\n{await /[//]/}}'],
+      ['js', 'async function f(){x=>x\n!await /[//]/}'],
+      ['ts', 'class C { f(): string {return await / "x/g//";}}'],
+      ['js', "await\n{} / 'a/g//';"],
+      ['js', 'await\nfunction(){} / /[//]/.source.length;'],
+      ['js', 'await\nclass {} / 2; // tail', 'await\nclass {} / 2; '],
+      ...['{a:1;}', '{+readonly [K in U]:K}', '{[K in U]+?:K}', ' - 1', '{m<U=X>():U}', '`${`/`}`',
+        'A<'.repeat(16) + 'B' + '>'.repeat(16), 'string | ' + 'a|'.repeat(130) + 'b',
+        '`${'.repeat(40) + '"x"' + '}`'.repeat(40), '<T extends ' + 'X|'.repeat(140) + 'T>()=>T',
+        "'" + 'x'.repeat(3000) + "'",
+        'A<'.repeat(90) + 'T' + '>'.repeat(90), '1'.repeat(300) + 'e+5'
+      ].map(type => ['ts', 'x as T<' + type + '>' + division]),
+      ['js', '<!-- /*\nx();\n/**/', '<!-- /*\nx();\n'],
+      ['js', '--> /*\nx();\n/**/', '--> /*\nx();\n'],
+      ['js', 'a</**/!/**/--b;run()', 'a< !--b;run()'],
+      ['js', 'x=<x-/**/y/>', 'x=<x- y/>'],
+      ['js', 'x=<A a-/**/b/>', 'x=<A a- b/>'],
+      ['js', 'a-/**/b', 'a-b'],
+      ['tsx', 'const f=<T extends A>(a=()=>/[)]/)=>x; //c', 'const f=<T extends A>(a=()=>/[)]/)=>x; ']
+    ];
+    for (const [ext, input, output = input] of cases) {
+      it(`should preserve ${input.slice(0, 60)} in ${ext}`, () => {
+        const options = { jsx: ext !== 'ts', typescript: ext !== 'js' };
+        assert.deepStrictEqual(scanComments(input, options.jsx, options.typescript), babelRanges(input, 'a.' + ext));
+        assert.strictEqual(scan(input, options), output);
+      });
+    }
+  });
+
+  describe('nested type arguments before division', () => {
+    const types = [
+      '<T>(x:T)=>T', '<T extends Foo<X>>(x:T)=>T', '<T = string>(x:T)=>T',
+      '<T extends X = X>(x:T)=>T', '<const T>(x:T)=>T', '<T>()=><U>(x:U)=>T',
+      '<T>()=>Box<<U>()=>T>', '<T>(x:<U>()=>U)=>T', 'new <T>() => T',
+      'abstract new <T = string>() => T', 'Box<new <T>()=>T>', 'X, <T>(x:T)=>T',
+      ' /* c */ <T>(x:T)=>T', '[<T>() => T, new <U>()=>U]', '<T /* c */>(x:T)=>T',
+      '{ <T>(): T; x: number }', '{ new <T>(): T }', '<T extends {a: T; b: T}>() => T',
+      '{ [K in keyof T]+?: T[K] }', '{ +readonly [K in keyof T]: T[K] }',
+      '{ + readonly [K in keyof T]+ ?: T[K] }', 'T extends /* c */ -1 ? 1 : 2',
+      '1e+5', '1e-5', '1E5', '1E+5', '1E-5', '0x1F', '0b101', '0o70', '1_000',
+      '1_000.00e+1_0', '.5e-3', '-.5e+3', '1.e+5', '-1e+3', '123n', '-123n', '0x1fn', '0b101n',
+      '1_000n', 'T extends 1e+5 ? X : Y', 'Foo<Bar<Baz<1e+5>>>', 'A<'.repeat(20) + 'T' + '>'.repeat(20)
+    ];
+    for (const jsx of [false, true]) {
+      const file = jsx ? 'a.tsx' : 'a.ts';
+      for (const type of types) {
+        it(`should recognize Size<${type}> in ${file}`, () => {
+          const input = `const n = value as Size<${type}> / 2; const glob = 'src/foo/*';\nrun(); /* end */`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+          assert.ok(scan(input, { jsx, typescript: true }).endsWith("'src/foo/*';\nrun(); "));
+        });
+      }
+      for (const expr of [
+        'a << b >>', 'a << b >', 'a < e+5 >', 'a < value1e+5 >', 'a < 0x1E+5 >', 'a < b - 1 >',
+        'a < b-1 >', 'a < value1e-5 >', 'a < 0x1E-5 >', 'a < (x => x) >'
+      ]) {
+        it(`should preserve a regex after ${expr} in ${file}`, () => {
+          const input = `${expr} /[//]/.test(s); // real`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        });
+      }
+      it(`should recognize an async arrow between comparisons in ${file}`, () => {
+        const input = 'function f(){ a < (async x => await /[//]/.test(s)) > 1; } // real';
+        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+      });
+      for (const [fn, divisor] of [['async function', 'await /[//]/.test(s)'], ['function*', '(yield /[//]/)']]) {
+        it(`should preserve the ${fn} scope through a function type in ${file}`, () => {
+          const input = `${fn} f(){ const n = value as Size<<T>()=>T> / ${divisor}; } // real`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        });
+      }
+    }
+  });
+
   describe('top-level await without a declared binding', () => {
     for (const [name, expression] of [
       ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();"],
