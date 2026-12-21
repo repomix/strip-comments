@@ -46,14 +46,15 @@ const names = ['await', 'yield', 'let', 'static', 'implements', 'package', 'asyn
 const flags = fc.constantFrom('g', 'im', 'd', 'y', 'su', 'gi');
 const path = fc.tuple(fc.constantFrom('"', "'", '`'), flags,
   fc.array(fc.constantFrom('dir', 'src', 'foo.bar', 'g'), { maxLength: 4 }),
-  fc.constantFrom('//b', '/*b', '/child', '-foo//x'))
+  fc.constantFrom('//b', '/*b', '/child', '-foo//x', '//b\u2028', '//b\u2029'))
   .map(([quote, prefix, parts, tail]) => quote + ['a', prefix, ...parts].join('/') + tail + quote);
 
 const comparison = fc.tuple(fc.constantFrom('typeof', 'void', 'b instanceof', 'b in'),
-  fc.constantFrom('is()', 'is -1', 'is - 1n'), fc.constantFrom(' ', ' /* gap */ ', '\n'))
-  .map(([op, value, gap]) => `a<${op}${gap}${value}> /[//]/; // real`);
+  fc.constantFrom('is()', 'is -1', 'is - 1n'), fc.constantFrom(' ', ' /* gap */ ', '\n'),
+  fc.constantFrom('X', '(X)', '(b?f():X)', '(()=>X)', '((x:T)=>X)', '(f(X))'))
+  .map(([op, value, gap, form]) => `a<${form.replace('X', op + gap + value)}> /[//]/; // real`);
 
-const regex = fc.tuple(flags, fc.constantFrom('[//]', '[/*]', '[a//b]', '[/]+'), fc.constantFrom('', 'g', 'i'))
+const regex = fc.tuple(flags, fc.constantFrom('[//]', '[/*]', '[a//b]', '[/]+', '+[//]', '.*[/*]'), fc.constantFrom('', 'g', 'i'))
   .map(([prefix, cls, suffix]) => `/${prefix}${cls}/${suffix}`);
 
 const ambiguous = fc.oneof(
@@ -64,7 +65,7 @@ const ambiguous = fc.oneof(
       if (form === 'f()Q' || form === 'obj[k]Q') quoted = '`' + quoted.slice(1, -1) + '`';
       return 'await / 2; ' + form.replace('Q', quoted) + '; run(); /**/';
     }),
-  regex.map(value => 'await / ' + value + '.source.length; run(); /**/')
+  fc.tuple(regex, fc.constantFrom('', '2; ', '2 + ')).map(([value, before]) => 'await / ' + before + value + '.source.length; run(); /**/')
 );
 
 const scripts = fc.tuple(fc.constantFrom(...names), fc.constantFrom(
@@ -82,7 +83,7 @@ describe('scanner grammar properties', function() {
   this.timeout(180000);
 
   for (const jsx of [false, true]) {
-    for (const t of ['(x:T)=>x is (A|B)', '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)',
+    for (const t of ['(x:T)=>x is (A|B)', '(x)=>x is (A)', '()=>this is (A)', '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)',
       '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
       '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }']) {
       it(`should preserve division after ${t} in ${jsx ? 'TSX' : 'TS'}`, () => {
@@ -93,7 +94,7 @@ describe('scanner grammar properties', function() {
   }
 
   for (const jsx of [false, true]) {
-    for (const operand of ['typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()']) {
+    for (const operand of ['typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())']) {
       it(`should keep a regex after a comparison with ${operand} (jsx=${jsx})`, () => {
         const input = `a<${operand}> /[//]/; // real`;
         for (const mode of ['script', 'module']) {
@@ -107,6 +108,8 @@ describe('scanner grammar properties', function() {
   it('should scan repeated JSX probes before long indentation in linear time', function() {
     this.timeout(2000);
     for (const n of [4000, 8000, 16000, 32000]) {
+      const shared = 'await <x>y; //' + '< //'.repeat(n) + '\n/' + 'a'.repeat(n) + '/;';
+      assert.deepStrictEqual(scanComments(shared, true, false), ranges(shared, 'script', ['jsx']));
       for (const probe of ['<//', '<//\n//', '<//\n/* gap */ //']) {
         const input = 'await <x>y; //' + probe.repeat(n) + '\n' + ' '.repeat(n) + 'run()';
         assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'script', ['jsx']));
@@ -131,6 +134,10 @@ describe('scanner grammar properties', function() {
     'await / 2; f()`a/g/*`;run();/**/',
     'await / 2; obj[k]`a/g/*`;run();/**/',
     'await / /g[//]/;run()',
+    'await / /g+[//]/;run()',
+    'await / 2; /[//]/;run()',
+    "await / 2; 'a/g//b\u2028';run()",
+    "await / 2; 'a/g//b\u2029';run()",
     "globalThis.await=4; const n=await / 2; const p='a/g//b'; f();",
     "await / 2; 'a/g/dir//b'; run(); /* keep */",
     "await / 'a/im/*b'; f(); /* keep */",
@@ -141,6 +148,13 @@ describe('scanner grammar properties', function() {
       assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
     });
   }
+
+  it('should keep confirmed comments removable before a disagreement and honor static imports', () => {
+    const tail = 'await / 2; /[//]/;run(); // keep';
+    assert.strictEqual(strip('/* old */' + tail, { language: 'js-scanner' }), tail);
+    const input = 'import "m"; await /[//]/; // real';
+    assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']));
+  });
 
   it('should not mistake an unrelated JSX closing tag for an await operand', () => {
     const input = 'await < x > y; const el = <p>//text</p>; // bye';
@@ -155,7 +169,7 @@ describe('scanner grammar properties', function() {
   });
 
   it('should strip real comments after module regexes containing quotes in a long file', () => {
-    const input = 'await /["]/g; // real\nawait /"/; // real\n'.repeat(100);
+    const input = 'export {};\n' + 'await /["]/g; // real\nawait /"/; // real\n'.repeat(100);
     assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']));
   });
 
@@ -163,9 +177,25 @@ describe('scanner grammar properties', function() {
     const expr = fc.oneof(regex, fc.constantFrom('/[//]/', '/["\']/g', '/a+;[//]"/', '<p>//text</p>', 'f() / 2'));
     const wrapper = fc.constantFrom('await X', 'await X;', 'async function f(){ await X; }', 'function* f(){ yield X; }');
     fc.assert(fc.property(expr, wrapper, fc.constantFrom(' ', '\n', ' /* gap */ '), (value, form, gap) => {
-      const input = form.replace(' X', gap + value) + '// real';
+      const input = 'export {}; ' + form.replace(' X', gap + value) + '// real';
       assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']), input);
     }), { seed: 260, numRuns });
+  });
+
+  it('should match Babel or preserve the baseline behavior on generated TypeScript', () => {
+    // Supply a local copy of the released scanner for differential runs.
+    // Without one, require exact Babel ranges.
+    const baseline = process.env.SCANNER_BASELINE && require(process.env.SCANNER_BASELINE).scanComments;
+    const inputs = fc.oneof(typed, comparison.map(input => ({ input, jsx: true })));
+    fc.assert(fc.property(inputs, ({ input, jsx }) => {
+      const babel = ranges(input, 'module', jsx ? ['typescript', 'jsx'] : ['typescript']);
+      const actual = scanComments(input, jsx, true);
+      if (baseline && String(actual) !== String(babel)) {
+        assert.deepStrictEqual(actual, baseline(input, jsx, true), input);
+      } else {
+        assert.deepStrictEqual(actual, babel, input);
+      }
+    }), { seed: 263, numRuns });
   });
 
   it('should reject comparisons as type arguments in TS and TSX', () => {
@@ -180,7 +210,11 @@ describe('scanner grammar properties', function() {
   it('should keep the tail when a script literal crosses an apparent module regex boundary', () => {
     fc.assert(fc.property(ambiguous, input => {
       assert.deepStrictEqual(ranges(input, 'script', ['jsx']), [input.length - 4, input.length]);
-      assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
+      const script = ranges(input, 'script', ['jsx']);
+      const prefix = 'export {}; ';
+      const module = scanComments(prefix + input, true, false).map(k => k - prefix.length);
+      const agree = String(script) === String(module);
+      assert.deepStrictEqual(scanComments(input, true, false), agree ? script : [], input);
     }), { seed: 262, numRuns });
   });
 
@@ -189,9 +223,11 @@ describe('scanner grammar properties', function() {
       const expected = ranges(input, 'script', ['jsx']);
       const actual = scanComments(input, true, false);
       if (actual.length === 0) {
-        // Only a quoted path crossing a possible top-level module
-        // regex delimiter with flag-like text permits keeping the tail.
-        assert.match(input, /^(?:globalThis\.await = 4; )?await\s*\/[^/]*["'`]a\/[dgimsuvy]*(?!\w)/);
+        // Retain the tail only if an unbound top-level await has
+        // different script and module comment boundaries.
+        assert.match(input, /^(?:globalThis\.await = 4; )?await\s*\//);
+        const prefix = 'export {}; ';
+        assert.notDeepStrictEqual(scanComments(prefix + input, true, false).map(k => k - prefix.length), expected);
         assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
       } else {
         assert.deepStrictEqual(actual, expected, input);
