@@ -17,6 +17,7 @@ const productions = [
   'T extends ($) ? ($) : ($)', 'T extends infer U extends ($) ? U : never',
   '`a${($) & string}/b`', 'Box<$>', 'Pair<$, $>',
   '[($), ($)?, ...($)[]]', '[x: $, y?: $, ...z: ($)[]]',
+  '(x: T) => \\u0078 is ($)', '(\\u{78}: T) => x is ($)',
   '(x: T) => x is $', '(x: T) => asserts x', '(x: T) => asserts x is ($)',
   '(this: T) => this is ($)', '(x: $) => $', 'new <U>() => $', 'abstract new (x: $) => $',
   '<const U extends ($) = ($)>(x: U) => $',
@@ -49,10 +50,12 @@ const path = fc.tuple(fc.constantFrom('"', "'", '`'), flags,
   fc.constantFrom('//b', '/*b', '/child', '-foo//x', '//b\u2028', '//b\u2029'))
   .map(([quote, prefix, parts, tail]) => quote + ['a', prefix, ...parts].join('/') + tail + quote);
 
-const comparison = fc.tuple(fc.constantFrom('typeof', 'void', 'b instanceof', 'b in'),
-  fc.constantFrom('is()', 'is -1', 'is - 1n'), fc.constantFrom(' ', ' /* gap */ ', '\n'),
-  fc.constantFrom('X', '(X)', '(b?f():X)', '(()=>X)', '((x:T)=>X)', '(f(X))'))
-  .map(([op, value, gap, form]) => `a<${form.replace('X', op + gap + value)}> /[//]/; // real`);
+const comparison = fc.oneof(
+  fc.constantFrom('is()', 'obj.is()', 'f(x)', '(is)()', 'foo?.()', 'f<T>()', 'obj\n.is()', 'typeof\nis()').map(call => `a<{v:${call}}> /[//]/; // real`),
+  fc.tuple(fc.constantFrom('typeof', 'void', 'b instanceof', 'b in'),
+    fc.constantFrom('is()', 'is -1', 'is - 1n'), fc.constantFrom(' ', ' /* gap */ ', '\n'),
+    fc.constantFrom('X', '(X)', '(b?f():X)', '(()=>X)', '((x:T)=>X)', '(f(X))'))
+    .map(([op, value, gap, form]) => `a<${form.replace('X', op + gap + value)}> /[//]/; // real`));
 
 const regex = fc.tuple(flags, fc.constantFrom('[//]', '[/*]', '[a//b]', '[/]+', '+[//]', '.*[/*]'), fc.constantFrom('', 'g', 'i'))
   .map(([prefix, cls, suffix]) => `/${prefix}${cls}/${suffix}`);
@@ -79,12 +82,23 @@ fc.oneof(path, fc.constantFrom("'a/g//b'", '"a/im/*b"', '`a/y//b`', "'a//b'", "'
 const ranges = (input, sourceType, plugins) => parse(input, { sourceType, plugins, attachComment: false })
   .comments.flatMap(c => [c.start, c.end]);
 
+// A scanner may retain the uncertain tail if only one parse succeeds.
+// If both parses succeed and disagree, it must preserve both readings.
+const alternateRanges = (input, mode) => {
+  try {
+    return ranges(input, mode, ['jsx']);
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
+    return null;
+  }
+};
+
 describe('scanner grammar properties', function() {
   this.timeout(180000);
 
   for (const jsx of [false, true]) {
-    for (const t of ['(x:T)=>x is (A|B)', '(x)=>x is (A)', '()=>this is (A)', '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)',
-      '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
+    for (const t of ['(x:T)=>\\u0078 is (A)', '(\\u{78}:T)=>x is (A)', '(x:T)=>x is (A|B)', '(x)=>x is (A)', '()=>this is (A)', '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)',
+      '{ v:Box<<U>(x:U)=>U>; m():T }', '{ v:<T>()=>T }', '{ v:A\n<T>():T }', '{ v:A\n():T }', '{ v:A\n[K]():T }', '{ v:A\nm():T }', '{ v:A\ncheck(x:T): x is (A|B) }', '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
       '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }']) {
       it(`should preserve division after ${t} in ${jsx ? 'TSX' : 'TS'}`, () => {
         const input = `x as T<${t}> / 2; 'a/b//c'; f(); /* end */`;
@@ -94,7 +108,7 @@ describe('scanner grammar properties', function() {
   }
 
   for (const jsx of [false, true]) {
-    for (const operand of ['typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())']) {
+    for (const operand of ['{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())']) {
       it(`should keep a regex after a comparison with ${operand} (jsx=${jsx})`, () => {
         const input = `a<${operand}> /[//]/; // real`;
         for (const mode of ['script', 'module']) {
@@ -118,6 +132,7 @@ describe('scanner grammar properties', function() {
   });
 
   for (const input of [
+    'a < b ? ()=>{return <x>/*keep*/</x>} : c > d; // bye',
     'const el = <C<Box<{ <U>(): U }>> />; run(); // bye',
     'a<is()> /[//]/; // bye', 'a<(obj.is-1)> /[//]/; // bye',
     'const x = a < {v:<T>/*keep*/</T>} > b; // bye'
@@ -128,6 +143,7 @@ describe('scanner grammar properties', function() {
   }
 
   for (const input of [
+    'await <x> y; "</x>//";run()',
     'await / 2; if(x)"a/g/*";run();/**/',
     'await / 2; ["a]/g/*"];run();/**/',
     'await / 2; const p=["a]/g//b"];run()',
@@ -148,6 +164,22 @@ describe('scanner grammar properties', function() {
       assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
     });
   }
+
+  for (const input of [
+    'export {x as await, y} from "m"; await /[//]/; run()',
+    'import {await as x} from "m"; await /[//]/; run()',
+    'await /[//]/; // bye\nexport {}',
+    'await /[//]/; // bye\nimport "m"'
+  ]) {
+    it(`should use module evidence in ${input}`, () => {
+      assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']));
+    });
+  }
+
+  it('should remove a TS comment after a regex when the script array cannot close', () => {
+    const input = 'await /[//]/; // bye';
+    assert.deepStrictEqual(scanComments(input, false, true), ranges(input, 'module', ['typescript']));
+  });
 
   it('should keep confirmed comments removable before a disagreement and honor static imports', () => {
     const tail = 'await / 2; /[//]/;run(); // keep';
@@ -173,12 +205,31 @@ describe('scanner grammar properties', function() {
     assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']));
   });
 
+  it('should preserve executable blocks and matching closing text in script strings', () => {
+    fc.assert(fc.property(fc.constantFrom('x', 'Box', 'p'), fc.constantFrom('()=>', 'async ()=>', 'function()'),
+      fc.constantFrom('"', "'", '`'), fc.constantFrom('//', '/*keep*/'), (tag, fn, quote, marker) => {
+        const input = `a < b ? ${fn}{return <${tag}>${marker}</${tag}>} : c > d; // bye`;
+        assert.deepStrictEqual(scanComments(input, true, true), ranges(input, 'module', ['jsx', 'typescript']), input);
+        const script = `await <${tag}> y; ${quote}</${tag}>${marker}${quote}; run()`;
+        assert.deepStrictEqual(scanComments(script, true, false), ranges(script, 'script', ['jsx']), script);
+      }), { seed: 264, numRuns });
+  });
+
   it('should recognize module await and generator yield', () => {
     const expr = fc.oneof(regex, fc.constantFrom('/[//]/', '/["\']/g', '/a+;[//]"/', '<p>//text</p>', 'f() / 2'));
     const wrapper = fc.constantFrom('await X', 'await X;', 'async function f(){ await X; }', 'function* f(){ yield X; }');
-    fc.assert(fc.property(expr, wrapper, fc.constantFrom(' ', '\n', ' /* gap */ '), (value, form, gap) => {
-      const input = 'export {}; ' + form.replace(' X', gap + value) + '// real';
-      assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'module', ['jsx']), input);
+    fc.assert(fc.property(expr, wrapper, fc.constantFrom(' ', '\n', ' /* gap */ '),
+      fc.constantFrom('', 'export {}; ', 'import "m"; '), (value, form, gap, prefix) => {
+        const input = prefix + form.replace(' X', gap + value) + '// real';
+        const expected = ranges(input, 'module', ['jsx']);
+        const actual = scanComments(input, true, false);
+        if (!prefix && form.startsWith('await') && value !== 'f() / 2') {
+          const script = alternateRanges(input, 'script');
+          if (script && String(script) === String(expected)) return assert.deepStrictEqual(actual, expected, input);
+          if (!script && actual.length === expected.length) return assert.deepStrictEqual(actual, expected, input);
+          return assert.deepStrictEqual(actual, expected.slice(0, -2), input);
+        }
+        assert.deepStrictEqual(actual, expected, input);
     }), { seed: 260, numRuns });
   });
 
@@ -211,10 +262,10 @@ describe('scanner grammar properties', function() {
     fc.assert(fc.property(ambiguous, input => {
       assert.deepStrictEqual(ranges(input, 'script', ['jsx']), [input.length - 4, input.length]);
       const script = ranges(input, 'script', ['jsx']);
-      const prefix = 'export {}; ';
-      const module = scanComments(prefix + input, true, false).map(k => k - prefix.length);
-      const agree = String(script) === String(module);
-      assert.deepStrictEqual(scanComments(input, true, false), agree ? script : [], input);
+      const module = alternateRanges(input, 'module');
+      const actual = scanComments(input, true, false);
+      if (!module && actual.length) return assert.deepStrictEqual(actual, script, input);
+      assert.deepStrictEqual(actual, String(script) === String(module) ? script : [], input);
     }), { seed: 262, numRuns });
   });
 
@@ -226,8 +277,7 @@ describe('scanner grammar properties', function() {
         // Retain the tail only if an unbound top-level await has
         // different script and module comment boundaries.
         assert.match(input, /^(?:globalThis\.await = 4; )?await\s*\//);
-        const prefix = 'export {}; ';
-        assert.notDeepStrictEqual(scanComments(prefix + input, true, false).map(k => k - prefix.length), expected);
+        assert.notDeepStrictEqual(alternateRanges(input, 'module'), expected);
         assert.strictEqual(strip(input, { language: 'js-scanner' }), input);
       } else {
         assert.deepStrictEqual(actual, expected, input);
