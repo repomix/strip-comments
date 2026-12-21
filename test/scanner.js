@@ -523,6 +523,53 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('scanner review regressions', () => {
+    const division = " / 2; 'x/y//';";
+    const cases = [
+      ['js', 'async function f(){x=>x\nawait /[//]/}'],
+      ['js', 'async function f(){x?y=>y:await /[//]/}'],
+      ['js', 'async function f(){x=>x?y:z\nawait /[//]/}'],
+      ['js', 'function* f(){x=>x\nyield /[//]/}'],
+      ['ts', 'async function f(){let x:()=>T\nawait /[//]/}'],
+      ...['#f', '1', '\\u0061', '1e+5', '0x1F', '1n'].map(name => ['js', `class C{*${name}(){yield /[//]/}}`]),
+      ['js', 'let a=()=>{let x},b\n/[//]/'],
+      ['js', "const x=()=>await / 'a/g//';"],
+      ['js', "const x={f(){return await / 'a/g//';}};"],
+      ...['{}', 'function(){}', 'class {}'].map(body => ['js', 'await\n' + body + division]),
+      ...['class{}', 'function(){}', 'f(a=>/[(]/)'].map(base => ['js', 'x=class extends ' + base + '{}' + division]),
+      ...['b()', 'b??c', 'b?c:d', 'b-1'].map(expr => ['ts', 'a<' + expr + '> /[//]/']),
+      ['tsx', 'a<b()> <X>//</X>'],
+      ['ts', 'a<b> {}' + division],
+      ['ts', 'a << b > (c) > /[//]/.test(s);'],
+      ['js', 'async function f(){x=>x\n{await /[//]/}}'],
+      ['js', 'async function f(){x=>x\n!await /[//]/}'],
+      ['ts', 'class C { f(): string {return await / "x/g//";}}'],
+      ['js', "await\n{} / 'a/g//';"],
+      ['js', 'await\nfunction(){} / /[//]/.source.length;'],
+      ['js', 'await\nclass {} / 2; // tail', 'await\nclass {} / 2; '],
+      ...['{a:1;}', '{+readonly [K in U]:K}', '{[K in U]+?:K}', ' - 1', '{m<U=X>():U}', '`${`/`}`',
+        'A<'.repeat(16) + 'B' + '>'.repeat(16), 'string | ' + 'a|'.repeat(130) + 'b',
+        '`${'.repeat(40) + '"x"' + '}`'.repeat(40), '<T extends ' + 'X|'.repeat(140) + 'T>()=>T',
+        "'" + 'x'.repeat(3000) + "'",
+        'A<'.repeat(90) + 'T' + '>'.repeat(90), '1'.repeat(300) + 'e+5'
+      ].map(type => ['ts', 'x as T<' + type + '>' + division]),
+      ['js', '<!-- /*\nx();\n/**/', '<!-- /*\nx();\n'],
+      ['js', '--> /*\nx();\n/**/', '--> /*\nx();\n'],
+      ['js', 'a</**/!/**/--b;run()', 'a< !--b;run()'],
+      ['js', 'x=<x-/**/y/>', 'x=<x- y/>'],
+      ['js', 'x=<A a-/**/b/>', 'x=<A a- b/>'],
+      ['js', 'a-/**/b', 'a-b'],
+      ['tsx', 'const f=<T extends A>(a=()=>/[)]/)=>x; //c', 'const f=<T extends A>(a=()=>/[)]/)=>x; ']
+    ];
+    for (const [ext, input, output = input] of cases) {
+      it(`should preserve ${input.slice(0, 60)} in ${ext}`, () => {
+        const options = { jsx: ext !== 'ts', typescript: ext !== 'js' };
+        assert.deepStrictEqual(scanComments(input, options.jsx, options.typescript), babelRanges(input, 'a.' + ext));
+        assert.strictEqual(scan(input, options), output);
+      });
+    }
+  });
+
   describe('nested type arguments before division', () => {
     const types = [
       '<T>(x:T)=>T', '<T extends Foo<X>>(x:T)=>T', '<T = string>(x:T)=>T',
