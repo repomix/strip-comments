@@ -86,6 +86,9 @@ const expression = jsx => fc.letrec(tie => {
 }).expr;
 
 const REVIEW_SHAPES = [
+  "const v = value as Size<<T>(x:T)=>T>$G/ $E; 'src/foo/*'; /* end */",
+  "const v = Size<new <T>() => T>$G/ $E; 'src/foo/*'; /* end */",
+  "const v = Size<1e+5>$G/ $E; 'src/foo/*'; /* end */",
   "{ interface F { <T>$G(x: T): T } } const v = '{/* keep */}'; // bye",
   "{ type F = { new <T>$G(x: T): T; m?<U>(x: U): U }; } const v = '{/* keep */}'; // bye",
   "{ let f: { <T extends {}>$G(x: T): T }; } const v = '{/* keep */}'; // bye",

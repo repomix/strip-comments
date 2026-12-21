@@ -523,6 +523,51 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('nested type arguments before division', () => {
+    const types = [
+      '<T>(x:T)=>T', '<T extends Foo<X>>(x:T)=>T', '<T = string>(x:T)=>T',
+      '<T extends X = X>(x:T)=>T', '<const T>(x:T)=>T', '<T>()=><U>(x:U)=>T',
+      '<T>()=>Box<<U>()=>T>', '<T>(x:<U>()=>U)=>T', 'new <T>() => T',
+      'abstract new <T = string>() => T', 'Box<new <T>()=>T>', 'X, <T>(x:T)=>T',
+      ' /* c */ <T>(x:T)=>T', '[<T>() => T, new <U>()=>U]', '<T /* c */>(x:T)=>T',
+      '{ <T>(): T; x: number }', '{ new <T>(): T }', '<T extends {a: T; b: T}>() => T',
+      '{ [K in keyof T]+?: T[K] }', '{ +readonly [K in keyof T]: T[K] }',
+      '{ + readonly [K in keyof T]+ ?: T[K] }', 'T extends /* c */ -1 ? 1 : 2',
+      '1e+5', '1e-5', '1E5', '1E+5', '1E-5', '0x1F', '0b101', '0o70', '1_000',
+      '1_000.00e+1_0', '.5e-3', '-.5e+3', '1.e+5', '-1e+3', '123n', '-123n', '0x1fn', '0b101n',
+      '1_000n', 'T extends 1e+5 ? X : Y', 'Foo<Bar<Baz<1e+5>>>', 'A<'.repeat(20) + 'T' + '>'.repeat(20)
+    ];
+    for (const jsx of [false, true]) {
+      const file = jsx ? 'a.tsx' : 'a.ts';
+      for (const type of types) {
+        it(`should recognize Size<${type}> in ${file}`, () => {
+          const input = `const n = value as Size<${type}> / 2; const glob = 'src/foo/*';\nrun(); /* end */`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+          assert.ok(scan(input, { jsx, typescript: true }).endsWith("'src/foo/*';\nrun(); "));
+        });
+      }
+      for (const expr of [
+        'a << b >>', 'a << b >', 'a < e+5 >', 'a < value1e+5 >', 'a < 0x1E+5 >', 'a < b - 1 >',
+        'a < b-1 >', 'a < value1e-5 >', 'a < 0x1E-5 >', 'a < (x => x) >'
+      ]) {
+        it(`should preserve a regex after ${expr} in ${file}`, () => {
+          const input = `${expr} /[//]/.test(s); // real`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        });
+      }
+      it(`should recognize an async arrow between comparisons in ${file}`, () => {
+        const input = 'function f(){ a < (async x => await /[//]/.test(s)) > 1; } // real';
+        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+      });
+      for (const [fn, divisor] of [['async function', 'await /[//]/.test(s)'], ['function*', '(yield /[//]/)']]) {
+        it(`should preserve the ${fn} scope through a function type in ${file}`, () => {
+          const input = `${fn} f(){ const n = value as Size<<T>()=>T> / ${divisor}; } // real`;
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        });
+      }
+    }
+  });
+
   describe('top-level await without a declared binding', () => {
     for (const [name, expression] of [
       ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();"],
