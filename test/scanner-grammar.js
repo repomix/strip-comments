@@ -93,6 +93,28 @@ const alternateRanges = (input, mode) => {
   }
 };
 
+// Exercise the original ambiguous forms and each review family. Use
+// interleaved, warmed samples so startup and clock noise do not dominate.
+const scaling = [
+  ['predicate', 'x as T<(x:T)=>x is (A|B)> / 2; "a/b//c";'],
+  ['script path', 'await / 2; if(x)"a/g/*"; run(); /**/\n', 'js'],
+  ['regex divisor', 'await / /g+[//]/; run();\n', 'js'],
+  ['line trivia', n => 'await <x>y; //' + '<//'.repeat(n) + '\n' + ' '.repeat(n) + 'run()', 'js'],
+  ['shared names', n => 'await <x>y; //' + '< //'.repeat(n) + '\n/' + 'a'.repeat(n) + '/;', 'js'],
+  ['grouped call', 'a<(b?f():typeof is -1)> /[//]/; run();'],
+  ['runtime block', 'a < b ? ()=>{return <x>/*keep*/</x>} : c > d;', 'tsx'],
+  ['quoted closing tag', 'await <x> y; "</x>//";run();\n', 'js'],
+  ['escaped predicate', 'x as T<(x:T)=>\\u0078 is (A)> / 2; "a/b//c";'],
+  ['property call', 'a<{v:is()}> /[//]/; run();'],
+  ['late module evidence', n => 'await /[//]/; // bye\n'.repeat(n) + 'export {};', 'js'],
+  ['literal member', 'x as T<{v:"ok"\nm():T}> / 2; "a/b//c"; f();'],
+  ['void member', 'x as T<{v:void\nm():T}> / 2; "a/b//c"; f();'],
+  ['last line', 'await /[//]/;', 'ts', 8192],
+  ['invalid escape', n => 'await <x>y; //' + '</\\u{'.repeat(n) + 'q'.repeat(8 * n), 'js', 8192],
+  ['unfinished operator', 'a<{v:b in\nis()}> /[//]/; run();'],
+  ['typeof expression', 'a<typeof(x)> /[//]/; run();']
+];
+
 describe('scanner grammar properties', function() {
   this.timeout(180000);
 
@@ -108,7 +130,7 @@ describe('scanner grammar properties', function() {
   }
 
   for (const jsx of [false, true]) {
-    for (const operand of ['{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())']) {
+    for (const operand of ['typeof(x)', 'typeof /*gap*/ (x)', '{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1', 'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())']) {
       it(`should keep a regex after a comparison with ${operand} (jsx=${jsx})`, () => {
         const input = `a<${operand}> /[//]/; // real`;
         for (const mode of ['script', 'module']) {
@@ -117,6 +139,80 @@ describe('scanner grammar properties', function() {
         }
       });
     }
+  }
+
+  it('should separate complete type members from methods before division', () => {
+    const values = ['"ok"', "'word'", '`value`', 'void', 'never', 'unknown', 'any', 'null', 'undefined',
+      'true', '123', '-42n', 'this', 'yield', 'await', 'typeof obj.in', 'typeof obj.new', 'A<B>', 'A[]', '{a:T}'];
+    const members = ['v:', 'readonly v?:', '[key:string]:', '[key]:', '():', 'new():', 'get v():', 'set v(x:', 'f():', 'f<T>():'];
+    for (const head of members) {
+      for (const value of values) {
+        const member = head + value + (head.startsWith('set ') ? ')' : '');
+        for (const gap of ['\n', '\r\n', '/*\n*/', ';', ',']) {
+          const input = `x as T<{${member}${gap}m():T}> / 2; 'a/b//c'; f(); // end`;
+          for (const jsx of [false, true]) {
+            assert.deepStrictEqual(scanComments(input, jsx, true),
+              ranges(input, 'module', jsx ? ['typescript', 'jsx'] : ['typescript']), input);
+          }
+        }
+      }
+    }
+  });
+
+  it('should keep a regex after comparisons containing unfinished binary expressions', () => {
+    const operators = ['in', 'instanceof', '&', '|', '^', '+', '-', '*', '/', '%', '**', '<<', '>>',
+      '>>>', '&&', '||', '??', '<', '>', '<=', '>=', '==', '!=', '===', '!=='];
+    for (const op of operators) {
+      for (const gap of ['\n', '\r\n', ' /*\n*/']) {
+        for (const call of ['is()', 'obj.is()', 'f(x)']) {
+          const input = `a<{v:b ${op}${gap}${call}}> /[//]/; run(); // end`;
+          for (const jsx of [false, true]) {
+            assert.deepStrictEqual(scanComments(input, jsx, true),
+              ranges(input, 'module', jsx ? ['typescript', 'jsx'] : ['typescript']), input);
+          }
+        }
+      }
+    }
+  });
+
+  it('should ignore malformed tag escapes inside a script comment', () => {
+    for (const escape of ['\\u{', '\\u{}', '\\u{110000}', '\\uZZZZ']) {
+      const input = 'await <x>y; //</' + escape + '\nrun(); // end';
+      assert.deepStrictEqual(scanComments(input, true, false), ranges(input, 'script', ['jsx']));
+    }
+  });
+
+  for (const [name, shape, mode = 'ts', n = 1024] of scaling) {
+    it(`should scale linearly for ${name}`, function() {
+      this.timeout(30000);
+      const build = size => typeof shape === 'string' ? shape.repeat(size) : shape(size);
+      const measure = input => {
+        const start = process.hrtime.bigint();
+        scanComments(input, mode !== 'ts', mode !== 'js');
+        return Number(process.hrtime.bigint() - start);
+      };
+      const ratio = size => {
+        const small = build(size);
+        const large = build(size * 2);
+        let short = Infinity;
+        let long = Infinity;
+        // Compare best times to reduce the effects of GC and scheduling.
+        for (let i = 0; i < 16; i++) {
+          const first = measure(i % 2 ? large : small);
+          const second = measure(i % 2 ? small : large);
+          if (i < 5) continue;
+          short = Math.min(short, i % 2 ? second : first);
+          long = Math.min(long, i % 2 ? first : second);
+        }
+        return long / short;
+      };
+      // Confirm a suspected slowdown at another size before failing.
+      const growth = ratio(n);
+      if (growth > 2.5) {
+        const check = ratio(n * 2);
+        assert.ok(check <= 2.5, `${name}: doubling took ${growth.toFixed(2)}x then ${check.toFixed(2)}x`);
+      }
+    });
   }
 
   it('should scan repeated JSX probes before long indentation in linear time', function() {
