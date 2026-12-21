@@ -523,6 +523,49 @@ describe('js-scanner', () => {
     });
   });
 
+  describe('typed async and generator bodies', () => {
+    const signatures = ['', '<T>', '<T,>', '<T extends U>'];
+    const returns = [
+      '', ': T', ': (T | U)', ': (T) => T', ': Promise<T>', ': T | U', ': (() => T) | U',
+      ': () => T', ': (x: T) => T', ': (x?: T) => T', ': (...xs: T[]) => T',
+      ': (x: T) => () => T', ': <U>(u: U) => T', ': ({x}: {x: T}) => T'
+    ];
+    for (const jsx of [false, true]) {
+      const file = jsx ? 'a.tsx' : 'a.ts';
+      const options = { jsx, typescript: true };
+      it(`should keep an awaited regex in a typed generic arrow in ${file}`, () => {
+        const input = 'const f = async <T,>(x: T): T => { await /[//]/.test(s); }; // c';
+        assert.strictEqual(scan(input, options), input.slice(0, -4));
+      });
+      for (const params of signatures) {
+        it(`should match Babel across return types for ${params || 'non-generic'} headers in ${file}`, () => {
+          for (const result of returns) {
+            const head = `${params}(x: T)${result}`;
+            const awaited = 'await /[//]/.test(s)';
+            const yielded = 'yield /[//]/.test(s)';
+            const bodies = [
+              `const f = async ${head} => { ${awaited}; };`,
+              `const f = async ${head} => ${awaited};`,
+              `async function f${head} { ${awaited}; }`,
+              `function* f${head} { ${yielded}; }`,
+              `async function* f${head} { ${awaited}; ${yielded}; }`,
+              `class C { async f${head} { ${awaited}; } }`,
+              `class C { *f${head} { ${yielded}; } }`,
+              `class C { async *f${head} { ${awaited}; ${yielded}; } }`
+            ];
+            for (const body of bodies) {
+              const input = body + ' // c';
+              const expected = babelRanges(input, file);
+              assert.ok(expected, input);
+              assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+              assert.strictEqual(scan(input, options), body + ' ', input);
+            }
+          }
+        });
+      }
+    }
+  });
+
   describe('Annex B ambiguity in modules', () => {
     for (const ext of ['js', 'ts', 'tsx']) {
       const options = { jsx: ext !== 'ts', typescript: ext !== 'js' };
