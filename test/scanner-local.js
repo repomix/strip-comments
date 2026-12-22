@@ -87,3 +87,59 @@ describe('js-scanner local safety check', () => {
     assert.deepStrictEqual(scanComments(input), [line.length + 1, input.length]);
   });
 });
+
+describe('js-scanner URLs in JSX text', () => {
+  for (const head of [
+    'async function Page(): Promise<JSX.Element>',
+    'function Page(): React.ReactElement<Props>',
+    'class Page { async render(): Promise<JSX.Element>',
+    'class Page { render(): React.ReactElement<Props>'
+  ]) {
+    for (const body of [
+      ' return <p>{name} https://example.org</p>; ',
+      '\n  return <p>\n      See https://example.org\n    </p>;\n'
+    ]) {
+      it(`should keep URLs in ${head} with ${body.includes('\n') ? 'multiline' : 'inline'} children`, () => {
+        const input = head + ' {' + body + '}' + (head.startsWith('class') ? ' }' : '');
+        assert.strictEqual(strip(input, { language: 'js-scanner', typescript: true }), input);
+      });
+    }
+  }
+
+  it('should check schemes in every mode without keeping spaced comments or empty markers', () => {
+    for (const jsx of [true, false]) {
+      for (const typescript of [true, false]) {
+        const input = 'a+b.c-d_1://host\nx:// note\nx://\nx: //note\nx://';
+        assert.strictEqual(strip(input, { language: 'js-scanner', jsx, typescript }), 'a+b.c-d_1://host\nx:\nx:\nx: \nx:');
+      }
+    }
+  });
+});
+
+describe('js-scanner first removable comment', () => {
+  const options = { language: 'js-scanner', typescript: true, first: true };
+  const quote = `const isQuote = s => /["']/.test(s); // check\n`;
+  for (const tail of [
+    'async function Page(): Promise<JSX.Element> { return <p>{name} https://example.org</p>; }',
+    'run(); // real'
+  ]) {
+    it(`should not promote a later range in ${tail}`, () => {
+      const input = quote + tail;
+      assert.strictEqual(strip(input, options), input);
+      assert.strictEqual(strip.first(input, options), input);
+      assert.strictEqual(strip.parse(input, options).compileScanner({ first: true, line: true, block: true }), input);
+    });
+  }
+
+  it('should apply line, block and protection choices at compile time', () => {
+    const input = 'x://!protected\nconst n = {} / 2 /* kept */;\n// later\n/* later */';
+    const cst = strip.parse(input, options);
+    assert.strictEqual(cst.compileScanner({ first: true, line: true }), input);
+    assert.strictEqual(cst.compileScanner({ first: true, block: true }), input);
+    assert.strictEqual(cst.compileScanner({ first: true, line: true, keepProtected: true }), input.replace('// later', ''));
+    assert.strictEqual(strip(input, { ...options, keepProtected: true }), input);
+    assert.strictEqual(strip.block(quote + '/* later */', options), quote);
+    assert.strictEqual(strip.line('x = {} / 2 /**! kept */;\n// later', options), 'x = {} / 2 /**! kept */;\n');
+    assert.strictEqual(strip('x = {} / 2 /**! kept */;\n// later', { ...options, keepProtected: true }), 'x = {} / 2 /**! kept */;\n');
+  });
+});

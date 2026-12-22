@@ -259,6 +259,34 @@ describe('js-scanner property tests against @babel/parser', function() {
     }), { numRuns });
   });
 
+  it('should remove only the original first eligible range or leave the input intact', () => {
+    const source = pieces([...TRICKY, 'x://host', '//! note', '/* c */', '/**! doc */', '{} / 2 ', '\n'], 80);
+    const flags = fc.record({ jsx: fc.boolean(), typescript: fc.boolean(), line: fc.boolean(),
+      block: fc.boolean(), keepProtected: fc.boolean() });
+    fc.assert(fc.property(source, flags, (input, flags) => {
+      const options = { ...flags, language: 'js-scanner', first: true };
+      const before = candidates(input, flags.jsx, flags.typescript);
+      const output = strip.parse(input, options).compileScanner(options);
+      if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
+      if (output === input) return;
+      for (let i = 0; i < before.length; i += 2) {
+        const start = before[i];
+        const end = before[i + 1];
+        const comment = input.slice(start, end);
+        const block = comment[1] === '*';
+        if (block ? !flags.block : !flags.line) continue;
+        if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
+        const prefix = input.slice(0, start);
+        const suffix = input.slice(end);
+        const newline = comment.match(/\r\n|[\r\n\u2028\u2029]/);
+        const gaps = newline ? [newline[0]] : block ? ['', ' '] : [''];
+        assert.ok(gaps.some(gap => output === prefix + gap + suffix), input);
+        return;
+      }
+      assert.fail('Removed a range without an eligible candidate');
+    }), { numRuns });
+  });
+
   it('should preserve the Babel AST across multiline block comments', () => {
     const shape = fc.constantFrom(
       'function f(){ return$Cx; }', 'function* g(){ yield$Cx; }',
