@@ -267,6 +267,7 @@ describe('js-scanner property tests against @babel/parser', function() {
   it('should separate tokens only where removing a block comment would merge them', () => {
     const boundary = fc.constantFrom(
       ['typeof', 'value', ' '], ['a +', '+b', ' '], ['a -', '-b', ' '],
+      ['1.', 'in obj', ' '], ['1_000.', 'instanceof C', ' '], ['obj1.', 'name', ''],
       ['1', '.toString()', ' '], ['obj', '.name', ''], ['typeof', '(x)', '']
     );
     fc.assert(fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {

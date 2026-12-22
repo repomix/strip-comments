@@ -13,6 +13,7 @@ const types = [
   '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }'
 ];
 const operands = [
+  'x as T', 'x satisfies T', 'void x', 'x /* gap */ as T', 'void (x)',
   'typeof(x)', 'typeof /*gap*/ (x)', '{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1',
   'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())'
 ];
@@ -58,6 +59,25 @@ describe('uncertain lexical goals', function() {
   this.timeout(180000);
   const options = { seed: 258, numRuns: Number(process.env.FC_NUM_RUNS) || 400 };
 
+  it('separates a trailing decimal point from an identifier', () => {
+    const strip = require('..');
+    for (const preserveNewlines of [true, false]) {
+      const options = { language: 'js-scanner', preserveNewlines };
+      assert.strictEqual(strip('1./**/in obj', options), '1. in obj');
+      assert.strictEqual(strip('1_000./**//**/instanceof C', options), '1_000. instanceof C');
+      assert.strictEqual(strip('[...1./**/in obj]', options), '[...1. in obj]');
+      assert.strictEqual(strip('0.1./**/toString()', options), '0.1.toString()');
+      assert.strictEqual(strip('obj1./**/name', options), 'obj1.name');
+    }
+  });
+
+  for (const input of ['a < x as T > /[//]/; run()', 'a < x satisfies T > /[//]/; run()',
+    'a < void x > /[//]/; run()', 'foo<await, X>(); await /[//]/; run()', 'a<b> <p>/*keep*/</p>; run()']) {
+    it(`preserves code in ${input}`, () => {
+      for (const file of input.includes('<p>') ? ['a.tsx'] : ['a.ts', 'a.tsx']) checkRanges(input, file);
+    });
+  }
+
   it('exercises both lexical goals at the selected opener', () => {
     const input = 'a<typeof(x)> /[//]/; // end';
     const force = type => scanComments(input, false, true, { forceTypeArgs: at => at === 1 ? type : undefined });
@@ -68,7 +88,7 @@ describe('uncertain lexical goals', function() {
   it('only removes comments common to both forced readings', () => {
     const safe = ['name', ...'()]},;=.?:|&>[', ''];
     const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>', '`//text`'];
-    fc.assert(fc.property(fc.constantFrom(...types, ...operands), fc.boolean(),
+    fc.assert(fc.property(fc.constantFrom(...types, ...operands, 'b', 'await, X', 'yield, T'), fc.boolean(),
       fc.constantFrom(...safe, ...sensitive), (body, jsx, next) => {
         const input = '/* before */ f<' + body + ' /* inside */> ' + next + (next ? '; // end' : '');
         const actual = scanComments(input, jsx, true);
@@ -96,12 +116,14 @@ describe('uncertain lexical goals', function() {
       fc.tuple(fc.constantFrom('x as T', 'x satisfies T', 'f', 'arr[0]'), fc.constantFrom(...types),
         fc.integer({ min: 0, max: 4 })).map(([head, t, depth]) =>
         head + '<Box'.repeat(depth) + '<' + t + '>'.repeat(depth + 1) + " / 2; 'a/b//c'; f(); /* end */"),
+      fc.constantFrom('await, X', 'T, await, U', 'Box<await, X>').map(t => 'foo<' + t + '>(); await /[//]/; run()'),
       fc.constantFrom(...operands, '{v:b in\nis()}').map(x => 'a<' + x + '> /[//]/; // real')
     );
     fc.assert(fc.property(fc.oneof(
       fc.tuple(ts, fc.constantFrom('a.ts', 'a.tsx')),
-      fc.tuple(fc.constantFrom(...scripts), fc.constant('a.js')),
-      fc.tuple(fc.constantFrom('a < b ? ()=>{return <x>/*keep*/</x>} : c > d; // bye',
+      fc.tuple(fc.constantFrom(...scripts, '1./**/in obj', '[...1./**/in obj]'), fc.constant('a.js')),
+      fc.tuple(fc.constantFrom('a<b> <p>/*keep*/</p>; run()', 'a<B.C> /* gap */ <X>//text</X>; // end',
+        'a < b ? ()=>{return <x>/*keep*/</x>} : c > d; // bye',
         'const x = a < {v:<T>/*keep*/</T>} > b; // bye',
         'const el = <C<Box<{ <U>(): U }>> />; run(); // bye'), fc.constant('a.tsx'))
     ), ([input, file]) => {
