@@ -97,6 +97,29 @@ describe('uncertain lexical goals', function() {
     });
   }
 
+  it('does not use ambient bindings or signature parameters as script evidence', () => {
+    const declaration = fc.constantFrom('declare function f(await: number):void;', 'declare const await: number;',
+      'declare const await = 1;', 'declare function await():void;', 'declare abstract class await {}',
+      'declare namespace A { namespace B { const await:number; } }', 'declare module "pkg" { var await:number; }',
+      'declare global { let await:number; }', 'declare interface I { f(await:T):void; }',
+      'declare abstract class C { abstract f(await:T):void; }', 'declare type F = (await:T)=>T;',
+      'declare function f(await:T):T; declare function f(await:U):U;', 'declare const f: (await:T)=>T;');
+    fc.assert(fc.property(declaration, fc.boolean(), fc.constantFrom(' ', '\n', ' /* gap */ '),
+      (prefix, jsx, gap) => {
+        const input = prefix.replace('declare ', 'declare' + (gap === '\n' ? ' ' : gap)) + gap + 'await /[//]/; run(); // end';
+        const plugins = jsx ? ['typescript', 'jsx'] : ['typescript'];
+        const { comments } = require('@babel/parser').parse(input, { plugins, sourceType: 'module' });
+        assert.deepStrictEqual(scanComments(input, jsx, true), comments.flatMap(c => [c.start, c.end]), input);
+      }), options);
+  });
+
+  it('leaves the module reading available after a body-less overload', () => {
+    for (const jsx of [false, true]) {
+      const input = 'function f(await:T):void; function f(){} await /[//]/; run()';
+      assert.deepStrictEqual(scanComments(input, jsx, true), []);
+    }
+  });
+
   it('separates a trailing decimal point from an identifier', () => {
     const strip = require('..');
     for (const preserveNewlines of [true, false]) {
@@ -143,6 +166,7 @@ describe('uncertain lexical goals', function() {
     'const X = styled.div<Props>`color:red;`;',
     'const query = sql<Row>`SELECT // text\n${`/* inner */ ${id}`}`;',
     'const n = x < 0 ? 0 : x > 100 ? 100 : x;',
+    'const n = x < -100 ? -100 : x > -1 ? -1 : x;',
     'const flags = {before: x < y, after: x > 0};',
     'class X implements A<T>, B<T> {}',
     'const X = class implements A<T>, B<T> {};',
@@ -185,6 +209,7 @@ describe('uncertain lexical goals', function() {
 
   it('only removes comments common to both forced readings', () => {
     const safe = ['name', '#field', ...'()]},;=.?:|&>[', '', '0', '100 ? x : y', '1_000n', '0xFF', '1e-5',
+      '-1', '-100 ? x : y', '-0xFF', '-1e-2', '-1_000n',
       '`//text`', '`/*raw*/\n${`nested ${x /*inner*/}`}`'];
     const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>'];
     fc.assert(fc.property(fc.constantFrom(...types, ...operands, 'super.x', 'this[key]', 'new.target', 'b', 'await, X', 'yield, T'), fc.boolean(),
