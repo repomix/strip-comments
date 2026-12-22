@@ -92,6 +92,8 @@ describe('uncertain lexical goals', function() {
     it(`scans comparisons after ${op} as runtime expressions`, () => {
       for (const jsx of [false, true]) {
         for (const src of [
+          `x ${op} () => {} < typeof /[//]/; run()`,
+          `x ${op} () => {} < typeof /[//]/ > 1; run()`,
           `x ${op} number < typeof /[//]/ > 1; run()`,
           `const invalid = n ${op} number < 0 || paths.filter(p => { return /[//]/.test(p) }).length > 0;`,
           `x ${op} (T) < y > /[//]/; run()`,
@@ -105,6 +107,24 @@ describe('uncertain lexical goals', function() {
       }
     });
   }
+
+  it('allows a new JSX statement after a declaration annotation', () => {
+    const input = 'let x: () => {}\n<p>https://foo</p>; // end';
+    assert.deepStrictEqual(scanComments(input, true, true), babelRanges(input, 'a.tsx'));
+  });
+
+  it('reads a comparison after a TSX assertion ending in an object type', () => {
+    fc.assert(fc.property(fc.constantFrom('as', 'satisfies'),
+      fc.constantFrom('', '() => ', 'new () => ', '<T>() => ', 'T & ', 'T extends U ? T : '),
+      fc.constantFrom('{}', '{value:T}', '{f(): {x:T}}', '{<T>(): T}'), fc.constantFrom('', ' ', '\n', ' /* gap */ '),
+      fc.constantFrom('typeof /[//]/', 'typeof /[//]/ > 1', 'paths.filter(p => { return /[//]/.test(p) }).length > 0'),
+      (op, head, obj, gap, rhs) => {
+        const input = `x ${op} ${head}${obj}${gap}< ${rhs}; run(); // end`;
+        const expected = babelRanges(input, 'a.tsx');
+        assert.ok(expected, input);
+        assert.deepStrictEqual(scanComments(input, true, true), expected, input);
+      }), options);
+  });
 
   it('preserves regex and JSX operands in comparisons following assertions', () => {
     const complete = fc.constantFrom('number', 'boolean', 'string', 'void', 'unknown', 'never', 'object',
