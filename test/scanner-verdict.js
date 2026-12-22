@@ -61,6 +61,51 @@ describe('uncertain lexical goals', function() {
   this.timeout(180000);
   const options = { seed: 258, numRuns: Number(process.env.FC_NUM_RUNS) || 400 };
 
+  for (const op of ['as', 'satisfies']) {
+    it(`preserves division and async scope after ${op} types`, () => {
+      for (const jsx of [false, true]) {
+        const inputs = [
+          `x ${op} -.5e-3 | void / 2; "a/b//c"; run()`,
+          `async function f(){x ${op} is\nawait /[//]/}`,
+          `async function f(){x ${op} as\nawait /[//]/}`,
+          `async function f(){x ${op} asserts\nawait /[//]/}`,
+          `async function f(){x ${op} T\n[await /[//]/]}`,
+          `async function f(){x ${op} T\n< b ? await /[//]/ : c > d}`,
+          `x ${op} import("m").T | void / 2; "a/b//c"; run()`,
+          `x ${op} T | void / 2; "a/b//c"; run()`,
+          `async function f(){const fn = x ${op} () => void\nawait /[//]/; run()}`,
+          `async function f(){const fn = x ${op} new () => void\nawait /[//]/; run()}`,
+          `async function f(){const fn = x ${op} T extends U ? () => void : void\nawait /[//]/; run()}`,
+          `async function f(){const fn = x ${op} T ? () => await / 2 : y; "a/b//c"; run()}`
+        ];
+        if (jsx) inputs.push(`async function f(){const fn = x ${op} () => void\nawait <p>https://foo</p>; run()}`);
+        for (const src of inputs) {
+          const input = src + ' // end';
+          assert.deepStrictEqual(babelRanges(input, jsx ? 'a.tsx' : 'a.ts'), [src.length + 1, input.length], input);
+          assert.deepStrictEqual(scanComments(input, jsx, true), [src.length + 1, input.length], input);
+        }
+      }
+    });
+  }
+
+  it('preserves operands after generated assertions and annotations', () => {
+    const leaf = fc.constantFrom('void', 'T', '1e+5 | void', 'import("m").T', 'typeof obj.key', 'unique symbol', 'keyof T', '() => void',
+      '(x:T) => asserts x is T', 'new () => void', 'T extends infer U ? U : void', '{ f():void }');
+    const type = depth => depth === 0 ? leaf : fc.tuple(fc.constantFrom(
+      '($)', '($) | void', '($) & void', '() => $', 'abstract new () => $', 'Box<$>', '<U>(x:U) => $',
+      'T extends U ? $ : void', 'T extends U ? void : $', '{ value: $ }', '[x: $]', '($)[]', '<U = T>(x:U) => {value: $ }'
+    ), type(depth - 1)).map(([rule, t]) => rule.replace('$', t));
+    fc.assert(fc.property(fc.integer({ min: 0, max: 3 }).chain(type), fc.boolean(),
+      fc.constantFrom('as', 'satisfies', ':'), fc.boolean(), fc.constantFrom(' ', '\n', ' /* gap */ '),
+      (t, jsx, op, divide, gap) => {
+        const declaration = op === ':' ? 'let fn:' : 'const fn = x ' + op;
+        const tail = divide ? (op === ':' ? ' = x' : '') + ' / 2; "a/b//c";'
+          : '\nawait ' + (jsx ? '<p>https://foo</p>' : '/[//]/') + ';';
+        const input = `async function f(){${declaration}${gap}${t}${tail} run()} // end`;
+        checkRanges(input, jsx ? 'a.tsx' : 'a.ts');
+      }), options);
+  });
+
   it('recognizes a server component body after a generic return type', () => {
     const input = 'async function Page(): Promise<JSX.Element> { return <p>https://example.org</p>; }';
     assert.deepStrictEqual(scanComments(input, true, true), []);
