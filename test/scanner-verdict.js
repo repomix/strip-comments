@@ -59,6 +59,42 @@ describe('uncertain lexical goals', function() {
   this.timeout(180000);
   const options = { seed: 258, numRuns: Number(process.env.FC_NUM_RUNS) || 400 };
 
+  it('recognizes a server component body after a generic return type', () => {
+    const input = 'async function Page(): Promise<JSX.Element> { return <p>https://example.org</p>; }';
+    assert.deepStrictEqual(scanComments(input, true, true), []);
+    // A return annotation still identifies the block beyond header lookahead.
+    const long = input.replace('JSX.Element', 'A | '.repeat(400) + 'B');
+    assert.deepStrictEqual(scanComments(long, true, true), babelRanges(long, 'a.tsx'));
+  });
+
+  it('matches Babel in TSX bodies with annotated return types', () => {
+    const header = fc.constantFrom('function Page()', 'async function Page()', 'async function* Page()',
+      'function* Page()', 'function Page<T>(x:T)', 'const f = function()', 'const f = async function()',
+      'class C { render()', 'class C { async *render()', 'class C { static async render<T>()',
+      'const o = { render()', 'const o = { async render()', 'const f = ()', 'const f = async <T,>(x:T)',
+      'function Page(): Promise<T>; function Page()', 'class C { render(): Box<T>; render()');
+    const result = fc.constantFrom('Promise<JSX.Element>', 'Promise<Box<T>>', 'null | Box<T>',
+      'Promise<T> | null', 'Promise<{value:T}>', 'Box<{m(): T}>', 'Promise<T | {a:U}>', 'Box<T> & Props<U>');
+    fc.assert(fc.property(header, result, fc.constantFrom(' ', ' /* gap */ ', '\n'),
+      fc.constantFrom('https://example.org', '/*keep*/', '//keep'), (head, type, gap, text) => {
+        const arrow = head.endsWith('= ()') || head.includes('async <');
+        const end = head.startsWith('class') || head.startsWith('const o') ? '}' : '';
+        const jsx = `<p title="${text}">${text}</p>`;
+        const input = `${head}: ${type}${arrow ? ' =>' : ''}${gap}{ return ${jsx}; }${end} // bye`;
+        const expected = babelRanges(input, 'a.tsx');
+        assert.ok(expected, input);
+        assert.deepStrictEqual(scanComments(input, true, true), expected, input);
+      }), options);
+  });
+
+  for (const prefix of ['foo?.<await, X>();', 'const a = <T extends await, X>()=>1;',
+    'function f(a:Box<A,await,X>){}', 'function f(a:[A,await,X]){}',
+    'interface T {await;}', 'enum A { await, X }', 'enum A { await = 1, X }', 'const a = foo?.<X, await, Y>();']) {
+    it(`ignores non-binding await in ${prefix}`, () => {
+      for (const file of ['a.ts', 'a.tsx']) checkRanges(prefix + ' await /[//]/; run()', file);
+    });
+  }
+
   it('separates a trailing decimal point from an identifier', () => {
     const strip = require('..');
     for (const preserveNewlines of [true, false]) {
@@ -116,6 +152,10 @@ describe('uncertain lexical goals', function() {
       fc.tuple(fc.constantFrom('x as T', 'x satisfies T', 'f', 'arr[0]'), fc.constantFrom(...types),
         fc.integer({ min: 0, max: 4 })).map(([head, t, depth]) =>
         head + '<Box'.repeat(depth) + '<' + t + '>'.repeat(depth + 1) + " / 2; 'a/b//c'; f(); /* end */"),
+      fc.tuple(fc.constantFrom('foo?.<NAME>();', 'interface A { NAME; }', 'enum A { NAME, X }',
+        'const a = <T extends NAME, X>()=>1;', 'function f(a:Box<T, NAME, U>){}'),
+        fc.constantFrom('await', 'yield', 'async')).map(([shape, name]) =>
+        shape.replace('NAME', name) + ' await /[//]/; run()'),
       fc.constantFrom('await, X', 'T, await, U', 'Box<await, X>').map(t => 'foo<' + t + '>(); await /[//]/; run()'),
       fc.constantFrom(...operands, '{v:b in\nis()}').map(x => 'a<' + x + '> /[//]/; // real')
     );
