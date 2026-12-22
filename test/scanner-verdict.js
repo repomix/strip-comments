@@ -160,6 +160,63 @@ describe('uncertain lexical goals', function() {
       }), options);
   });
 
+  it('keeps regex and JSX statements after declaration types', () => {
+    for (const type of ['let x: {}', 'let x: is', 'let x: asserts', 'let x: T<() => {}>',
+      'declare function f(): () => T']) {
+      for (const jsx of [false, true]) {
+        const input = type + '\n' + (jsx ? '<p>https://x</p>' : '/[//]/.test(x)');
+        assert.deepStrictEqual(babelRanges(input, jsx ? 'a.tsx' : 'a.ts'), [], input);
+        assert.deepStrictEqual(scanComments(input, jsx, true), [], input);
+      }
+    }
+  });
+
+  it('does not read a qualified keyword as a conditional type operator', () => {
+    for (const op of ['as', 'satisfies']) {
+      for (const name of ['extends', 'is', 'infer', 'asserts']) {
+        const input = `x ${op} A.${name} ? /[//]/ : false; // end`;
+        for (const jsx of [false, true]) {
+          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, jsx ? 'a.tsx' : 'a.ts'), input);
+        }
+      }
+    }
+  });
+
+  it('preserves both readings at uncertain type boundaries', () => {
+    const types = fc.constantFrom('T', '{}', '{m(): {v:T}}', '() => T', '() => {}', 'A.extends',
+      'A.is', 'A.infer', 'is', 'asserts', 'T<() => {}>', 'T extends U ? {a:T} : void');
+    const heads = fc.constantFrom('let x:', 'declare function f():', 'x as', 'x satisfies');
+    fc.assert(fc.property(heads, types, fc.boolean(), fc.constantFrom('\n', '\r\n', ' /*\n*/ '),
+      fc.integer({ min: 0, max: 5 }), (head, type, jsx, gap, index) => {
+        const declaration = head.endsWith(':');
+        const tails = declaration ? ['/[//]/.test(x)', jsx ? '<p>https://x</p>' : '/[/*]/.test(x)', '`//text`']
+          : ['/ 2; "a/b//c"', '<typeof /[//]/ > 1', '`//text`', '/ /[//]/.source.length',
+            jsx ? '< <p>https://x</p>' : '< typeof /[//]/', '? /[//]/ : false'];
+        const tail = tails[index % tails.length];
+        const input = `/* before */ ${head} ${type}${gap}${tail}; // end`;
+        checkRanges(input, jsx ? 'a.tsx' : 'a.ts');
+        const actual = scanComments(input, jsx, true);
+        for (const ended of [true, false]) {
+          let forced = false;
+          const ranges = scanComments(input, jsx, true, {
+            forceTypeEnd(at) {
+              forced = true;
+              assert.strictEqual(at, input.indexOf(tail));
+              return ended;
+            }
+          });
+          if (forced) assert.deepStrictEqual(actual, ranges.slice(0, actual.length), input);
+        }
+      }), options);
+  });
+
+  it('can force different goals at an ambiguous type boundary', () => {
+    const input = 'x as A.extends\n/ 2; "a/b//c"; // end';
+    const read = ended => scanComments(input, true, true, { forceTypeEnd: () => ended });
+    assert.notDeepStrictEqual(read(true), read(false));
+    assert.deepStrictEqual(scanComments(input, true, true), []);
+  });
+
   it('recognizes a server component body after a generic return type', () => {
     const input = 'async function Page(): Promise<JSX.Element> { return <p>https://example.org</p>; }';
     assert.deepStrictEqual(scanComments(input, true, true), []);
