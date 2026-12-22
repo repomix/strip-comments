@@ -88,6 +88,40 @@ describe('uncertain lexical goals', function() {
     });
   }
 
+  for (const op of ['as', 'satisfies']) {
+    it(`scans comparisons after ${op} as runtime expressions`, () => {
+      for (const jsx of [false, true]) {
+        for (const src of [
+          `x ${op} number < typeof /[//]/ > 1; run()`,
+          `const invalid = n ${op} number < 0 || paths.filter(p => { return /[//]/.test(p) }).length > 0;`,
+          `x ${op} (T) < y > /[//]/; run()`,
+          `x ${op} string[] < typeof /[//]/ > 0; run()`
+        ]) {
+          const input = src + ' // end';
+          const expected = babelRanges(input, jsx ? 'a.tsx' : 'a.ts');
+          assert.deepStrictEqual(expected, [src.length + 1, input.length]);
+          assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+        }
+      }
+    });
+  }
+
+  it('preserves regex and JSX operands in comparisons following assertions', () => {
+    const complete = fc.constantFrom('number', 'boolean', 'string', 'void', 'unknown', 'never', 'object',
+      'any', 'bigint', 'symbol', 'null', 'true', 'this', '1', '"a"', '(T)', 'T[]', 'T[K]', 'Box<T>', 'T | void', 'infer T', '() => asserts x');
+    fc.assert(fc.property(complete, fc.constantFrom('as', 'satisfies'), fc.boolean(),
+      fc.constantFrom('<', '>', '<=', '>='), fc.constantFrom('', ' ', ' /* gap */ ', '\n'), fc.boolean(),
+      (type, op, jsx, cmp, gap, block) => {
+        const value = jsx ? '<p>https://foo</p>' : '/[//]/.test(p)';
+        const callback = block ? '{ return ' + value + ' }' : value;
+        // A bare reference followed by '<' on the same line requires
+        // type arguments, so only use it as a comparison across ASI.
+        const head = gap === '\n' || cmp.startsWith('>') ? 'T' : type;
+        const input = `const invalid = x ${op} ${head}${gap}${cmp} 0 || paths.filter(p => ${callback}).length > 0; // end`;
+        checkRanges(input, jsx ? 'a.tsx' : 'a.ts');
+      }), options);
+  });
+
   it('preserves operands after generated assertions and annotations', () => {
     const leaf = fc.constantFrom('void', 'T', '1e+5 | void', 'import("m").T', 'typeof obj.key', 'unique symbol', 'keyof T', '() => void',
       '(x:T) => asserts x is T', 'new () => void', 'T extends infer U ? U : void', '{ f():void }');
