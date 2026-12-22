@@ -12,7 +12,9 @@ const types = [
   '{ v:A\ncheck(x:T): x is (A|B) }', '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
   '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }'
 ];
+const ambiguous = ['this.x', 'import.meta', 'x[y,z]', '[,,]', 'x[a,b,c]', '[,x]', '[x,,y]', 'x[[,]]'];
 const operands = [
+  ...ambiguous,
   'x as T', 'x satisfies T', 'void x', 'x /* gap */ as T', 'void (x)',
   'typeof(x)', 'typeof /*gap*/ (x)', '{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1',
   'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())'
@@ -114,6 +116,29 @@ describe('uncertain lexical goals', function() {
     });
   }
 
+  for (const operand of [...ambiguous, 'super.x', 'new.target']) {
+    it(`keeps the regex after a comparison with ${operand}`, () => {
+      const expr = `a < ${operand} > /[//]/; run()`;
+      const input = operand === 'super.x' || operand === 'new.target' ? `class C { f() { ${expr} } }` : expr;
+      for (const file of ['a.ts', 'a.tsx']) {
+        assert.deepStrictEqual(babelRanges(input, file), [], input);
+        assert.deepStrictEqual(scanComments(input, file === 'a.tsx', true), [], input);
+      }
+    });
+  }
+
+  it('continues stripping after matched bodies and before private fields', () => {
+    for (const input of [
+      'function f(): () => Promise<T> { /* gap */ return g; } // end',
+      'interface T extends A<X>, B.K<Y, Z> { /* gap */ x: T } // end',
+      'class C { #x: Map<K, V>\n /* gap */ #y: Set<T> } // end'
+    ]) {
+      for (const jsx of [true, false]) {
+        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, jsx ? 'a.tsx' : 'a.ts'), input);
+      }
+    }
+  });
+
   it('exercises both lexical goals at the selected opener', () => {
     const input = 'a<typeof(x)> /[//]/; // end';
     const force = type => scanComments(input, false, true, { forceTypeArgs: at => at === 1 ? type : undefined });
@@ -122,9 +147,9 @@ describe('uncertain lexical goals', function() {
   });
 
   it('only removes comments common to both forced readings', () => {
-    const safe = ['name', ...'()]},;=.?:|&>[', ''];
+    const safe = ['name', '#field', ...'()]},;=.?:|&>[', ''];
     const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>', '`//text`'];
-    fc.assert(fc.property(fc.constantFrom(...types, ...operands, 'b', 'await, X', 'yield, T'), fc.boolean(),
+    fc.assert(fc.property(fc.constantFrom(...types, ...operands, 'super.x', 'this[key]', 'new.target', 'b', 'await, X', 'yield, T'), fc.boolean(),
       fc.constantFrom(...safe, ...sensitive), (body, jsx, next) => {
         const input = '/* before */ f<' + body + ' /* inside */> ' + next + (next ? '; // end' : '');
         const actual = scanComments(input, jsx, true);

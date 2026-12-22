@@ -500,12 +500,14 @@ describe('js-scanner', () => {
     });
 
     it('should apply TypeScript-only readings only with the typescript option', () => {
-      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; ');
+      // A bare name between comparisons leaves the slash ambiguous.
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; // c');
       // JavaScript: `f < T > /2; // c` holds a regex, not a comment
       assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true }), 'const v = f<T>/2; // c');
       assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner' }), 'a<b>/[//]/; ');
       // jsx: false keeps defaulting to TypeScript
-      assert.strictEqual(strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }), 'const v = f<T> / n; "//"; ');
+      assert.strictEqual(strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }), 'const v = f<T> / n; "//"; // c');
+      assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner', jsx: false }), 'a<b>/[//]/; // c');
     });
 
     it('should stay linear on many closing-tag look-alikes in a string', function() {
