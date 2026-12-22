@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const candidates = require('./support/candidates');
 const strip = require('../index');
 const { scanComments } = require('../lib/scanner');
 const { babelRanges, compare } = require('./support/differential');
@@ -97,8 +98,8 @@ describe('js-scanner', () => {
     it('should treat / after an object literal as division', () => {
       const input = "const n = {} / 2; const glob = 'src/foo/*'; const keep = 1;";
       assert.strictEqual(scan(input), input);
-      assert.strictEqual(scan('const o = { a: { b: 1 } / 2 /* c */ };'), 'const o = { a: { b: 1 } / 2  };');
-      assert.strictEqual(scan('const t = `${{ a: 1 } / 2 /* c */}`;'), 'const t = `${{ a: 1 } / 2 }`;');
+      assert.strictEqual(scan('const o = { a: { b: 1 } / 2 /* c */ };'), 'const o = { a: { b: 1 } / 2 /* c */ };');
+      assert.strictEqual(scan('const t = `${{ a: 1 } / 2 /* c */}`;'), 'const t = `${{ a: 1 } / 2 /* c */}`;');
     });
 
     it('should treat / after a block as the start of a regex', () => {
@@ -111,9 +112,9 @@ describe('js-scanner', () => {
     it('should treat {} after a ternary : as an object literal, also inside blocks', () => {
       const input = "if (x) { const n = c ? a : {} / 2; const glob = 'src/foo/*'; const keep = 1; }";
       assert.strictEqual(scan(input), input);
-      assert.strictEqual(scan('{ const n = c ? d ? 1 : {} / 2 /* k */ : {} / 3 /* k */; }'), '{ const n = c ? d ? 1 : {} / 2  : {} / 3 ; }');
-      assert.strictEqual(scan('switch (x) { case 1: y = c ? a : {} / 2 /* k */; break; }'), 'switch (x) { case 1: y = c ? a : {} / 2 ; break; }');
-      assert.strictEqual(scan('function f(p?: number): number { return c ? {} / 2 /* k */ : a?.b ?? 0; }', { jsx: false }), 'function f(p?: number): number { return c ? {} / 2  : a?.b ?? 0; }');
+      assert.strictEqual(scan('{ const n = c ? d ? 1 : {} / 2 /* k */ : {} / 3 /* k */; }'), '{ const n = c ? d ? 1 : {} / 2 /* k */ : {} / 3 /* k */; }');
+      assert.strictEqual(scan('switch (x) { case 1: y = c ? a : {} / 2 /* k */; break; }'), 'switch (x) { case 1: y = c ? a : {} / 2 /* k */; break; }');
+      assert.strictEqual(scan('function f(p?: number): number { return c ? {} / 2 /* k */ : a?.b ?? 0; }', { jsx: false }), 'function f(p?: number): number { return c ? {} / 2 /* k */ : a?.b ?? 0; }');
     });
 
     it('should still treat {} after case and labels as a block', () => {
@@ -147,10 +148,10 @@ describe('js-scanner', () => {
         'f(function () {} / 2 /* c */, class {} / 3 /* c */);',
         'o = { a: function () {} / 2 /* c */, b: c ? function () {} / 2 /* c */ : 0 };',
         'x = [function () {} / 2 /* c */];',
-        'x = (function () {})() / 2 /* c */;',
         'function g() { return function () {} / 2 /* c */; }'
       ];
-      for (const form of forms) assert.strictEqual(scan(form), form.replace(/ \/\* c \*\//g, ' '), form);
+      for (const form of forms) assert.strictEqual(scan(form), form, form);
+      assert.strictEqual(scan('x = (function () {})() / 2 /* c */;'), 'x = (function () {})() / 2 ;');
     });
 
     it('should find the body of a function or class expression after a TypeScript type', () => {
@@ -161,7 +162,7 @@ describe('js-scanner', () => {
         'x = function <T>(a: T = {} as T, { b }: { b: 1 }): Promise<{ a: () => void }> | { b: 2 } { {} } / 2 /* c */;',
         'x = class extends B<{ a: 1 }> implements I { m(): { a: 1 } { return { a: 1 }; } } / 2 /* c */;'
       ];
-      for (const form of forms) assert.strictEqual(scan(form, { jsx: false }), form.replace(' /* c */', ' '), form);
+      for (const form of forms) assert.strictEqual(scan(form, { jsx: false }), form, form);
     });
 
     it('should not close JSX type arguments at the > of =>', () => {
@@ -443,8 +444,8 @@ describe('js-scanner', () => {
       ['yield in a generator then regex', 'a.js', 'function* g(){ yield /[//]/; } // c']
     ];
     for (const [name, file, input] of cases) {
-      it(`should match Babel: ${name}`, () => {
-        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
+      it(`should match Babel before filtering: ${name}`, () => {
+        assert.deepStrictEqual(candidates(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
       });
     }
 
@@ -492,7 +493,8 @@ describe('js-scanner', () => {
     });
 
     it('should apply TypeScript-only readings only with the typescript option', () => {
-      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; ');
+      assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }), 'const v = f<T>/2; // c');
+      assert.deepStrictEqual(candidates('const v = f<T>/2; // c', true, true), [18, 22]);
       // JavaScript: `f < T > /2; // c` holds a regex, not a comment
       assert.strictEqual(strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true }), 'const v = f<T>/2; // c');
       assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner' }), 'a<b>/[//]/; ');
@@ -619,7 +621,7 @@ describe('js-scanner', () => {
       ['ts', 'class C { f(): string {return await / "x/g//";}}'],
       ['js', "await\n{} / 'a/g//';"],
       ['js', 'await\nfunction(){} / /[//]/.source.length;'],
-      ['js', 'await\nclass {} / 2; // tail', 'await\nclass {} / 2; '],
+      ['js', 'await\nclass {} / 2; // tail'],
       ...['{a:1;}', '{+readonly [K in U]:K}', '{[K in U]+?:K}', ' - 1', '{m<U=X>():U}', '`${`/`}`',
         'A<'.repeat(16) + 'B' + '>'.repeat(16), 'string | ' + 'a|'.repeat(130) + 'b',
         '`${'.repeat(40) + '"x"' + '}`'.repeat(40), '<T extends ' + 'X|'.repeat(140) + 'T>()=>T',
@@ -637,7 +639,7 @@ describe('js-scanner', () => {
     for (const [ext, input, output = input] of cases) {
       it(`should preserve ${input.slice(0, 60)} in ${ext}`, () => {
         const options = { jsx: ext !== 'ts', typescript: ext !== 'js' };
-        assert.deepStrictEqual(scanComments(input, options.jsx, options.typescript), babelRanges(input, 'a.' + ext));
+        assert.deepStrictEqual(candidates(input, options.jsx, options.typescript), babelRanges(input, 'a.' + ext));
         assert.strictEqual(scan(input, options), output);
       });
     }
@@ -830,8 +832,8 @@ describe('js-scanner', () => {
   describe('adversarial cases', () => {
     const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
-    // cases where the scanner may keep a comment Babel finds (none at the moment)
-    const kept = new Set();
+    // An alternative regex could close at the block comment.
+    const kept = new Set(['nonNull.ts', 'satisfy.ts', 'div.js']);
 
     for (const line of lines) {
       const name = line.slice(0, line.indexOf(' '));
@@ -845,7 +847,7 @@ describe('js-scanner', () => {
           const found = expected.some((v, idx) => idx % 2 === 0 && v === actual[k] && expected[idx + 1] === actual[k + 1]);
           assert.ok(found, `removed ${JSON.stringify(input.slice(actual[k], actual[k + 1]))}, which Babel does not see as a comment`);
         }
-        if (!kept.has(name)) assert.deepStrictEqual(actual, expected);
+        assert.deepStrictEqual(actual, kept.has(name) ? [] : expected);
       });
     }
   });
