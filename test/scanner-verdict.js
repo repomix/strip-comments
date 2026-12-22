@@ -139,6 +139,43 @@ describe('uncertain lexical goals', function() {
     }
   });
 
+  for (const source of [
+    'const X = styled.div<Props>`color:red;`;',
+    'const query = sql<Row>`SELECT // text\n${`/* inner */ ${id}`}`;',
+    'const n = x < 0 ? 0 : x > 100 ? 100 : x;',
+    'const flags = {before: x < y, after: x > 0};',
+    'class X implements A<T>, B<T> {}',
+    'const X = class implements A<T>, B<T> {};',
+    'class X extends Base<U> implements A<T>, ns.B<Map<T, U>> {}'
+  ]) {
+    it(`keeps stripping after ${source}`, () => {
+      const input = source + ' // remove\nrun(); // end';
+      for (const jsx of [false, true]) {
+        const expected = babelRanges(input, jsx ? 'a.tsx' : 'a.ts');
+        assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+        // Class headers have a known body, so only the other cases
+        // need a forced choice between the two lexical goals.
+        if (!source.includes(' implements ')) {
+          for (const type of [false, true]) {
+            let forced = false;
+            const ranges = scanComments(input, jsx, true, {
+              forceTypeArgs(at, closing) {
+                if (closing && at === input.indexOf('<')) {
+                  forced = true;
+                  return type;
+                }
+              }
+            });
+            assert.ok(forced, input);
+            assert.deepStrictEqual(ranges, expected, input);
+          }
+        }
+        assert.strictEqual(require('..')(input, { language: 'js-scanner', jsx, typescript: true }),
+          source + ' \nrun(); ');
+      }
+    });
+  }
+
   it('exercises both lexical goals at the selected opener', () => {
     const input = 'a<typeof(x)> /[//]/; // end';
     const force = type => scanComments(input, false, true, { forceTypeArgs: at => at === 1 ? type : undefined });
@@ -147,8 +184,9 @@ describe('uncertain lexical goals', function() {
   });
 
   it('only removes comments common to both forced readings', () => {
-    const safe = ['name', '#field', ...'()]},;=.?:|&>[', ''];
-    const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>', '`//text`'];
+    const safe = ['name', '#field', ...'()]},;=.?:|&>[', '', '0', '100 ? x : y', '1_000n', '0xFF', '1e-5',
+      '`//text`', '`/*raw*/\n${`nested ${x /*inner*/}`}`'];
+    const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>'];
     fc.assert(fc.property(fc.constantFrom(...types, ...operands, 'super.x', 'this[key]', 'new.target', 'b', 'await, X', 'yield, T'), fc.boolean(),
       fc.constantFrom(...safe, ...sensitive), (body, jsx, next) => {
         const input = '/* before */ f<' + body + ' /* inside */> ' + next + (next ? '; // end' : '');
