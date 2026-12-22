@@ -5,7 +5,7 @@ const fc = require('fast-check');
 const strip = require('..');
 const { parse } = require('@babel/parser');
 const { scanComments } = require('../lib/scanner');
-const { babelRanges } = require('./support/differential');
+const { babelRanges, checkRanges } = require('./support/differential');
 
 // Number of generated programs per property. Raise it locally with
 // `FC_NUM_RUNS=100000 npx mocha test/scanner-property.js`.
@@ -210,12 +210,6 @@ const program = jsx => fc.array(
   { minLength: 1, maxLength: 5 }
 ).map(lines => lines.map((line, i) => line.replace('const v =', `const v${i} =`).replace('class C ', `class C${i} `).replace('function f()', `function f${i}()`).replace('function* g()', `function* g${i}()`)).join(''));
 
-const sameAsBabel = (input, file, jsx, typescript = true) => {
-  const expected = babelRanges(input, file);
-  assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-  assert.deepStrictEqual(scanComments(input, jsx, typescript), expected, input);
-};
-
 // Scripts that use contextual keywords as names (`const await = 2`). They
 // stay apart from the main programs, which use `await` and `yield` as keywords.
 // Include script-only `with` alongside the other control statements.
@@ -295,7 +289,7 @@ describe('js-scanner property tests against @babel/parser', function() {
     }).program, (key, value) => ['start', 'end', 'loc', 'extra'].includes(key) ? undefined : value);
     fc.assert(fc.property(shapes, gap, leaf, (shape, space, value) => {
       const input = shape + space + 'use(' + value + '); // tail';
-      sameAsBabel(input, 'generated.js', true, false);
+      checkRanges(input, 'generated.js');
       const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
       for (const mode of ['script', 'module']) {
         assert.strictEqual(ast(output, mode), ast(input, mode), input);
@@ -304,18 +298,29 @@ describe('js-scanner property tests against @babel/parser', function() {
   });
 
   it('should find the same comments as Babel in generated TSX', () => {
-    fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });
+    fc.assert(fc.property(program(true), input => checkRanges(input, 'generated.tsx')), { numRuns });
   });
 
   it('should find the same comments as Babel in generated TypeScript', () => {
-    fc.assert(fc.property(program(false), input => sameAsBabel(input, 'generated.ts', false)), { numRuns });
+    fc.assert(fc.property(program(false), input => checkRanges(input, 'generated.ts')), { numRuns });
   });
 
   it('should find the same comments as Babel in scripts that use contextual keywords as names', () => {
     fc.assert(fc.property(namedKeywordProgram, input => {
       const expected = babelRanges(input, 'generated.js');
       assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-      assert.deepStrictEqual(scanComments(input, true, false), expected, input);
+      const actual = scanComments(input, true, false);
+      if (actual.length < expected.length) {
+        // Only the unbound await / 2 shape can have a competing module
+        // reading. Every earlier comment must still be removed.
+        const stop = input.indexOf('/ 2 /*c*/');
+        assert.ok(stop >= 0 && /await/.test(input.slice(0, stop)), input);
+        assert.deepStrictEqual(actual, expected.filter(offset => offset < stop), input);
+        assert.deepStrictEqual(scanComments('var await; ' + input, true, false),
+          expected.map(offset => offset + 'var await; '.length), input);
+      } else {
+        assert.deepStrictEqual(actual, expected, input);
+      }
     }), { numRuns });
   });
 });

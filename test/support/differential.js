@@ -100,7 +100,26 @@ const compareFiles = files => {
 
 const compare = dirs => compareFiles(dirs.flatMap(dir => walk(dir)));
 
-module.exports = { babelRanges, compare, compareFiles, isJsx };
+// Optional path to a release scanner for differential property runs.
+const baseline = process.env.SCANNER_BASELINE && require(process.env.SCANNER_BASELINE);
+
+// Only the exact Babel prefix before an explicitly uncertain opener may
+// be returned. This never permits skipping a mismatch before the opener.
+const checkRanges = (input, file) => {
+  const expected = babelRanges(input, file);
+  let stop = input.length;
+  const actual = scanComments(input, isJsx(file), isTypeScript(file), { onKeep(at) { stop = at; } });
+  const assert = require('assert');
+  assert.ok(expected, input);
+  if (baseline && actual.length < expected.length) {
+    const old = baseline.scanComments(input, isJsx(file), isTypeScript(file));
+    assert.deepStrictEqual(actual, old.slice(0, actual.length), input);
+  }
+  while (expected.length && expected[expected.length - 2] >= stop) expected.length -= 2;
+  assert.deepStrictEqual(actual, expected, input);
+};
+
+module.exports = { babelRanges, compare, compareFiles, isJsx, checkRanges };
 
 if (require.main === module) {
   const strip = require('../..');

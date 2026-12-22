@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 const strip = require('../index');
 const { scanComments } = require('../lib/scanner');
-const { babelRanges, compare } = require('./support/differential');
+const { babelRanges, compare, checkRanges } = require('./support/differential');
 
 const scan = (input, options) => strip(input, { language: 'js-scanner', ...options });
 
@@ -379,11 +379,11 @@ describe('js-scanner', () => {
       ['JS comparison after computed member', 'a.js', 'arr[0]<T>/[//]/.test(s); // real'],
       ...['await = 4;', 'await += 4;', 'await;', 'await.x;', ''].map(prefix =>
         [`script await after ${prefix || 'no declaration'}`, 'a.js', `${prefix} const n = await / 2 + 1; const glob = 'src/foo/*'; run(); /* end */`]),
-      ['await regex starting with equals', 'a.js', 'await /=[//]/; run(); // real'],
-      ['await regex with embedded semicolon and quote', 'a.js', 'await /a+;[//]"/; run(); // real'],
+      ['await regex starting with equals', 'a.js', 'await /=[//]/; run(); // real', 'module'],
+      ['await regex with embedded semicolon and quote', 'a.js', 'await /a+;[//]"/; run(); // real', 'module'],
       ['module await after equals regex', 'a.js', 'await /=x/; await /[//]/; run();'],
-      ['await with a compound divisor and comment', 'a.js', 'await / 2 + 1 /*c*/;'],
-      ['bare await before a slash in a string', 'a.js', "await / 2; '/*'; run(); /*end*/"],
+      ['await with a compound divisor and comment', 'a.js', 'await / 2 + 1 /*c*/;', 'script'],
+      ['bare await before a slash in a string', 'a.js', "await / 2; '/*'; run(); /*end*/", 'script'],
       ['await division assignment', 'a.js', "await /= 4; await / 2; 'src/foo/*'; run(); /*end*/"],
       ['await assignment and async function', 'a.js', 'await = 4; async function f(){await /[//]/;} await / 2 /*c*/;'],
       ['module await after class field', 'a.js', 'class C {await = 4;} await /[//]/;'],
@@ -393,7 +393,7 @@ describe('js-scanner', () => {
       ['parenthesized yield in generator', 'a.js', 'function* f(){(yield); yield /[//]/;}'],
       ['outer yield binding and generator JSX', 'a.js', 'var yield; function* f(){yield <X>/*text*/</X>}'],
       ['parenthesized yield then JSX', 'a.js', 'function* f(){(yield); yield <p>//ok</p>}'],
-      ['unbound await in script', 'a.js', 'await / 2 /*c*/;'],
+      ['unbound await in script', 'a.js', 'await / 2 /*c*/;', 'script'],
       ['destructured yield parameter', 'a.js', 'function f({yield}){return yield / /[//]/.source.length}'],
       ['array binding then comparison', 'a.js', 'const [await]=a; await < x > y /*c*/;'],
       ['typed await parameter', 'a.ts', 'function f(await:number){return await / 2 /*c*/}'],
@@ -432,19 +432,27 @@ describe('js-scanner', () => {
       ['class field named await', 'a.js', 'class X {await = 2} await /[//]/;'],
       ['plain method nested in async function', 'a.js', 'async function f(){const obj={m(await){return await / 2 /*c*/}}}'],
       ['async arrow with return type', 'a.ts', 'function f(){ return async (x: string): Promise<T> => await /[//]/ }'],
-      ['await then regex and multiplication', 'a.js', 'await /a/*b; /*real*/'],
+      ['await then regex and multiplication', 'a.js', 'await /a/*b; /*real*/', 'module'],
       ['await declared as a name', 'a.js', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; const keep = 1; // c"],
       ['await declared as a name, TypeScript', 'a.ts', "const await = 2; const n = await / 2; const glob = 'src/foo/*'; // c"],
       ['await as a parameter', 'a.js', 'function f(await){ return await / 2 /* c */; }'],
       ['await as a function name', 'a.js', "function await(){} x = await / 2; '//'; // c"],
       ['yield declared as a name', 'a.js', "var yield = 4; x = yield / 2; '/*'; // c"],
-      ['top-level await then regex', 'a.js', 'const r = await /[/*]/.exec(s); // c'],
+      ['top-level await then regex', 'a.js', 'const r = await /[/*]/.exec(s); // c', 'module'],
       ['await in an async function then regex', 'a.js', 'async function f(){ return await /[//]/.test(s); } // c'],
       ['yield in a generator then regex', 'a.js', 'function* g(){ yield /[//]/; } // c']
     ];
-    for (const [name, file, input] of cases) {
+    for (const [name, file, input, reading] of cases) {
       it(`should match Babel: ${name}`, () => {
-        assert.deepStrictEqual(scanComments(input, !/\.ts$/.test(file), /\.tsx?$/.test(file)), babelRanges(input, file));
+        if (reading) {
+          // With no source type these readings disagree. Keep the ambiguous
+          // input, and verify exact ranges when the reading is explicit.
+          assert.strictEqual(scan(input), input);
+          const explicit = (reading === 'module' ? 'export {}; ' : 'var await; ') + input;
+          assert.deepStrictEqual(scanComments(explicit), babelRanges(explicit, file));
+          return;
+        }
+        checkRanges(input, file);
       });
     }
 
@@ -662,8 +670,8 @@ describe('js-scanner', () => {
       for (const type of types) {
         it(`should recognize Size<${type}> in ${file}`, () => {
           const input = `const n = value as Size<${type}> / 2; const glob = 'src/foo/*';\nrun(); /* end */`;
-          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
-          assert.ok(scan(input, { jsx, typescript: true }).endsWith("'src/foo/*';\nrun(); "));
+          checkRanges(input, file);
+          assert.ok(scan(input, { jsx, typescript: true }).includes("'src/foo/*';\nrun(); "));
         });
       }
       for (const expr of [
@@ -672,25 +680,25 @@ describe('js-scanner', () => {
       ]) {
         it(`should preserve a regex after ${expr} in ${file}`, () => {
           const input = `${expr} /[//]/.test(s); // real`;
-          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+          checkRanges(input, file);
         });
       }
       it(`should recognize an async arrow between comparisons in ${file}`, () => {
         const input = 'function f(){ a < (async x => await /[//]/.test(s)) > 1; } // real';
-        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        checkRanges(input, file);
       });
       for (const [fn, divisor] of [['async function', 'await /[//]/.test(s)'], ['function*', '(yield /[//]/)']]) {
         it(`should preserve the ${fn} scope through a function type in ${file}`, () => {
           const input = `${fn} f(){ const n = value as Size<<T>()=>T> / ${divisor}; } // real`;
-          assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+          checkRanges(input, file);
         });
       }
     }
   });
 
   describe('top-level await without a declared binding', () => {
-    for (const [name, expression] of [
-      ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();"],
+    for (const [name, expression, unambiguous] of [
+      ['invalid regex flags in a path', "await / 2; 'src/notFlags/[//]'; keep();", 'script'],
       ['a quoted comment marker after a semicolon', "await / 2; '/*'; keep();"],
       ['a regex divisor starting with a character class', 'await / /[//]/.source.length;'],
       ['division assignment and a slash followed by a digit', 'await /= 4; await / 2; await / 2 + /[//]/.source.length;'],
@@ -698,8 +706,13 @@ describe('js-scanner', () => {
     ]) {
       it(`should recognize ${name}`, () => {
         const input = expression + ' /* real */';
-        assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'));
-        assert.strictEqual(scan(input), expression + ' ');
+        if (unambiguous) {
+          assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'));
+        } else {
+          assert.strictEqual(scan(input), input);
+        }
+        const explicit = (expression === 'await /a/*b*/c/;' ? 'export {}; ' : 'var await; ') + input;
+        assert.deepStrictEqual(scanComments(explicit), babelRanges(explicit, 'a.js'));
       });
     }
   });

@@ -1,0 +1,162 @@
+'use strict';
+
+const assert = require('assert');
+const fc = require('fast-check');
+const { scanComments } = require('../lib/scanner');
+const { checkRanges, babelRanges } = require('./support/differential');
+
+const types = [
+  '(x:T)=>\\u0078 is (A)', '(\\u{78}:T)=>x is (A)', '(x:T)=>x is (A|B)', '(x)=>x is (A)', '()=>this is (A)',
+  '(x:T)=>asserts x is (A&B)', '(this:T)=>this is (A)', '{ v:Box<<U>(x:U)=>U>; m():T }', '{ v:<T>()=>T }',
+  '{ v:A\n<T>():T }', '{ v:A\n():T }', '{ v:A\n[K]():T }', '{ v:A\nm():T }',
+  '{ v:A\ncheck(x:T): x is (A|B) }', '{ check(x:T): x is (A|B) }', '{ (x:T): asserts x is -1n }',
+  '(x:T)=>x /* gap */ is -1n', '(x:T)=>x is { <U>(): U }', '[x: { <U>(): U }]', '() => { <U>(): U }'
+];
+const operands = [
+  'typeof(x)', 'typeof /*gap*/ (x)', '{v:is()}', '{v:\nis()}', '{v:obj.is()}', 'typeof is()', 'typeof is -1',
+  'b instanceof is()', 'b + is()', 'obj.is()', '(b?f():typeof is -1)', '(()=>typeof is -1)', '(typeof is())'
+];
+const scripts = [
+  'await <x> y; "</x>//";run()',
+  'await / 2; if(x)"a/g/*";run();/**/',
+  'await / 2; ["a]/g/*"];run();/**/',
+  'await / 2; const p=["a]/g//b"];run()',
+  'await / 2; f()`a/g/*`;run();/**/',
+  'await / 2; obj[k]`a/g/*`;run();/**/',
+  'await / /g[//]/;run()',
+  'await / /g+[//]/;run()',
+  'await / 2; /[//]/;run()',
+  "await / 2; 'a/g//b\u2028';run()",
+  "await / 2; 'a/g//b\u2029';run()",
+  "globalThis.await=4; const n=await / 2; const p='a/g//b'; f();",
+  "await / 2; 'a/g/dir//b'; run(); /* keep */",
+  "await / 'a/im/*b'; f(); /* keep */",
+  "await / 2; 'a/g'; 'a/b//c'; f(); // keep"
+];
+
+const scaling = [
+  ['predicate', 'x as T<(x:T)=>x is (A|B)> / 2; "a/b//c";'],
+  ['script path', 'await / 2; if(x)"a/g/*"; run(); /**/\n', 'js'],
+  ['regex divisor', 'await / /g+[//]/; run();\n', 'js'],
+  ['line trivia', n => 'await <x>y; //' + '<//'.repeat(n) + '\n' + ' '.repeat(n) + 'run()', 'js'],
+  ['shared names', n => 'await <x>y; //' + '< //'.repeat(n) + '\n/' + 'a'.repeat(n) + '/;', 'js'],
+  ['grouped call', 'a<(b?f():typeof is -1)> /[//]/; run();'],
+  ['runtime block', 'a < b ? ()=>{return <x>/*keep*/</x>} : c > d;', 'tsx'],
+  ['quoted closing tag', 'await <x> y; "</x>//";run();\n', 'js'],
+  ['escaped predicate', 'x as T<(x:T)=>\\u0078 is (A)> / 2; "a/b//c";'],
+  ['property call', 'a<{v:is()}> /[//]/; run();'],
+  ['late module evidence', n => 'await /[//]/; // bye\n'.repeat(n) + 'export {};', 'js'],
+  ['literal member', 'x as T<{v:"ok"\nm():T}> / 2; "a/b//c"; f();'],
+  ['void member', 'x as T<{v:void\nm():T}> / 2; "a/b//c"; f();'],
+  ['last line', 'await /[//]/;', 'ts', 8192],
+  ['invalid escape', n => 'await <x>y; //' + '</\\u{'.repeat(n) + 'q'.repeat(8 * n), 'js', 8192],
+  ['unfinished operator', 'a<{v:b in\nis()}> /[//]/; run();'],
+  ['typeof expression', 'a<typeof(x)> /[//]/; run();']
+];
+
+describe('uncertain lexical goals', function() {
+  this.timeout(180000);
+  const options = { seed: 258, numRuns: Number(process.env.FC_NUM_RUNS) || 400 };
+
+  it('exercises both lexical goals at the selected opener', () => {
+    const input = 'a<typeof(x)> /[//]/; // end';
+    const force = type => scanComments(input, false, true, { forceTypeArgs: at => at === 1 ? type : undefined });
+    assert.notDeepStrictEqual(force(true), force(false));
+    assert.deepStrictEqual(scanComments(input, false, true), []);
+  });
+
+  it('only removes comments common to both forced readings', () => {
+    const safe = ['name', ...'()]},;=.?:|&>[', ''];
+    const sensitive = [" / 2; 'a/b//c'", ' /[//]/', ' <X>//text</X>', '`//text`'];
+    fc.assert(fc.property(fc.constantFrom(...types, ...operands), fc.boolean(),
+      fc.constantFrom(...safe, ...sensitive), (body, jsx, next) => {
+        const input = '/* before */ f<' + body + ' /* inside */> ' + next + (next ? '; // end' : '');
+        const actual = scanComments(input, jsx, true);
+        const read = (at, type, closeOnly) => scanComments(input, jsx, true, {
+          forceTypeArgs(k, closing) {
+            if (k === at && (!closeOnly || closing)) return type;
+          }
+        });
+        for (let at = input.indexOf('<'); at >= 0; at = input.indexOf('<', at + 1)) {
+          // A JSX decision inside the list can be sensitive even when
+          // the token after its closing angle is harmless.
+          if (at === input.indexOf('<') && safe.includes(next)) {
+            assert.deepStrictEqual(read(at, true, true), read(at, false, true), input);
+          }
+          for (const type of [true, false]) {
+            const ranges = read(at, type, false);
+            assert.deepStrictEqual(actual, ranges.slice(0, actual.length), input);
+          }
+        }
+      }), options);
+  });
+
+  it('matches Babel or keeps the remaining source from the ambiguous token', () => {
+    const ts = fc.oneof(
+      fc.tuple(fc.constantFrom('x as T', 'x satisfies T', 'f', 'arr[0]'), fc.constantFrom(...types),
+        fc.integer({ min: 0, max: 4 })).map(([head, t, depth]) =>
+        head + '<Box'.repeat(depth) + '<' + t + '>'.repeat(depth + 1) + " / 2; 'a/b//c'; f(); /* end */"),
+      fc.constantFrom(...operands, '{v:b in\nis()}').map(x => 'a<' + x + '> /[//]/; // real')
+    );
+    fc.assert(fc.property(fc.oneof(
+      fc.tuple(ts, fc.constantFrom('a.ts', 'a.tsx')),
+      fc.tuple(fc.constantFrom(...scripts), fc.constant('a.js')),
+      fc.tuple(fc.constantFrom('a < b ? ()=>{return <x>/*keep*/</x>} : c > d; // bye',
+        'const x = a < {v:<T>/*keep*/</T>} > b; // bye',
+        'const el = <C<Box<{ <U>(): U }>> />; run(); // bye'), fc.constant('a.tsx'))
+    ), ([input, file]) => {
+      checkRanges(input, file);
+    }), options);
+  });
+
+  it('keeps the list and the following source when a sensitive token follows', () => {
+    const input = "/* first */ x as T<(x:T)=>x /* gap */ is (A)> / 2; 'a/b//c'; f(); // end";
+    assert.deepStrictEqual(scanComments(input, true, true), [0, 11]);
+    assert.deepStrictEqual(scanComments(input.replace(' / 2', ''), true, true),
+      babelRanges(input.replace(' / 2', ''), 'a.tsx'));
+  });
+
+  it('recognizes module declarations before or after await', () => {
+    for (const input of [
+      'export {x as await, y} from "m"; await /[//]/; run()',
+      'import {await as x} from "m"; await /[//]/; run()',
+      'await /[//]/; // bye\nexport {}',
+      'await /[//]/; // bye\nimport "m"'
+    ]) {
+      assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'), input);
+    }
+  });
+
+  for (const [name, shape, mode = 'ts', n = 1024] of scaling) {
+    it(`should scale linearly for ${name}`, function() {
+      this.timeout(30000);
+      const build = size => typeof shape === 'string' ? shape.repeat(size) : shape(size);
+      const measure = input => {
+        const start = process.hrtime.bigint();
+        scanComments(input, mode !== 'ts', mode !== 'js');
+        return Number(process.hrtime.bigint() - start);
+      };
+      const ratio = size => {
+        const small = build(size);
+        const large = build(size * 2);
+        let short = Infinity;
+        let long = Infinity;
+        // Compare best times to reduce the effects of GC and scheduling.
+        for (let i = 0; i < 16; i++) {
+          const first = measure(i % 2 ? large : small);
+          const second = measure(i % 2 ? small : large);
+          if (i < 5) continue;
+          short = Math.min(short, i % 2 ? second : first);
+          long = Math.min(long, i % 2 ? first : second);
+        }
+        return long / short;
+      };
+      // Confirm a suspected slowdown at another size before failing.
+      const growth = ratio(n);
+      if (growth > 2.5) {
+        const check = ratio(n * 2);
+        assert.ok(check <= 2.5, `${name}: doubling took ${growth.toFixed(2)}x then ${check.toFixed(2)}x`);
+      }
+    });
+  }
+});
