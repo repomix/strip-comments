@@ -1,10 +1,10 @@
 'use strict';
 
 const assert = require('assert');
+const candidates = require('./support/candidates');
 const fc = require('fast-check');
 const strip = require('..');
 const { parse } = require('@babel/parser');
-const { scanComments } = require('../lib/scanner');
 const { babelRanges } = require('./support/differential');
 
 // Number of generated programs per property. Raise it locally with
@@ -213,7 +213,7 @@ const program = jsx => fc.array(
 const sameAsBabel = (input, file, jsx, typescript = true) => {
   const expected = babelRanges(input, file);
   assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-  assert.deepStrictEqual(scanComments(input, jsx, typescript), expected, input);
+  assert.deepStrictEqual(candidates(input, jsx, typescript), expected, input);
 };
 
 // Scripts that use contextual keywords as names (`const await = 2`). They
@@ -251,6 +251,41 @@ const namedKeywordProgram = fc.array(
 
 describe('js-scanner property tests against @babel/parser', function() {
   this.timeout(120000);
+
+  it('should return an ordered subset even for incomplete or ambiguous input', () => {
+    const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);
+    fc.assert(fc.property(source, fc.boolean(), fc.boolean(), (input, jsx, typescript) => {
+      candidates(input, jsx, typescript);
+    }), { numRuns });
+  });
+
+  it('should remove only the original first eligible range or leave the input intact', () => {
+    const source = pieces([...TRICKY, 'x://host', '//! note', '/* c */', '/**! doc */', '{} / 2 ', '\n'], 80);
+    const flags = fc.record({ jsx: fc.boolean(), typescript: fc.boolean(), line: fc.boolean(),
+      block: fc.boolean(), keepProtected: fc.boolean() });
+    fc.assert(fc.property(source, flags, (input, flags) => {
+      const options = { ...flags, language: 'js-scanner', first: true };
+      const before = candidates(input, flags.jsx, flags.typescript);
+      const output = strip.parse(input, options).compileScanner(options);
+      if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
+      if (output === input) return;
+      for (let i = 0; i < before.length; i += 2) {
+        const start = before[i];
+        const end = before[i + 1];
+        const comment = input.slice(start, end);
+        const block = comment[1] === '*';
+        if (block ? !flags.block : !flags.line) continue;
+        if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
+        const prefix = input.slice(0, start);
+        const suffix = input.slice(end);
+        const newline = comment.match(/\r\n|[\r\n\u2028\u2029]/);
+        const gaps = newline ? [newline[0]] : block ? ['', ' '] : [''];
+        assert.ok(gaps.some(gap => output === prefix + gap + suffix), input);
+        return;
+      }
+      assert.fail('Removed a range without an eligible candidate');
+    }), { numRuns });
+  });
 
   it('should preserve the Babel AST across multiline block comments', () => {
     const shape = fc.constantFrom(
@@ -303,19 +338,19 @@ describe('js-scanner property tests against @babel/parser', function() {
     }), { numRuns });
   });
 
-  it('should find the same comments as Babel in generated TSX', () => {
+  it('should match Babel before filtering and only drop whole ranges in generated TSX', () => {
     fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });
   });
 
-  it('should find the same comments as Babel in generated TypeScript', () => {
+  it('should match Babel before filtering and only drop whole ranges in generated TypeScript', () => {
     fc.assert(fc.property(program(false), input => sameAsBabel(input, 'generated.ts', false)), { numRuns });
   });
 
-  it('should find the same comments as Babel in scripts that use contextual keywords as names', () => {
+  it('should match Babel before filtering and only drop whole ranges in scripts that use contextual keywords as names', () => {
     fc.assert(fc.property(namedKeywordProgram, input => {
       const expected = babelRanges(input, 'generated.js');
       assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-      assert.deepStrictEqual(scanComments(input, true, false), expected, input);
+      assert.deepStrictEqual(candidates(input, true, false), expected, input);
     }), { numRuns });
   });
 });
