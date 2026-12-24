@@ -1,11 +1,24 @@
-'use strict';
+import type { StripOptions } from '../..';
 
-const { Node, Block } = require('./Node');
-const languages = require('./languages');
-const { parseScanner } = require('./scanner');
+import nodes = require('./Node');
+import languages = require('./languages');
+import scanner = require('./scanner');
+
+const { Node, Block } = nodes;
+const { parseScanner } = scanner;
+type Tree = InstanceType<typeof Block>;
+type Child = Tree['nodes'][number];
+
+interface Token {
+  type: Exclude<Child['type'], 'root' | 'block'>;
+  value: string;
+  match: RegExpExecArray;
+  newline?: string;
+}
 
 const constants = {
   ESCAPED_CHAR_REGEX: /\\./y,
+  // @ts-expect-error TS1536: Preserve the legacy [^\1] character class.
   QUOTED_STRING_REGEX: /(['"`])((?:\\\1|[^\1])+?)(\1)/y,
   NEWLINE_REGEX: /\r*\n/y,
 };
@@ -13,14 +26,14 @@ const constants = {
 /**
  * Convert a regex with ^ anchor to a sticky regex
  */
-const toStickyRegex = (regex) => {
+const toStickyRegex = (regex?: RegExp) => {
   if (!regex) return null;
   // Remove ^ anchor from the beginning if present and add sticky flag
   const source = regex.source.replace(/^\^/, '');
   return new RegExp(source, 'y');
 };
 
-const parse = (input, options = {}) => {
+const parse = (input: string, options: StripOptions = {}): Tree => {
   if (typeof input !== 'string') {
     throw new TypeError('Expected input to be a string');
   }
@@ -95,11 +108,11 @@ const parse = (input, options = {}) => {
   let block = cst;
   let pos = 0;
   const len = input.length;
-  let token;
-  let prev;
+  let token: Token | null;
+  let prev: Child | undefined;
   let isAtLineStart = true; // Track if we're at the start of a line (only whitespace since last newline)
 
-  const source = [BLOCK_OPEN_REGEX, BLOCK_CLOSE_REGEX].filter(Boolean);
+  const source = [BLOCK_OPEN_REGEX, BLOCK_CLOSE_REGEX].filter(Boolean) as RegExp[];
   let tripleQuotes = false;
 
   // Check if this is a Python-style triple-quote language (supports """ and/or ''')
@@ -111,7 +124,7 @@ const parse = (input, options = {}) => {
    * Helpers
    */
 
-  const scan = (regex, type = 'text') => {
+  const scan = (regex: RegExp | null, type: Token['type'] = 'text'): Token | null => {
     if (!regex) return null;
     regex.lastIndex = pos;
     const match = regex.exec(input);
@@ -122,9 +135,9 @@ const parse = (input, options = {}) => {
     return null;
   };
 
-  const push = (node) => {
+  const push = (node: Child) => {
     if (prev && prev.type === 'text' && node.type === 'text') {
-      prev.value += node.value;
+      prev.value += node.value as string;
       return;
     }
     block.push(node);
@@ -171,7 +184,7 @@ const parse = (input, options = {}) => {
     // quoted strings
     // Skip triple quotes check for Python-style languages (both """ and ''')
     const atTripleQuote = tripleQuotes && (input.startsWith('"""', pos) || input.startsWith("'''", pos));
-    if (block.type !== 'block' && (!prev || !/\w$/.test(prev.value)) && !atTripleQuote) {
+    if (block.type !== 'block' && (!prev || !/\w$/.test(prev.value as string)) && !atTripleQuote) {
       if ((token = scan(constants.QUOTED_STRING_REGEX, 'text'))) {
         push(new Node(token));
         isAtLineStart = false;
@@ -265,4 +278,4 @@ const parse = (input, options = {}) => {
   return cst;
 };
 
-module.exports = parse;
+export = parse;

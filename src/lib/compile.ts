@@ -1,15 +1,18 @@
-'use strict';
+import type { StripOptions } from '../..';
+import type { Block } from './Node';
 
-const compile = (cst, options = {}) => {
+type Tree = InstanceType<typeof Block> & { compileScanner?: (options: StripOptions) => string };
+
+const compile = (cst: Tree, options: StripOptions = {}) => {
   // `language: 'js-scanner'` compiles from its own comment ranges (lib/scanner.js)
   if (typeof cst.compileScanner === 'function') return cst.compileScanner(options);
   const keepProtected = options.safe === true || options.keepProtected === true;
   let firstSeen = false;
 
-  const walk = (node, parent) => {
+  const walk = (node: Tree, parent?: Tree): string => {
     let output = '';
-    let inner;
-    let lines;
+    let inner: string;
+    let lines: string[];
 
     for (const child of node.nodes) {
       switch (child.type) {
@@ -62,4 +65,4 @@ const compile = (cst, options = {}) => {
   return walk(cst);
 };
 
-module.exports = compile;
+export = compile;

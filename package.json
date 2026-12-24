@@ -27,10 +27,14 @@
     "node": ">=10"
   },
   "scripts": {
+    "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('index.js', { force: true }); fs.rmSync('lib', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
     "lint": "biome check",
-    "lint:fix": "biome format --write && biome check --write test index.js index.d.ts vitest.config.mjs lib/Node.js lib/compile.js lib/languages.js lib/parse.js",
-    "test": "vitest run",
-    "cover": "vitest run --coverage",
+    "lint:fix": "biome format --write && biome check --write test index.d.ts vitest.config.mjs src/index.ts src/lib/Node.ts src/lib/compile.ts src/lib/languages.ts src/lib/parse.ts",
+    "test": "npm run build && vitest run",
+    "cover": "npm run build -- --inlineSourceMap && vitest run --coverage",
     "test:generated": "node test/compat/generated.mjs ./index.js",
     "test:manifest": "vitest run --reporter=default --reporter=./test/compat/manifest.mjs",
     "test:api": "node test/compat/api.mjs ./index.js",
@@ -43,6 +47,7 @@
     "fast-check": "4.11.0",
     "scanner-corpus": "npm:lodash@4.18.1",
     "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8",
+    "typescript": "7.0.2",
     "vitest": "^5.1.2"
   },
   "keywords": [
