@@ -1,3 +1,29 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export function entryPoint() {
+  if (process.argv.length !== 3) throw new Error('Expected a module path');
+  return pathToFileURL(resolve(process.argv[2]));
+}
+
+export const profiles = {
+  ada: ['sql'],
+  apl: [],
+  applescript: ['pascal', 'ocaml'],
+  javascript: ['csharp', 'c', 'cpp', 'cxx', 'cc', 'css', 'java', 'js', 'less', 'sass', 'ts', 'typscript'],
+  haskell: [],
+  html: ['xml'],
+  lua: [],
+  matlab: [],
+  perl: [],
+  php: [],
+  python: [],
+  ruby: [],
+  shebang: ['hashbang'],
+  go: [],
+  swift: []
+};
+
 export const languages = [
   'ada', 'apl', 'applescript', 'csharp', 'haskell', 'html', 'javascript', 'lua', 'matlab', 'perl', 'php',
   'python', 'ruby', 'shebang', 'hashbang', 'go', 'c', 'cpp', 'cxx', 'cc', 'css', 'java', 'js', 'less',
