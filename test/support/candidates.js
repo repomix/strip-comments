@@ -1,6 +1,6 @@
 'use strict';
 
-const assert = require('assert');
+const assert = require('node:assert');
 const { scanComments } = require('../../lib/scanner');
 
 // The original scanner should still find exactly the same candidates. The

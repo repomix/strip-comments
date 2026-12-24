@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import test from 'node:test';
 import { entryPoint, languages, profiles } from './results.mjs';
 
 const entry = entryPoint();

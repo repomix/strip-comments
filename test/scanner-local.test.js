@@ -1,5 +1,5 @@
-import { describe, it } from 'vitest';
 import assert from 'node:assert';
+import { describe, it } from 'vitest';
 import strip from '../index.js';
 import { scanComments } from '../lib/scanner.js';
 

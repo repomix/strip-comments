@@ -1,11 +1,11 @@
-import { describe, it } from 'vitest';
+import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import assert from 'node:assert';
-import candidates from './support/candidates.js';
+import { describe, it } from 'vitest';
 import strip from '../index.js';
-import { scanComments } from '../lib/scanner.js';
 import compile from '../lib/compile.js';
+import { scanComments } from '../lib/scanner.js';
+import candidates from './support/candidates.js';
 import { babelRanges, compare } from './support/differential.js';
 
 const scan = (input, options) => strip(input, { language: 'js-scanner', ...options });

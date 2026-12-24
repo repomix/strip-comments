@@ -1,11 +1,11 @@
-import { describe, it } from 'vitest';
 import assert from 'node:assert';
-import candidates from './support/candidates.js';
-import fc from 'fast-check';
-import strip from '../index.js';
 import { parse } from '@babel/parser';
+import fc from 'fast-check';
+import { describe, it } from 'vitest';
+import strip from '../index.js';
+import candidates from './support/candidates.js';
 import { babelRanges } from './support/differential.js';
-import { TRICKY, pieces, blockComment, gap, leaf, program, namedKeywordProgram } from './support/generators.js';
+import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from './support/generators.js';
 
 // Number of generated programs per property. Raise it locally with
 // `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.js`.

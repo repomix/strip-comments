@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
-import { TRICKY, pieces, program, namedKeywordProgram } from '../support/generators.js';
-import { entryPoint, profiles, methods, result } from './results.mjs';
+import { namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.js';
+import { entryPoint, methods, profiles, result } from './results.mjs';
 
 const { default: strip } = await import(entryPoint());
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);

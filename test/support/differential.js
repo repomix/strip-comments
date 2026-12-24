@@ -13,8 +13,8 @@
  * on the same files.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const babel = require('@babel/parser');
 const { scanComments } = require('../../lib/scanner');
 
@@ -39,10 +39,10 @@ const babelRanges = (input, file) => {
   let ast;
   try {
     ast = babel.parse(input, { ...options, sourceType: 'module' });
-  } catch (err) {
+  } catch {
     try {
       ast = babel.parse(input, { ...options, sourceType: 'script' });
-    } catch (err2) {
+    } catch {
       return null;
     }
   }
@@ -123,7 +123,7 @@ if (require.main === module) {
     ({ input, jsx, typescript }) => {
       try {
         strip(input, { language, jsx, typescript, preserveNewlines: true });
-      } catch (err) {
+      } catch {
         // the regex profile throws on some inputs; ignore for timing
       }
     };

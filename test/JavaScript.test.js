@@ -5,10 +5,10 @@
  * Released under the MIT license.
  */
 
-import { describe, it } from 'vitest';
+import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import assert from 'node:assert';
+import { describe, it } from 'vitest';
 import strip from '../index.js';
 
 const tests = path.join.bind(path, import.meta.dirname);
