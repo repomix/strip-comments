@@ -31,8 +31,7 @@ npm run cover
 Edit files under `src/`. Run `npm run build` before standalone compatibility checks.
 `npm test`, `npm run cover` and `prepare` build automatically. TypeScript emits
 CommonJS to the ignored `index.js` and `lib/` paths. Keep Node 10 compatibility
-and the handwritten public types in `index.d.ts`. The JavaScript scanner is
-compiled with allowJs and is not type-checked.
+and the handwritten public types in `index.d.ts`.
 
 The scanner tests run serially to keep other files from competing with timed cases.
 The Babel comparison includes fixtures and installed dependencies. The pinned
@@ -51,7 +50,7 @@ The library uses a parse-then-compile architecture:
 - **src/lib/compile.ts** - Compiles the CST back to a string with comments removed
 - **src/lib/languages.ts** - Language-specific regex patterns for comment detection (block open/close, line comments)
 - **src/lib/Node.ts** - Node class for CST representation
-- **src/lib/scanner.js** - Dedicated JS/TS/JSX comment scanner behind `language: 'js-scanner'` (with `jsx` and `typescript` options). It builds the same CST shape for `strip.parse`, and compile.ts hands its CST back to the scanner's own compile step. The regex path in parse.ts and compile.ts must stay unchanged for every other language
+- **src/lib/scanner.ts** - Dedicated JS/TS/JSX comment scanner behind `language: 'js-scanner'` (with `jsx` and `typescript` options). It builds the same CST shape for `strip.parse`, and compile.ts hands its CST back to the scanner's own compile step. The regex path in parse.ts and compile.ts must stay unchanged for every other language
 
 ### Adding Language Support
 

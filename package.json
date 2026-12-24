@@ -32,7 +32,7 @@
     "typecheck": "tsc --noEmit",
     "prepare": "npm run build",
     "lint": "biome check",
-    "lint:fix": "biome format --write && biome check --write test index.d.ts vitest.config.mjs src/index.ts src/lib/Node.ts src/lib/compile.ts src/lib/languages.ts src/lib/parse.ts",
+    "lint:fix": "biome format --write && biome check --write test index.d.ts vitest.config.mjs src",
     "test": "npm run build && vitest run",
     "cover": "npm run build -- --inlineSourceMap && vitest run --coverage",
     "test:generated": "node test/compat/generated.mjs ./index.js",

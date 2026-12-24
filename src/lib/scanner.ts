@@ -1,5 +1,82 @@
 'use strict';
 
+import type { StripOptions } from '../..';
+
+// Keep the destructured require in the emitted CommonJS.
+declare function require(id: './Node'): typeof import('./Node');
+
+interface ScanMetadata {
+  captureCandidates?: boolean;
+  candidates?: number[];
+  kept?: number[];
+  tagComments?: Set<number>;
+}
+
+interface ScanResult extends ScanMetadata {
+  ranges: number[];
+}
+
+interface GroupResume {
+  k: number;
+  prev: number;
+  closers: number[];
+  braces: number;
+}
+
+interface TypeArgument {
+  at: number;
+  as: boolean;
+  cls: boolean;
+  depth: number;
+  end: number | undefined;
+  resume?: GroupResume;
+}
+
+interface PendingBody {
+  isClass: boolean;
+  inExpression: boolean;
+  bodyAt: number;
+  depth?: number;
+}
+
+interface Body {
+  at: number;
+  async: boolean;
+  generator: boolean;
+}
+
+interface Header extends Body {
+  depth: number;
+  arrowOnly: boolean;
+}
+
+interface Scope {
+  parent: Scope | null;
+  depth: number;
+  async: boolean;
+  generator: boolean;
+  concise?: true;
+  brackets?: number;
+  ternary?: number;
+}
+
+type ScannerTree = InstanceType<typeof Block> & { compileScanner: (options?: StripOptions) => string };
+type Bracket =
+  | typeof BRACE
+  | typeof OBJECT_BRACE
+  | typeof EXPRESSION_BODY
+  | typeof TEMPLATE_EXPR
+  | typeof JSX_CHILD_EXPR
+  | typeof JSX_ATTR_EXPR
+  | typeof JSX_ELEMENT
+  | typeof JSX_TAG_TEMPLATE
+  | typeof JSX_ATTR_ELEMENT
+  | typeof PAREN
+  | typeof CONTROL_PAREN
+  | typeof FOR_PAREN;
+// Alternating slash positions and their regex flags.
+type Slashes = (number | boolean)[];
+
 const { Node, Block } = require('./Node');
 
 /**
@@ -87,7 +164,7 @@ const MODE_JS = 0;
 const MODE_JSX_TAG = 1;
 const MODE_JSX_CHILDREN = 2;
 
-const isUnicodeSpace = (c) =>
+const isUnicodeSpace = (c: number) =>
   c === 0xa0 ||
   c === 0x1680 ||
   (c >= 0x2000 && c <= 0x200a) ||
@@ -103,14 +180,14 @@ for (let c = 0; c < 128; c++) {
   if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c === 95 || c === 36) ID_CODES[c] = 1;
   else if (c >= 48 && c <= 57) ID_CODES[c] = 2;
 }
-const isIdStart = (c) => (c < 128 ? ID_CODES[c] === 1 : c === c && !isUnicodeSpace(c));
-const isIdPart = (c) => (c < 128 ? ID_CODES[c] !== 0 : c === c && !isUnicodeSpace(c));
-const isLineTerminator = (c) => c === 10 || c === 13 || c === 0x2028 || c === 0x2029;
-const isSpace = (c) => c === 32 || c === 9 || c === 10 || c === 13 || c === 11 || c === 12;
+const isIdStart = (c: number) => (c < 128 ? ID_CODES[c] === 1 : c === c && !isUnicodeSpace(c));
+const isIdPart = (c: number) => (c < 128 ? ID_CODES[c] !== 0 : c === c && !isUnicodeSpace(c));
+const isLineTerminator = (c: number) => c === 10 || c === 13 || c === 0x2028 || c === 0x2029;
+const isSpace = (c: number) => c === 32 || c === 9 || c === 10 || c === 13 || c === 11 || c === 12;
 
 // Only revisit slashes whose preceding token leaves room for another reading.
 const AMBIGUOUS_WORDS = new Set([...KEYWORDS_BEFORE_EXPRESSION, ...TYPE_CONTINUATION, 'abstract', 'satisfies']);
-const ambiguousSlash = (input, pos, regex) => {
+const ambiguousSlash = (input: string, pos: number, regex: boolean) => {
   let k = pos - 1;
   while (k >= 0 && (isSpace(input.charCodeAt(k)) || isUnicodeSpace(input.charCodeAt(k)))) {
     if (isLineTerminator(input.charCodeAt(k))) return true;
@@ -131,7 +208,7 @@ const ambiguousSlash = (input, pos, regex) => {
 
 // A misread JSX child may be on a different line from either tag.
 // Look back only through the scheme suffix, keeping long uncertain runs.
-const followsScheme = (input, pos) => {
+const followsScheme = (input: string, pos: number) => {
   if (input[pos - 1] !== ':' || input[pos + 1] !== '/' || pos + 2 >= input.length || /\s/.test(input[pos + 2]))
     return false;
   for (let k = pos - 2; k >= 0; k--) {
@@ -143,7 +220,7 @@ const followsScheme = (input, pos) => {
 };
 
 // Filter only after scanning: even a discarded range can affect later tokens.
-const filterComments = (input, ranges, slashes, jsx, metadata) => {
+const filterComments = (input: string, ranges: number[], slashes: Slashes, jsx: boolean, metadata?: ScanMetadata) => {
   if (metadata && metadata.captureCandidates) metadata.candidates = ranges.slice();
   if (!ranges.length) return ranges;
   let start = 0;
@@ -153,7 +230,7 @@ const filterComments = (input, ranges, slashes, jsx, metadata) => {
   let next = 0;
   let write = 0;
 
-  const uncertain = (pos) => {
+  const uncertain = (pos: number) => {
     if (followsScheme(input, pos)) return true;
     if (!jsx && !slashes.length) return false;
     if (pos > end) {
@@ -171,9 +248,9 @@ const filterComments = (input, ranges, slashes, jsx, metadata) => {
       budget -= pos - start;
       if (budget < 0 || /<(?:[A-Za-z][^<>]*)?>[^<>{]*$/.test(input.slice(start, pos))) return true;
     }
-    while (next < slashes.length && slashes[next] < pos) next += 2;
-    for (let n = next - 2; n >= 0 && slashes[n] >= start; n -= 2) {
-      const slash = slashes[n];
+    while (next < slashes.length && (slashes[next] as number) < pos) next += 2;
+    for (let n = next - 2; n >= 0 && (slashes[n] as number) >= start; n -= 2) {
+      const slash = slashes[n] as number;
       if (slashes[n + 1]) {
         // Read a presumed regex as division. Is the marker inside a string?
         let quote = 0;
@@ -232,16 +309,16 @@ const filterComments = (input, ranges, slashes, jsx, metadata) => {
  * @return {Number[]}
  */
 
-const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
-  const ranges = [];
+const scanComments = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) => {
+  const ranges: number[] = [];
   const len = input.length;
-  const stack = [];
+  const stack: Bracket[] = [];
   const top = () => stack[stack.length - 1];
   // Pending ternary `?` count for each bracket depth, so a `:` that closes a
   // ternary can be told from `case x:`, a label or a property name.
   const ternaries = [0];
   let ternaryColon = -1; // index of the last `:` that closed a ternary
-  const push = (kind) => {
+  const push = (kind: Bracket) => {
     stack.push(kind);
     declarations[stack.length] = undefined;
     ternaries[stack.length] = 0;
@@ -250,11 +327,11 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   let regexAllowed = true; // a `/` here starts a regex, and a `<` may start JSX
   let lastWord = ''; // the previous token, if it was a word
   let afterDot = false; // the previous token was a member access `.`
-  let mode = MODE_JS;
+  let mode: typeof MODE_JS | typeof MODE_JSX_TAG | typeof MODE_JSX_CHILDREN = MODE_JS;
   let tagAngles = 0; // depth of `<...>` type arguments inside a JSX tag name
   let declaring = false; // the previous word was `let`, `const` or `var`
   let binding = false; // the previous word was the name a declaration binds
-  const declarations = []; // bracket depth of a declaration in each enclosing frame
+  const declarations: (number | undefined)[] = []; // bracket depth of a declaration in each enclosing frame
   let afterComma = false; // the previous token was a `,`
   let scriptAwait = false; // a binding rules out module-level await
   let assertion = false; // the previous word was a TypeScript assertion operator
@@ -265,11 +342,11 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   let typeAnnotation = -1; // stack depth of a declaration's type annotation (`let x: T`), or -1
   let importing = false; // the previous word was `import` or `from`
   let typeAlias = -1; // stack depth of a TypeScript `type X = ...` being read, or -1
-  const typeArgStarts = []; // `<` right after a name (`fn<T>`, `Box<T>`) and whether it follows `as`
+  const typeArgStarts: TypeArgument[] = []; // `<` right after a name (`fn<T>`, `Box<T>`) and whether it follows `as`
   let typeArgEnd = -1; // index of a `>` that closed type arguments
   let afterAs = false; // the previous word is a name right after `as` or `satisfies`
   let afterClass = false; // the previous word is a name right after `class`, `interface`, `extends` or `implements`
-  let regexDead = null; // memo of regex scans that failed (see case 47)
+  let regexDead: Uint8Array | null = null; // memo of regex scans that failed (see case 47)
 
   // A hashbang line is not a comment.
   if (input.charCodeAt(0) === 35 && input.charCodeAt(1) === 33) {
@@ -278,7 +355,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
     if (i >= len) return ranges;
   }
   const codeStart = i;
-  const slashes = [];
+  const slashes: Slashes = [];
 
   // Scans a template literal body from `i` (after the opening backtick or a `}`
   // closing an expression). Stops after the closing backtick, or after `${`.
@@ -333,7 +410,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
 
   // Returns the end of the identifier at `k`, including `\uXXXX` and
   // `\u{X}` escapes.
-  const identifierEnd = (k) => {
+  const identifierEnd = (k: number) => {
     while (k < len) {
       const d = input.charCodeAt(k);
       if (isIdPart(d)) {
@@ -353,12 +430,12 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   };
 
   // Whether the token before `at` is a `)`.
-  const closesParen = (at) => input.charCodeAt(prevToken(at)) === 41;
+  const closesParen = (at: number) => input.charCodeAt(prevToken(at)) === 41;
 
   // `type T = string\nfoo()`: a token on a new line that cannot continue a
   // type alias or annotation ends it, unless the line before ends in a way
   // that needs more (`=`, `|`, `extends` and so on).
-  const endTypeAtLineBreak = (start) => {
+  const endTypeAtLineBreak = (start: number) => {
     if (typeAlias !== stack.length && typeAnnotation !== stack.length && declarations[stack.length] === undefined)
       return;
     const j = prevToken(start);
@@ -393,7 +470,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // Finds the last character of the token before `at`, skipping whitespace
   // and comments. Sets `prevNewline` when a line break lies in between.
   let prevNewline = false;
-  const prevToken = (at) => {
+  const prevToken = (at: number) => {
     let j = at - 1;
     let r = ranges.length - 1;
     prevNewline = false;
@@ -460,12 +537,12 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // comments, and stop after LOOKAHEAD tokens (whitespace and comments do not
   // count, so LF and CRLF behave the same) to keep the scan linear.
   const LOOKAHEAD = 256;
-  const CLOSE = { 40: 41, 91: 93, 60: 62, 123: 125 }; // ( [ < {
+  const CLOSE: Partial<Record<number, number>> = { 40: 41, 91: 93, 60: 62, 123: 125 }; // ( [ < {
   // The index after the first `*/` at or after `k`, or `len`. The last search
   // is remembered, so look-aheads over the same text stay linear.
   let blockFrom = -1;
   let blockFound = -1;
-  const blockEnd = (k) => {
+  const blockEnd = (k: number) => {
     if (blockFrom < 0 || k < blockFrom || (blockFound >= 0 && k > blockFound)) {
       blockFrom = k;
       blockFound = input.indexOf('*/', k);
@@ -478,7 +555,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   let lineFrom = -1;
   let lineEnd = -1;
   // Skips whitespace and comments from `k`.
-  const skipTrivia = (k) => {
+  const skipTrivia = (k: number) => {
     for (;;) {
       const d = input.charCodeAt(k);
       if (isSpace(d) || isUnicodeSpace(d)) k++;
@@ -498,13 +575,13 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // returns the index after it, or -1. Strings and regexes end at a line
   // break; a template may span lines but not more than LOOKAHEAD * 8
   // characters (CR not counted, so LF and CRLF agree).
-  const skipLiteral = (k, through = k) => {
+  const skipLiteral = (k: number, through = k): number => {
     const q = input.charCodeAt(k);
     let budget = LOOKAHEAD * 8;
     let inClass = false;
     // A backtick in an interpolation starts a nested template. Keep its
     // brace depth separately so it cannot end the enclosing literal.
-    let templates;
+    let templates: number[] | undefined;
     let braces = 0;
     for (let e = k + 1; e < len; e++) {
       const d = input.charCodeAt(e);
@@ -534,7 +611,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
         e++;
       } else if (d === q && !inClass) {
         if (!templates || !templates.length) return e + 1;
-        braces = templates.pop();
+        braces = templates.pop() as number;
       }
     }
     return -1;
@@ -544,10 +621,10 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // match, or -1. The `>` of `=>` does not close a `<`.
   // For tracked type arguments, Infinity means the budget ran out.
   // typeEnd resumes at frame.resume.k once the main scan reaches it.
-  const skipGroup = (k, frame) => {
+  const skipGroup = (k: number, frame?: TypeArgument) => {
     let steps = 0;
     let prev = 40; // the last significant character, to tell a regex from a division
-    let closers = [];
+    let closers: number[] = [];
     let braces = 0;
     if (frame && frame.resume) ({ k, prev, closers, braces } = frame.resume);
     while (k < len && ((frame && k <= i) || steps++ < LOOKAHEAD)) {
@@ -600,8 +677,8 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
     return -1;
   };
 
-  const typeEnd = (opener) => {
-    if (opener.end === undefined || (opener.end === Infinity && i >= opener.resume.k)) {
+  const typeEnd = (opener: TypeArgument) => {
+    if (opener.end === undefined || (opener.end === Infinity && i >= (opener.resume as GroupResume).k)) {
       opener.end = skipGroup(opener.at, opener);
     }
     return opener.end;
@@ -610,7 +687,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // Returns the index of the `{` that opens a function or class body, scanning
   // from `k` past a TypeScript return type (`: { a: 1 }`, `: Promise<{}>`) or
   // a class heritage clause (`extends B<{ a: 1 }>`), or -1.
-  const findBody = (k, arrow = false) => {
+  const findBody = (k: number, arrow = false) => {
     let steps = 0;
     let nestedBodies = 0;
     let typeNext = false; // the next `{` would be a type, not the body
@@ -673,7 +750,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
 
   // Whether the `type` word at `start` begins a TypeScript type alias:
   // `type Name<T> = ...` in statement position.
-  const isTypeAlias = (start) => {
+  const isTypeAlias = (start: number) => {
     if (!isBlockBrace(start)) return false;
     let k = skipTrivia(start + 4);
     if (!isIdStart(input.charCodeAt(k))) return false;
@@ -692,23 +769,24 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
   // its body `{` is pushed as EXPRESSION_BODY, so a `/` after the `}` is
   // division. `bodyAt` is the index of that `{`, found once the parameter list
   // of a function has closed (`depth` is the stack depth of the keyword).
-  const pendingBodies = []; // nested: `function (a = function () {}) {}`
+  const pendingBodies: PendingBody[] = []; // nested: `function (a = function () {}) {}`
   let asyncInExpression = false;
 
   // Match function headers to bodies by parameter depth. A plain nested
   // function resets both keywords, even inside an async generator.
-  let scope = null;
-  const classDepths = [];
+  let scope: Scope | null = null;
+  const classDepths: number[] = [];
   // Bracket depth for object and class heads, or -1 for a known type body.
-  const memberBrackets = [];
+  const memberBrackets: (number | undefined)[] = [];
   let memberAt = -1; // next token at a member boundary, including after a name
   let interfaceAt = -1;
   const inMemberList = () => top() === OBJECT_BRACE || classDepths[classDepths.length - 1] === stack.length;
-  const headers = [];
-  let params = null;
-  let body = null;
+  const headers: Header[] = [];
+  // header() updates params from inside the scan loop.
+  let params = null as Header | null;
+  let body: Body | null = null;
   let asyncArrow = -1;
-  const header = (k, async, functionKeyword) => {
+  const header = (k: number, async: boolean, functionKeyword: boolean) => {
     k = skipTrivia(k);
     const generator = input.charCodeAt(k) === 42;
     if (generator) k = skipTrivia(k + 1);
@@ -745,7 +823,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
 
   // Only a decimal significand can take a signed exponent. In particular,
   // value1e+5 and 0x1E+5 are additions, even between comparison operators.
-  const exponentSign = (k) => {
+  const exponentSign = (k: number) => {
     if (input[k - 1] !== 'e' && input[k - 1] !== 'E') return false;
     let p = k - 2;
     while (p >= 0 && (ID_CODES[input.charCodeAt(p)] === 2 || input[p] === '_' || input[p] === '.')) p--;
@@ -754,11 +832,11 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
 
   // Whether the text from `k` to `end` can be type arguments: no operators
   // such as `&&`, `+` or `=` that only expressions have (`a < b && c > d`).
-  const looksLikeTypeArguments = (k, end) => {
+  const looksLikeTypeArguments = (k: number, end: number) => {
     let angles = 0;
     let previous = k - 1;
-    const unnamed = [];
-    const functionParams = [];
+    const unnamed: number[] = [];
+    const functionParams: number[] = [];
     let conditional = false;
     let groups = 0;
     while (k < end) {
@@ -1287,12 +1365,12 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
     )
       endTypeAtLineBreak(i);
 
-    const wasDot = afterDot;
+    const wasDot: boolean = afterDot;
     afterDot = false;
     const wasDeclaring = declaring;
     const wasImporting = importing;
     const wasBinding = binding;
-    const wasComma = afterComma;
+    const wasComma: boolean = afterComma;
     declaring = false;
     importing = false;
     binding = false;
@@ -1324,7 +1402,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
           // the `/` as division.
           // Positions (and class state) from which a scan already failed are
           // remembered, so repeated failures on one line stay linear.
-          const scanRegex = (mark) => {
+          const scanRegex = (mark: boolean) => {
             let j = i + 1;
             let inClass = false;
             while (j < len) {
@@ -1332,7 +1410,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
               if (d === 10 || d === 13) return -1;
               const bit = inClass ? 2 : 1;
               if (regexDead !== null && regexDead[j] & bit) return -1;
-              if (mark) regexDead[j] |= bit;
+              if (mark) (regexDead as Uint8Array)[j] |= bit;
               // Skip the escaped character, treating CRLF as one, as in strings.
               if (d === 92) j += input.charCodeAt(j + 1) === 13 && input.charCodeAt(j + 2) === 10 ? 2 : 1;
               else if (d === 91) inClass = true;
@@ -1563,7 +1641,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
           // drop bodies that were not found or already passed
           for (let b = pendingBodies.length - 1; b >= 0; b--) {
             const at = pendingBodies[b].bodyAt;
-            if (at === -1 || (at >= 0 && at < i) || (at === -2 && pendingBodies[b].depth > stack.length))
+            if (at === -1 || (at >= 0 && at < i) || (at === -2 && (pendingBodies[b].depth as number) > stack.length))
               pendingBodies.splice(b, 1);
           }
         } else {
@@ -1654,7 +1732,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
             typescript &&
             (typeAnnotation >= 0 ||
               typeAlias >= 0 ||
-              (opener && opener.end > i + 1 && input[prevToken(i - 1)] === ')'));
+              (opener && (opener.end as number) > i + 1 && input[prevToken(i - 1)] === ')'));
           if (i === asyncArrow || !typeArrow) {
             const at = skipTrivia(i + 1);
             const async = i === asyncArrow;
@@ -1677,7 +1755,7 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
         }
         // A generic function type can open after '<', ',' or 'new', where
         // there is no name to push. Its '>' must not consume the outer list.
-        if (opener && opener.end > i + 1) {
+        if (opener && (opener.end as number) > i + 1) {
           i++;
           regexAllowed = true;
           lastWord = '';
@@ -1856,13 +1934,13 @@ const scanComments = (input, jsx = true, typescript = !jsx, metadata) => {
  * same way it does for the regex languages.
  */
 
-const parseScanner = (input, options = {}) => {
+const parseScanner = (input: string, options: StripOptions = {}) => {
   const scan = scannerRanges(input, options);
   const { ranges } = scan;
-  const cst = new Block({ type: 'root', nodes: [] });
+  const cst = new Block({ type: 'root', nodes: [] }) as ScannerTree;
   let last = 0;
 
-  const text = (value) => {
+  const text = (value: string) => {
     if (value) cst.push(new Node({ type: 'text', value }));
   };
 
@@ -1879,7 +1957,7 @@ const parseScanner = (input, options = {}) => {
     if (isBlock) {
       // Same tokens as the javascript regexes: `/*`, `/**` or `/*!` opens and
       // `*/` closes. Unlike the regex path, the line break after `*/` is kept.
-      const open = BLOCK_OPEN_REGEX.exec(value);
+      const open = BLOCK_OPEN_REGEX.exec(value) as RegExpExecArray;
       const closed = end - start >= open[0].length + 2 && value.endsWith('*/');
       const block = new Block({ type: 'block' });
       block.push(new Node({ type: 'open', value: open[0], match: open }));
@@ -1924,7 +2002,7 @@ const JOINED_OPERATORS = new Set([
   '^=',
 ]);
 
-const needsSeparator = (input, left, right) => {
+const needsSeparator = (input: string, left: number, right: number) => {
   if (left < 0 || right >= input.length) return false;
   const a = input[left];
   const b = input[right];
@@ -1976,11 +2054,12 @@ const LINE_BREAKS_REGEX = new RegExp(FIRST_LINE_BREAK.source, 'g');
  * - `first` removes only the first comment that would be removed.
  */
 
-const compileScanner = (input, { ranges, tagComments, kept }, options = {}) => {
+const compileScanner = (input: string, { ranges, tagComments, kept }: ScanResult, options: StripOptions = {}) => {
   const keepProtected = options.safe === true || options.keepProtected === true;
-  const removable = (start) => {
+  const removable = (start: number) => {
     if (input[start + 1] !== '*') return options.line && !(keepProtected && input[start + 2] === '!');
-    return options.block && !(keepProtected && BLOCK_OPEN_REGEX.exec(input.slice(start, start + 4))[1] === '!');
+    // biome-ignore lint/style/noNonNullAssertion: The scanner recorded a block opening at start.
+    return options.block && !(keepProtected && BLOCK_OPEN_REGEX.exec(input.slice(start, start + 4))![1] === '!');
   };
   let out = '';
   let last = 0;
@@ -2008,7 +2087,8 @@ const compileScanner = (input, { ranges, tagComments, kept }, options = {}) => {
       if (input[left] === '<' && input[end] === '!') {
         let right = end + 1;
         for (let j = k + 2; !options.first && ranges[j] === right && input[right + 1] === '*'; j += 2) {
-          if (keepProtected && BLOCK_OPEN_REGEX.exec(input.slice(right, ranges[j + 1]))[1] === '!') break;
+          if (keepProtected && (BLOCK_OPEN_REGEX.exec(input.slice(right, ranges[j + 1])) as RegExpExecArray)[1] === '!')
+            break;
           right = ranges[j + 1];
         }
         html = input.startsWith('--', right);
@@ -2025,9 +2105,9 @@ const compileScanner = (input, { ranges, tagComments, kept }, options = {}) => {
   return out + input.slice(last);
 };
 
-const scannerRanges = (input, options) => {
+const scannerRanges = (input: string, options: StripOptions) => {
   const jsx = options.jsx !== false;
-  const result = {};
+  const result = {} as ScanResult;
   result.ranges = scanComments(
     input,
     jsx,
@@ -2038,6 +2118,7 @@ const scannerRanges = (input, options) => {
 };
 
 // strip() only needs ranges. Leave CST construction to strip.parse().
-const stripScanner = (input, options) => compileScanner(input, scannerRanges(input, options), options);
+const stripScanner = (input: string, options: StripOptions) =>
+  compileScanner(input, scannerRanges(input, options), options);
 
-module.exports = { scanComments, parseScanner, stripScanner };
+export = { scanComments, parseScanner, stripScanner };
