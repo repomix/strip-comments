@@ -9,15 +9,30 @@ This is `@repomix/strip-comments`, a fork of [strip-comments](https://github.com
 ## Commands
 
 ```bash
-# Run all tests
+# Run Vitest once (Node ^22.12.0, ^24.0.0 or >=26.0.0)
+npm ci --ignore-scripts
 npm test
 
 # Compare the scanner with @babel/parser on any directory, with timings
 node test/support/differential.js <dir>
 
-# Run tests with coverage
+# Run the same suite with the 2.5.8 test manifest, then the other CI checks
+npm run test:manifest
+npm run test:api
+npm run test:golden
+npm run test:generated
+
+# Run tests with V8 coverage
 npm run cover
 ```
+
+The scanner tests run serially to keep other files from competing with timed cases.
+The Babel comparison includes fixtures and installed dependencies. The pinned
+`scanner-corpus` alias supplies Lodash source files to keep the corpus above
+1,000 files as development tools change.
+
+The API check runs under `node:test` so it can load a module path directly,
+for example `node test/compat/api.mjs ./dist/index.js`.
 
 ## Architecture
 

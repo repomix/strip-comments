@@ -5,14 +5,13 @@
  * Released under the MIT license.
  */
 
-'use strict';
+import { describe, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert';
+import strip from '../index.js';
 
-const fs = require('fs');
-const path = require('path');
-const assert = require('assert');
-const strip = require('../index');
-
-const tests = path.join.bind(path, __dirname);
+const tests = path.join.bind(path, import.meta.dirname);
 const read = src => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');;
 
 describe('JavaScript comments', () => {
@@ -77,7 +76,7 @@ describe('JavaScript comments', () => {
   });
 
   it('should not mangle json', () => {
-    const expected = read(path.join(__dirname, '..', 'package.json'));
+    const expected = read(path.join(import.meta.dirname, '..', 'package.json'));
     const before = JSON.parse(expected);
     const res = strip(expected);
     const after = JSON.parse(res);
@@ -302,7 +301,7 @@ describe('line comments:', () => {
 });
 
 describe('performance', () => {
-  it('should not timeout', () => {
+  it('should not timeout', { timeout: 500 }, () => {
     const actual = strip(`
       console.log(tpl\`
         123
@@ -312,5 +311,5 @@ describe('performance', () => {
     `);
     const expected = actual;
     assert.strictEqual(actual, expected);
-  }).timeout(500)
+  });
 });

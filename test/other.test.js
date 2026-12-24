@@ -5,15 +5,14 @@
  * Released under the MIT license.
  */
 
-'use strict';
+import { describe, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert';
+import strip from '../index.js';
 
-const fs = require('fs');
-const path = require('path');
-const assert = require('assert');
-const strip = require('../index');
-
-const fixture = path.join.bind(path, __dirname, 'fixtures/other');
-const expected = path.join.bind(path, __dirname, 'expected/other');
+const fixture = path.join.bind(path, import.meta.dirname, 'fixtures/other');
+const expected = path.join.bind(path, import.meta.dirname, 'expected/other');
 const read = src => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');;
 
 describe('other languages', () => {

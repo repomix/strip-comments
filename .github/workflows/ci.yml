@@ -28,7 +28,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run test:manifest
+      - name: Run Vitest and compare names and statuses with 2.5.8
+        run: npm run test:manifest
       - run: npm run test:api
       - run: npm run test:golden
       - run: npm run test:generated

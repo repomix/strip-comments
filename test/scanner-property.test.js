@@ -1,17 +1,15 @@
-'use strict';
-
-const assert = require('assert');
-const candidates = require('./support/candidates');
-const fc = require('fast-check');
-const strip = require('..');
-const { parse } = require('@babel/parser');
-const { babelRanges } = require('./support/differential');
+import { describe, it } from 'vitest';
+import assert from 'node:assert';
+import candidates from './support/candidates.js';
+import fc from 'fast-check';
+import strip from '../index.js';
+import { parse } from '@babel/parser';
+import { babelRanges } from './support/differential.js';
+import { TRICKY, pieces, blockComment, gap, leaf, program, namedKeywordProgram } from './support/generators.js';
 
 // Number of generated programs per property. Raise it locally with
-// `FC_NUM_RUNS=100000 npx mocha test/scanner-property.js`.
+// `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.js`.
 const numRuns = Number(process.env.FC_NUM_RUNS) || 300;
-
-const { TRICKY, pieces, blockComment, gap, leaf, program, namedKeywordProgram } = require('./support/generators');
 
 const sameAsBabel = (input, file, jsx, typescript = true) => {
   const expected = babelRanges(input, file);
@@ -19,8 +17,7 @@ const sameAsBabel = (input, file, jsx, typescript = true) => {
   assert.deepStrictEqual(candidates(input, jsx, typescript), expected, input);
 };
 
-describe('js-scanner property tests against @babel/parser', function() {
-  this.timeout(120000);
+describe('js-scanner property tests against @babel/parser', { timeout: 120000 }, () => {
 
   it('should return an ordered subset even for incomplete or ambiguous input', () => {
     const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);

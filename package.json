@@ -27,19 +27,20 @@
     "node": ">=10"
   },
   "scripts": {
-    "test": "mocha",
-    "cover": "nyc --reporter=text --reporter=html mocha",
+    "test": "vitest run",
+    "cover": "vitest run --coverage",
     "test:generated": "node test/compat/generated.mjs ./index.js",
-    "test:manifest": "mocha --reporter ./test/compat/manifest.cjs",
+    "test:manifest": "vitest run --reporter=default --reporter=./test/compat/manifest.mjs",
     "test:api": "node test/compat/api.mjs ./index.js",
     "test:golden": "node test/compat/golden.mjs ./index.js"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.7",
+    "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "4.11.0",
-    "mocha": "^12.0.3",
-    "nyc": "^18.0.0",
-    "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8"
+    "scanner-corpus": "npm:lodash@4.18.1",
+    "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8",
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "ada comments",
