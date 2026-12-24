@@ -1,12 +1,12 @@
-'use strict';
-
-const fs = require('fs');
-const path = require('path');
-const assert = require('assert');
-const candidates = require('./support/candidates');
-const strip = require('../index');
-const { scanComments } = require('../lib/scanner');
-const { babelRanges, compare } = require('./support/differential');
+import { describe, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert';
+import candidates from './support/candidates.js';
+import strip from '../index.js';
+import { scanComments } from '../lib/scanner.js';
+import compile from '../lib/compile.js';
+import { babelRanges, compare } from './support/differential.js';
 
 const scan = (input, options) => strip(input, { language: 'js-scanner', ...options });
 
@@ -194,8 +194,7 @@ describe('js-scanner', () => {
       assert.strictEqual(scan(input), 'const f = <T extends unknown>(x: T) => x; \nconst g = <T>(x: T) => x; \nconst e = <Table><Text>x</Text></Table>; \n');
     });
 
-    it('should stay linear on many generics without a closing tag', function() {
-      this.timeout(10000);
+    it('should stay linear on many generics without a closing tag', { timeout: 10000 }, () => {
       const lines = [];
       for (let k = 0; k < 50000; k++) lines.push(`const f${k} = <T>(x: T) => x; // c`);
       const start = Date.now();
@@ -449,44 +448,38 @@ describe('js-scanner', () => {
       });
     }
 
-    it('should stay linear on repeated ambiguous await expressions', function() {
-      this.timeout(10000);
+    it('should stay linear on repeated ambiguous await expressions', { timeout: 10000 }, () => {
       const input = 'await / a + "["; "x";'.repeat(16000) + '"]"; /x/;';
       const start = Date.now();
       assert.deepStrictEqual(scanComments(input), []);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on repeated // in JSX text on one line', function() {
-      this.timeout(10000);
+    it('should stay linear on repeated // in JSX text on one line', { timeout: 10000 }, () => {
       const start = Date.now();
       assert.deepStrictEqual(scanComments('x = <a>//t</a>; '.repeat(16000), true), []);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on many commas after an unclosed <', function() {
-      this.timeout(10000);
+    it('should stay linear on many commas after an unclosed <', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments('a<' + ' '.repeat(32000) + 'typeof />/' + ',b'.repeat(32000) + ';', true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on many unclosed /* in JSX text', function() {
-      this.timeout(10000);
+    it('should stay linear on many unclosed /* in JSX text', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments('<A>/*</A>;'.repeat(64000), true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on many unclosed block comment openers after <', function() {
-      this.timeout(10000);
+    it('should stay linear on many unclosed block comment openers after <', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments('<A></A>;"' + '< /*'.repeat(64000) + '";', true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on class expressions whose heritage holds a regex with a quote', function() {
-      this.timeout(10000);
+    it('should stay linear on class expressions whose heritage holds a regex with a quote', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments("x=class extends f(/\\'/) {};\n".repeat(32000), true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
@@ -502,22 +495,19 @@ describe('js-scanner', () => {
       assert.strictEqual(strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }), 'const v = f<T> / n; "//"; ');
     });
 
-    it('should stay linear on many closing-tag look-alikes in a string', function() {
-      this.timeout(10000);
+    it('should stay linear on many closing-tag look-alikes in a string', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments('<a></a>;"' + '<//'.repeat(64000) + '"; // c', true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear on many object properties named function', function() {
-      this.timeout(10000);
+    it('should stay linear on many object properties named function', { timeout: 10000 }, () => {
       const start = Date.now();
       scanComments('({function:0});'.repeat(50000), true);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     });
 
-    it('should stay linear when a regex scan keeps failing on one line', function() {
-      this.timeout(10000);
+    it('should stay linear when a regex scan keeps failing on one line', { timeout: 10000 }, () => {
       const input = 'obj?.return / "[";x = a; return / "[";'.repeat(20000);
       const start = Date.now();
       scanComments(input, true);
@@ -765,7 +755,7 @@ describe('js-scanner', () => {
       const input = 'typeof/**/x; a +/**/+b; /*end*/';
       const options = { language: 'js-scanner', line: true, block: true };
       const tree = strip.parse(input, options);
-      assert.strictEqual(require('../lib/compile')(tree, options), scan(input));
+      assert.strictEqual(compile(tree, options), scan(input));
     });
 
     it('should respect retained comments and newlines', () => {
@@ -830,7 +820,7 @@ describe('js-scanner', () => {
   });
 
   describe('adversarial cases', () => {
-    const fixture = path.join(__dirname, 'fixtures/scanner/adversarial.txt');
+    const fixture = path.join(import.meta.dirname, 'fixtures/scanner/adversarial.txt');
     const lines = fs.readFileSync(fixture, 'utf8').split('\n').filter(Boolean);
     // An alternative regex could close at the block comment.
     const kept = new Set(['nonNull.ts', 'satisfy.ts', 'div.js']);
@@ -852,11 +842,10 @@ describe('js-scanner', () => {
     }
   });
 
-  describe('differential test against @babel/parser', function() {
-    this.timeout(120000);
+  describe('differential test against @babel/parser', { timeout: 120000 }, () => {
 
     it('should match Babel on the test fixtures and the installed node_modules', () => {
-      const result = compare([path.join(__dirname, 'fixtures'), path.join(__dirname, '../node_modules')]);
+      const result = compare([path.join(import.meta.dirname, 'fixtures'), path.join(import.meta.dirname, '../node_modules')]);
       assert.ok(result.files > 1000, `expected a real corpus, got ${result.files} files`);
       assert.deepStrictEqual(result.mismatches, []);
     });

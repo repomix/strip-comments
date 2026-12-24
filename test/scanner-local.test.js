@@ -1,8 +1,7 @@
-'use strict';
-
-const assert = require('assert');
-const strip = require('..');
-const { scanComments } = require('../lib/scanner');
+import { describe, it } from 'vitest';
+import assert from 'node:assert';
+import strip from '../index.js';
+import { scanComments } from '../lib/scanner.js';
 
 const examples = [
   ['ts', "x as T<(x:T)=>x is (A|B)> / 2; 'a/b//c'; f();"],
