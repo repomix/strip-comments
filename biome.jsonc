@@ -23,7 +23,7 @@
   "overrides": [
     {
       // These CommonJS files need explicit strict mode.
-      "includes": ["src/lib/scanner.js", "test/support/**"],
+      "includes": ["src/lib/scanner.ts", "test/support/**"],
       "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       // c === c rejects NaN. Preserve scanner control flow and Node 10 syntax.
-      "includes": ["src/lib/scanner.js"],
+      "includes": ["src/lib/scanner.ts"],
       "linter": {
         "rules": {
           "suspicious": { "noSelfCompare": "off", "noAssignInExpressions": "off" },

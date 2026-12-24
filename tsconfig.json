@@ -4,7 +4,6 @@
     "module": "Node16",
     "rootDir": "src",
     "outDir": ".",
-    "allowJs": true,
     "strict": true,
     "noEmitOnError": true
   },
