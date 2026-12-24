@@ -59,4 +59,6 @@ exports.newlang = {
 
 ## Publishing
 
-Publishing is done via GitHub Actions with OIDC trusted publisher (`.github/workflows/publish.yml`). Trigger manually from the Actions tab after configuring npm trusted publishing.
+Run `.github/workflows/publish.yml` manually from the Actions tab. The npm `dist-tag` defaults to `latest`. Choose `next` for a beta or a separate tag such as `legacy` for a 2.x patch after 3.x becomes current. The workflow refuses prereleases on `latest`.
+
+Only the publish job has OIDC permission. It verifies the packed tarball against the build job's SHA-256 and publishes it with provenance after all CI checks pass. Keep the workflow filename in sync with the npm trusted publisher configuration.
