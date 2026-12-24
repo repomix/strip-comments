@@ -1,0 +1,103 @@
+// node test/compat/golden.mjs ./index.js (or the entry point of an unpacked package)
+// Only --update records snapshots, always from the pinned npm tarball.
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { entryPoint, languages, methods, result } from './results.mjs';
+
+const args = process.argv.slice(2);
+if (args.length !== 1) throw new Error('Expected a module path or --update');
+const update = args[0] === '--update';
+const { default: strip } = await import(update ? 'strip-comments-baseline' : entryPoint());
+
+const root = new URL('../fixtures/', import.meta.url);
+const inputs = [];
+function collect(prefix) {
+  for (const entry of readdirSync(new URL(prefix, root), { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const file = prefix + entry.name;
+    if (entry.isDirectory()) {
+      collect(file + '/');
+    } else if (entry.isFile()) {
+      const lf = readFileSync(new URL(file, root), 'utf8').replace(/\r\n/g, '\n');
+      inputs.push([file, lf], [file + '#crlf', lf.replace(/\n/g, '\r\n')]);
+    }
+  }
+}
+collect('');
+inputs.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+
+const modes = { default: {} };
+for (const language of languages) modes[language] = { language };
+for (const jsx of [true, false]) {
+  for (const typescript of [true, false, undefined]) {
+    const mode = { language: 'js-scanner', jsx };
+    if (typescript !== undefined) mode.typescript = typescript;
+    modes[`js-scanner jsx=${jsx} typescript=${typescript ?? 'auto'}`] = mode;
+  }
+}
+const options = [
+  {}, { preserveNewlines: true }, { keepProtected: true }, { safe: true }, { first: true },
+  { preserveNewlines: true, keepProtected: true }, { first: true, keepProtected: true }
+];
+
+const url = new URL('../golden/hashes.json', import.meta.url);
+const expected = update ? {} : JSON.parse(readFileSync(url, 'utf8'));
+const hashes = {};
+
+function excerpt(value, start) {
+  return (start ? '…' : '') + value.slice(start, start + 160) + (value.length > start + 160 ? '…' : '');
+}
+
+async function diagnose(key, method, opts, outputs) {
+  const { default: baseline } = await import('strip-comments-baseline');
+  for (const [index, [file, input]] of inputs.entries()) {
+    const before = result(baseline, method, input, opts);
+    const after = outputs[index];
+    if (before === after) continue;
+    let offset = 0;
+    while (before[offset] === after[offset]) offset++;
+    const start = Math.max(0, offset - 40);
+    console.error(`${key} in ${file} at offset ${offset}`);
+    console.error('2.5.8:    ', excerpt(before, start));
+    console.error('candidate:', excerpt(after, start));
+    return;
+  }
+  console.error(`${key}: both modules agree. Check the fixture set and recorded hash.`);
+}
+
+let diagnosed = false;
+for (const [name, mode] of Object.entries(modes)) {
+  for (const flags of options) {
+    for (const method of methods) {
+      const opts = { ...mode, ...flags };
+      if (method === 'parse') Object.assign(opts, { line: true, block: true });
+      const label = [method, ...Object.keys(flags)].join(' ');
+      const outputs = [];
+      const hash = createHash('sha256');
+      for (const [file, input] of inputs) {
+        const output = result(strip, method, input, opts);
+        outputs.push(output);
+        hash.update(file + '\0' + output + '\0');
+      }
+      const key = name + ' / ' + label;
+      hashes[key] = hash.digest('base64');
+      if (!update && !diagnosed && hashes[key] !== expected[key]) {
+        await diagnose(key, method, opts, outputs);
+        diagnosed = true;
+      }
+    }
+  }
+}
+
+if (update) {
+  writeFileSync(url, JSON.stringify(hashes, null, 2) + '\n');
+} else {
+  const keys = new Set([...Object.keys(expected), ...Object.keys(hashes)]);
+  const changed = [...keys].filter(key => hashes[key] !== expected[key]);
+  if (changed.length) {
+    console.error(`${changed.length} changed hashes:\n${changed.slice(0, 10).join('\n')}`);
+    process.exitCode = 1;
+  }
+}
+const count = Object.keys(hashes).length;
+console.log(`${count * inputs.length} calls, ${count} hashes`);
