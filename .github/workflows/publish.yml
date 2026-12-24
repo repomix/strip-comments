@@ -60,10 +60,7 @@ jobs:
       - name: Pack and record SHA-256 separately from the artifact
         id: pack
         run: |
-          tarball=$(npm pack --ignore-scripts --silent)
-          mv "$tarball" package.tgz
-          tar -tzf package.tgz | sort > packed-files.txt
-          printf '%s\n' package/{LICENSE,README.md,index.d.ts,index.js,lib/{Node,compile,languages,parse,scanner}.js,package.json} | sort | diff -u - packed-files.txt
+          bash test/package/pack.sh
           digest=$(sha256sum package.tgz)
           echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

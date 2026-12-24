@@ -1,7 +1,5 @@
 # Release history
 
-For newer versions, see [GitHub Releases](https://github.com/repomix/strip-comments/releases).
-
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
@@ -32,6 +30,12 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## 2.6.0 (unreleased)
+
+- Migrated the source to TypeScript. No changes to the public API or comment stripping behavior are intended.
+- Updated the build and test tooling and added CI checks for the installed npm package.
+
+For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/repomix/strip-comments/releases).
 
 ## [2.0.0] - 2019-09-14
 
