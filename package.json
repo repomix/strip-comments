@@ -27,6 +27,8 @@
     "node": ">=10"
   },
   "scripts": {
+    "lint": "biome check",
+    "lint:fix": "biome format --write && biome check --write test index.js index.d.ts vitest.config.mjs lib/Node.js lib/compile.js lib/languages.js lib/parse.js",
     "test": "vitest run",
     "cover": "vitest run --coverage",
     "test:generated": "node test/compat/generated.mjs ./index.js",
@@ -36,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/parser": "^8.1.7",
+    "@biomejs/biome": "2.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "4.11.0",
     "scanner-corpus": "npm:lodash@4.18.1",
