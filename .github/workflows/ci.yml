@@ -47,3 +47,81 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run lint
+
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: bash test/package/pack.sh
+      # Consumer jobs have no checkout, so imports can only resolve the installed package.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-tests
+          path: |
+            package.tgz
+            test/package/smoke.js
+            test/package/import.mjs
+            test/package/consumer.ts
+          if-no-files-found: error
+          retention-days: 1
+
+  consumer:
+    needs: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-tests
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --ignore-scripts --no-save ./package.tgz publint@0.3.25 esbuild@0.28.2 typescript@7.0.2
+      - run: node_modules/.bin/publint --strict --pack false node_modules/@repomix/strip-comments
+      - run: node_modules/.bin/tsc --strict --noEmit --module nodenext test/package/consumer.ts
+      - run: node_modules/.bin/esbuild test/package/consumer.ts --bundle --platform=node --format=cjs --outfile=bundle.cjs
+      - run: node bundle.cjs
+
+  smoke:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        runtime: [10, 22, 24, 26, bun]
+        include:
+          - os: windows-latest
+            runtime: 24
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-tests
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --ignore-scripts --no-save ./package.tgz
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.runtime != 'bun' && matrix.runtime != 24
+        with:
+          node-version: ${{ matrix.runtime }}
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: matrix.runtime == 'bun'
+      - if: matrix.runtime != 'bun'
+        run: node test/package/smoke.js
+      - if: matrix.runtime != 'bun'
+        run: node ${{ matrix.runtime == 10 && '--experimental-modules' || '' }} test/package/import.mjs
+      - if: matrix.runtime == 'bun'
+        run: |
+          bun test/package/smoke.js
+          bun test/package/import.mjs
