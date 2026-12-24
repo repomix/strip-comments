@@ -29,3 +29,7 @@ TODO.md
 # repomix
 .claude/skills/repomix-*reference-*/
 lute.min.js
+
+# TypeScript output
+/index.js
+/lib/

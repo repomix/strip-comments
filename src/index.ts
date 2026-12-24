@@ -4,11 +4,16 @@
  * Released under the MIT License.
  */
 
-'use strict';
+import type { StripOptions } from '..';
 
-const compile = require('./lib/compile');
-const parse = require('./lib/parse');
-const { stripScanner } = require('./lib/scanner');
+import compile = require('./lib/compile');
+import parse = require('./lib/parse');
+import scanner = require('./lib/scanner');
+
+const { stripScanner } = scanner;
+
+type Strip = (input: string, options?: StripOptions) => string;
+declare const module: { exports: Strip };
 
 /**
  * Strip all code comments from the given `input`, including protected
@@ -33,11 +38,12 @@ const { stripScanner } = require('./lib/scanner');
  * @api public
  */
 
-const strip = (module.exports = (input, options) => {
+// Assign through module.exports to preserve the anonymous function's empty name.
+const strip = (module.exports = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true };
   if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
   return compile(parse(input, opts), opts);
-});
+}) as Strip & { block: Strip; line: Strip; first: Strip; parse: typeof parse };
 
 /**
  * Strip only block comments.
@@ -55,7 +61,7 @@ const strip = (module.exports = (input, options) => {
  * @api public
  */
 
-strip.block = (input, options) => {
+strip.block = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true };
   return compile(parse(input, opts), opts);
 };
@@ -75,7 +81,7 @@ strip.block = (input, options) => {
  * @api public
  */
 
-strip.line = (input, options) => {
+strip.line = (input: string, options?: StripOptions): string => {
   const opts = { ...options, line: true };
   return compile(parse(input, opts), opts);
 };
@@ -96,7 +102,7 @@ strip.line = (input, options) => {
  * @api public
  */
 
-strip.first = (input, options) => {
+strip.first = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true, first: true };
   return compile(parse(input, opts), opts);
 };
@@ -118,3 +124,5 @@ strip.first = (input, options) => {
  */
 
 strip.parse = parse;
+
+export = strip satisfies typeof import('..');

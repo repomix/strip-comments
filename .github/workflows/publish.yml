@@ -33,6 +33,8 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
       - name: Run Vitest and compare names and statuses with 2.5.8
         run: npm run test:manifest
       - run: npm run test:api
@@ -54,11 +56,14 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: npm run build
       - name: Pack and record SHA-256 separately from the artifact
         id: pack
         run: |
-          tarball=$(npm pack --silent)
+          tarball=$(npm pack --ignore-scripts --silent)
           mv "$tarball" package.tgz
+          tar -tzf package.tgz | sort > packed-files.txt
+          printf '%s\n' package/{LICENSE,README.md,index.d.ts,index.js,lib/{Node,compile,languages,parse,scanner}.js,package.json} | sort | diff -u - packed-files.txt
           digest=$(sha256sum package.tgz)
           echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,4 +1,15 @@
-'use strict';
+interface Language {
+  LINE_REGEX?: RegExp;
+  BLOCK_OPEN_REGEX?: RegExp;
+  BLOCK_CLOSE_REGEX?: RegExp;
+  BLOCK_CLOSE_LOOSE_REGEX?: RegExp;
+  BLOCK_CLOSE_STRICT_NEWLINE_REGEX?: RegExp;
+  BLOCK_CLOSE_STRICT_LOOSE_REGEX?: RegExp;
+  BLOCK_REQUIRES_LINE_START?: boolean;
+  NESTED_BLOCK_COMMENTS?: boolean;
+}
+
+declare const exports: Record<string, Language>;
 
 exports.ada = { LINE_REGEX: /^--.*/ };
 exports.apl = { LINE_REGEX: /^⍝.*/ };
@@ -100,3 +111,5 @@ exports.swift = {
 exports.ts = exports.javascript;
 exports.typscript = exports.javascript;
 exports.xml = exports.html;
+
+export = exports;

@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
-      "index.js", "index.d.ts", "lib/**", "test/**", "vitest.config.mjs", "package.json", "biome.jsonc", "renovate.json",
+      "src/**", "index.d.ts", "tsconfig.json", "test/**", "vitest.config.mjs", "package.json", "biome.jsonc", "renovate.json",
       "!!test/fixtures", "!!test/expected", "!!test/golden", "!!test/actual"
     ]
   },
@@ -23,22 +23,22 @@
   "overrides": [
     {
       // These CommonJS files need explicit strict mode.
-      "includes": ["index.js", "lib/**", "test/support/**"],
+      "includes": ["src/lib/scanner.js", "test/support/**"],
       "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
     },
     {
       // Preserve the assignments that bind module.exports and advance the parser.
-      "includes": ["index.js", "lib/parse.js"],
+      "includes": ["src/index.ts", "src/lib/parse.ts"],
       "linter": { "rules": { "suspicious": { "noAssignInExpressions": "off" } } }
     },
     {
       // Keep the existing token patterns intact.
-      "includes": ["lib/parse.js"],
+      "includes": ["src/lib/parse.ts"],
       "linter": { "rules": { "complexity": { "noUselessEscapeInRegex": "off" } } }
     },
     {
       // Preserve the walk signature and explicit list of node types.
-      "includes": ["lib/compile.js"],
+      "includes": ["src/lib/compile.ts"],
       "linter": {
         "rules": {
           "correctness": { "noUnusedFunctionParameters": "off" },
@@ -48,7 +48,7 @@
     },
     {
       // c === c rejects NaN. Preserve scanner control flow and Node 10 syntax.
-      "includes": ["lib/scanner.js"],
+      "includes": ["src/lib/scanner.js"],
       "linter": {
         "rules": {
           "suspicious": { "noSelfCompare": "off", "noAssignInExpressions": "off" },
