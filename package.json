@@ -30,7 +30,7 @@
     "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('index.js', { force: true }); fs.rmSync('lib', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc",
     "typecheck": "tsc --noEmit",
-    "prepack": "npm run build",
+    "prepare": "npm run build",
     "lint": "biome check",
     "lint:fix": "biome format --write && biome check --write test index.d.ts vitest.config.mjs src/index.ts src/lib/Node.ts src/lib/compile.ts src/lib/languages.ts src/lib/parse.ts",
     "test": "npm run build && vitest run",

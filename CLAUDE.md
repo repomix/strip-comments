@@ -29,7 +29,7 @@ npm run cover
 ```
 
 Edit files under `src/`. Run `npm run build` before standalone compatibility checks.
-`npm test`, `npm run cover` and `prepack` build automatically. TypeScript emits
+`npm test`, `npm run cover` and `prepare` build automatically. TypeScript emits
 CommonJS to the ignored `index.js` and `lib/` paths. Keep Node 10 compatibility
 and the handwritten public types in `index.d.ts`. The JavaScript scanner is
 compiled with allowJs and is not type-checked.
