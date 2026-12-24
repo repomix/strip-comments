@@ -12,17 +12,17 @@ import assert from 'node:assert';
 import strip from '../index.js';
 
 const tests = path.join.bind(path, import.meta.dirname);
-const read = src => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');;
+const read = (src) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
 
 describe('JavaScript comments', () => {
   it('should strip all comments', () => {
     const actual = strip("'foo'; // this is a comment\n/* me too */ var abc = 'xyz';");
-    assert.strictEqual(actual, '\'foo\'; \n var abc = \'xyz\';');
+    assert.strictEqual(actual, "'foo'; \n var abc = 'xyz';");
   });
 
   it('should work on unclosed (invalid) blocks', () => {
     const actual = strip("'foo'; /* I am invalid ");
-    assert.strictEqual(actual, '\'foo\'; ');
+    assert.strictEqual(actual, "'foo'; ");
   });
 
   it('should strip line comments', () => {
@@ -69,7 +69,7 @@ describe('JavaScript comments', () => {
 
   // see https://github.com/jonschlinkert/strip-comments/issues/18
   it('should not hang on unclosed comments', () => {
-    const expected = 'if (accept == \'video/*\') {';
+    const expected = "if (accept == 'video/*') {";
     const actual = strip(expected);
     // fails because using `esprima` under the hood
     assert.equal(actual, expected);
@@ -96,19 +96,19 @@ describe('JavaScript comments', () => {
   });
 
   it('should strip all but not globstars `/**/` #2 and `//!` line comments (safe: true)', () => {
-    const actual = strip('var partPath = \'./path/*/to/scripts/**/\'; //! line comment', { safe: true });
-    const expected = 'var partPath = \'./path/*/to/scripts/**/\'; //! line comment';
+    const actual = strip("var partPath = './path/*/to/scripts/**/'; //! line comment", { safe: true });
+    const expected = "var partPath = './path/*/to/scripts/**/'; //! line comment";
     assert.strictEqual(actual, expected);
   });
 
   it('should strip all but not `/*/*something` from anywhere', () => {
-    const actual = strip('var partPath = \'./path/*/*something/test.txt\';');
-    const expected = 'var partPath = \'./path/*/*something/test.txt\';';
+    const actual = strip("var partPath = './path/*/*something/test.txt';");
+    const expected = "var partPath = './path/*/*something/test.txt';";
     assert.strictEqual(actual, expected);
   });
 
   it('should strip all but not `/*/*something/*.js` from anywhere (globstar-like)', () => {
-    const actual = strip('var partPath = \'./path/*/*something/*.js\';');
+    const actual = strip("var partPath = './path/*/*something/*.js';");
     const expected = "var partPath = './path/*/*something/*.js';";
     assert.strictEqual(actual, expected);
   });
@@ -143,18 +143,12 @@ describe('JavaScript comments', () => {
 
   // see https://github.com/jonschlinkert/strip-comments/issues/27
   it('should not break on comments that are substrings of a later comment', () => {
-    const actual = strip([
-      '// this is a substring',
-      '// this is a substring of a larger comment',
-      'someCode();',
-      'someMoreCode();'
-    ].join('\n'));
-    const expected = [
-      '',
-      '',
-      'someCode();',
-      'someMoreCode();'
-    ].join('\n');
+    const actual = strip(
+      ['// this is a substring', '// this is a substring of a larger comment', 'someCode();', 'someMoreCode();'].join(
+        '\n',
+      ),
+    );
+    const expected = ['', '', 'someCode();', 'someMoreCode();'].join('\n');
     assert.strictEqual(actual, expected);
   });
 });
@@ -232,7 +226,9 @@ describe('block comments:', () => {
   });
 
   it('should strip block comments before, after and from a function', () => {
-    const actual = strip.block('/* this is a comment */var bar = function(/*this is a comment*/) {return;};\n/* this is a comment*/');
+    const actual = strip.block(
+      '/* this is a comment */var bar = function(/*this is a comment*/) {return;};\n/* this is a comment*/',
+    );
     const expected = 'var bar = function() {return;};\n';
     assert.strictEqual(actual, expected);
   });
@@ -264,7 +260,9 @@ describe('line comments:', () => {
   });
 
   it('should not be whitespace sensitive', () => {
-    const actual = strip.line('var foo = "//this is not a comment"; //                           this should be stripped');
+    const actual = strip.line(
+      'var foo = "//this is not a comment"; //                           this should be stripped',
+    );
     const expected = 'var foo = "//this is not a comment"; ';
     assert.strictEqual(actual, expected);
   });
@@ -288,13 +286,17 @@ describe('line comments:', () => {
   });
 
   it('should strip line comments before a function, and not block comments', () => {
-    const actual = strip.line('/* this is a comment */\n//this is a comment\nvar bar = function(/*this is a comment*/) {return;};');
+    const actual = strip.line(
+      '/* this is a comment */\n//this is a comment\nvar bar = function(/*this is a comment*/) {return;};',
+    );
     const expected = '/* this is a comment */\n\nvar bar = function(/*this is a comment*/) {return;};';
     assert.strictEqual(actual, expected);
   });
 
   it('should strip line comments before and after a function, and not block comments', () => {
-    const actual = strip.line('/* this is a comment */\n//this is a comment\nvar bar = function(/*this is a comment*/) {return;};\n//this is a line comment');
+    const actual = strip.line(
+      '/* this is a comment */\n//this is a comment\nvar bar = function(/*this is a comment*/) {return;};\n//this is a line comment',
+    );
     const expected = '/* this is a comment */\n\nvar bar = function(/*this is a comment*/) {return;};\n';
     assert.strictEqual(actual, expected);
   });

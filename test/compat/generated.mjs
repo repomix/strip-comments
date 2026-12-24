@@ -13,20 +13,57 @@ const scanner = fc.record({
   jsx: fc.boolean(),
   typescript: fc.boolean(),
   input: fc.oneof(
-    program(true), program(false), namedKeywordProgram,
-    pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80)
-  )
+    program(true),
+    program(false),
+    namedKeywordProgram,
+    pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
+  ),
 });
 
-const markers = pieces([
-  '_', '\r', '\u2028', '\u2029', '\x01',
-  ...TRICKY, '\n', '\r\n', '\\', '//!', '/*!', '--', '⍝', '(*', '*)', '{-', '-}', '<!--', '-->',
-  '--[[', ']]', '%{', '%}', '%', '?>', '"""', "'''", '=begin', '=end', '#!', '//go:'
-], 80);
+const markers = pieces(
+  [
+    '_',
+    '\r',
+    '\u2028',
+    '\u2029',
+    '\x01',
+    ...TRICKY,
+    '\n',
+    '\r\n',
+    '\\',
+    '//!',
+    '/*!',
+    '--',
+    '⍝',
+    '(*',
+    '*)',
+    '{-',
+    '-}',
+    '<!--',
+    '-->',
+    '--[[',
+    ']]',
+    '%{',
+    '%}',
+    '%',
+    '?>',
+    '"""',
+    "'''",
+    '=begin',
+    '=end',
+    '#!',
+    '//go:',
+  ],
+  80,
+);
 
 const flags = fc.record({
-  line: fc.boolean(), block: fc.boolean(),
-  keepProtected: fc.boolean(), preserveNewlines: fc.boolean(), safe: fc.boolean(), first: fc.boolean()
+  line: fc.boolean(),
+  block: fc.boolean(),
+  keepProtected: fc.boolean(),
+  preserveNewlines: fc.boolean(),
+  safe: fc.boolean(),
+  first: fc.boolean(),
 });
 
 const sources = { scanner };
@@ -35,12 +72,15 @@ for (const language of Object.keys(profiles)) {
 }
 
 for (const [name, source] of Object.entries(sources)) {
-  fc.assert(fc.property(source, flags, ({ input, ...mode }, options) => {
-    for (const method of methods) {
-      const opts = { ...mode, ...options };
-      const expected = result(baseline, method, input, opts);
-      assert.equal(result(strip, method, input, opts), expected, method);
-    }
-  }), { numRuns });
+  fc.assert(
+    fc.property(source, flags, ({ input, ...mode }, options) => {
+      for (const method of methods) {
+        const opts = { ...mode, ...options };
+        const expected = result(baseline, method, input, opts);
+        assert.equal(result(strip, method, input, opts), expected, method);
+      }
+    }),
+    { numRuns },
+  );
   console.log(`${name}: ${numRuns} inputs, ${numRuns * methods.length} comparisons with 2.5.8`);
 }

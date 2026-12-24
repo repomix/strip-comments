@@ -33,11 +33,11 @@ const { stripScanner } = require('./lib/scanner');
  * @api public
  */
 
-const strip = module.exports = (input, options) => {
+const strip = (module.exports = (input, options) => {
   const opts = { ...options, block: true, line: true };
   if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
   return compile(parse(input, opts), opts);
-};
+});
 
 /**
  * Strip only block comments.

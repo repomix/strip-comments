@@ -21,13 +21,42 @@ export const profiles = {
   ruby: [],
   shebang: ['hashbang'],
   go: [],
-  swift: []
+  swift: [],
 };
 
 export const languages = [
-  'ada', 'apl', 'applescript', 'csharp', 'haskell', 'html', 'javascript', 'lua', 'matlab', 'perl', 'php',
-  'python', 'ruby', 'shebang', 'hashbang', 'go', 'c', 'cpp', 'cxx', 'cc', 'css', 'java', 'js', 'less',
-  'pascal', 'ocaml', 'sass', 'sql', 'swift', 'ts', 'typscript', 'xml'
+  'ada',
+  'apl',
+  'applescript',
+  'csharp',
+  'haskell',
+  'html',
+  'javascript',
+  'lua',
+  'matlab',
+  'perl',
+  'php',
+  'python',
+  'ruby',
+  'shebang',
+  'hashbang',
+  'go',
+  'c',
+  'cpp',
+  'cxx',
+  'cc',
+  'css',
+  'java',
+  'js',
+  'less',
+  'pascal',
+  'ocaml',
+  'sass',
+  'sql',
+  'swift',
+  'ts',
+  'typscript',
+  'xml',
 ];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'];

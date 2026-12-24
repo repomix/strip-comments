@@ -13,7 +13,7 @@ import strip from '../index.js';
 
 const fixture = path.join.bind(path, import.meta.dirname, 'fixtures/other');
 const expected = path.join.bind(path, import.meta.dirname, 'expected/other');
-const read = src => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');;
+const read = (src) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
 
 describe('other languages', () => {
   it('should strip Ada comments', () => {
@@ -122,7 +122,7 @@ describe('other languages', () => {
 
   it('should strip Python single-quote docstrings', () => {
     const input = "def test():\n    '''docstring'''\n    return True";
-    const output = "def test():\n    \n    return True";
+    const output = 'def test():\n    \n    return True';
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });
@@ -141,7 +141,7 @@ describe('other languages', () => {
 
   it('should handle Python docstrings with mixed quotes inside', () => {
     const input = "def test():\n    '''docstring with \"\"\" inside'''\n    return True";
-    const output = "def test():\n    \n    return True";
+    const output = 'def test():\n    \n    return True';
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });
