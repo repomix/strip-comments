@@ -4,7 +4,7 @@ Strip line and block comments from a string. [Repomix](https://github.com/repomi
 
 ## Install
 
-Version 2.x declares Node.js 10 or later. CI tests Node.js 22, 24 and 26.
+Requires Node.js 10 or later. CI runs the full test suite on Node.js 22, 24 and 26, and checks the installed package on those versions, Node.js 10 and Bun.
 
 ```sh
 npm install @repomix/strip-comments
@@ -22,7 +22,7 @@ strip.line(input);  // => '/* a */run()/* b */;'
 strip.first(input); // => 'run()/* b */;// c'
 ```
 
-In an ES module, use `import strip from '@repomix/strip-comments'`.
+In an ES module, use `import strip from '@repomix/strip-comments'`. On Node.js 10, use a `.mjs` file and the `--experimental-modules` flag.
 
 All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 
@@ -58,6 +58,18 @@ The scanner inserts a space when removing a comment would join tokens. It keeps 
 The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are aliases for `javascript`. The spelling `typescript` is not accepted as a language name.
 
 `ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `sass`, `shebang`, `sql`, `swift`, `ts`, `typscript`, `xml`.
+
+## Contributing
+
+We recommend Node.js 24 for development. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
+
+```sh
+npm ci          # Install dependencies and build the package
+npm test        # Rebuild and run the tests against the generated JavaScript
+npm run lint
+```
+
+Run `npm run build` to rebuild without running tests, or `npm run typecheck` to check types without writing files.
 
 ## License
 
