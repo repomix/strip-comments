@@ -2,19 +2,18 @@
 // Only --update records snapshots, always from the pinned npm tarball.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { languages, methods, result } from './results.mjs';
+import { entryPoint, languages, methods, result } from './results.mjs';
 
 const args = process.argv.slice(2);
 if (args.length !== 1) throw new Error('Expected a module path or --update');
 const update = args[0] === '--update';
-const { default: strip } = await import(update ? 'strip-comments-baseline' : pathToFileURL(resolve(args[0])));
+const { default: strip } = await import(update ? 'strip-comments-baseline' : entryPoint());
 
 const root = new URL('../fixtures/', import.meta.url);
 const inputs = [];
 function collect(prefix) {
   for (const entry of readdirSync(new URL(prefix, root), { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
     const file = prefix + entry.name;
     if (entry.isDirectory()) {
       collect(file + '/');
@@ -41,61 +40,64 @@ const options = [
   { preserveNewlines: true, keepProtected: true }, { first: true, keepProtected: true }
 ];
 
-// Show each language on its own fixture, grouping identical strings across calls.
-const examples = {
-  default: 'banner.js',
-  javascript: 'strip-all.js',
-  html: 'html/multiline.html',
-  'js-scanner jsx=true typescript=auto': 'scanner/adversarial.txt'
-};
-for (const [file] of inputs) {
-  if (file.startsWith('other/') && file.endsWith('.txt')) examples[file.slice(6, -4).toLowerCase()] = file;
+const url = new URL('../golden/hashes.json', import.meta.url);
+const expected = update ? {} : JSON.parse(readFileSync(url, 'utf8'));
+const hashes = {};
+
+function excerpt(value, start) {
+  return (start ? '…' : '') + value.slice(start, start + 160) + (value.length > start + 160 ? '…' : '');
 }
 
-const hashes = {};
-const samples = new Map();
+async function diagnose(key, method, opts, outputs) {
+  const { default: baseline } = await import('strip-comments-baseline');
+  for (const [index, [file, input]] of inputs.entries()) {
+    const before = result(baseline, method, input, opts);
+    const after = outputs[index];
+    if (before === after) continue;
+    let offset = 0;
+    while (before[offset] === after[offset]) offset++;
+    const start = Math.max(0, offset - 40);
+    console.error(`${key} in ${file} at offset ${offset}`);
+    console.error('2.5.8:    ', excerpt(before, start));
+    console.error('candidate:', excerpt(after, start));
+    return;
+  }
+  console.error(`${key}: both modules agree. Check the fixture set and recorded hash.`);
+}
+
+let diagnosed = false;
 for (const [name, mode] of Object.entries(modes)) {
   for (const flags of options) {
     for (const method of methods) {
       const opts = { ...mode, ...flags };
       if (method === 'parse') Object.assign(opts, { line: true, block: true });
       const label = [method, ...Object.keys(flags)].join(' ');
+      const outputs = [];
       const hash = createHash('sha256');
       for (const [file, input] of inputs) {
         const output = result(strip, method, input, opts);
+        outputs.push(output);
         hash.update(file + '\0' + output + '\0');
-        if (examples[name] === file && method !== 'parse' && !flags.first && !flags.safe) {
-          if (!samples.has(name)) samples.set(name, new Map());
-          const groups = samples.get(name);
-          if (!groups.has(output)) groups.set(output, []);
-          groups.get(output).push(label);
-        }
       }
-      hashes[name + ' / ' + label] = hash.digest('base64');
+      const key = name + ' / ' + label;
+      hashes[key] = hash.digest('base64');
+      if (!update && !diagnosed && hashes[key] !== expected[key]) {
+        await diagnose(key, method, opts, outputs);
+        diagnosed = true;
+      }
     }
   }
 }
 
-const text = {};
-for (const [name, groups] of samples) {
-  text[name + ' / ' + examples[name]] = [...groups].map(([output, calls]) => {
-    const value = JSON.parse(output);
-    return typeof value === 'string' ? { calls, lines: value.split('\n') } : { calls, ...value };
-  });
-}
-for (const [file, actual] of Object.entries({ hashes, text })) {
-  const url = new URL(`../golden/${file}.json`, import.meta.url);
-  if (update) {
-    writeFileSync(url, JSON.stringify(actual, null, 2) + '\n');
-    continue;
-  }
-  const expected = JSON.parse(readFileSync(url, 'utf8'));
-  const keys = new Set([...Object.keys(expected), ...Object.keys(actual)]);
-  const changed = [...keys].filter(key => JSON.stringify(actual[key]) !== JSON.stringify(expected[key]));
+if (update) {
+  writeFileSync(url, JSON.stringify(hashes, null, 2) + '\n');
+} else {
+  const keys = new Set([...Object.keys(expected), ...Object.keys(hashes)]);
+  const changed = [...keys].filter(key => hashes[key] !== expected[key]);
   if (changed.length) {
-    console.error(`${changed.length} changed entries in ${file}.json:\n${changed.slice(0, 10).join('\n')}`);
+    console.error(`${changed.length} changed hashes:\n${changed.slice(0, 10).join('\n')}`);
     process.exitCode = 1;
   }
 }
 const count = Object.keys(hashes).length;
-console.log(`${count * inputs.length} calls, ${count} hashes, ${samples.size} text samples`);
+console.log(`${count * inputs.length} calls, ${count} hashes`);
