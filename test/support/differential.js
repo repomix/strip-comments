@@ -60,7 +60,7 @@ const walk = (dir, files = []) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== '.git') walk(full, files);
+      if (!entry.name.startsWith('.')) walk(full, files);
     } else if (entry.isFile() && EXTENSIONS.has(path.extname(entry.name))) {
       files.push(full);
     }
