@@ -1,6 +1,6 @@
 # Release history
 
-All notable changes to this project will be documented in this file.
+For newer versions, see [GitHub Releases](https://github.com/repomix/strip-comments/releases).
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).

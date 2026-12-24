@@ -37,7 +37,6 @@
   "devDependencies": {
     "@babel/parser": "^8.1.7",
     "fast-check": "4.11.0",
-    "gulp-format-md": "^2.0.0",
     "mocha": "^12.0.3",
     "nyc": "^18.0.0",
     "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8"
@@ -92,31 +91,7 @@
     "sql comments",
     "strip",
     "swift comments",
-    "typscript comments",
+    "typescript comments",
     "xml comments"
-  ],
-  "verb": {
-    "toc": true,
-    "layout": "default",
-    "tasks": [
-      "readme"
-    ],
-    "plugins": [
-      "gulp-format-md"
-    ],
-    "helpers": [
-      "./examples/support/helpers.js"
-    ],
-    "related": {
-      "list": [
-        "code-context",
-        "extract-comments",
-        "parse-code-context",
-        "parse-comments"
-      ]
-    },
-    "lint": {
-      "reflinks": true
-    }
-  }
+  ]
 }
