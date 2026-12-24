@@ -29,7 +29,10 @@
   "scripts": {
     "test": "mocha",
     "cover": "nyc --reporter=text --reporter=html mocha",
-    "test:generated": "node test/compat/generated.mjs"
+    "test:generated": "node test/compat/generated.mjs",
+    "test:manifest": "mocha --reporter ./test/compat/manifest.cjs",
+    "test:api": "node test/compat/api.mjs",
+    "test:golden": "node test/compat/golden.mjs ./index.js"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.7",
