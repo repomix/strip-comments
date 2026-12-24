@@ -24,7 +24,7 @@ function collect(prefix) {
   }
 }
 collect('');
-inputs.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+inputs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 const modes = { default: {} };
 for (const language of languages) modes[language] = { language };
@@ -36,8 +36,13 @@ for (const jsx of [true, false]) {
   }
 }
 const options = [
-  {}, { preserveNewlines: true }, { keepProtected: true }, { safe: true }, { first: true },
-  { preserveNewlines: true, keepProtected: true }, { first: true, keepProtected: true }
+  {},
+  { preserveNewlines: true },
+  { keepProtected: true },
+  { safe: true },
+  { first: true },
+  { preserveNewlines: true, keepProtected: true },
+  { first: true, keepProtected: true },
 ];
 
 const url = new URL('../golden/hashes.json', import.meta.url);
@@ -93,7 +98,7 @@ if (update) {
   writeFileSync(url, JSON.stringify(hashes, null, 2) + '\n');
 } else {
   const keys = new Set([...Object.keys(expected), ...Object.keys(hashes)]);
-  const changed = [...keys].filter(key => hashes[key] !== expected[key]);
+  const changed = [...keys].filter((key) => hashes[key] !== expected[key]);
   if (changed.length) {
     console.error(`${changed.length} changed hashes:\n${changed.slice(0, 10).join('\n')}`);
     process.exitCode = 1;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import test from 'node:test';
 import { entryPoint, languages, profiles } from './results.mjs';
 
 const entry = entryPoint();
@@ -28,7 +28,10 @@ test('language lookup ignores case and retains the typscript alias', () => {
 test('parse requires an explicit line or block flag to recognize comments', () => {
   for (const language of ['javascript', 'js-scanner']) {
     const tree = strip.parse(input, { language });
-    assert.deepEqual(tree.nodes.map(node => [node.type, node.value]), [['text', input]]);
+    assert.deepEqual(
+      tree.nodes.map((node) => [node.type, node.value]),
+      [['text', input]],
+    );
   }
 });
 
@@ -36,14 +39,17 @@ test('invalid arguments preserve error classes and messages', () => {
   for (const fn of [strip, ...Object.values(strip)]) {
     assert.throws(() => fn(42), { constructor: TypeError, message: 'Expected input to be a string' });
     assert.throws(() => fn(input, { language: 'typescript' }), {
-      constructor: Error, message: 'Language "typescript" is not supported by strip-comments'
+      constructor: Error,
+      message: 'Language "typescript" is not supported by strip-comments',
     });
     assert.throws(() => fn(input, { language: 42 }), {
-      constructor: TypeError, message: '(options.language || "javascript").toLowerCase is not a function'
+      constructor: TypeError,
+      message: '(options.language || "javascript").toLowerCase is not a function',
     });
   }
   assert.throws(() => strip.parse(input, null), {
-    constructor: TypeError, message: "Cannot read properties of null (reading 'language')"
+    constructor: TypeError,
+    message: "Cannot read properties of null (reading 'language')",
   });
 });
 
@@ -62,7 +68,7 @@ test('the language table has exactly the published names and shared profiles', a
 });
 
 const scanner = { language: 'js-scanner' };
-const nodes = tree => tree.nodes.map(node => [node.type, node.value]);
+const nodes = (tree) => tree.nodes.map((node) => [node.type, node.value]);
 
 test('strip forces both kinds while block and line honor the other flag', () => {
   assert.equal(strip('a // b', { line: false }), 'a ');
@@ -79,13 +85,20 @@ test('omitted parse options and null strip options are accepted', () => {
 test('Python triple quotes preserve literals and terminate on unclosed strings', () => {
   // A broken delimiter search can loop and allocate until the process runs out of memory.
   const inputs = ['return """x // y"""\n# c\n', 'return """x', `'"""`, '\r"""'];
-  const child = spawnSync(process.execPath, [
-    '--max-old-space-size=48', '--input-type=module', '-e',
-    `const { default: strip } = await import(process.argv[1]);
+  const child = spawnSync(
+    process.execPath,
+    [
+      '--max-old-space-size=48',
+      '--input-type=module',
+      '-e',
+      `const { default: strip } = await import(process.argv[1]);
      const outputs = JSON.parse(process.argv[2]).map(input => strip(input, { language: 'python' }));
      process.stdout.write(JSON.stringify(outputs));`,
-    entry.href, JSON.stringify(inputs)
-  ], { timeout: 3000, killSignal: 'SIGKILL', encoding: 'utf8' });
+      entry.href,
+      JSON.stringify(inputs),
+    ],
+    { timeout: 3000, killSignal: 'SIGKILL', encoding: 'utf8' },
+  );
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr || child.signal);
   assert.deepEqual(JSON.parse(child.stdout), ['return """x // y"""\n\n', 'return """x', `'"""`, '\r']);

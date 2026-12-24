@@ -21,19 +21,48 @@ export const profiles = {
   ruby: [],
   shebang: ['hashbang'],
   go: [],
-  swift: []
+  swift: [],
 };
 
 export const languages = [
-  'ada', 'apl', 'applescript', 'csharp', 'haskell', 'html', 'javascript', 'lua', 'matlab', 'perl', 'php',
-  'python', 'ruby', 'shebang', 'hashbang', 'go', 'c', 'cpp', 'cxx', 'cc', 'css', 'java', 'js', 'less',
-  'pascal', 'ocaml', 'sass', 'sql', 'swift', 'ts', 'typscript', 'xml'
+  'ada',
+  'apl',
+  'applescript',
+  'csharp',
+  'haskell',
+  'html',
+  'javascript',
+  'lua',
+  'matlab',
+  'perl',
+  'php',
+  'python',
+  'ruby',
+  'shebang',
+  'hashbang',
+  'go',
+  'c',
+  'cpp',
+  'cxx',
+  'cc',
+  'css',
+  'java',
+  'js',
+  'less',
+  'pascal',
+  'ocaml',
+  'sass',
+  'sql',
+  'swift',
+  'ts',
+  'typscript',
+  'xml',
 ];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'];
 
 // JSON alone loses absent vs undefined fields, getters and RegExp match metadata.
-function treeValue(key, value) {
+function treeValue(_key, value) {
   if (value === undefined) return { undefined: true };
   if (typeof value === 'function') return { function: value.name };
   if (Array.isArray(value) && 'index' in value) {

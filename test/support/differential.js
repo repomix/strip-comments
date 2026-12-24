@@ -13,8 +13,8 @@
  * on the same files.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const babel = require('@babel/parser');
 const { scanComments } = require('../../lib/scanner');
 
@@ -22,8 +22,8 @@ const EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts'
 const NO_JSX = new Set(['.ts', '.mts', '.cts']);
 const MAX_SIZE = 2e6;
 
-const isJsx = file => !NO_JSX.has(path.extname(file));
-const isTypeScript = file => /\.[mc]?tsx?$/.test(file);
+const isJsx = (file) => !NO_JSX.has(path.extname(file));
+const isTypeScript = (file) => /\.[mc]?tsx?$/.test(file);
 
 /**
  * Returns Babel's comment ranges as `[start, end, ...]`, or `null` if Babel
@@ -39,10 +39,10 @@ const babelRanges = (input, file) => {
   let ast;
   try {
     ast = babel.parse(input, { ...options, sourceType: 'module' });
-  } catch (err) {
+  } catch {
     try {
       ast = babel.parse(input, { ...options, sourceType: 'script' });
-    } catch (err2) {
+    } catch {
       return null;
     }
   }
@@ -72,7 +72,7 @@ const walk = (dir, files = []) => {
  * Compares the given files.
  */
 
-const compareFiles = files => {
+const compareFiles = (files) => {
   const result = { files: 0, skipped: 0, bytes: 0, comments: 0, mismatches: [], docs: [] };
   for (const file of files) {
     const input = fs.readFileSync(file, 'utf8');
@@ -98,7 +98,7 @@ const compareFiles = files => {
  * Compares every JS-family file under `dirs`.
  */
 
-const compare = dirs => compareFiles(dirs.flatMap(dir => walk(dir)));
+const compare = (dirs) => compareFiles(dirs.flatMap((dir) => walk(dir)));
 
 module.exports = { babelRanges, compare, compareFiles, isJsx };
 
@@ -118,13 +118,15 @@ if (require.main === module) {
     }
     console.log(`${name.padEnd(12)} ${best.toFixed(1)} ms  ${(stats.bytes / 1e3 / best).toFixed(0)} MB/s`);
   };
-  const run = language => ({ input, jsx, typescript }) => {
-    try {
-      strip(input, { language, jsx, typescript, preserveNewlines: true });
-    } catch (err) {
-      // the regex profile throws on some inputs; ignore for timing
-    }
-  };
+  const run =
+    (language) =>
+    ({ input, jsx, typescript }) => {
+      try {
+        strip(input, { language, jsx, typescript, preserveNewlines: true });
+      } catch {
+        // the regex profile throws on some inputs; ignore for timing
+      }
+    };
   bench('javascript', run('javascript'));
   bench('js-scanner', run('js-scanner'));
 }

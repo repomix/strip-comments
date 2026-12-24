@@ -1,11 +1,11 @@
-import { describe, it } from 'vitest';
 import assert from 'node:assert';
-import candidates from './support/candidates.js';
-import fc from 'fast-check';
-import strip from '../index.js';
 import { parse } from '@babel/parser';
+import fc from 'fast-check';
+import { describe, it } from 'vitest';
+import strip from '../index.js';
+import candidates from './support/candidates.js';
 import { babelRanges } from './support/differential.js';
-import { TRICKY, pieces, blockComment, gap, leaf, program, namedKeywordProgram } from './support/generators.js';
+import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from './support/generators.js';
 
 // Number of generated programs per property. Raise it locally with
 // `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.js`.
@@ -18,106 +18,163 @@ const sameAsBabel = (input, file, jsx, typescript = true) => {
 };
 
 describe('js-scanner property tests against @babel/parser', { timeout: 120000 }, () => {
-
   it('should return an ordered subset even for incomplete or ambiguous input', () => {
     const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);
-    fc.assert(fc.property(source, fc.boolean(), fc.boolean(), (input, jsx, typescript) => {
-      candidates(input, jsx, typescript);
-    }), { numRuns });
+    fc.assert(
+      fc.property(source, fc.boolean(), fc.boolean(), (input, jsx, typescript) => {
+        candidates(input, jsx, typescript);
+      }),
+      { numRuns },
+    );
   });
 
   it('should remove only the original first eligible range or leave the input intact', () => {
     const source = pieces([...TRICKY, 'x://host', '//! note', '/* c */', '/**! doc */', '{} / 2 ', '\n'], 80);
-    const flags = fc.record({ jsx: fc.boolean(), typescript: fc.boolean(), line: fc.boolean(),
-      block: fc.boolean(), keepProtected: fc.boolean() });
-    fc.assert(fc.property(source, flags, (input, flags) => {
-      const options = { ...flags, language: 'js-scanner', first: true };
-      const before = candidates(input, flags.jsx, flags.typescript);
-      const output = strip.parse(input, options).compileScanner(options);
-      if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
-      if (output === input) return;
-      for (let i = 0; i < before.length; i += 2) {
-        const start = before[i];
-        const end = before[i + 1];
-        const comment = input.slice(start, end);
-        const block = comment[1] === '*';
-        if (block ? !flags.block : !flags.line) continue;
-        if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
-        const prefix = input.slice(0, start);
-        const suffix = input.slice(end);
-        const newline = comment.match(/\r\n|[\r\n\u2028\u2029]/);
-        const gaps = newline ? [newline[0]] : block ? ['', ' '] : [''];
-        assert.ok(gaps.some(gap => output === prefix + gap + suffix), input);
-        return;
-      }
-      assert.fail('Removed a range without an eligible candidate');
-    }), { numRuns });
+    const flags = fc.record({
+      jsx: fc.boolean(),
+      typescript: fc.boolean(),
+      line: fc.boolean(),
+      block: fc.boolean(),
+      keepProtected: fc.boolean(),
+    });
+    fc.assert(
+      fc.property(source, flags, (input, flags) => {
+        const options = { ...flags, language: 'js-scanner', first: true };
+        const before = candidates(input, flags.jsx, flags.typescript);
+        const output = strip.parse(input, options).compileScanner(options);
+        if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
+        if (output === input) return;
+        for (let i = 0; i < before.length; i += 2) {
+          const start = before[i];
+          const end = before[i + 1];
+          const comment = input.slice(start, end);
+          const block = comment[1] === '*';
+          if (block ? !flags.block : !flags.line) continue;
+          if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
+          const prefix = input.slice(0, start);
+          const suffix = input.slice(end);
+          const newline = comment.match(/\r\n|[\r\n\u2028\u2029]/);
+          const gaps = newline ? [newline[0]] : block ? ['', ' '] : [''];
+          assert.ok(
+            gaps.some((gap) => output === prefix + gap + suffix),
+            input,
+          );
+          return;
+        }
+        assert.fail('Removed a range without an eligible candidate');
+      }),
+      { numRuns },
+    );
   });
 
   it('should preserve the Babel AST across multiline block comments', () => {
     const shape = fc.constantFrom(
-      'function f(){ return$Cx; }', 'function* g(){ yield$Cx; }',
-      'l: while (x) { continue$Cl; }', 'l: while (x) { break$Cl; }',
-      'async$Cx => x', 'a$C++b', 'a$C--b'
+      'function f(){ return$Cx; }',
+      'function* g(){ yield$Cx; }',
+      'l: while (x) { continue$Cl; }',
+      'l: while (x) { break$Cl; }',
+      'async$Cx => x',
+      'a$C++b',
+      'a$C--b',
     );
     const lines = fc.array(fc.constantFrom('\n', '\r\n', '\r', '\u2028', '\u2029'), { minLength: 1, maxLength: 4 });
-    const ast = code => JSON.stringify(parse(code, { attachComment: false }).program,
-      (key, value) => key === 'start' || key === 'end' || key === 'loc' ? undefined : value);
-    fc.assert(fc.property(shape, lines, (source, breaks) => {
-      const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
-      const expected = ast(input);
-      for (const preserveNewlines of [false, true]) {
-        assert.strictEqual(ast(strip(input, { language: 'js-scanner', preserveNewlines })), expected, input);
-      }
-    }), { numRuns });
+    const ast = (code) =>
+      JSON.stringify(parse(code, { attachComment: false }).program, (key, value) =>
+        key === 'start' || key === 'end' || key === 'loc' ? undefined : value,
+      );
+    fc.assert(
+      fc.property(shape, lines, (source, breaks) => {
+        const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
+        const expected = ast(input);
+        for (const preserveNewlines of [false, true]) {
+          assert.strictEqual(ast(strip(input, { language: 'js-scanner', preserveNewlines })), expected, input);
+        }
+      }),
+      { numRuns },
+    );
   });
 
   it('should separate tokens only where removing a block comment would merge them', () => {
     const boundary = fc.constantFrom(
-      ['typeof', 'value', ' '], ['a +', '+b', ' '], ['a -', '-b', ' '],
-      ['1', '.toString()', ' '], ['obj', '.name', ''], ['typeof', '(x)', '']
+      ['typeof', 'value', ' '],
+      ['a +', '+b', ' '],
+      ['a -', '-b', ' '],
+      ['1', '.toString()', ' '],
+      ['obj', '.name', ''],
+      ['typeof', '(x)', ''],
     );
-    fc.assert(fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
-      const wrap = text => template ? '`${' + text + '}`' : text;
-      const input = wrap(a + comment + b);
-      assert.strictEqual(strip(input, { language: 'js-scanner' }), wrap(a + (comment.includes('\n') ? '\n' : space) + b));
-    }), { numRuns });
+    fc.assert(
+      fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
+        const wrap = (text) => (template ? '`${' + text + '}`' : text);
+        const input = wrap(a + comment + b);
+        assert.strictEqual(
+          strip(input, { language: 'js-scanner' }),
+          wrap(a + (comment.includes('\n') ? '\n' : space) + b),
+        );
+      }),
+      { numRuns },
+    );
   });
 
   it('should preserve plain JavaScript in script and module mode', () => {
     const shapes = fc.constantFrom(
-      'async function f(){x=>x\nawait /[//]/;}', 'function* f(){x=>x\nyield /[//]/;}',
-      'async function f(){x?y=>y:await /[//]/;}', 'class C{*#f(){yield /[//]/;}}',
-      'let a=()=>{let x},b\n/[//]/;', 'x=class extends class{}{} / 2;',
-      'x=class extends f(a=>/[(]/){} / 2;', 'a</**/!/**/--b;', 'a<b()> /[//]/;',
-      'x=<x-/**/y/>;', 'x=<A a-/**/b/>;', 'x=()=>({a:1}) / 2;'
+      'async function f(){x=>x\nawait /[//]/;}',
+      'function* f(){x=>x\nyield /[//]/;}',
+      'async function f(){x?y=>y:await /[//]/;}',
+      'class C{*#f(){yield /[//]/;}}',
+      'let a=()=>{let x},b\n/[//]/;',
+      'x=class extends class{}{} / 2;',
+      'x=class extends f(a=>/[(]/){} / 2;',
+      'a</**/!/**/--b;',
+      'a<b()> /[//]/;',
+      'x=<x-/**/y/>;',
+      'x=<A a-/**/b/>;',
+      'x=()=>({a:1}) / 2;',
     );
-    const ast = (code, sourceType) => JSON.stringify(parse(code, {
-      sourceType, plugins: ['jsx'], attachComment: false
-    }).program, (key, value) => ['start', 'end', 'loc', 'extra'].includes(key) ? undefined : value);
-    fc.assert(fc.property(shapes, gap, leaf, (shape, space, value) => {
-      const input = shape + space + 'use(' + value + '); // tail';
-      sameAsBabel(input, 'generated.js', true, false);
-      const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
-      for (const mode of ['script', 'module']) {
-        assert.strictEqual(ast(output, mode), ast(input, mode), input);
-      }
-    }), { numRuns });
+    const ast = (code, sourceType) =>
+      JSON.stringify(
+        parse(code, {
+          sourceType,
+          plugins: ['jsx'],
+          attachComment: false,
+        }).program,
+        (key, value) => (['start', 'end', 'loc', 'extra'].includes(key) ? undefined : value),
+      );
+    fc.assert(
+      fc.property(shapes, gap, leaf, (shape, space, value) => {
+        const input = shape + space + 'use(' + value + '); // tail';
+        sameAsBabel(input, 'generated.js', true, false);
+        const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
+        for (const mode of ['script', 'module']) {
+          assert.strictEqual(ast(output, mode), ast(input, mode), input);
+        }
+      }),
+      { numRuns },
+    );
   });
 
   it('should match Babel before filtering and only drop whole ranges in generated TSX', () => {
-    fc.assert(fc.property(program(true), input => sameAsBabel(input, 'generated.tsx', true)), { numRuns });
+    fc.assert(
+      fc.property(program(true), (input) => sameAsBabel(input, 'generated.tsx', true)),
+      { numRuns },
+    );
   });
 
   it('should match Babel before filtering and only drop whole ranges in generated TypeScript', () => {
-    fc.assert(fc.property(program(false), input => sameAsBabel(input, 'generated.ts', false)), { numRuns });
+    fc.assert(
+      fc.property(program(false), (input) => sameAsBabel(input, 'generated.ts', false)),
+      { numRuns },
+    );
   });
 
   it('should match Babel before filtering and only drop whole ranges in scripts that use contextual keywords as names', () => {
-    fc.assert(fc.property(namedKeywordProgram, input => {
-      const expected = babelRanges(input, 'generated.js');
-      assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
-      assert.deepStrictEqual(candidates(input, true, false), expected, input);
-    }), { numRuns });
+    fc.assert(
+      fc.property(namedKeywordProgram, (input) => {
+        const expected = babelRanges(input, 'generated.js');
+        assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
+        assert.deepStrictEqual(candidates(input, true, false), expected, input);
+      }),
+      { numRuns },
+    );
   });
 });
