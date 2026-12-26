@@ -40,10 +40,12 @@ const flags = [
   { first: true },
   { typescript: undefined },
 ];
+// Every file goes through strip() once per mode. Only some try the other options.
+const defaults = flags.slice(0, 1);
 let comparisons = 0;
 let shortest: { input: string; seed: number; jsx: boolean; typescript: boolean; field: string } | undefined;
 
-function compare(input: string, mode: number, seed: number, sample: boolean) {
+function compare(input: string, mode: number, seed: number, optionSets: typeof flags) {
   if (shortest && shortest.input.length <= input.length) return;
   const jsx = Boolean(mode & 1);
   const typescript = Boolean(mode & 2);
@@ -56,14 +58,12 @@ function compare(input: string, mode: number, seed: number, sample: boolean) {
       return;
     }
   }
-  if (sample) {
-    for (const options of flags) {
-      if ('typescript' in options && typescript !== !jsx) continue;
-      const opts = { language: 'js-scanner', jsx, typescript, ...options };
-      if (result(baseline, 'strip', input, opts) !== result(strip, 'strip', input, opts)) {
-        shortest = { input, seed, jsx, typescript, field: 'strip ' + JSON.stringify(opts) };
-        return;
-      }
+  for (const options of optionSets) {
+    if ('typescript' in options && typescript !== !jsx) continue;
+    const opts = { language: 'js-scanner', jsx, typescript, ...options };
+    if (result(baseline, 'strip', input, opts) !== result(strip, 'strip', input, opts)) {
+      shortest = { input, seed, jsx, typescript, field: 'strip ' + JSON.stringify(opts) };
+      return;
     }
   }
 }
@@ -186,16 +186,16 @@ function* mutations(source: string, random: (n: number) => number) {
 const files = corpus();
 assert.ok(files.length >= 1000, `Only ${files.length} scanner corpus files`);
 // The probe would close this unterminated Unicode escape.
-compare('\\u{', 0, seeds[0], true);
+compare('\\u{', 0, seeds[0], flags);
 for (const prefix of boundaries()) {
-  for (let mode = 0; mode < 4; mode++) compare(prefix + probe, mode, seeds[0], true);
+  for (let mode = 0; mode < 4; mode++) compare(prefix + probe, mode, seeds[0], flags);
 }
 const generators = seeds.map(generator);
 for (const [index, file] of files.entries()) {
   const input = readFileSync(file, 'utf8');
-  for (let mode = 0; mode < 4; mode++) compare(input, mode, seeds[0], index % 100 === 0);
+  for (let mode = 0; mode < 4; mode++) compare(input, mode, seeds[0], index % 100 === 0 ? flags : defaults);
   for (const [i, random] of generators.entries()) {
-    for (const variant of mutations(input, random)) compare(variant, random(4), seeds[i], false);
+    for (const variant of mutations(input, random)) compare(variant, random(4), seeds[i], []);
   }
 }
 for (const [index, seed] of seeds.entries()) {
@@ -203,7 +203,7 @@ for (const [index, seed] of seeds.entries()) {
   for (let i = 0; i < runs; i++) {
     let input = '';
     for (let n = random(32) + 3; n > 0; n--) input += tokens[random(tokens.length)] + (random(3) ? ' ' : '');
-    compare(input + probe, random(4), seed, i % 100 === 0);
+    compare(input + probe, random(4), seed, i % 100 === 0 ? flags : []);
   }
 }
 console.log(`${files.length} files, ${comparisons} scanner comparisons with 2.6.0`);

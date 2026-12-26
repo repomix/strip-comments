@@ -44,7 +44,8 @@ async function measure(group: Group, trial: number) {
     for (const name of (pass + trial) % 2 ? [...order].reverse() : order) {
       const fn: typeof scanComments = name === 'baseline' ? scanComments : candidate.scanComments;
       const start = performance.now();
-      for (const doc of docs) fn(doc.input, doc.jsx, doc.typescript);
+      // strip() always passes a metadata object.
+      for (const doc of docs) fn(doc.input, doc.jsx, doc.typescript, {});
       times[name].push(performance.now() - start);
     }
   }
