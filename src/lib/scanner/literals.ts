@@ -1,6 +1,6 @@
-// Advance the scan through templates and comments.
+// Advance the scan through strings, templates and comments.
 import { Bracket, Char, isLineTerminator, Mode } from './chars';
-import { push, type State, top } from './state';
+import { expectExpression, push, type State, top } from './state';
 
 // Scans a template literal body from `i` (after the opening backtick or a `}`
 // closing an expression). Stops after the closing backtick, or after `${`.
@@ -22,8 +22,7 @@ export const templateBody = (s: State) => {
     } else if (c === Char.Dollar && s.input.charCodeAt(s.i + 1) === Char.BraceOpen) {
       s.i += 2;
       push(s, Bracket.TemplateExpr);
-      s.regexAllowed = true;
-      s.lastWord = '';
+      expectExpression(s);
       return;
     } else {
       s.i++;
@@ -51,4 +50,51 @@ export const blockComment = (s: State) => {
   }
   s.ranges.push(s.i, close + 2);
   s.i = close + 2;
+};
+
+export const scanString = (s: State, c: number, wasImporting: boolean) => {
+  let j = s.i + 1;
+  while (j < s.len) {
+    const d = s.input.charCodeAt(j);
+    if (d === c) {
+      j++;
+      break;
+    }
+    if (d === Char.Backslash) {
+      j += s.input.charCodeAt(j + 1) === Char.CarriageReturn && s.input.charCodeAt(j + 2) === Char.LineFeed ? 3 : 2;
+      continue;
+    }
+    if (d === Char.LineFeed || d === Char.CarriageReturn) break; // unterminated: recover at the end of the line
+    j++;
+  }
+  s.i = j;
+  // `import "x"` and `from "x"` end a declaration: `import "x"\n/re/`
+  s.regexAllowed = wasImporting;
+  s.lastWord = '';
+};
+
+export const scanTemplate = (s: State) => {
+  s.i++;
+  templateBody(s);
+};
+
+// Return true if the rest of the input must be kept verbatim.
+export const scanAnnexBComment = (s: State, c: number) => {
+  const start = s.i;
+  while (s.i < s.len && !isLineTerminator(s.input.charCodeAt(s.i))) s.i++;
+  // After a value, modules can read '<!--' as '< ! --'. If the line
+  // could open a multiline literal, JSX element or block comment, the
+  // two readings may never synchronize again. Keep the remaining text.
+  if (c === Char.LessThan && !s.regexAllowed && s.i < s.len) {
+    const tail = s.input.slice(start + 4, s.i);
+    const block = tail.lastIndexOf('/*');
+    if (
+      tail.includes('`') ||
+      tail.endsWith('\\') ||
+      (s.jsx && tail.includes('<')) ||
+      (block >= 0 && tail.indexOf('*/', block + 2) < 0)
+    )
+      return true;
+  }
+  return false;
 };
