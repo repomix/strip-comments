@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 // Text pieces that tempt a naive scanner: comment openers, quotes, URLs.
 const TRICKY = ['a', ' ', '/', '*', '//', '/*', '*/', "'", '"', '`', 'https://x.io/a', '#'];

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { parse } from '@babel/parser';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, it } from 'vitest';
 import strip from '../index.js';
 import type { ScannerTree } from '../lib/scanner.js';

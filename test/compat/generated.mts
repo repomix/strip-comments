@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
 import { namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
 import { entryPoint, methods, profiles, result } from './results.mts';
