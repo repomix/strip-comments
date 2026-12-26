@@ -9,14 +9,14 @@ This is `@repomix/strip-comments`, a fork of [strip-comments](https://github.com
 ## Commands
 
 ```bash
-# Run Vitest once (Node ^22.12.0, ^24.0.0 or >=26.0.0)
+# Run Vitest once (Node ^22.18.0, ^24.0.0 or >=26.0.0)
 npm ci --ignore-scripts
 npm test
 npm run typecheck
 npm run lint
 
 # Compare the scanner with @babel/parser on any directory, with timings
-node test/support/differential.js <dir>
+node test/support/differential.mts <dir>
 
 # Run the same suite with the 2.5.8 test manifest, then the other CI checks
 npm run test:manifest
@@ -39,7 +39,7 @@ The Babel comparison includes fixtures and installed dependencies. The pinned
 1,000 files as development tools change.
 
 The API check runs under `node:test` so it can load a module path directly,
-for example `node test/compat/api.mjs ./index.js`.
+for example `node test/compat/api.mts ./index.js`.
 
 ## Architecture
 

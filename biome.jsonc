@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
-      "src/**", "index.d.ts", "tsconfig.json", "test/**", "vitest.config.mjs", "package.json", "biome.jsonc", "renovate.json",
+      "src/**", "index.d.ts", "tsconfig.json", "tsconfig.test.json", "test/**", "vitest.config.mts", "package.json", "biome.jsonc", "renovate.json",
       "!!test/fixtures", "!!test/expected", "!!test/golden", "!!test/actual"
     ]
   },
@@ -22,8 +22,8 @@
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [
     {
-      // These CommonJS files need explicit strict mode.
-      "includes": ["src/lib/scanner.ts", "test/support/**"],
+      // This CommonJS file needs explicit strict mode.
+      "includes": ["src/lib/scanner.ts"],
       "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
     },
     {

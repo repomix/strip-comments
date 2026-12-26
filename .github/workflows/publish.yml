@@ -37,6 +37,8 @@ jobs:
       # Windows checkouts use CRLF, which the formatter rejects.
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         run: npm run lint
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: npm run typecheck
       - name: Run Vitest and compare names and statuses with 2.5.8
         run: npm run test:manifest
       - run: npm run test:api

@@ -1,12 +1,10 @@
-'use strict';
-
-const assert = require('node:assert');
-const { scanComments } = require('../../lib/scanner');
+import assert from 'node:assert';
+import { scanComments } from '../../lib/scanner.js';
 
 // The original scanner should still find exactly the same candidates. The
 // final check may only drop whole pairs, preserving their order and offsets.
-module.exports = (input, jsx, typescript) => {
-  const metadata = { captureCandidates: true };
+export default (input: string, jsx?: boolean, typescript?: boolean) => {
+  const metadata: NonNullable<Parameters<typeof scanComments>[3]> = { captureCandidates: true };
   const actual = scanComments(input, jsx, typescript, metadata);
   const { candidates = [] } = metadata;
   let next = 0;

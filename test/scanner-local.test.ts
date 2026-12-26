@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
 import strip from '../index.js';
+import type { ScannerTree } from '../lib/scanner.js';
 import { scanComments } from '../lib/scanner.js';
 
 const examples = [
@@ -129,13 +130,16 @@ describe('js-scanner first removable comment', () => {
       const input = quote + tail;
       assert.strictEqual(strip(input, options), input);
       assert.strictEqual(strip.first(input, options), input);
-      assert.strictEqual(strip.parse(input, options).compileScanner({ first: true, line: true, block: true }), input);
+      assert.strictEqual(
+        (strip.parse(input, options) as ScannerTree).compileScanner({ first: true, line: true, block: true }),
+        input,
+      );
     });
   }
 
   it('should apply line, block and protection choices at compile time', () => {
     const input = 'x://!protected\nconst n = {} / 2 /* kept */;\n// later\n/* later */';
-    const cst = strip.parse(input, options);
+    const cst = strip.parse(input, options) as ScannerTree;
     assert.strictEqual(cst.compileScanner({ first: true, line: true }), input);
     assert.strictEqual(cst.compileScanner({ first: true, block: true }), input);
     assert.strictEqual(

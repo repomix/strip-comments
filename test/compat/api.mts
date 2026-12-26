@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { entryPoint, languages, profiles } from './results.mjs';
+import { entryPoint, languages, profiles } from './results.mts';
 
 const entry = entryPoint();
-const { default: strip } = await import(entry);
+const { default: strip }: { default: typeof import('../../index.js') } = await import(entry.href);
 
 const input = 'a/* block */b// line';
 
@@ -36,18 +36,21 @@ test('parse requires an explicit line or block flag to recognize comments', () =
 });
 
 test('invalid arguments preserve error classes and messages', () => {
-  for (const fn of [strip, ...Object.values(strip)]) {
-    assert.throws(() => fn(42), { constructor: TypeError, message: 'Expected input to be a string' });
+  for (const fn of [strip, ...(Object.values(strip) as (typeof strip.block)[])]) {
+    assert.throws(() => fn(42 as unknown as string), {
+      constructor: TypeError,
+      message: 'Expected input to be a string',
+    });
     assert.throws(() => fn(input, { language: 'typescript' }), {
       constructor: Error,
       message: 'Language "typescript" is not supported by strip-comments',
     });
-    assert.throws(() => fn(input, { language: 42 }), {
+    assert.throws(() => fn(input, { language: 42 as unknown as string }), {
       constructor: TypeError,
       message: '(options.language || "javascript").toLowerCase is not a function',
     });
   }
-  assert.throws(() => strip.parse(input, null), {
+  assert.throws(() => strip.parse(input, null as unknown as import('../../index.js').StripOptions), {
     constructor: TypeError,
     message: "Cannot read properties of null (reading 'language')",
   });
@@ -56,8 +59,10 @@ test('invalid arguments preserve error classes and messages', () => {
 test('the language table has exactly the published names and shared profiles', async () => {
   // The registry is internal. Resolve it relative to the candidate, including unpacked packages.
   const nested = new URL('./lib/languages.js', entry);
-  const registry = await import(existsSync(nested) ? nested : new URL('./languages.js', entry));
-  const table = registry.default ?? registry;
+  const registry: { default?: Record<string, unknown> } & Record<string, unknown> = await import(
+    (existsSync(nested) ? nested : new URL('./languages.js', entry)).href
+  );
+  const table: Record<string, unknown> = registry.default ?? registry;
   assert.deepEqual(Object.keys(table).sort(), [...languages].sort());
   const covered = Object.entries(profiles).flatMap(([name, aliases]) => [name, ...aliases]);
   assert.deepEqual(covered.sort(), [...languages].sort());
@@ -68,7 +73,7 @@ test('the language table has exactly the published names and shared profiles', a
 });
 
 const scanner = { language: 'js-scanner' };
-const nodes = (tree) => tree.nodes.map((node) => [node.type, node.value]);
+const nodes = (tree: ReturnType<typeof strip.parse>) => tree.nodes.map((node) => [node.type, node.value]);
 
 test('strip forces both kinds while block and line honor the other flag', () => {
   assert.equal(strip('a // b', { line: false }), 'a ');
@@ -79,7 +84,7 @@ test('strip forces both kinds while block and line honor the other flag', () => 
 
 test('omitted parse options and null strip options are accepted', () => {
   assert.deepEqual(nodes(strip.parse('a // b')), [['text', 'a // b']]);
-  assert.equal(strip('a // b', null), 'a ');
+  assert.equal(strip('a // b', null as unknown as import('../../index.js').StripOptions), 'a ');
 });
 
 test('Python triple quotes preserve literals and terminate on unclosed strings', () => {
@@ -100,7 +105,7 @@ test('Python triple quotes preserve literals and terminate on unclosed strings',
     { timeout: 3000, killSignal: 'SIGKILL', encoding: 'utf8' },
   );
   assert.ifError(child.error);
-  assert.equal(child.status, 0, child.stderr || child.signal);
+  assert.equal(child.status, 0, child.stderr || (child.signal as string));
   assert.deepEqual(JSON.parse(child.stdout), ['return """x // y"""\n\n', 'return """x', `'"""`, '\r']);
 });
 
@@ -129,10 +134,13 @@ test('incomplete programs retain mode-specific slash handling', () => {
 
 test('non-boolean options retain their individual coercion rules', () => {
   for (const mode of [{}, scanner]) {
-    assert.equal(strip('/*! a */', { ...mode, keepProtected: 1 }), '');
-    assert.equal(strip('/*\n\n*/', { ...mode, preserveNewlines: 1 }), mode === scanner ? '\n' : '');
-    assert.equal(strip('//a\n//b', { ...mode, first: 1 }), '\n//b');
-    assert.equal(strip('/*a*//*b*/', { ...mode, first: 1 }), '/*b*/');
+    assert.equal(strip('/*! a */', { ...mode, keepProtected: 1 as unknown as boolean }), '');
+    assert.equal(
+      strip('/*\n\n*/', { ...mode, preserveNewlines: 1 as unknown as boolean }),
+      mode === scanner ? '\n' : '',
+    );
+    assert.equal(strip('//a\n//b', { ...mode, first: 1 as unknown as boolean }), '\n//b');
+    assert.equal(strip('/*a*//*b*/', { ...mode, first: 1 as unknown as boolean }), '/*b*/');
   }
-  assert.equal(strip('<a>//b</a>', { ...scanner, jsx: 0 }), '<a>//b</a>');
+  assert.equal(strip('<a>//b</a>', { ...scanner, jsx: 0 as unknown as boolean }), '<a>//b</a>');
 });

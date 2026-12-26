@@ -59,28 +59,39 @@ export const languages = [
   'xml',
 ];
 
-export const methods = ['strip', 'block', 'line', 'first', 'parse'];
+export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
+export type Method = (typeof methods)[number];
 
 // JSON alone loses absent vs undefined fields, getters and RegExp match metadata.
-function treeValue(_key, value) {
+function treeValue(_key: string, value: unknown) {
   if (value === undefined) return { undefined: true };
   if (typeof value === 'function') return { function: value.name };
   if (Array.isArray(value) && 'index' in value) {
-    return { captures: [...value], index: value.index, groups: value.groups };
+    return { captures: [...value], index: value.index, groups: (value as RegExpExecArray).groups };
   }
   if (value && typeof value === 'object' && 'type' in value) {
-    return { constructor: value.constructor.name, keys: Object.keys(value), protected: value.protected, ...value };
+    return {
+      constructor: value.constructor.name,
+      keys: Object.keys(value),
+      protected: (value as { protected?: boolean }).protected,
+      ...value,
+    };
   }
   return value;
 }
 
-export function result(strip, method, input, options) {
+export function result(
+  strip: typeof import('../../index.js'),
+  method: Method,
+  input: string,
+  options: import('../../index.js').StripOptions,
+) {
   const fn = method === 'strip' ? strip : strip[method];
-  let output;
+  let output: ReturnType<typeof fn>;
   try {
     output = fn(input, { ...options });
   } catch (error) {
-    return JSON.stringify({ error: error.constructor.name, message: error.message });
+    return JSON.stringify({ error: (error as Error).constructor.name, message: (error as Error).message });
   }
   return JSON.stringify(output, method === 'parse' ? treeValue : undefined);
 }

@@ -1,17 +1,20 @@
-// node test/compat/golden.mjs ./index.js (or the entry point of an unpacked package)
+// node test/compat/golden.mts ./index.js (or the entry point of an unpacked package)
 // Only --update records snapshots, always from the pinned npm tarball.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { entryPoint, languages, methods, result } from './results.mjs';
+import type { StripOptions } from '../../index.js';
+import { entryPoint, languages, type Method, methods, result } from './results.mts';
 
 const args = process.argv.slice(2);
 if (args.length !== 1) throw new Error('Expected a module path or --update');
 const update = args[0] === '--update';
-const { default: strip } = await import(update ? 'strip-comments-baseline' : entryPoint());
+const { default: strip }: { default: typeof import('../../index.js') } = await import(
+  update ? 'strip-comments-baseline' : entryPoint().href
+);
 
 const root = new URL('../fixtures/', import.meta.url);
-const inputs = [];
-function collect(prefix) {
+const inputs: [string, string][] = [];
+function collect(prefix: string) {
   for (const entry of readdirSync(new URL(prefix, root), { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;
     const file = prefix + entry.name;
@@ -26,11 +29,11 @@ function collect(prefix) {
 collect('');
 inputs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
-const modes = { default: {} };
+const modes: Record<string, StripOptions> = { default: {} };
 for (const language of languages) modes[language] = { language };
 for (const jsx of [true, false]) {
   for (const typescript of [true, false, undefined]) {
-    const mode = { language: 'js-scanner', jsx };
+    const mode: StripOptions = { language: 'js-scanner', jsx };
     if (typescript !== undefined) mode.typescript = typescript;
     modes[`js-scanner jsx=${jsx} typescript=${typescript ?? 'auto'}`] = mode;
   }
@@ -46,14 +49,14 @@ const options = [
 ];
 
 const url = new URL('../golden/hashes.json', import.meta.url);
-const expected = update ? {} : JSON.parse(readFileSync(url, 'utf8'));
-const hashes = {};
+const expected: Record<string, string> = update ? {} : JSON.parse(readFileSync(url, 'utf8'));
+const hashes: Record<string, string> = {};
 
-function excerpt(value, start) {
+function excerpt(value: string, start: number) {
   return (start ? '…' : '') + value.slice(start, start + 160) + (value.length > start + 160 ? '…' : '');
 }
 
-async function diagnose(key, method, opts, outputs) {
+async function diagnose(key: string, method: Method, opts: StripOptions, outputs: string[]) {
   const { default: baseline } = await import('strip-comments-baseline');
   for (const [index, [file, input]] of inputs.entries()) {
     const before = result(baseline, method, input, opts);

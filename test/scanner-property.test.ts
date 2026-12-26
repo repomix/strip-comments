@@ -3,15 +3,16 @@ import { parse } from '@babel/parser';
 import fc from 'fast-check';
 import { describe, it } from 'vitest';
 import strip from '../index.js';
-import candidates from './support/candidates.js';
-import { babelRanges } from './support/differential.js';
-import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from './support/generators.js';
+import type { ScannerTree } from '../lib/scanner.js';
+import candidates from './support/candidates.mts';
+import { babelRanges } from './support/differential.mts';
+import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from './support/generators.mts';
 
 // Number of generated programs per property. Raise it locally with
-// `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.js`.
+// `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.ts`.
 const numRuns = Number(process.env.FC_NUM_RUNS) || 300;
 
-const sameAsBabel = (input, file, jsx, typescript = true) => {
+const sameAsBabel = (input: string, file: string, jsx: boolean, typescript = true) => {
   const expected = babelRanges(input, file);
   assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);
   assert.deepStrictEqual(candidates(input, jsx, typescript), expected, input);
@@ -41,7 +42,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       fc.property(source, flags, (input, flags) => {
         const options = { ...flags, language: 'js-scanner', first: true };
         const before = candidates(input, flags.jsx, flags.typescript);
-        const output = strip.parse(input, options).compileScanner(options);
+        const output = (strip.parse(input, options) as ScannerTree).compileScanner(options);
         if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
         if (output === input) return;
         for (let i = 0; i < before.length; i += 2) {
@@ -78,7 +79,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       'a$C--b',
     );
     const lines = fc.array(fc.constantFrom('\n', '\r\n', '\r', '\u2028', '\u2029'), { minLength: 1, maxLength: 4 });
-    const ast = (code) =>
+    const ast = (code: string) =>
       JSON.stringify(parse(code, { attachComment: false }).program, (key, value) =>
         key === 'start' || key === 'end' || key === 'loc' ? undefined : value,
       );
@@ -105,7 +106,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     );
     fc.assert(
       fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
-        const wrap = (text) => (template ? '`${' + text + '}`' : text);
+        const wrap = (text: string) => (template ? '`${' + text + '}`' : text);
         const input = wrap(a + comment + b);
         assert.strictEqual(
           strip(input, { language: 'js-scanner' }),
@@ -131,7 +132,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       'x=<A a-/**/b/>;',
       'x=()=>({a:1}) / 2;',
     );
-    const ast = (code, sourceType) =>
+    const ast = (code: string, sourceType: 'module' | 'script') =>
       JSON.stringify(
         parse(code, {
           sourceType,
@@ -145,7 +146,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
         const input = shape + space + 'use(' + value + '); // tail';
         sameAsBabel(input, 'generated.js', true, false);
         const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
-        for (const mode of ['script', 'module']) {
+        for (const mode of ['script', 'module'] as const) {
           assert.strictEqual(ast(output, mode), ast(input, mode), input);
         }
       }),
@@ -162,7 +163,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
 
   it('should match Babel before filtering and only drop whole ranges in generated TypeScript', () => {
     fc.assert(
-      fc.property(program(false), (input) => sameAsBabel(input, 'generated.ts', false)),
+      fc.property(program(false), (input) => sameAsBabel(input, 'generated.mts', false)),
       { numRuns },
     );
   });

@@ -61,7 +61,7 @@ The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are alia
 
 ## Contributing
 
-We recommend Node.js 24 for development. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
+Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We recommend Node.js 24. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
 
 ```sh
 npm ci          # Install dependencies and build the package
@@ -69,7 +69,7 @@ npm test        # Rebuild and run the tests against the generated JavaScript
 npm run lint
 ```
 
-Run `npm run build` to rebuild without running tests, or `npm run typecheck` to check types without writing files.
+Run `npm run build` to rebuild without running tests, or `npm run typecheck` to check source and test types without writing files.
 
 ## License
 
