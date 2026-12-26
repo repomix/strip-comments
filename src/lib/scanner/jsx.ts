@@ -2,16 +2,16 @@
 import { Bracket, Char, isIdPart, isIdStart, Mode } from './chars';
 import { blockComment, lineComment, scanTemplate } from './literals';
 import { identifierEnd, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, push, type State, top } from './state';
+import { expectExpression, pop, push, type State } from './state';
 import { isGenericArrow } from './typescript';
 
 // After an element closes: back to its parent's children, to the tag that
 // holds it as an attribute value, or to JavaScript.
 const afterElement = (s: State) => {
-  if (top(s) === Bracket.JsxElement) {
+  if (s.frame.kind === Bracket.JsxElement) {
     s.mode = Mode.JsxChildren;
-  } else if (top(s) === Bracket.JsxAttrElement) {
-    s.stack.pop();
+  } else if (s.frame.kind === Bracket.JsxAttrElement) {
+    pop(s);
     s.mode = Mode.JsxTag;
     s.tagAngles = 0;
   } else {
@@ -95,7 +95,7 @@ export const scanJsxChildren = (s: State, c: number) => {
     ) {
       // closing tag, which may hold spaces and comments: `< /p /* > */>`
       scanTagEnd(s, false);
-      if (top(s) === Bracket.JsxElement) s.stack.pop();
+      if (s.frame.kind === Bracket.JsxElement) pop(s);
       afterElement(s);
     } else {
       s.mode = Mode.JsxTag;

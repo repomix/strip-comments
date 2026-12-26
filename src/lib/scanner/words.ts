@@ -10,7 +10,7 @@ import {
 } from './chars';
 import { header, inMemberList, isBlockBrace } from './functions';
 import { findBody, identifierEnd, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, type State, top } from './state';
+import { expectExpression, type State } from './state';
 import { endTypeAtLineBreak, isTypeAlias } from './typescript';
 
 const readWord = (s: State, c: number, start: number) => {
@@ -40,16 +40,14 @@ const endArrowBeforeWord = (s: State, word: string, start: number) => {
     word !== 'satisfies' &&
     (prevToken(s, start), s.prevNewline)
   ) {
-    while (s.scope && s.scope.concise && s.scope.depth === s.stack.length && s.scope.brackets === s.brackets)
+    while (s.scope && s.scope.concise && s.scope.depth === s.depth && s.scope.brackets === s.brackets)
       s.scope = s.scope.parent;
   }
 };
 
 const endTypeBeforeWord = (s: State, word: string, start: number) => {
   if (
-    (s.typeAlias === s.stack.length ||
-      s.typeAnnotation === s.stack.length ||
-      s.declarations[s.stack.length] !== undefined) &&
+    (s.typeAlias === s.depth || s.typeAnnotation === s.depth || s.frame.declarationBrackets !== undefined) &&
     !TYPE_CONTINUATION.has(word)
   )
     endTypeAtLineBreak(s, start);
@@ -66,7 +64,7 @@ const scanPropertyName = (s: State) => {
 };
 
 const advanceMemberHead = (s: State, start: number) => {
-  if (s.memberBrackets[s.stack.length] === s.brackets) {
+  if (s.frame.memberBrackets === s.brackets) {
     // A method body or an implicit semicolon can also start a new
     // member. An initializer after '=' still admits JSX on a new line.
     const prev = prevToken(s, start);
@@ -100,7 +98,7 @@ const trackFunctionOrClass = (s: State, word: string, start: number) => {
     s.pendingBodies.push(
       isClass
         ? { isClass, inExpression, bodyAt: findBody(s, s.i) }
-        : { isClass, inExpression, depth: s.stack.length, bodyAt: -2 },
+        : { isClass, inExpression, depth: s.depth, bodyAt: -2 },
     );
   }
 };
@@ -114,7 +112,7 @@ const trackHeader = (s: State, word: string, start: number) => {
   } else if (word === 'interface' && s.jsx && s.typescript && isIdStart(s.input.charCodeAt(skipTrivia(s, s.i)))) {
     s.interfaceAt = findBody(s, s.i);
   } else if (word === 'type' && isTypeAlias(s, start)) {
-    s.typeAlias = s.stack.length;
+    s.typeAlias = s.depth;
   }
 };
 
@@ -138,7 +136,7 @@ const updateBinding = (s: State) => {
   // `let a, b`: a name after a comma of the declaration itself, not one
   // inside `[a, b]` or `Map<K, V>`
   s.binding =
-    s.declaring || (s.afterComma && s.brackets === s.declarations[s.stack.length] && s.typeArgStarts.length === 0);
+    s.declaring || (s.afterComma && s.brackets === s.frame.declarationBrackets && s.typeArgStarts.length === 0);
   s.afterComma = false;
 };
 
@@ -158,7 +156,7 @@ const isAwaitOrYieldKeyword = (s: State, word: string) => {
       s.lastWord === 'class' ||
       d === Char.ParenClose ||
       d === Char.BracketClose ||
-      (d === Char.BraceClose && top(s) === Bracket.ObjectBrace) ||
+      (d === Char.BraceClose && s.frame.kind === Bracket.ObjectBrace) ||
       d === Char.Comma ||
       (!inMemberList(s) &&
         (d === Char.Semicolon ||
@@ -172,7 +170,7 @@ const isAwaitOrYieldKeyword = (s: State, word: string) => {
     s.afterClass ||
     s.lastWord === 'enum' ||
     s.lastWord === 'namespace' ||
-    (top(s) === Bracket.ForParen && s.input.startsWith('of', next) && !isIdPart(s.input.charCodeAt(next + 2)))
+    (s.frame.kind === Bracket.ForParen && s.input.startsWith('of', next) && !isIdPart(s.input.charCodeAt(next + 2)))
   )
     keyword = false;
   if (keyword && !s.scope && s.jsx && d === Char.LessThan) {
@@ -199,7 +197,7 @@ const allowsRegexAfterWord = (s: State, word: string, start: number, prevBinding
       // `of` is a keyword only after a binding in `for (const x of`, not in `for (of / 2;;)`
       // (and after a destructuring pattern: `for (const {x} of`)
       (word !== 'of' ||
-        (top(s) === Bracket.ForParen &&
+        (s.frame.kind === Bracket.ForParen &&
           (!s.regexAllowed || prevBinding || s.input.charCodeAt(prevToken(s, start)) === Char.BraceClose)))) ||
     // nothing can follow these but a new statement: `break\n/re/`, `break L\n/re/`, `let x\n/re/`
     word === 'debugger' ||
@@ -217,7 +215,7 @@ const trackDeclaration = (s: State, word: string) => {
     const next = s.input.charCodeAt(skipTrivia(s, s.i));
     s.declaring = isIdStart(next) || next === Char.BracketOpen || next === Char.BraceOpen || next === Char.Backslash;
   }
-  if (s.declaring) s.declarations[s.stack.length] = s.brackets;
+  if (s.declaring) s.frame.declarationBrackets = s.brackets;
   s.importing = word === 'import' || word === 'from';
 };
 

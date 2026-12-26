@@ -17,19 +17,14 @@ import type { GroupResume, State, TypeArgument } from './state';
 // type alias or annotation ends it, unless the line before ends in a way
 // that needs more (`=`, `|`, `extends` and so on).
 export const endTypeAtLineBreak = (s: State, start: number) => {
-  if (
-    s.typeAlias !== s.stack.length &&
-    s.typeAnnotation !== s.stack.length &&
-    s.declarations[s.stack.length] === undefined
-  )
-    return;
+  if (s.typeAlias !== s.depth && s.typeAnnotation !== s.depth && s.frame.declarationBrackets === undefined) return;
   const j = prevToken(s, start);
   if (s.prevNewline && !TYPE_CONTINUATION.has(s.lastWord) && '=|&<,([{:?'.indexOf(s.input[j]) < 0) {
     // a type cannot go on: a new statement starts (`let x: T\n<A>...</A>`)
-    if (s.typeAlias === s.stack.length || s.typeAnnotation === s.stack.length) s.regexAllowed = true;
+    if (s.typeAlias === s.depth || s.typeAnnotation === s.depth) s.regexAllowed = true;
     s.typeAlias = -1;
     s.typeAnnotation = -1;
-    s.declarations[s.stack.length] = undefined;
+    s.frame.declarationBrackets = undefined;
   }
 };
 
@@ -188,9 +183,9 @@ export const isGenericArrow = (s: State) => {
 export const endTypeBeforePunctuation = (s: State, c: number) => {
   // `type T = string\n(x) / 2`: the alias ended at the line break
   if (
-    (s.typeAlias === s.stack.length ||
-      s.typeAnnotation === s.stack.length ||
-      (s.declarations[s.stack.length] !== undefined && c !== Char.LessThan)) &&
+    (s.typeAlias === s.depth ||
+      s.typeAnnotation === s.depth ||
+      (s.frame.declarationBrackets !== undefined && c !== Char.LessThan)) &&
     c !== Char.Slash &&
     !TYPE_CONTINUATION_CODES[c]
   )

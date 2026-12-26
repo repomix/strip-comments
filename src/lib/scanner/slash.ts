@@ -78,7 +78,7 @@ export const scanSlash = (
     return;
   }
   // a type alias cannot continue with `/`: `type T = string\n/re/` is a new statement
-  if (s.typeAlias === s.stack.length || s.typeAnnotation === s.stack.length) {
+  if (s.typeAlias === s.depth || s.typeAnnotation === s.depth) {
     s.typeAlias = -1;
     s.typeAnnotation = -1;
     s.regexAllowed = true;

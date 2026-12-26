@@ -1,7 +1,7 @@
 // Recognize block braces, member lists and function headers.
 import { Bracket, Char, ID_CODES, isIdPart, isIdStart, KEYWORDS_BEFORE_OBJECT } from './chars';
 import { findBody, identifierEnd, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead';
-import { type State, top } from './state';
+import type { State } from './state';
 
 // Decides whether a `{` at `at` opens a block or an object literal, from the
 // token before it (skipping whitespace and comments). The same test tells a
@@ -40,16 +40,15 @@ export const isBlockBrace = (s: State, at = s.i) => {
   if (p === Char.GreaterThan)
     return s.input.charCodeAt(j - 1) === Char.Equals ? s.input.charCodeAt(at) === Char.BraceOpen : j === s.typeArgEnd;
   if (p === Char.ParenClose || p === Char.Semicolon || p === Char.BraceClose) return true;
-  if (p === Char.BraceOpen) return top(s) === Bracket.Brace || top(s) === Bracket.ExpressionBody; // `{ {` is a block only inside a block
+  if (p === Char.BraceOpen) return s.frame.kind === Bracket.Brace || s.frame.kind === Bracket.ExpressionBody; // `{ {` is a block only inside a block
   if (p === Char.Colon) {
     // `c ? a : {`, or `a: {` in an object; `case 1: {` and labels are blocks
-    return j !== s.ternaryColon && top(s) !== Bracket.ObjectBrace;
+    return j !== s.ternaryColon && s.frame.kind !== Bracket.ObjectBrace;
   }
   return false;
 };
 
-export const inMemberList = (s: State) =>
-  top(s) === Bracket.ObjectBrace || s.classDepths[s.classDepths.length - 1] === s.stack.length;
+export const inMemberList = (s: State) => s.frame.kind === Bracket.ObjectBrace || s.frame.isClassBody;
 
 export const header = (s: State, k: number, async: boolean, functionKeyword: boolean) => {
   k = skipTrivia(s, k);
@@ -84,7 +83,7 @@ export const header = (s: State, k: number, async: boolean, functionKeyword: boo
     k = skipTrivia(s, k);
   }
   if (s.input.charCodeAt(k) === Char.ParenOpen) {
-    s.params = { at: k, depth: s.stack.length, async, generator, arrowOnly };
+    s.params = { at: k, depth: s.depth, async, generator, arrowOnly };
   } else if (async && s.input.startsWith('=>', k)) {
     s.asyncArrow = k + 1;
   }
@@ -102,7 +101,7 @@ export const endConciseArrow = (s: State, c: number) => {
   while (
     s.scope &&
     s.scope.concise &&
-    s.scope.depth === s.stack.length &&
+    s.scope.depth === s.depth &&
     s.scope.brackets === s.brackets &&
     (asi ||
       c === Char.Comma ||
@@ -110,7 +109,7 @@ export const endConciseArrow = (s: State, c: number) => {
       c === Char.ParenClose ||
       c === Char.BracketClose ||
       c === Char.BraceClose ||
-      (c === Char.Colon && s.scope.ternary === s.ternaries[s.stack.length]))
+      (c === Char.Colon && s.scope.ternary === s.frame.ternaries))
   ) {
     s.scope = s.scope.parent;
   }
