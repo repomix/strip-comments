@@ -2,7 +2,7 @@ import { Bracket, Char, CONTROL_KEYWORDS, Mode } from './chars';
 import { inMemberList, isBlockBrace } from './functions';
 import { templateBody } from './literals';
 import { findBody, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, push, type State, top } from './state';
+import { expectExpression, pop, push, type State } from './state';
 
 export const openBrace = (s: State) => {
   let typeBody = false;
@@ -10,16 +10,16 @@ export const openBrace = (s: State) => {
     const prev = prevToken(s, s.i);
     typeBody =
       s.i === s.interfaceAt ||
-      s.typeAlias === s.stack.length ||
+      s.typeAlias === s.depth ||
       (s.input.charCodeAt(prev) === Char.Colon &&
         prev !== s.ternaryColon &&
-        (s.typeAnnotation === s.stack.length ||
-          top(s) === Bracket.Paren ||
-          s.memberBrackets[s.stack.length] === -1 ||
-          s.classDepths[s.classDepths.length - 1] === s.stack.length));
+        (s.typeAnnotation === s.depth ||
+          s.frame.kind === Bracket.Paren ||
+          s.frame.memberBrackets === -1 ||
+          s.frame.isClassBody));
   }
   if (s.body && s.i === s.body.at) {
-    s.scope = { parent: s.scope, depth: s.stack.length, async: s.body.async, generator: s.body.generator };
+    s.scope = { parent: s.scope, depth: s.depth, async: s.body.async, generator: s.body.generator };
     s.body = null;
   }
   for (let b = s.pendingBodies.length - 1; b >= 0; b--) {
@@ -31,20 +31,20 @@ export const openBrace = (s: State) => {
   if (bodyIndex < s.pendingBodies.length) {
     const pending = s.pendingBodies[bodyIndex];
     s.pendingBodies.splice(bodyIndex, 1);
-    if (pending.isClass) s.classDepths.push(s.stack.length + 1);
-    if (s.typeAnnotation === s.stack.length) s.typeAnnotation = -1; // the return type ended
+    if (s.typeAnnotation === s.depth) s.typeAnnotation = -1; // the return type ended
     push(s, pending.inExpression ? Bracket.ExpressionBody : Bracket.Brace);
+    s.frame.isClassBody = pending.isClass;
   } else {
     const block = isBlockBrace(s);
-    if (block && s.typeAnnotation === s.stack.length) s.typeAnnotation = -1; // `function f(): T {`
+    if (block && s.typeAnnotation === s.depth) s.typeAnnotation = -1; // `function f(): T {`
     push(s, block ? Bracket.Brace : Bracket.ObjectBrace);
   }
   if (typeBody) {
-    s.memberBrackets[s.stack.length] = -1;
+    s.frame.memberBrackets = -1;
   } else if (s.jsx && s.typescript && inMemberList(s)) {
     // Object literals and type literals share member syntax. Track
     // only the head, since a value after ':' or '=' can contain JSX.
-    s.memberBrackets[s.stack.length] = s.brackets;
+    s.frame.memberBrackets = s.brackets;
     s.memberAt = skipTrivia(s, s.i + 1);
   }
   s.i++;
@@ -53,29 +53,29 @@ export const openBrace = (s: State) => {
 
 export const closeBrace = (s: State) => {
   s.i++;
-  const kind = top(s);
+  const kind = s.frame.kind;
   if (kind === Bracket.TemplateExpr) {
-    s.stack.pop();
+    pop(s);
     templateBody(s);
     return;
   }
   if (kind === Bracket.JsxChildExpr) {
-    s.stack.pop();
+    pop(s);
     s.mode = Mode.JsxChildren;
     return;
   }
   if (kind === Bracket.JsxAttrExpr) {
-    s.stack.pop();
+    pop(s);
     s.mode = Mode.JsxTag;
     return;
   }
   // A signature's return annotation may end at the closing brace,
   // without a semicolon. Do not reuse it in a later sibling object.
-  if (s.typeAnnotation === s.stack.length) s.typeAnnotation = -1;
-  if (s.memberBrackets[s.stack.length] !== undefined) s.memberBrackets[s.stack.length] = undefined;
-  if (s.classDepths[s.classDepths.length - 1] === s.stack.length) s.classDepths.pop();
-  if (kind === Bracket.Brace || kind === Bracket.ObjectBrace || kind === Bracket.ExpressionBody) s.stack.pop();
-  if (s.scope && !s.scope.concise && s.scope.depth === s.stack.length) s.scope = s.scope.parent;
+  if (s.typeAnnotation === s.depth) s.typeAnnotation = -1;
+  s.frame.memberBrackets = undefined;
+  s.frame.isClassBody = false;
+  if (kind === Bracket.Brace || kind === Bracket.ObjectBrace || kind === Bracket.ExpressionBody) pop(s);
+  if (s.scope && !s.scope.concise && s.scope.depth === s.depth) s.scope = s.scope.parent;
   // `{} / 2` and `function () {} / 2` are division, while
   // `if (a) {} /re/.test(s)` and `function f() {} /re/` are regexes
   s.regexAllowed = kind === Bracket.Brace;
@@ -96,12 +96,12 @@ export const openParen = (s: State) => {
 
 export const closeParen = (s: State) => {
   s.i++;
-  const kind = top(s);
+  const kind = s.frame.kind;
   if (kind === Bracket.Paren || kind === Bracket.ControlParen || kind === Bracket.ForParen) {
-    s.stack.pop();
+    pop(s);
     s.regexAllowed = kind !== Bracket.Paren;
     const h = s.headers[s.headers.length - 1];
-    if (h && h.depth === s.stack.length) {
+    if (h && h.depth === s.depth) {
       s.headers.pop();
       let k = skipTrivia(s, s.i);
       if (s.typescript && s.input.charCodeAt(k) === Char.Colon) k = findBody(s, k, h.arrowOnly);
@@ -122,12 +122,12 @@ export const closeParen = (s: State) => {
     }
     // the parameter list of a function expression has closed
     for (const b of s.pendingBodies) {
-      if (b.bodyAt === -2 && b.depth === s.stack.length) b.bodyAt = findBody(s, s.i);
+      if (b.bodyAt === -2 && b.depth === s.depth) b.bodyAt = findBody(s, s.i);
     }
     // drop bodies that were not found or already passed
     for (let b = s.pendingBodies.length - 1; b >= 0; b--) {
       const at = s.pendingBodies[b].bodyAt;
-      if (at === -1 || (at >= 0 && at < s.i) || (at === -2 && (s.pendingBodies[b].depth as number) > s.stack.length))
+      if (at === -1 || (at >= 0 && at < s.i) || (at === -2 && (s.pendingBodies[b].depth as number) > s.depth))
         s.pendingBodies.splice(b, 1);
     }
   } else {

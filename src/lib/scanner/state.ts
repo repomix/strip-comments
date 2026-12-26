@@ -46,6 +46,14 @@ interface Scope {
   ternary?: number;
 }
 
+class Frame {
+  kind: Bracket | undefined = undefined; // opening delimiter or JSX context, undefined at depth zero
+  ternaries = 0; // pending `?` tokens whose `:` is not a label or property separator
+  declarationBrackets: number | undefined = undefined; // open `[` count at the declaration keyword
+  memberBrackets: number | undefined = undefined; // open `[` count at a member list, -1 for a type body, undefined elsewhere
+  isClassBody = false; // the brace opens a class, including a class expression
+}
+
 export class State {
   // Input and position
   i: number;
@@ -78,13 +86,15 @@ export class State {
   tagAngles: number = 0; // depth of `<...>` type arguments inside a JSX tag name
   lastClosingTag: number = -1;
 
-  // Brackets and declarations
-  readonly stack: Bracket[] = [];
+  // One reusable frame per depth, including the root.
+  frame = new Frame();
+  depth = 0;
+  readonly frames = [this.frame];
+
+  // Keep these scan-wide. Type slots can outlive a pop, brackets saturates at zero,
+  // scopes can share a depth, and typeArgStarts and pendingBodies have their own
+  // limits (16, dropping the second entry, and 32 respectively).
   brackets: number = 0; // open `[` (they are not on the stack)
-  // Pending ternary `?` count for each bracket depth, so a `:` that closes a
-  // ternary can be told from `case x:`, a label or a property name.
-  readonly ternaries: number[] = [0];
-  readonly declarations: (number | undefined)[] = []; // bracket depth of a declaration in each enclosing frame
 
   // TypeScript types
   typeAnnotation: number = -1; // stack depth of a declaration's type annotation (`let x: T`), or -1
@@ -105,11 +115,10 @@ export class State {
   // function resets both keywords, even inside an async generator.
   scope: Scope | null = null;
   scriptAwait: boolean = false; // a binding rules out module-level await
-  readonly classDepths: number[] = [];
-  // Bracket depth for object and class heads, or -1 for a known type body.
-  readonly memberBrackets: (number | undefined)[] = [];
   memberAt: number = -1; // next token at a member boundary, including after a name
   interfaceAt: number = -1;
+  // Lookahead can skip a group differently from the scan. A header's recorded
+  // depth can differ from the depth at its `(`, so match it separately at `)`.
   readonly headers: Header[] = [];
   // header() updates params from inside the scan loop.
   params: Header | null = null;
@@ -131,12 +140,21 @@ export class State {
   readonly slashes: Slashes = [];
 }
 
-export const top = (s: State) => s.stack[s.stack.length - 1];
-
 export const push = (s: State, kind: Bracket) => {
-  s.stack.push(kind);
-  s.declarations[s.stack.length] = undefined;
-  s.ternaries[s.stack.length] = 0;
+  s.depth++;
+  if (s.depth === s.frames.length) s.frames.push(new Frame());
+  const frame = s.frames[s.depth];
+  frame.kind = kind;
+  frame.ternaries = 0;
+  frame.declarationBrackets = undefined;
+  frame.memberBrackets = undefined;
+  frame.isClassBody = false;
+  s.frame = frame;
+};
+
+export const pop = (s: State) => {
+  s.depth--;
+  s.frame = s.frames[s.depth];
 };
 
 export const expectExpression = (s: State) => {

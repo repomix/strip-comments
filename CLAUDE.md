@@ -48,23 +48,31 @@ for example `node test/compat/api.mts ./index.js`.
 
 ## Architecture
 
-The library uses a parse-then-compile architecture:
+`src/index.ts` exposes the callable CommonJS API. Most languages use the regexes in
+`src/lib/languages.ts`, the CST built by `parse.ts` with `Node.ts`, and `compile.ts`.
 
-- **src/index.ts** - Main entry point exposing `strip()`, `strip.block()`, `strip.line()`, `strip.first()`, and `strip.parse()`
-- **src/lib/parse.ts** - Tokenizer that parses input strings into a CST (Concrete Syntax Tree) of nodes
-- **src/lib/compile.ts** - Compiles the CST back to a string with comments removed
-- **src/lib/languages.ts** - Language-specific regex patterns for comment detection (block open/close, line comments)
-- **src/lib/Node.ts** - Node class for CST representation
-- **src/lib/scanner.ts** - CommonJS entry for `language: 'js-scanner'`. It exports `scanComments`, `parseScanner` and `stripScanner`.
-- **src/lib/scanner/** - Internal JS/TS/JSX scanner. `scan.ts` finds comment ranges using the character classes, keywords and constants in `chars.ts`. `filter.ts` drops uncertain ranges after the scan. `types.ts` defines shared scan metadata and slash records.
-  - `scanComments` creates one flat `State` from `state.ts` after the hashbang. The loop dispatches JSX to `jsx.ts` and words, numbers and private names to `words.ts`. Handlers advance the position or change the mode on that same instance.
-  - `scanSymbol` saves previous-token flags in locals and dispatches by character. `slash.ts` restores the flags after a comment and distinguishes regex literals from division. `literals.ts` reads strings, templates and comments.
-  - `angles.ts` handles comparisons, arrows, type arguments and entry into JSX. `brackets.ts` handles braces, parentheses and square brackets. `punctuation.ts` handles the remaining operators and separators.
-  - `lookahead.ts` reads tokens and groups without advancing the scan. `prevToken` records line breaks in `prevNewline`. `functions.ts` recognizes block braces, members and function headers. `typescript.ts` resolves type syntax and generic arrows.
-  - `stripScanner` passes ranges directly to `compileScanner` in `emit.ts`.
-  - `parseScanner` in `cst.ts` builds the CST for `strip.parse`. `compile.ts` delegates back to the same `compileScanner` through the CST.
+For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
+and `parseScanner`. The following files live in `src/lib/scanner/`.
 
-Keep the regex path in `parse.ts` and `compile.ts` unchanged for every other language.
+- `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from
+  `state.ts`. `s.frame` holds the delimiter, pending ternaries, class flag and
+  the `[` counts at declaration and member list starts. Push reuses frames by
+  depth. Type state, the live `[` count, scopes and headers stay on `State`.
+- `words.ts` tracks names, numbers and previous-token flags. `slash.ts` uses those
+  flags to distinguish regex from division and restores them after comments.
+  `literals.ts` reads strings, templates and comments.
+- `brackets.ts` opens and closes groups. `functions.ts` recognizes blocks, members
+  and headers. `punctuation.ts` handles ternaries, separators and other operators.
+- `angles.ts` handles comparisons, arrows, type arguments and JSX entry. `jsx.ts`
+  handles tag and child modes. `typescript.ts` probes types and generic arrows.
+  `lookahead.ts` probes without advancing `s.i`. Its `prevToken` sets `s.prevNewline`.
+- `filter.ts` removes uncertain ranges using slash records defined in `types.ts`.
+  `stripScanner` sends ranges directly to `emit.ts`. `strip.parse` builds a CST in
+  `cst.ts` that routes `compile.ts` back to the same emitter.
+
+After a rule change, run `npm test` and the four compatibility commands above.
+The compatibility checks compare the built API, golden outputs, generated cases and scanner results
+against 2.6.0. Replay scanner failures with the printed seed.
 
 ### Adding Language Support
 
