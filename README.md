@@ -35,6 +35,8 @@ const tree = strip.parse('/* a */run();// b', { line: true, block: true });
 tree.nodes.map(node => node.type); // => ['block', 'text', 'line']
 ```
 
+Files under `lib/scanner/` are internal and may change.
+
 ## JavaScript and TypeScript
 
 Use `js-scanner` to distinguish comments from similar text in regular expressions, template literals and JSX. The default `javascript` profile can mistake these for comments.

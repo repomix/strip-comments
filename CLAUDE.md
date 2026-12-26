@@ -55,7 +55,12 @@ The library uses a parse-then-compile architecture:
 - **src/lib/compile.ts** - Compiles the CST back to a string with comments removed
 - **src/lib/languages.ts** - Language-specific regex patterns for comment detection (block open/close, line comments)
 - **src/lib/Node.ts** - Node class for CST representation
-- **src/lib/scanner.ts** - Dedicated JS/TS/JSX comment scanner behind `language: 'js-scanner'` (with `jsx` and `typescript` options). It builds the same CST shape for `strip.parse`, and compile.ts hands its CST back to the scanner's own compile step. The regex path in parse.ts and compile.ts must stay unchanged for every other language
+- **src/lib/scanner.ts** - CommonJS entry for `language: 'js-scanner'`. It exports `scanComments`, `parseScanner` and `stripScanner`.
+- **src/lib/scanner/** - Internal JS/TS/JSX scanner. `scan.ts` finds comment ranges using the character classes, keywords and constants in `chars.ts`. `filter.ts` drops uncertain ranges after the scan. `types.ts` defines shared scan metadata and slash records.
+  - `stripScanner` passes ranges directly to `compileScanner` in `emit.ts`.
+  - `parseScanner` in `cst.ts` builds the CST for `strip.parse`. `compile.ts` delegates back to the same `compileScanner` through the CST.
+
+Keep the regex path in `parse.ts` and `compile.ts` unchanged for every other language.
 
 ### Adding Language Support
 

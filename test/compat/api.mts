@@ -72,6 +72,15 @@ test('the language table has exactly the published names and shared profiles', a
   }
 });
 
+test('every published file offers the same named imports as 2.6.0', async () => {
+  const files = ['index.js', 'lib/Node.js', 'lib/compile.js', 'lib/languages.js', 'lib/parse.js', 'lib/scanner.js'];
+  const baseline = import.meta.resolve('strip-comments-baseline/index.js');
+  for (const file of files) {
+    const expected = Object.keys(await import(new URL(file, baseline).href));
+    assert.deepEqual(Object.keys(await import(new URL(file, entry).href)), expected, file);
+  }
+});
+
 const scanner = { language: 'js-scanner' };
 const nodes = (tree: ReturnType<typeof strip.parse>) => tree.nodes.map((node) => [node.type, node.value]);
 
