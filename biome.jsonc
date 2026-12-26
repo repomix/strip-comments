@@ -53,7 +53,7 @@
     },
     {
       // Keep explicit guards for Node 10.
-      "includes": ["src/lib/scanner/scan.ts", "src/lib/scanner/filter.ts", "src/lib/scanner/emit.ts"],
+      "includes": ["src/lib/scanner/scan.ts", "src/lib/scanner/filter.ts", "src/lib/scanner/emit.ts", "src/lib/scanner/lookahead.ts"],
       "linter": { "rules": { "complexity": { "useOptionalChain": "off" } } }
     },
     {

@@ -57,6 +57,9 @@ The library uses a parse-then-compile architecture:
 - **src/lib/Node.ts** - Node class for CST representation
 - **src/lib/scanner.ts** - CommonJS entry for `language: 'js-scanner'`. It exports `scanComments`, `parseScanner` and `stripScanner`.
 - **src/lib/scanner/** - Internal JS/TS/JSX scanner. `scan.ts` finds comment ranges using the character classes, keywords and constants in `chars.ts`. `filter.ts` drops uncertain ranges after the scan. `types.ts` defines shared scan metadata and slash records.
+  - `scanComments` creates one flat `State` from `state.ts` after the hashbang. The loop and its helpers share the same instance.
+  - `lookahead.ts` reads tokens and groups without advancing the scan. `prevToken` records line breaks in `prevNewline`. The readers in `literals.ts` advance through templates and comments.
+  - `functions.ts` recognizes block braces, members and function headers. `typescript.ts` resolves type syntax and generic arrows. `jsx.ts` recognizes tags and restores the enclosing mode.
   - `stripScanner` passes ranges directly to `compileScanner` in `emit.ts`.
   - `parseScanner` in `cst.ts` builds the CST for `strip.parse`. `compile.ts` delegates back to the same `compileScanner` through the CST.
 
