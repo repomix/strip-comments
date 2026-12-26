@@ -96,7 +96,7 @@ export class State {
 
   // Functions, classes and scopes
   // A `function` or `class` in expression position (`x = function () {}`):
-  // its body `{` is pushed as EXPRESSION_BODY, so a `/` after the `}` is
+  // its body `{` is pushed as Bracket.ExpressionBody, so a `/` after the `}` is
   // division. `bodyAt` is the index of that `{`, found once the parameter list
   // of a function has closed (`depth` is the stack depth of the keyword).
   readonly pendingBodies: PendingBody[] = []; // nested: `function (a = function () {}) {}`
