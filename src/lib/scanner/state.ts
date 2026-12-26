@@ -47,10 +47,10 @@ interface Scope {
 }
 
 class Frame {
-  kind: Bracket | undefined; // opening delimiter or JSX context, undefined at depth zero
+  kind: Bracket | undefined = undefined; // opening delimiter or JSX context, undefined at depth zero
   ternaries = 0; // pending `?` tokens whose `:` is not a label or property separator
-  declarationBrackets: number | undefined; // open `[` count at the declaration keyword
-  memberBrackets: number | undefined; // open `[` count at a member list, -1 for a type body, undefined elsewhere
+  declarationBrackets: number | undefined = undefined; // open `[` count at the declaration keyword
+  memberBrackets: number | undefined = undefined; // open `[` count at a member list, -1 for a type body, undefined elsewhere
   isClassBody = false; // the brace opens a class, including a class expression
 }
 
