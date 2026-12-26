@@ -66,7 +66,7 @@ async function diagnose(key: string, method: Method, opts: StripOptions, outputs
     while (before[offset] === after[offset]) offset++;
     const start = Math.max(0, offset - 40);
     console.error(`${key} in ${file} at offset ${offset}`);
-    console.error('2.5.8:    ', excerpt(before, start));
+    console.error('2.6.0:    ', excerpt(before, start));
     console.error('candidate:', excerpt(after, start));
     return;
   }

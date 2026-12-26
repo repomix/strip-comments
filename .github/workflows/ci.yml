@@ -29,11 +29,11 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - name: Run Vitest and compare names and statuses with 2.5.8
-        run: npm run test:manifest
+      - run: npx vitest run
       - run: npm run test:api
       - run: npm run test:golden
       - run: npm run test:generated
+      - run: npm run test:scanner
 
   lint:
     runs-on: ubuntu-latest

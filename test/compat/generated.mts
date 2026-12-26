@@ -82,5 +82,5 @@ for (const [name, source] of Object.entries(sources)) {
     }),
     { numRuns },
   );
-  console.log(`${name}: ${numRuns} inputs, ${numRuns * methods.length} comparisons with 2.5.8`);
+  console.log(`${name}: ${numRuns} inputs, ${numRuns * methods.length} comparisons with 2.6.0`);
 }
