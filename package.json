@@ -36,7 +36,7 @@
     "test": "npm run build && vitest run",
     "cover": "npm run build -- --inlineSourceMap && vitest run --coverage",
     "test:generated": "node test/compat/generated.mts ./index.js",
-    "test:manifest": "vitest run --reporter=default --reporter=./test/compat/manifest.mts",
+    "test:scanner": "node test/compat/scanner.mts ./index.js",
     "test:api": "node test/compat/api.mts ./index.js",
     "test:golden": "node test/compat/golden.mts ./index.js"
   },
@@ -47,7 +47,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "5.0.1",
     "scanner-corpus": "npm:lodash@4.18.1",
-    "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8",
+    "strip-comments-baseline": "npm:@repomix/strip-comments@2.6.0",
     "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
