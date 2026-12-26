@@ -89,3 +89,29 @@ export const header = (s: State, k: number, async: boolean, functionKeyword: boo
     s.asyncArrow = k + 1;
   }
 };
+
+export const endConciseArrow = (s: State, c: number) => {
+  // A concise arrow body ends at a separator in the enclosing expression
+  // or an ASI boundary before another statement.
+  const asi =
+    s.scope &&
+    s.scope.concise &&
+    !s.regexAllowed &&
+    (c === Char.BraceOpen || (c === Char.Exclamation && s.input[s.i + 1] !== '=')) &&
+    (prevToken(s, s.i), s.prevNewline);
+  while (
+    s.scope &&
+    s.scope.concise &&
+    s.scope.depth === s.stack.length &&
+    s.scope.brackets === s.brackets &&
+    (asi ||
+      c === Char.Comma ||
+      c === Char.Semicolon ||
+      c === Char.ParenClose ||
+      c === Char.BracketClose ||
+      c === Char.BraceClose ||
+      (c === Char.Colon && s.scope.ternary === s.ternaries[s.stack.length]))
+  ) {
+    s.scope = s.scope.parent;
+  }
+};
