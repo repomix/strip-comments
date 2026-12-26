@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
+import { scanComments } from '../../lib/scanner.js';
 import { checkSyntax, scan } from '../support/scanner.mts';
 
 describe('strings, templates and regex literals', () => {
@@ -37,7 +38,20 @@ describe('strings, templates and regex literals', () => {
     });
   });
 
+  it('should capture empty candidates unless the hashbang consumes the entire input', () => {
+    const metadata = { captureCandidates: true };
+    assert.deepStrictEqual(scanComments('a / b', true, false, metadata), []);
+    assert.deepStrictEqual(metadata, { captureCandidates: true, candidates: [] });
+
+    const hashbang = { captureCandidates: true };
+    assert.deepStrictEqual(scanComments('#!/bin/node', true, false, hashbang), []);
+    assert.deepStrictEqual(hashbang, { captureCandidates: true });
+  });
+
   checkSyntax([
+    ['last marker in a string', '/* c */ "a//b"; run()', ' "a//b"; run()'],
+    ['last marker in a regex', '// c\n/[/*]/.test(x)', '\n/[/*]/.test(x)'],
+    ['unterminated final block comment', 'a /* open', 'a /* open'],
     ['nested template', "const t = `a ${ `/* ${'//'} */` } b`; // c\n", "const t = `a ${ `/* ${'//'} */` } b`; \n"],
     ['comment in template expression', 'const t = `a ${ x /* c */ } // not`; // c', 'const t = `a ${ x  } // not`; '],
     ['hashbang', '#!/usr/bin/env node\n// c\nrun();', '#!/usr/bin/env node\n\nrun();'],

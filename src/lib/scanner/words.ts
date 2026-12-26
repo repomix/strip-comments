@@ -5,15 +5,19 @@ import {
   ID_CODES,
   isIdPart,
   isIdStart,
+  isKnownWord,
   KEYWORDS_BEFORE_EXPRESSION,
+  OTHER_WORD,
   TYPE_CONTINUATION,
+  WORD_LENGTHS,
+  type Word,
 } from './chars';
 import { header, inMemberList, isBlockBrace } from './functions';
 import { findBody, identifierEnd, prevToken, skipTrivia } from './lookahead';
 import { expectExpression, type State } from './state';
 import { endTypeAtLineBreak, isTypeAlias } from './typescript';
 
-const readWord = (s: State, c: number, start: number) => {
+const readWord = (s: State, c: number, start: number): Word => {
   if (c === Char.Backslash) s.i = identifierEnd(s, s.i);
   else s.i++;
   while (s.i < s.len) {
@@ -24,10 +28,14 @@ const readWord = (s: State, c: number, start: number) => {
       break;
     } else break;
   }
-  return s.input.slice(start, s.i);
+  // Most identifiers only need to leave a non-empty lastWord.
+  const length = s.i - start;
+  if (c >= 128 || length >= 32 || !(WORD_LENGTHS[c] & (1 << length))) return OTHER_WORD;
+  const word = s.input.slice(start, s.i);
+  return isKnownWord(word) ? word : OTHER_WORD;
 };
 
-const endArrowBeforeWord = (s: State, word: string, start: number) => {
+const endArrowBeforeWord = (s: State, word: Word, start: number) => {
   // An identifier cannot continue a complete expression across ASI,
   // except for binary operators and TypeScript assertions.
   if (
@@ -45,7 +53,7 @@ const endArrowBeforeWord = (s: State, word: string, start: number) => {
   }
 };
 
-const endTypeBeforeWord = (s: State, word: string, start: number) => {
+const endTypeBeforeWord = (s: State, word: Word, start: number) => {
   if (
     (s.typeAlias === s.depth || s.typeAnnotation === s.depth || s.frame.declarationBrackets !== undefined) &&
     !TYPE_CONTINUATION.has(word)
@@ -74,7 +82,7 @@ const advanceMemberHead = (s: State, start: number) => {
   }
 };
 
-const trackFunctionOrClass = (s: State, word: string, start: number) => {
+const trackFunctionOrClass = (s: State, word: Word, start: number) => {
   if (word === 'function') header(s, s.i, s.lastWord === 'async', true);
   // `export default function () {}` is a declaration
   const inExpression =
@@ -103,7 +111,7 @@ const trackFunctionOrClass = (s: State, word: string, start: number) => {
   }
 };
 
-const trackHeader = (s: State, word: string, start: number) => {
+const trackHeader = (s: State, word: Word, start: number) => {
   if (word === 'function' || word === 'class') {
     trackFunctionOrClass(s, word, start);
   } else if (word === 'async') {
@@ -116,7 +124,7 @@ const trackHeader = (s: State, word: string, start: number) => {
   }
 };
 
-const updateTypeContext = (s: State, word: string, start: number) => {
+const updateTypeContext = (s: State, word: Word, start: number) => {
   s.afterAs = s.assertion && !!s.lastWord;
   s.assertion =
     s.typescript &&
@@ -140,7 +148,7 @@ const updateBinding = (s: State) => {
   s.afterComma = false;
 };
 
-const isAwaitOrYieldKeyword = (s: State, word: string) => {
+const isAwaitOrYieldKeyword = (s: State, word: Word) => {
   const next = skipTrivia(s, s.i);
   const d = s.input.charCodeAt(next);
   // In scripts an unbound name can also be used as a divisor.
@@ -187,7 +195,7 @@ const isAwaitOrYieldKeyword = (s: State, word: string) => {
   return keyword;
 };
 
-const allowsRegexAfterWord = (s: State, word: string, start: number, prevBinding: boolean) => {
+const allowsRegexAfterWord = (s: State, word: Word, start: number, prevBinding: boolean) => {
   const label = s.lastWord === 'break' || s.lastWord === 'continue';
   const keyword =
     word === 'await' || word === 'yield' ? isAwaitOrYieldKeyword(s, word) : KEYWORDS_BEFORE_EXPRESSION.has(word);
@@ -208,7 +216,7 @@ const allowsRegexAfterWord = (s: State, word: string, start: number, prevBinding
   );
 };
 
-const trackDeclaration = (s: State, word: string) => {
+const trackDeclaration = (s: State, word: Word) => {
   s.declaring = word === 'let' || word === 'const' || word === 'var';
   if (s.declaring) {
     // A property key like { let: 0, x: 1 } must not turn x into a binding.

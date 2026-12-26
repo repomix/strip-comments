@@ -82,7 +82,7 @@ export const BLOCK_OPEN_REGEX = /^\/\*(?:\*(?!\/))?(!?)/;
 export const LINE_PROTECTED_REGEX = /^\/\/(!?)/;
 
 // Words after which a `/` starts a regex and a `<` may start JSX.
-export const KEYWORDS_BEFORE_EXPRESSION = new Set([
+const beforeExpression = [
   'return',
   'typeof',
   'instanceof',
@@ -99,28 +99,13 @@ export const KEYWORDS_BEFORE_EXPRESSION = new Set([
   'await',
   'extends',
   'default',
-]);
+] as const;
 
 // Keywords whose `(...)` is followed by a statement, so `if (a) /re/` is a regex.
-export const CONTROL_KEYWORDS = new Set(['if', 'while', 'for', 'with', 'catch', 'switch']);
-
-// Keywords after which `{` starts an object literal, not a block.
-export const KEYWORDS_BEFORE_OBJECT = new Set(
-  [...KEYWORDS_BEFORE_EXPRESSION].filter((w) => w !== 'do' && w !== 'else'),
-);
-
-// A leading /= can also start a regex, so handle it at the slash.
-export const ASSIGNMENT_AFTER_NAME = /^(?:[+*%&|^-]|\*\*|&&|\|\||\?\?|<<|>>>?)=/;
-
-// Characters after which a `/` starts a regex inside a look-ahead.
-export const REGEX_AFTER = '(,=:[!&|?{};';
-
-// Characters that can continue a type at the start of a line.
-export const TYPE_CONTINUATION_CODES = new Uint8Array(128);
-for (const ch of '|&.?[>=,)]}') TYPE_CONTINUATION_CODES[ch.charCodeAt(0)] = 1;
+const control = ['if', 'while', 'for', 'with', 'catch', 'switch'] as const;
 
 // Words after which a type continues on the next line.
-export const TYPE_CONTINUATION = new Set([
+const typeContinuation = [
   'extends',
   'keyof',
   'typeof',
@@ -131,7 +116,58 @@ export const TYPE_CONTINUATION = new Set([
   'unique',
   'asserts',
   'new',
-]);
+] as const;
+
+const knownWords = [
+  ...beforeExpression,
+  ...control,
+  ...typeContinuation,
+  'async',
+  'break',
+  'class',
+  'const',
+  'continue',
+  'debugger',
+  'enum',
+  'from',
+  'function',
+  'implements',
+  'import',
+  'interface',
+  'let',
+  'namespace',
+  'satisfies',
+  'type',
+  'var',
+] as const;
+
+type KnownWord = (typeof knownWords)[number];
+export const OTHER_WORD = '<identifier>';
+export type Word = KnownWord | typeof OTHER_WORD;
+
+// Lookahead also probes this set with raw slices of the input.
+export const KEYWORDS_BEFORE_EXPRESSION: ReadonlySet<string> = new Set<KnownWord>(beforeExpression);
+export const CONTROL_KEYWORDS = new Set<Word | ''>(control);
+export const TYPE_CONTINUATION = new Set<Word | ''>(typeContinuation);
+
+// Each bit represents a possible word length for this initial character.
+export const WORD_LENGTHS = new Int32Array(128);
+for (const word of knownWords) WORD_LENGTHS[word.charCodeAt(0)] |= 1 << word.length;
+const words: ReadonlySet<string> = new Set(knownWords);
+export const isKnownWord = (word: string): word is KnownWord => words.has(word);
+
+// Keywords after which `{` starts an object literal, not a block.
+export const KEYWORDS_BEFORE_OBJECT = new Set<Word>(beforeExpression.filter((w) => w !== 'do' && w !== 'else'));
+
+// A leading /= can also start a regex, so handle it at the slash.
+export const ASSIGNMENT_AFTER_NAME = /^(?:[+*%&|^-]|\*\*|&&|\|\||\?\?|<<|>>>?)=/;
+
+// Characters after which a `/` starts a regex inside a look-ahead.
+export const REGEX_AFTER = '(,=:[!&|?{};';
+
+// Characters that can continue a type at the start of a line.
+export const TYPE_CONTINUATION_CODES = new Uint8Array(128);
+for (const ch of '|&.?[>=,)]}') TYPE_CONTINUATION_CODES[ch.charCodeAt(0)] = 1;
 
 export const isUnicodeSpace = (c: number) =>
   c === Char.NoBreakSpace ||

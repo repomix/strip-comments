@@ -3,6 +3,12 @@ import { describe, it } from 'vitest';
 import { checkCandidates, checkOutput, checkSyntax, scan } from '../support/scanner.mts';
 
 describe('regex or division', () => {
+  for (const name of ['int', 'let', 'lex', 'retire', 'apart', '\\u0061wait']) {
+    it(`should read division after the identifier ${name}`, () => {
+      assert.strictEqual(scan(`${name} / 2 // c`), `${name} / 2 `);
+    });
+  }
+
   it('should treat / after an object literal as division', () => {
     const input = "const n = {} / 2; const glob = 'src/foo/*'; const keep = 1;";
     assert.strictEqual(scan(input), input);
