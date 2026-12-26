@@ -6,14 +6,9 @@
  */
 
 import assert from 'node:assert';
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, it } from 'vitest';
-import strip from '../index.js';
-
-const fixture = path.join.bind(path, import.meta.dirname, 'fixtures/html');
-const expected = path.join.bind(path, import.meta.dirname, 'expected/html');
-const read = (src: string) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
+import strip from '../../index.js';
+import { read } from '../support/read.mts';
 
 describe('HTML comments', () => {
   it('should strip HTML comments.', () => {
@@ -29,24 +24,24 @@ describe('HTML comments', () => {
 
   it('should not strip comment _parts_ inside quoted strings.', () => {
     const name = 'quoted';
-    const input = read(fixture(`${name}.html`));
-    const output = read(expected(`${name}.html`));
+    const input = read(`fixtures/html/${name}.html`);
+    const output = read(`expected/html/${name}.html`);
     const actual = strip(input, { language: 'html' });
     assert.strictEqual(actual, output);
   });
 
   it('should strip multiline comments', () => {
     const name = 'multiline';
-    const input = read(fixture(`${name}.html`));
-    const output = read(expected(`${name}.html`));
+    const input = read(`fixtures/html/${name}.html`);
+    const output = read(`expected/html/${name}.html`);
     const actual = strip(input, { language: 'html' });
     assert.strictEqual(actual, output);
   });
 
   it('should strip comments with only dashes', () => {
     const name = 'dashes';
-    const input = read(fixture(`${name}.html`));
-    const output = read(expected(`${name}.html`));
+    const input = read(`fixtures/html/${name}.html`);
+    const output = read(`expected/html/${name}.html`);
     const actual = strip(input, { language: 'html' });
     assert.strictEqual(actual, output);
   });

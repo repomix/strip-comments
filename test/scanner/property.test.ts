@@ -2,14 +2,14 @@ import assert from 'node:assert';
 import { parse } from '@babel/parser';
 import * as fc from 'fast-check';
 import { describe, it } from 'vitest';
-import strip from '../index.js';
-import type { ScannerTree } from '../lib/scanner.js';
-import candidates from './support/candidates.mts';
-import { babelRanges } from './support/differential.mts';
-import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from './support/generators.mts';
+import strip from '../../index.js';
+import type { ScannerTree } from '../../lib/scanner.js';
+import candidates from '../support/candidates.mts';
+import { babelRanges } from '../support/differential.mts';
+import { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
 
 // Number of generated programs per property. Raise it locally with
-// `FC_NUM_RUNS=100000 npm test -- test/scanner-property.test.ts`.
+// `FC_NUM_RUNS=100000 npm test -- test/scanner/property.test.ts`.
 const numRuns = Number(process.env.FC_NUM_RUNS) || 300;
 
 const sameAsBabel = (input: string, file: string, jsx: boolean, typescript = true) => {
