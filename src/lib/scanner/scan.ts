@@ -52,7 +52,9 @@ export const scanComments = (input: string, jsx = true, typescript = !jsx, metad
   }
   const s = new State(input, len, jsx, typescript, i, metadata);
 
-  while (s.i < s.len) {
+  // Ranges are appended in order. Later tokens cannot add a comment or affect an earlier range.
+  const lastMarker = Math.max(input.lastIndexOf('//'), input.lastIndexOf('/*'));
+  while (s.i <= lastMarker) {
     const c = s.input.charCodeAt(s.i);
 
     if (s.mode === Mode.JsxChildren) {

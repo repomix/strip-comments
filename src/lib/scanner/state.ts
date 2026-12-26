@@ -1,5 +1,5 @@
 // Holds the state of one scan and tracks bracket depth.
-import { type Bracket, Mode } from './chars';
+import { type Bracket, Mode, type Word } from './chars';
 import type { ScanMetadata, Slashes } from './types';
 
 export interface GroupResume {
@@ -70,7 +70,7 @@ export class State {
 
   // Previous token
   regexAllowed: boolean = true; // a `/` here starts a regex, and a `<` may start JSX
-  lastWord: string = ''; // the previous token, if it was a word
+  lastWord: Word | '' = ''; // the previous token, if it was a word
   afterDot: boolean = false; // the previous token was a member access `.`
   declaring: boolean = false; // the previous word was `let`, `const` or `var`
   binding: boolean = false; // the previous word was the name a declaration binds
