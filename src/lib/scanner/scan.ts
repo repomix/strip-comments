@@ -53,9 +53,14 @@ export const scanComments = (input: string, jsx = true, typescript = !jsx, metad
   const s = new State(input, len, jsx, typescript, i, metadata);
 
   // Ranges are appended in order. Later tokens cannot add a comment or affect an earlier range.
-  const lastMarker = Math.max(input.lastIndexOf('//'), input.lastIndexOf('/*'));
+  let lastMarker = len - 1;
+  for (let next = 0; lastMarker >= 0; lastMarker--) {
+    const c = input.charCodeAt(lastMarker);
+    if (c === Char.Slash && (next === Char.Slash || next === Char.Asterisk)) break;
+    next = c;
+  }
   while (s.i <= lastMarker) {
-    const c = s.input.charCodeAt(s.i);
+    const c = input.charCodeAt(s.i);
 
     if (s.mode === Mode.JsxChildren) {
       scanJsxChildren(s, c);
@@ -69,8 +74,10 @@ export const scanComments = (input: string, jsx = true, typescript = !jsx, metad
 
     // JavaScript / TypeScript
     // Unicode spaces such as U+00A0 are whitespace too
-    if (isSpace(c) || c === Char.VerticalTab || c === Char.FormFeed || isUnicodeSpace(c)) {
-      s.i++;
+    if (isSpace(c) || (c >= Char.NoBreakSpace && isUnicodeSpace(c))) {
+      let k = s.i + 1;
+      while (input.charCodeAt(k) === Char.Space) k++;
+      s.i = k;
       continue;
     }
 

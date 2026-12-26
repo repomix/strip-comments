@@ -11,7 +11,7 @@ import {
 } from './chars';
 import { isBlockBrace } from './functions';
 import { LOOKAHEAD, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead';
-import type { GroupResume, State, TypeArgument } from './state';
+import { type GroupResume, last, type State, type TypeArgument } from './state';
 
 // `type T = string\nfoo()`: a token on a new line that cannot continue a
 // type alias or annotation ends it, unless the line before ends in a way
@@ -101,7 +101,7 @@ export const looksLikeTypeArguments = (s: State, k: number, end: number) => {
       groups++;
     } else if (d === Char.ParenClose || d === Char.BracketClose || d === Char.BraceClose) {
       groups--;
-      if (functionParams[functionParams.length - 1] === groups) {
+      if (last(functionParams) === groups) {
         functionParams.pop();
         if (!s.input.startsWith('=>', skipTrivia(s, k + 1))) return false;
       }
@@ -115,7 +115,7 @@ export const looksLikeTypeArguments = (s: State, k: number, end: number) => {
       angles++;
     } else if (d === Char.GreaterThan && s.input[k - 1] !== '=') {
       angles--;
-      if (unnamed[unnamed.length - 1] === angles) {
+      if (last(unnamed) === angles) {
         unnamed.pop();
         if (s.input[skipTrivia(s, k + 1)] !== '(') return false;
         functionParams.push(groups);

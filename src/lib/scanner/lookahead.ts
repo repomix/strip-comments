@@ -9,7 +9,7 @@ import {
   KEYWORDS_BEFORE_EXPRESSION,
   REGEX_AFTER,
 } from './chars';
-import type { State, TypeArgument } from './state';
+import { last, type State, type TypeArgument } from './state';
 
 // Returns the end of the identifier at `k`, including `\uXXXX` and
 // `\u{X}` escapes.
@@ -184,22 +184,16 @@ export const skipGroup = (s: State, k: number, frame?: TypeArgument) => {
     if (d === Char.BraceOpen) braces++;
     if (d === Char.BraceClose) braces--;
     // a `<` still open at a closing bracket was a comparison: `f(a < b)`
-    if (
-      (d === Char.ParenClose || d === Char.BracketClose || d === Char.BraceClose) &&
-      closers[closers.length - 1] === Char.GreaterThan
-    ) {
-      while (closers[closers.length - 1] === Char.GreaterThan) closers.pop();
+    if (d === Char.ParenClose || d === Char.BracketClose || d === Char.BraceClose) {
+      while (last(closers) === Char.GreaterThan) closers.pop();
     }
     if (CLOSE[d] !== undefined) closers.push(CLOSE[d]);
-    else if (
-      d === closers[closers.length - 1] &&
-      !(d === Char.GreaterThan && s.input.charCodeAt(k - 1) === Char.Equals)
-    ) {
+    else if (d === last(closers) && !(d === Char.GreaterThan && s.input.charCodeAt(k - 1) === Char.Equals)) {
       closers.pop();
       if (closers.length === 0) return k + 1;
     } else if (
       (d === Char.Semicolon && !braces) ||
-      ((d === Char.ParenClose || d === Char.BracketClose || d === Char.BraceClose) && d !== closers[closers.length - 1])
+      ((d === Char.ParenClose || d === Char.BracketClose || d === Char.BraceClose) && d !== last(closers))
     ) {
       return -1; // a statement end (outside `{ a: 1; b: 2 }`) or an unmatched bracket: not a type
     }

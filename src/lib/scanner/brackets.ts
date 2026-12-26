@@ -2,7 +2,7 @@ import { Bracket, Char, CONTROL_KEYWORDS, Mode } from './chars';
 import { inMemberList, isBlockBrace } from './functions';
 import { templateBody } from './literals';
 import { findBody, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, pop, push, type State } from './state';
+import { expectExpression, last, pop, push, type State } from './state';
 
 export const openBrace = (s: State) => {
   let typeBody = false;
@@ -100,7 +100,7 @@ export const closeParen = (s: State) => {
   if (kind === Bracket.Paren || kind === Bracket.ControlParen || kind === Bracket.ForParen) {
     pop(s);
     s.regexAllowed = kind !== Bracket.Paren;
-    const h = s.headers[s.headers.length - 1];
+    const h = last(s.headers);
     if (h && h.depth === s.depth) {
       s.headers.pop();
       let k = skipTrivia(s, s.i);

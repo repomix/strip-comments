@@ -2,6 +2,9 @@
 import { type Bracket, Mode, type Word } from './chars';
 import type { ScanMetadata, Slashes } from './types';
 
+// Avoid looking up the "-1" property on empty stacks.
+export const last = <T>(stack: readonly T[]): T | undefined => (stack.length ? stack[stack.length - 1] : undefined);
+
 export interface GroupResume {
   k: number;
   prev: number;

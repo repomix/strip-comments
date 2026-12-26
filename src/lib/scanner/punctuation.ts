@@ -1,7 +1,7 @@
 import { Bracket, Char, isSpace } from './chars';
 import { header } from './functions';
 import { closesParen, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, type State } from './state';
+import { expectExpression, last, type State } from './state';
 import { typeEnd } from './typescript';
 
 export const scanAsterisk = (s: State) => {
@@ -98,7 +98,9 @@ export const scanSemicolon = (s: State) => {
   if (s.typeAnnotation === s.depth) s.typeAnnotation = -1;
   s.frame.declarationBrackets = undefined;
   // Semicolons inside object types separate members.
-  while (s.typeArgStarts.length && s.typeArgStarts[s.typeArgStarts.length - 1].depth >= s.depth) s.typeArgStarts.pop();
+  for (let opener = last(s.typeArgStarts); opener && opener.depth >= s.depth; opener = last(s.typeArgStarts)) {
+    s.typeArgStarts.pop();
+  }
   s.i++;
   expectExpression(s);
 };
@@ -118,9 +120,9 @@ export const scanCommaOrEquals = (s: State, c: number) => {
   s.afterComma = c === Char.Comma;
   if (s.afterComma && s.frame.memberBrackets === s.brackets) s.memberAt = skipTrivia(s, s.i + 1);
   // `let x = a<b, y`: an opener that never closes was a comparison
-  if (c === Char.Comma && s.typeArgStarts.length > 0) {
-    const opener = s.typeArgStarts[s.typeArgStarts.length - 1];
-    if (typeEnd(s, opener) < 0) s.typeArgStarts.length = 0;
+  if (c === Char.Comma) {
+    const opener = last(s.typeArgStarts);
+    if (opener && typeEnd(s, opener) < 0) s.typeArgStarts.length = 0;
   }
   s.i++;
   expectExpression(s);

@@ -153,8 +153,8 @@ export const TYPE_CONTINUATION = new Set<Word | ''>(typeContinuation);
 // Each bit represents a possible word length for this initial character.
 export const WORD_LENGTHS = new Int32Array(128);
 for (const word of knownWords) WORD_LENGTHS[word.charCodeAt(0)] |= 1 << word.length;
-const words: ReadonlySet<string> = new Set(knownWords);
-export const isKnownWord = (word: string): word is KnownWord => words.has(word);
+// Return the literal so V8 can compare internalized strings by pointer in later keyword checks.
+export const WORDS: ReadonlyMap<string, KnownWord> = new Map(knownWords.map((word) => [word, word]));
 
 // Keywords after which `{` starts an object literal, not a block.
 export const KEYWORDS_BEFORE_OBJECT = new Set<Word>(beforeExpression.filter((w) => w !== 'do' && w !== 'else'));
