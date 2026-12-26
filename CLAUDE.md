@@ -18,11 +18,16 @@ npm run lint
 # Compare the scanner with @babel/parser on any directory, with timings
 node test/support/differential.mts <dir>
 
-# Run the same suite with the 2.5.8 test manifest, then the other CI checks
-npm run test:manifest
+# Compare the build with the published 2.6.0 baseline
 npm run test:api
 npm run test:golden
 npm run test:generated
+npm run test:scanner
+# Replay the printed random seed or increase random inputs per seed
+SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
+
+# Compare first and warm scanner passes locally
+node test/support/bench.mts ./index.js
 
 # Run tests with V8 coverage
 npm run cover
