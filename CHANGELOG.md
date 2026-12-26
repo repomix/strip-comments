@@ -30,6 +30,11 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.6.1] - 2026-12-26
+
+- Split the JavaScript and TypeScript scanner into smaller files and functions. No changes to the public API or comment stripping behavior are intended.
+- The first pass over JavaScript and TypeScript in a new process takes about half the time.
+
 ## [2.6.0] - 2026-12-25
 
 - Migrated the source to TypeScript. No changes to the public API or comment stripping behavior are intended.
@@ -123,6 +128,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.6.1]: https://github.com/repomix/strip-comments/compare/v2.6.0...v2.6.1
 [2.6.0]: https://github.com/repomix/strip-comments/compare/v2.5.8...v2.6.0
 [1.0.2]: https://github.com/jonschlinkert/strip-comments/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/jonschlinkert/strip-comments/compare/1.0.0...1.0.1
