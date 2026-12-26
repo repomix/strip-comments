@@ -5,11 +5,11 @@ import {
   ID_CODES,
   isIdPart,
   isIdStart,
-  isKnownWord,
   KEYWORDS_BEFORE_EXPRESSION,
   OTHER_WORD,
   TYPE_CONTINUATION,
   WORD_LENGTHS,
+  WORDS,
   type Word,
 } from './chars';
 import { header, inMemberList, isBlockBrace } from './functions';
@@ -18,21 +18,21 @@ import { expectExpression, type State } from './state';
 import { endTypeAtLineBreak, isTypeAlias } from './typescript';
 
 const readWord = (s: State, c: number, start: number): Word => {
-  if (c === Char.Backslash) s.i = identifierEnd(s, s.i);
-  else s.i++;
-  while (s.i < s.len) {
-    const d = s.input.charCodeAt(s.i);
-    if (d < 128 && ID_CODES[d] !== 0) s.i++;
+  const { input, len } = s;
+  let i = c === Char.Backslash ? identifierEnd(s, start) : start + 1;
+  while (i < len) {
+    const d = input.charCodeAt(i);
+    if (d < 128 && ID_CODES[d] !== 0) i++;
     else if (d === Char.Backslash || d >= 128) {
-      s.i = identifierEnd(s, s.i); // non-ASCII, and `\u0061` and `\u{61}` escapes
+      i = identifierEnd(s, i); // non-ASCII, and `\u0061` and `\u{61}` escapes
       break;
     } else break;
   }
+  s.i = i;
   // Most identifiers only need to leave a non-empty lastWord.
-  const length = s.i - start;
+  const length = i - start;
   if (c >= 128 || length >= 32 || !(WORD_LENGTHS[c] & (1 << length))) return OTHER_WORD;
-  const word = s.input.slice(start, s.i);
-  return isKnownWord(word) ? word : OTHER_WORD;
+  return WORDS.get(input.slice(start, i)) ?? OTHER_WORD;
 };
 
 const endArrowBeforeWord = (s: State, word: Word, start: number) => {
@@ -197,6 +197,7 @@ const isAwaitOrYieldKeyword = (s: State, word: Word) => {
 
 const allowsRegexAfterWord = (s: State, word: Word, start: number, prevBinding: boolean) => {
   const label = s.lastWord === 'break' || s.lastWord === 'continue';
+  if (word === OTHER_WORD) return s.binding || label;
   const keyword =
     word === 'await' || word === 'yield' ? isAwaitOrYieldKeyword(s, word) : KEYWORDS_BEFORE_EXPRESSION.has(word);
   return (
@@ -217,6 +218,11 @@ const allowsRegexAfterWord = (s: State, word: Word, start: number, prevBinding: 
 };
 
 const trackDeclaration = (s: State, word: Word) => {
+  if (word === OTHER_WORD) {
+    s.declaring = false;
+    s.importing = false;
+    return;
+  }
   s.declaring = word === 'let' || word === 'const' || word === 'var';
   if (s.declaring) {
     // A property key like { let: 0, x: 1 } must not turn x into a binding.
@@ -234,7 +240,7 @@ export const scanWord = (s: State, c: number) => {
   endArrowBeforeWord(s, word, start);
   endTypeBeforeWord(s, word, start);
   advanceMemberHead(s, start);
-  trackHeader(s, word, start);
+  if (word !== OTHER_WORD) trackHeader(s, word, start);
   updateTypeContext(s, word, start);
   const prevBinding = s.binding;
   updateBinding(s);

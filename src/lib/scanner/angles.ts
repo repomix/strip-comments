@@ -1,7 +1,7 @@
 import { Bracket, Char, isIdPart, Mode } from './chars';
 import { jsxTagNameEnd, scanTagEnd } from './jsx';
 import { prevToken, skipTrivia } from './lookahead';
-import { expectExpression, push, type State } from './state';
+import { expectExpression, last, push, type State } from './state';
 import { looksLikeTypeArguments, typeEnd } from './typescript';
 
 export const scanGreaterThan = (s: State) => {
@@ -9,7 +9,7 @@ export const scanGreaterThan = (s: State) => {
   // arguments is a value. In JavaScript `a<b>/re/` is a comparison and a
   // regex, so without the `typescript` flag only `as Box<T>` counts.
   const n = s.input.charCodeAt(s.i + 1);
-  const opener = s.typeArgStarts[s.typeArgStarts.length - 1];
+  const opener = last(s.typeArgStarts);
   if (opener) typeEnd(s, opener);
   if (s.input.charCodeAt(s.i - 1) === Char.Equals) {
     // the `>` of `=>`: `A<() => B>`
@@ -72,7 +72,7 @@ export const scanLessThan = (s: State) => {
   ) {
     // Keep the outer delimiter even if deeply nested types exceed the cap.
     if (s.typeArgStarts.length >= 16) s.typeArgStarts.splice(1, 1);
-    const outer = s.typeArgStarts[s.typeArgStarts.length - 1];
+    const outer = last(s.typeArgStarts);
     s.typeArgStarts.push({
       at: s.i,
       as: s.afterAs || (outer !== undefined && outer.as),

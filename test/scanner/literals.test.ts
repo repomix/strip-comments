@@ -49,6 +49,12 @@ describe('strings, templates and regex literals', () => {
   });
 
   checkSyntax([
+    ['line marker spanning the entire input', '//', ''],
+    [
+      'spaces around a non-breaking space before a regex',
+      'return   \u00a0   /[//]/; // c',
+      'return   \u00a0   /[//]/; ',
+    ],
     ['last marker in a string', '/* c */ "a//b"; run()', ' "a//b"; run()'],
     ['last marker in a regex', '// c\n/[/*]/.test(x)', '\n/[/*]/.test(x)'],
     ['unterminated final block comment', 'a /* open', 'a /* open'],
