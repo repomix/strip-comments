@@ -41,13 +41,13 @@
     "test:golden": "node test/compat/golden.mjs ./index.js"
   },
   "devDependencies": {
-    "@babel/parser": "^8.1.7",
+    "@babel/parser": "^8.1.9",
     "@biomejs/biome": "2.6.11",
     "@vitest/coverage-v8": "^5.1.2",
-    "fast-check": "4.11.0",
+    "fast-check": "4.11.1",
     "scanner-corpus": "npm:lodash@4.18.1",
     "strip-comments-baseline": "npm:@repomix/strip-comments@2.5.8",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
   "keywords": [
