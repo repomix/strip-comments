@@ -124,7 +124,7 @@ export class State {
   // comment. Reuse the end for later probes on the same line.
   lineFrom: number = -1;
   lineEnd: number = -1;
-  regexDead: Uint8Array | null = null; // memo of regex scans that failed (see case Char.Slash)
+  regexDead: Uint8Array | null = null; // memo of regex scans that failed (see slash.ts)
 
   // Results
   readonly ranges: number[] = [];
@@ -137,4 +137,9 @@ export const push = (s: State, kind: Bracket) => {
   s.stack.push(kind);
   s.declarations[s.stack.length] = undefined;
   s.ternaries[s.stack.length] = 0;
+};
+
+export const expectExpression = (s: State) => {
+  s.regexAllowed = true;
+  s.lastWord = '';
 };

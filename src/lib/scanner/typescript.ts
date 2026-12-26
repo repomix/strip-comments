@@ -1,5 +1,14 @@
 // Distinguish TypeScript types and generic arrows from expressions.
-import { Char, ID_CODES, isIdPart, isIdStart, isSpace, isUnicodeSpace, TYPE_CONTINUATION } from './chars';
+import {
+  Char,
+  ID_CODES,
+  isIdPart,
+  isIdStart,
+  isSpace,
+  isUnicodeSpace,
+  TYPE_CONTINUATION,
+  TYPE_CONTINUATION_CODES,
+} from './chars';
 import { isBlockBrace } from './functions';
 import { LOOKAHEAD, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead';
 import type { GroupResume, State, TypeArgument } from './state';
@@ -174,4 +183,16 @@ export const isGenericArrow = (s: State) => {
     }
   }
   return s.input.charCodeAt(k) === Char.Equals && s.input.charCodeAt(k + 1) === Char.GreaterThan;
+};
+
+export const endTypeBeforePunctuation = (s: State, c: number) => {
+  // `type T = string\n(x) / 2`: the alias ended at the line break
+  if (
+    (s.typeAlias === s.stack.length ||
+      s.typeAnnotation === s.stack.length ||
+      (s.declarations[s.stack.length] !== undefined && c !== Char.LessThan)) &&
+    c !== Char.Slash &&
+    !TYPE_CONTINUATION_CODES[c]
+  )
+    endTypeAtLineBreak(s, s.i);
 };

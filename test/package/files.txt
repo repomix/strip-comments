@@ -7,6 +7,8 @@ package/lib/compile.js
 package/lib/languages.js
 package/lib/parse.js
 package/lib/scanner.js
+package/lib/scanner/angles.js
+package/lib/scanner/brackets.js
 package/lib/scanner/chars.js
 package/lib/scanner/cst.js
 package/lib/scanner/emit.js
@@ -15,8 +17,11 @@ package/lib/scanner/functions.js
 package/lib/scanner/jsx.js
 package/lib/scanner/literals.js
 package/lib/scanner/lookahead.js
+package/lib/scanner/punctuation.js
 package/lib/scanner/scan.js
+package/lib/scanner/slash.js
 package/lib/scanner/state.js
 package/lib/scanner/types.js
 package/lib/scanner/typescript.js
+package/lib/scanner/words.js
 package/package.json

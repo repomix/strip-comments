@@ -48,12 +48,12 @@
     },
     {
       // Preserve scanner control flow.
-      "includes": ["src/lib/scanner/scan.ts"],
+      "includes": ["src/lib/scanner/functions.ts", "src/lib/scanner/punctuation.ts", "src/lib/scanner/words.ts"],
       "linter": { "rules": { "complexity": { "noCommaOperator": "off" } } }
     },
     {
       // Keep explicit guards for Node 10.
-      "includes": ["src/lib/scanner/scan.ts", "src/lib/scanner/filter.ts", "src/lib/scanner/emit.ts", "src/lib/scanner/lookahead.ts"],
+      "includes": ["src/lib/scanner/angles.ts", "src/lib/scanner/functions.ts", "src/lib/scanner/words.ts", "src/lib/scanner/filter.ts", "src/lib/scanner/emit.ts", "src/lib/scanner/lookahead.ts"],
       "linter": { "rules": { "complexity": { "useOptionalChain": "off" } } }
     },
     {
