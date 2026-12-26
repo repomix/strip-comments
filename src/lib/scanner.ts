@@ -11,9 +11,15 @@
  */
 
 import type { StripOptions } from '../..';
-import { parseScanner } from './scanner/cst';
-import { compileScanner } from './scanner/emit';
-import { scanComments, scannerRanges } from './scanner/scan';
+
+import cst = require('./scanner/cst');
+import emit = require('./scanner/emit');
+import scan = require('./scanner/scan');
+
+// Node finds the names for `import { scanComments }` only in shorthand exports.
+const { parseScanner } = cst;
+const { compileScanner } = emit;
+const { scanComments, scannerRanges } = scan;
 
 // strip() only needs ranges. Leave CST construction to strip.parse().
 const stripScanner = (input: string, options: StripOptions) =>
