@@ -11,6 +11,12 @@ package/lib/scanner/chars.js
 package/lib/scanner/cst.js
 package/lib/scanner/emit.js
 package/lib/scanner/filter.js
+package/lib/scanner/functions.js
+package/lib/scanner/jsx.js
+package/lib/scanner/literals.js
+package/lib/scanner/lookahead.js
 package/lib/scanner/scan.js
+package/lib/scanner/state.js
 package/lib/scanner/types.js
+package/lib/scanner/typescript.js
 package/package.json
