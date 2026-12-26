@@ -4,11 +4,12 @@ import path from 'node:path';
 import { describe, it } from 'vitest';
 import strip from '../index.js';
 import compile from '../lib/compile.js';
+import type { ScannerTree } from '../lib/scanner.js';
 import { scanComments } from '../lib/scanner.js';
-import candidates from './support/candidates.js';
-import { babelRanges, compare } from './support/differential.js';
+import candidates from './support/candidates.mts';
+import { babelRanges, compare } from './support/differential.mts';
 
-const scan = (input, options) => strip(input, { language: 'js-scanner', ...options });
+const scan = (input: string, options?: strip.StripOptions) => strip(input, { language: 'js-scanner', ...options });
 
 describe('js-scanner', () => {
   describe('yamadashy/repomix#2044', () => {
@@ -1005,7 +1006,7 @@ describe('js-scanner', () => {
     it('should produce the same output from ranges and the public CST', () => {
       const input = 'typeof/**/x; a +/**/+b; /*end*/';
       const options = { language: 'js-scanner', line: true, block: true };
-      const tree = strip.parse(input, options);
+      const tree = strip.parse(input, options) as ScannerTree;
       assert.strictEqual(compile(tree, options), scan(input));
     });
 

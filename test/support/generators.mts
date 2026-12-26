@@ -1,10 +1,9 @@
-'use strict';
-
-const fc = require('fast-check');
+import fc from 'fast-check';
 
 // Text pieces that tempt a naive scanner: comment openers, quotes, URLs.
 const TRICKY = ['a', ' ', '/', '*', '//', '/*', '*/', "'", '"', '`', 'https://x.io/a', '#'];
-const pieces = (list, maxLength = 6) => fc.array(fc.constantFrom(...list), { maxLength }).map((p) => p.join(''));
+const pieces = (list: string[], maxLength = 6) =>
+  fc.array(fc.constantFrom(...list), { maxLength }).map((p) => p.join(''));
 
 const blockComment = pieces([...TRICKY, '\n']).map((s) => `/*${s.replace(/\*\//g, '* /')}*/`);
 const lineComment = pieces(TRICKY).map((s) => `//${s}\n`);
@@ -15,7 +14,7 @@ const gap = fc.oneof(
   lineComment.map((c) => ` ${c}`),
 );
 
-const quoted = (q) =>
+const quoted = (q: string) =>
   pieces([...TRICKY, '\\']).map(
     (s) =>
       q +
@@ -54,8 +53,8 @@ const leaf = fc.oneof(
  * JSX, with type assertions and non-null assertions).
  */
 
-const expression = (jsx) =>
-  fc.letrec((tie) => {
+const expression = (jsx: boolean) =>
+  fc.letrec<{ expr: string; child: string; element: string }>((tie) => {
     const expr = fc.oneof(
       { depthSize: 'small', withCrossShrink: true },
       leaf,
@@ -187,7 +186,7 @@ const REVIEW_SHAPES = [
   "const v = (<T extends {}>(p = typeof /[)]/) => p); '//';",
 ];
 
-const program = (jsx) =>
+const program = (jsx: boolean) =>
   fc
     .array(
       fc.oneof(
@@ -303,4 +302,4 @@ const namedKeywordProgram = fc
   )
   .map((lines) => lines.join(''));
 
-module.exports = { TRICKY, pieces, blockComment, gap, leaf, program, namedKeywordProgram };
+export { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY };

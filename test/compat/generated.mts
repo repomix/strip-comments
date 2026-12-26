@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
-import { namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.js';
-import { entryPoint, methods, profiles, result } from './results.mjs';
+import { namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
+import { entryPoint, methods, profiles, result } from './results.mts';
 
-const { default: strip } = await import(entryPoint());
+const { default: strip }: { default: typeof import('../../index.js') } = await import(entryPoint().href);
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
 assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
 
@@ -66,7 +66,7 @@ const flags = fc.record({
   first: fc.boolean(),
 });
 
-const sources = { scanner };
+const sources: Record<string, fc.Arbitrary<import('../../index.js').StripOptions & { input: string }>> = { scanner };
 for (const language of Object.keys(profiles)) {
   sources[language] = fc.record({ language: fc.constant(language), input: markers });
 }

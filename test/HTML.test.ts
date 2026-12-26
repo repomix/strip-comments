@@ -13,7 +13,7 @@ import strip from '../index.js';
 
 const fixture = path.join.bind(path, import.meta.dirname, 'fixtures/html');
 const expected = path.join.bind(path, import.meta.dirname, 'expected/html');
-const read = (src) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
+const read = (src: string) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
 
 describe('HTML comments', () => {
   it('should strip HTML comments.', () => {

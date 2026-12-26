@@ -1,7 +1,8 @@
+import type { TestCase, TestModule } from 'vitest/node';
 import expected from '../golden/mocha.json' with { type: 'json' };
 
 // Rebuild Mocha's full title without splitting test names containing " > ".
-function fullTitle(test) {
+function fullTitle(test: TestCase) {
   const names = [test.name];
   for (let suite = test.parent; suite.type === 'suite'; suite = suite.parent) {
     names.unshift(suite.name);
@@ -10,7 +11,7 @@ function fullTitle(test) {
 }
 
 export default class Manifest {
-  onTestRunEnd(modules) {
+  onTestRunEnd(modules: readonly TestModule[]) {
     const remaining = new Map(Object.entries(expected));
     const changes = [];
     for (const module of modules) {

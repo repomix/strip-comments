@@ -12,7 +12,7 @@ import { describe, it } from 'vitest';
 import strip from '../index.js';
 
 const tests = path.join.bind(path, import.meta.dirname);
-const read = (src) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
+const read = (src: string) => fs.readFileSync(src, 'utf-8').replace(/\r*\n/g, '\n');
 
 describe('JavaScript comments', () => {
   it('should strip all comments', () => {
@@ -155,19 +155,19 @@ describe('JavaScript comments', () => {
 
 describe('error handling:', () => {
   it('should throw TypeError when a string is not passed', () => {
-    const fixture = () => strip(123);
+    const fixture = () => strip(123 as unknown as string);
     assert.throws(fixture, TypeError);
     assert.throws(fixture, /expected input to be a string/i);
   });
 
   it('should throw TypeError when a string is not passed to `.block`', () => {
-    const fixture = () => strip.block(123);
+    const fixture = () => strip.block(123 as unknown as string);
     assert.throws(fixture, TypeError);
     assert.throws(fixture, /expected input to be a string/i);
   });
 
   it('should throw TypeError when a string is not passed to `.line`', () => {
-    const fixture = () => strip.line(123);
+    const fixture = () => strip.line(123 as unknown as string);
     assert.throws(fixture, TypeError);
     assert.throws(fixture, /expected input to be a string/i);
   });
