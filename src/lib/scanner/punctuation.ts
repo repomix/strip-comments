@@ -1,13 +1,13 @@
 import { Bracket, Char, isSpace } from './chars';
 import { header } from './functions';
 import { closesParen, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, type State, top } from './state';
+import { expectExpression, type State } from './state';
 import { typeEnd } from './typescript';
 
 export const scanAsterisk = (s: State) => {
   if (
     (!s.params || s.i > s.params.at) &&
-    (top(s) === Bracket.Brace || top(s) === Bracket.ObjectBrace || top(s) === Bracket.ExpressionBody)
+    (s.frame.kind === Bracket.Brace || s.frame.kind === Bracket.ObjectBrace || s.frame.kind === Bracket.ExpressionBody)
   ) {
     header(s, s.i, false, false);
   }
@@ -71,21 +71,20 @@ export const scanQuestion = (s: State) => {
     let k = s.i;
     while (k < s.len && isSpace(s.input.charCodeAt(k))) k++;
     const d = s.input.charCodeAt(k);
-    if (d !== Char.Colon && d !== Char.ParenClose && d !== Char.Comma && d !== Char.Equals)
-      s.ternaries[s.stack.length]++;
+    if (d !== Char.Colon && d !== Char.ParenClose && d !== Char.Comma && d !== Char.Equals) s.frame.ternaries++;
   }
   expectExpression(s);
 };
 
 export const scanColon = (s: State, wasBinding: boolean) => {
-  if (wasBinding || (s.typescript && s.ternaries[s.stack.length] === 0 && closesParen(s, s.i))) {
+  if (wasBinding || (s.typescript && s.frame.ternaries === 0 && closesParen(s, s.i))) {
     // `let x: T`, and a return type `function f(): T` (`declare function f(): T\n/re/`)
-    s.typeAnnotation = s.stack.length;
+    s.typeAnnotation = s.depth;
     s.annotationBrackets = s.brackets;
     s.returnType = !wasBinding; // `=>` ends a return type, not `let x: () => T`
   }
-  if (s.ternaries[s.stack.length] > 0) {
-    s.ternaries[s.stack.length]--;
+  if (s.frame.ternaries > 0) {
+    s.frame.ternaries--;
     s.ternaryColon = s.i;
   }
   s.i++;
@@ -93,14 +92,13 @@ export const scanColon = (s: State, wasBinding: boolean) => {
 };
 
 export const scanSemicolon = (s: State) => {
-  if (s.memberBrackets[s.stack.length] === s.brackets) s.memberAt = skipTrivia(s, s.i + 1);
-  s.ternaries[s.stack.length] = 0; // a ternary never spans a statement end
-  if (s.typeAlias === s.stack.length) s.typeAlias = -1;
-  if (s.typeAnnotation === s.stack.length) s.typeAnnotation = -1;
-  s.declarations[s.stack.length] = undefined;
+  if (s.frame.memberBrackets === s.brackets) s.memberAt = skipTrivia(s, s.i + 1);
+  s.frame.ternaries = 0; // a ternary never spans a statement end
+  if (s.typeAlias === s.depth) s.typeAlias = -1;
+  if (s.typeAnnotation === s.depth) s.typeAnnotation = -1;
+  s.frame.declarationBrackets = undefined;
   // Semicolons inside object types separate members.
-  while (s.typeArgStarts.length && s.typeArgStarts[s.typeArgStarts.length - 1].depth >= s.stack.length)
-    s.typeArgStarts.pop();
+  while (s.typeArgStarts.length && s.typeArgStarts[s.typeArgStarts.length - 1].depth >= s.depth) s.typeArgStarts.pop();
   s.i++;
   expectExpression(s);
 };
@@ -109,7 +107,7 @@ export const scanCommaOrEquals = (s: State, c: number) => {
   // `let x: T = a / b` and `let x: T, y`: the annotation ends
   // (a comma inside `[A, B]` or `Foo<A, B>` belongs to the type; `=>` ends a return type)
   if (
-    s.typeAnnotation === s.stack.length &&
+    s.typeAnnotation === s.depth &&
     s.input.charCodeAt(s.i + 1) !== Char.Equals &&
     (c === Char.Equals
       ? s.input.charCodeAt(s.i + 1) !== Char.GreaterThan || (s.returnType && s.i + 1 >= s.asyncArrow)
@@ -118,7 +116,7 @@ export const scanCommaOrEquals = (s: State, c: number) => {
     s.typeAnnotation = -1;
   }
   s.afterComma = c === Char.Comma;
-  if (s.afterComma && s.memberBrackets[s.stack.length] === s.brackets) s.memberAt = skipTrivia(s, s.i + 1);
+  if (s.afterComma && s.frame.memberBrackets === s.brackets) s.memberAt = skipTrivia(s, s.i + 1);
   // `let x = a<b, y`: an opener that never closes was a comparison
   if (c === Char.Comma && s.typeArgStarts.length > 0) {
     const opener = s.typeArgStarts[s.typeArgStarts.length - 1];

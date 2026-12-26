@@ -26,9 +26,9 @@ export const scanGreaterThan = (s: State) => {
       else
         s.scope = {
           parent: s.scope,
-          depth: s.stack.length,
+          depth: s.depth,
           brackets: s.brackets,
-          ternary: s.ternaries[s.stack.length],
+          ternary: s.frame.ternaries,
           concise: true,
           async,
           generator: false,
@@ -77,7 +77,7 @@ export const scanLessThan = (s: State) => {
       at: s.i,
       as: s.afterAs || (outer !== undefined && outer.as),
       cls: s.afterClass,
-      depth: s.stack.length,
+      depth: s.depth,
       end: undefined,
     });
   }
@@ -88,7 +88,7 @@ export const scanLessThan = (s: State) => {
   }
   // A generic call or construct signature has no arrow to distinguish
   // it from a tag. At member depth the type context already decides.
-  if (s.jsx && s.regexAllowed && s.i !== s.memberAt && s.memberBrackets[s.stack.length] !== -1) {
+  if (s.jsx && s.regexAllowed && s.i !== s.memberAt && s.frame.memberBrackets !== -1) {
     if (s.input.charCodeAt(skipTrivia(s, s.i + 1)) === Char.GreaterThan) {
       // fragment `<>`, `< >` or `< /* c */ >`
       push(s, Bracket.JsxElement);

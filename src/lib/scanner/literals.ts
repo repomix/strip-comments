@@ -1,6 +1,6 @@
 // Advance the scan through strings, templates and comments.
 import { Bracket, Char, isLineTerminator, Mode } from './chars';
-import { expectExpression, push, type State, top } from './state';
+import { expectExpression, pop, push, type State } from './state';
 
 // Scans a template literal body from `i` (after the opening backtick or a `}`
 // closing an expression). Stops after the closing backtick, or after `${`.
@@ -13,9 +13,9 @@ export const templateBody = (s: State) => {
       s.i++;
       s.regexAllowed = false;
       s.lastWord = '';
-      if (top(s) === Bracket.JsxTagTemplate) {
+      if (s.frame.kind === Bracket.JsxTagTemplate) {
         // back to the tag that holds the template type
-        s.stack.pop();
+        pop(s);
         s.mode = Mode.JsxTag;
       }
       return;
