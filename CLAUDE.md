@@ -91,3 +91,5 @@ exports.newlang = {
 The build job checks the tarball file list before uploading it. Run `.github/workflows/publish.yml` manually from the Actions tab. The npm `dist-tag` defaults to `latest`. Choose `next` for a beta or a separate tag such as `legacy` for a 2.x patch after 3.x becomes current. The workflow refuses prereleases on `latest`.
 
 Only the publish job has OIDC permission. It verifies the packed tarball against the build job's SHA-256 and publishes it with provenance after all CI checks pass. Keep the workflow filename in sync with the npm trusted publisher configuration.
+
+CI runs on Blacksmith runners. `publish.yml` stays on GitHub-hosted runners because npm does not accept provenance from self-hosted runners, and GitHub reports Blacksmith as one.
