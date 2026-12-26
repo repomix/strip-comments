@@ -22,11 +22,6 @@
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [
     {
-      // This CommonJS file needs explicit strict mode.
-      "includes": ["src/lib/scanner.ts"],
-      "linter": { "rules": { "suspicious": { "noRedundantUseStrict": "off" } } }
-    },
-    {
       // Preserve the assignments that bind module.exports and advance the parser.
       "includes": ["src/index.ts", "src/lib/parse.ts"],
       "linter": { "rules": { "suspicious": { "noAssignInExpressions": "off" } } }
@@ -47,18 +42,19 @@
       }
     },
     {
-      // c === c rejects NaN. Preserve scanner control flow and Node 10 syntax.
-      "includes": ["src/lib/scanner.ts"],
-      "linter": {
-        "rules": {
-          "suspicious": { "noSelfCompare": "off", "noAssignInExpressions": "off" },
-          "complexity": {
-            "useOptionalChain": "off",
-            "noUselessSwitchCase": "off",
-            "noCommaOperator": "off"
-          }
-        }
-      }
+      // Inline scanner constants with tsc. The c === c checks reject NaN.
+      "includes": ["src/lib/scanner/chars.ts"],
+      "linter": { "rules": { "suspicious": { "noSelfCompare": "off", "noConstEnum": "off" } } }
+    },
+    {
+      // Preserve scanner control flow.
+      "includes": ["src/lib/scanner/scan.ts"],
+      "linter": { "rules": { "complexity": { "noCommaOperator": "off" } } }
+    },
+    {
+      // Keep explicit guards for Node 10.
+      "includes": ["src/lib/scanner/scan.ts", "src/lib/scanner/filter.ts", "src/lib/scanner/emit.ts"],
+      "linter": { "rules": { "complexity": { "useOptionalChain": "off" } } }
     },
     {
       // Test inputs include literal template expressions and concatenated source fragments.

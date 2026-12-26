@@ -7,4 +7,10 @@ package/lib/compile.js
 package/lib/languages.js
 package/lib/parse.js
 package/lib/scanner.js
+package/lib/scanner/chars.js
+package/lib/scanner/cst.js
+package/lib/scanner/emit.js
+package/lib/scanner/filter.js
+package/lib/scanner/scan.js
+package/lib/scanner/types.js
 package/package.json
