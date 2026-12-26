@@ -109,7 +109,6 @@ const parse = (input: string, options: StripOptions = {}): Tree => {
   let pos = 0;
   const len = input.length;
   let token: Token | null;
-  let prev: Child | undefined;
   let isAtLineStart = true; // Track if we're at the start of a line (only whitespace since last newline)
 
   const source = [BLOCK_OPEN_REGEX, BLOCK_CLOSE_REGEX].filter(Boolean) as RegExp[];
@@ -135,6 +134,7 @@ const parse = (input: string, options: StripOptions = {}): Tree => {
     return null;
   };
 
+  let prev: Child | undefined;
   const push = (node: Child) => {
     if (prev && prev.type === 'text' && node.type === 'text') {
       prev.value += node.value as string;
@@ -184,7 +184,7 @@ const parse = (input: string, options: StripOptions = {}): Tree => {
     // quoted strings
     // Skip triple quotes check for Python-style languages (both """ and ''')
     const atTripleQuote = tripleQuotes && (input.startsWith('"""', pos) || input.startsWith("'''", pos));
-    if (block.type !== 'block' && (!prev || !/\w$/.test(prev.value as string)) && !atTripleQuote) {
+    if (block.type !== 'block' && (pos === 0 || !/\w/.test(input[pos - 1])) && !atTripleQuote) {
       if ((token = scan(constants.QUOTED_STRING_REGEX, 'text'))) {
         push(new Node(token));
         isAtLineStart = false;
