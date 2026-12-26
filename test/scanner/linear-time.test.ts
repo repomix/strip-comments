@@ -1,0 +1,71 @@
+import assert from 'node:assert';
+import { describe, it } from 'vitest';
+import { scanComments } from '../../lib/scanner.js';
+
+describe('linear scanning', () => {
+  it('should stay linear on many generics without a closing tag', { timeout: 10000 }, () => {
+    const lines = [];
+    for (let k = 0; k < 50000; k++) lines.push(`const f${k} = <T>(x: T) => x; // c`);
+    const start = Date.now();
+    const ranges = scanComments(lines.join('\n'), true);
+    // the old indexOf per generic took several seconds here
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    assert.strictEqual(ranges.length, 100000);
+  });
+
+  it('should stay linear on repeated ambiguous await expressions', { timeout: 10000 }, () => {
+    const input = 'await / a + "["; "x";'.repeat(16000) + '"]"; /x/;';
+    const start = Date.now();
+    assert.deepStrictEqual(scanComments(input), []);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on repeated // in JSX text on one line', { timeout: 10000 }, () => {
+    const start = Date.now();
+    assert.deepStrictEqual(scanComments('x = <a>//t</a>; '.repeat(16000), true), []);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many commas after an unclosed <', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments('a<' + ' '.repeat(32000) + 'typeof />/' + ',b'.repeat(32000) + ';', true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many unclosed /* in JSX text', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments('<A>/*</A>;'.repeat(64000), true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many unclosed block comment openers after <', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments('<A></A>;"' + '< /*'.repeat(64000) + '";', true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on class expressions whose heritage holds a regex with a quote', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments("x=class extends f(/\\'/) {};\n".repeat(32000), true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many closing-tag look-alikes in a string', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments('<a></a>;"' + '<//'.repeat(64000) + '"; // c', true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many object properties named function', { timeout: 10000 }, () => {
+    const start = Date.now();
+    scanComments('({function:0});'.repeat(50000), true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear when a regex scan keeps failing on one line', { timeout: 10000 }, () => {
+    const input = 'obj?.return / "[";x = a; return / "[";'.repeat(20000);
+    const start = Date.now();
+    scanComments(input, true);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+});
