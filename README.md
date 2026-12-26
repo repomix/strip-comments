@@ -61,7 +61,7 @@ The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are alia
 
 ## Contributing
 
-Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We recommend Node.js 24. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
+Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We use the version in `.tool-versions`, currently Node.js 26. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
 
 ```sh
 npm ci          # Install dependencies and build the package

@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version-file: .tool-versions
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run lint
@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version-file: .tool-versions
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
@@ -83,7 +83,7 @@ jobs:
           name: package-tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       - run: npm install --ignore-scripts --no-save ./package.tgz publint@0.3.25 esbuild@0.28.2 typescript@7.0.2
       - run: node_modules/.bin/publint --strict --pack false node_modules/@repomix/strip-comments
@@ -108,11 +108,11 @@ jobs:
           name: package-tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       - run: npm install --ignore-scripts --no-save ./package.tgz
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: matrix.runtime != 'bun' && matrix.runtime != 24
+        if: matrix.runtime != 'bun' && matrix.runtime != 26
         with:
           node-version: ${{ matrix.runtime }}
           package-manager-cache: false
