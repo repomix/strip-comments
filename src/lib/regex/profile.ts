@@ -1,0 +1,92 @@
+import type { StripOptions } from '../../..';
+
+import languages = require('../languages');
+
+type Language = (typeof languages)[string];
+type Markers = { outside: string[]; inside: string[] };
+
+// Prefixes to probe for line and block comments outside a block, and for
+// closing or nested delimiters inside one. Aliases share a language object.
+const markers = new Map<Language, Markers>();
+function register(language: Language, outside: string[], inside: string[] = []) {
+  markers.set(language, { outside, inside });
+}
+register(languages.ada, ['--']);
+register(languages.apl, ['⍝']);
+register(languages.applescript, ['(*'], ['*)', '(*']);
+register(languages.haskell, ['--', '{-'], ['-}']);
+register(languages.html, ['<!--'], ['-->']);
+register(languages.javascript, ['//', '/*'], ['*/']);
+register(languages.lua, ['--'], [']]']);
+register(languages.matlab, ['%'], ['%}', '%{']);
+register(languages.perl, ['#']);
+register(languages.php, ['#', '//', '/*'], ['*/']);
+register(languages.python, ['#', '"""', "'''"], ['"""', "'''"]);
+register(languages.ruby, ['#', '=begin'], ['=end']);
+register(languages.shebang, ['#!']);
+register(languages.go, ['//', '/*'], ['*/']);
+register(languages.swift, ['//', '/*'], ['*/', '/*']);
+
+// Preserve the original parser's probe characters for custom languages.
+function legacyMarkers(lang: Language) {
+  const chars = [...'/*-#({%=]⍝<>\r\n\'"`'];
+  for (const regex of [lang.BLOCK_OPEN_REGEX, lang.LINE_REGEX]) {
+    if (!regex) continue;
+    const first = regex.source.replace(/^\^/, '')[0];
+    if (first && first !== '\\' && first !== '[') chars.push(first);
+  }
+  return chars;
+}
+
+// Fold character codes into 128 buckets, including APL's ⍝. A collision
+// only adds a probe: the tokenizer still checks the original character.
+export const MASK = 127;
+function table(prefixes: string[], extra: string) {
+  const chars = new Uint8Array(MASK + 1);
+  for (const prefix of [...prefixes, ...extra]) chars[prefix.charCodeAt(0) & MASK] = 1;
+  return chars;
+}
+
+function sticky(regex?: RegExp) {
+  return regex && new RegExp(regex.source.replace(/^\^/, ''), 'y');
+}
+
+function setup(lang: Language) {
+  const known = markers.get(lang);
+  const outside = known ? known.outside : legacyMarkers(lang);
+  const inside = known ? known.inside : outside;
+  const sources = [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
+  const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
+  const newline = lineStart ? '\n' : '';
+  const text = '\\\'"`';
+  return {
+    open: sticky(lang.BLOCK_OPEN_REGEX),
+    close: sticky(lang.BLOCK_CLOSE_REGEX),
+    line: sticky(lang.LINE_REGEX),
+    nested: lang.NESTED_BLOCK_COMMENTS,
+    lineStart,
+    triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
+    markers: known && outside,
+    legacy: known ? undefined : new Set([...outside, '\\']),
+    text: table(outside, text + newline),
+    block: table(inside, `\\${newline}`),
+    textTree: table(outside, `${text}\r\n`),
+    blockTree: table(inside, '\\\r\n'),
+  };
+}
+
+export type Profile = ReturnType<typeof setup>;
+const cache = new Map<Language, Profile>();
+
+export function profile(options: StripOptions) {
+  const name = (options.language || 'javascript').toLowerCase();
+  if (name === 'js-scanner') return null;
+  const lang = languages[name];
+  if (typeof lang === 'undefined') throw new Error(`Language "${name}" is not supported by strip-comments`);
+  let value = cache.get(lang);
+  if (!value) {
+    value = setup(lang);
+    cache.set(lang, value);
+  }
+  return value;
+}

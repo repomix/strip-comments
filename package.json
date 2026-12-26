@@ -36,6 +36,7 @@
     "test": "npm run build && vitest run",
     "cover": "npm run build -- --inlineSourceMap && vitest run --coverage",
     "test:generated": "node test/compat/generated.mts ./index.js",
+    "test:regex": "node test/compat/regex.mts ./index.js",
     "test:scanner": "node test/compat/scanner.mts ./index.js",
     "test:api": "node test/compat/api.mts ./index.js",
     "test:golden": "node test/compat/golden.mts ./index.js"

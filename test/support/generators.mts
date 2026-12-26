@@ -303,3 +303,40 @@ const namedKeywordProgram = fc
   .map((lines) => lines.join(''));
 
 export { blockComment, gap, leaf, namedKeywordProgram, pieces, program, TRICKY };
+
+export const markers = pieces(
+  [
+    '_',
+    '\r',
+    '\u2028',
+    '\u2029',
+    '\x01',
+    ...TRICKY,
+    '\n',
+    '\r\n',
+    '\\',
+    '//!',
+    '/*!',
+    '--',
+    '⍝',
+    '(*',
+    '*)',
+    '{-',
+    '-}',
+    '<!--',
+    '-->',
+    '--[[',
+    ']]',
+    '%{',
+    '%}',
+    '%',
+    '?>',
+    '"""',
+    "'''",
+    '=begin',
+    '=end',
+    '#!',
+    '//go:',
+  ],
+  80,
+);

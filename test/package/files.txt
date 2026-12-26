@@ -6,6 +6,10 @@ package/lib/Node.js
 package/lib/compile.js
 package/lib/languages.js
 package/lib/parse.js
+package/lib/regex/emit.js
+package/lib/regex/profile.js
+package/lib/regex/tokens.js
+package/lib/regex/tree.js
 package/lib/scanner.js
 package/lib/scanner/angles.js
 package/lib/scanner/brackets.js
