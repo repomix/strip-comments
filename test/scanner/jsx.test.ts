@@ -77,7 +77,7 @@ describe('JSX tags, attributes and text', () => {
   checkOutput([['tsx', 'a<b()> <X>//</X>']]);
 });
 
-describe('js-scanner URLs in JSX text', () => {
+describe('URLs in JSX text', () => {
   for (const head of [
     'async function Page(): Promise<JSX.Element>',
     'function Page(): React.ReactElement<Props>',
@@ -94,16 +94,4 @@ describe('js-scanner URLs in JSX text', () => {
       });
     }
   }
-
-  it('should check schemes in every mode without keeping spaced comments or empty markers', () => {
-    for (const jsx of [true, false]) {
-      for (const typescript of [true, false]) {
-        const input = 'a+b.c-d_1://host\nx:// note\nx://\nx: //note\nx://';
-        assert.strictEqual(
-          strip(input, { language: 'js-scanner', jsx, typescript }),
-          'a+b.c-d_1://host\nx:\nx:\nx: \nx:',
-        );
-      }
-    }
-  });
 });

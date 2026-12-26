@@ -88,6 +88,18 @@ describe('uncertain comment markers', () => {
     const input = line + '\n// remove';
     assert.deepStrictEqual(scanComments(input), [line.length + 1, input.length]);
   });
+
+  it('should check schemes in every mode without keeping spaced comments or empty markers', () => {
+    for (const jsx of [true, false]) {
+      for (const typescript of [true, false]) {
+        const input = 'a+b.c-d_1://host\nx:// note\nx://\nx: //note\nx://';
+        assert.strictEqual(
+          strip(input, { language: 'js-scanner', jsx, typescript }),
+          'a+b.c-d_1://host\nx:\nx:\nx: \nx:',
+        );
+      }
+    }
+  });
 });
 
 describe('adversarial cases', () => {
