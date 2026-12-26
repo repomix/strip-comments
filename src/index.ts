@@ -7,10 +7,22 @@
 import type { StripOptions } from '..';
 
 import compile = require('./lib/compile');
+
+import { emit } from './lib/regex/emit';
+import { profile } from './lib/regex/profile';
+
 import parse = require('./lib/parse');
 import scanner = require('./lib/scanner');
 
 const { stripScanner } = scanner;
+
+function stripRegex(input: string, options: StripOptions) {
+  if (typeof input === 'string' && !options.first && !options.keepProtected && !options.safe) {
+    const language = profile(options);
+    if (language) return emit(input, language, options);
+  }
+  return compile(parse(input, options), options);
+}
 
 type Strip = (input: string, options?: StripOptions) => string;
 declare const module: { exports: Strip };
@@ -42,7 +54,7 @@ declare const module: { exports: Strip };
 const strip = (module.exports = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true };
   if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
-  return compile(parse(input, opts), opts);
+  return stripRegex(input, opts);
 }) as Strip & { block: Strip; line: Strip; first: Strip; parse: typeof parse };
 
 /**
@@ -63,7 +75,7 @@ const strip = (module.exports = (input: string, options?: StripOptions): string 
 
 strip.block = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true };
-  return compile(parse(input, opts), opts);
+  return stripRegex(input, opts);
 };
 
 /**
@@ -83,7 +95,7 @@ strip.block = (input: string, options?: StripOptions): string => {
 
 strip.line = (input: string, options?: StripOptions): string => {
   const opts = { ...options, line: true };
-  return compile(parse(input, opts), opts);
+  return stripRegex(input, opts);
 };
 
 /**

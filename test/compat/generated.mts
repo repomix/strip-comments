@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
-import { namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
+import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
 import { entryPoint, methods, profiles, result } from './results.mts';
 
 const { default: strip }: { default: typeof import('../../index.js') } = await import(entryPoint().href);
@@ -19,43 +19,6 @@ const scanner = fc.record({
     pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
   ),
 });
-
-const markers = pieces(
-  [
-    '_',
-    '\r',
-    '\u2028',
-    '\u2029',
-    '\x01',
-    ...TRICKY,
-    '\n',
-    '\r\n',
-    '\\',
-    '//!',
-    '/*!',
-    '--',
-    '⍝',
-    '(*',
-    '*)',
-    '{-',
-    '-}',
-    '<!--',
-    '-->',
-    '--[[',
-    ']]',
-    '%{',
-    '%}',
-    '%',
-    '?>',
-    '"""',
-    "'''",
-    '=begin',
-    '=end',
-    '#!',
-    '//go:',
-  ],
-  80,
-);
 
 const flags = fc.record({
   line: fc.boolean(),
