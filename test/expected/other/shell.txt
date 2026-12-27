@@ -1,0 +1,6 @@
+
+cat <<-'END'
+	# body
+	END
+
+echo "${file##*/}"

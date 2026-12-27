@@ -1,6 +1,8 @@
 import type { StripOptions } from '../../..';
 
+import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
+import { scanYaml } from './yaml';
 
 import languages = require('../languages');
 
@@ -26,6 +28,8 @@ register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
+register(languages.shell, ['#']);
+register(languages.yaml, ['#']);
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
@@ -87,6 +91,7 @@ function setup(lang: Language) {
   return {
     sfc: lang === languages.vue,
     longBrackets: lang === languages.lua,
+    scan: lang === languages.shell ? scanShell : lang === languages.yaml ? scanYaml : undefined,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),

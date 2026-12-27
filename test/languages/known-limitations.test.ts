@@ -30,6 +30,16 @@ it.skip('should resume SQL comments after a Perl regex inside a dollar-quoted bo
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);
 });
 
+it.skip('handles unmatched case pattern parentheses inside quoted shell substitutions', () => {
+  const input = 'x="$(case $v in a) echo " # keep";; esac)"';
+  assert.equal(strip(input, { language: 'shell' }), input);
+});
+
+it.skip('recognizes a quote at the start of a YAML plain scalar continuation as text', () => {
+  const input = 'note: plain\n  " # comment';
+  assert.equal(strip(input, { language: 'yaml' }), 'note: plain\n  " ');
+});
+
 it.skip('should resume after Lua brackets above level 16', () => {
   const value = '[=================[--keep]=================]';
   assert.equal(strip(value + '-- c', { language: 'lua' }), value);

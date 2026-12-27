@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import * as fc from 'fast-check';
+import { it } from 'vitest';
+import strip from '../../index.js';
+import { read } from '../support/read.mts';
+
+const options = { language: 'yaml' };
+
+it('strips YAML comments around a script', () => {
+  assert.equal(strip(read('languages/fixtures/yaml.txt'), options), read('expected/other/yaml.txt'));
+});
+
+it.each([
+  'UserData: !Sub |',
+  'key: !!str |',
+  'key: !<tag:example.com,2000:app/foo> |',
+  'key: &anchor |',
+  '- !tag &id |2-',
+  '? >+',
+  '--- |',
+])('keeps the block scalar after %s', (header) => {
+  const body = '\n  #!/bin/bash\n\n  # text\n  echo hi # text\n';
+  assert.equal(strip(header + ' # header' + body + '# c', options), header + ' ' + body);
+});
+
+it('ends a scalar at the sibling key of a compact mapping', () => {
+  const code = '- run: |\r\n    # text\r\n  name: x ';
+  assert.equal(strip(code + '# c', options), code);
+});
+
+it('ends a block before less indented comments', () => {
+  const code = 'key: >\n    text # kept\n  ';
+  assert.equal(strip(code + '# c', options), code);
+});
+
+it.each([
+  "key: it's plain",
+  'key: plain "text',
+  'key: https://example.org/#hash',
+  "key: 'it''s\n  # text'",
+  'key: "a \\"\n  # text"',
+  'list: [a, " # text", {"b":" # text"}]',
+  'key: {{ default " # value" .Values.key }}',
+  '{% if x == " # value" %}',
+  '{{- /* # {{ var }}\n# keep */}}',
+])('only strips a trailing comment from %s', (code) => {
+  assert.equal(strip(code + ' # c', options), code + ' ');
+});
+
+it('scans long scalars and repeated headers in linear time', () => {
+  const input = 'x: |\n  # text\n'.repeat(50000) + 'end: "' + ' #'.repeat(50000);
+  assert.equal(strip(input, options), input);
+});
+
+it('keeps hashes inside single-quoted values', () => {
+  fc.assert(
+    fc.property(fc.string(), (text) => {
+      const code = "key: '" + text.replace(/'/g, "''") + " # kept' ";
+      return strip(code + '# c', options) === code;
+    }),
+  );
+});
+
+it('matches Python line options and CST for hash comments', () => {
+  const input = '#!/bin/sh\n#* note\n# end';
+  for (const fn of [strip, strip.block, strip.line, strip.first, strip.parse]) {
+    const flags = { safe: true, keepProtected: true, preserveNewlines: true };
+    assert.deepEqual(fn(input, { ...options, ...flags }), fn(input, { language: 'python', ...flags }));
+  }
+  assert.deepEqual(
+    strip.parse(input, { ...options, line: true }),
+    strip.parse(input, { language: 'python', line: true }),
+  );
+});
+
+it.each(['{{- if .Values.x }}', '{% if x %}'])('keeps block text across %s', (start) => {
+  const end = start.startsWith('{{') ? '{{- end }}' : '{% endif %}';
+  for (const first of ['', '    foo\n']) {
+    const code = `config: |\n${first}${start}\n    # keep\n    bar\n${end}\nother: 1 `;
+    assert.equal(strip(code + '# c', options), code);
+  }
+});
+
+it('keeps Jinja comments intact', () => {
+  assert.equal(strip('{# note #}\na: 1 # c', options), '{# note #}\na: 1 ');
+});
+
+it('treats unmatched template delimiters as text in linear time', () => {
+  const input = 'a: date +{%Y}\n'.repeat(30000) + 'b: 1 ';
+  assert.equal(strip(input + '# c', options), input);
+});
+
+it('keeps an apostrophe after a template action from shifting later quotes', () => {
+  const input = "m: {{ .Release.Name }}'s thing # c\nn: \"x # y\" # c\no: 'p # q'\n";
+  assert.equal(strip(input, options), "m: {{ .Release.Name }}'s thing \nn: \"x # y\" \no: 'p # q'\n");
+});
+
+it.each([
+  'a: {{ if .x }}"b # c"{{ end }}',
+  'x: {{ "}} # keep" }}',
+  '{{ "{{" }} $labels.pod {{ "}}" }}',
+  'x: {{ "a \\" }} # keep" }}',
+  'x: {{ `}} # keep` }}',
+  "x: {% set x = '%} # keep' %}",
+])('ignores hashes and closing delimiters in %s', (code) => {
+  assert.equal(strip(code + ' # d', options), code + ' ');
+});
+
+it('scans repeated template openers with quoted closers in linear time', () => {
+  const input = 'x: {{ "}}" # c\n'.repeat(30000);
+  assert.equal(strip(input, options), 'x: {{ "}}" \n'.repeat(30000));
+});

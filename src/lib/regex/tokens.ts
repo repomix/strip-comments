@@ -27,6 +27,28 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
+  // Dedicated line scanners feed the same emitter and CST as regex matches.
+  if (profile.scan) {
+    let last = 0;
+    function newlines(end: number) {
+      if (!tree) return;
+      while (last < end) {
+        const start = last;
+        while (input[last] === '\r') last++;
+        if (input[last] === '\n') tokens.push(Kind.Newline, start, last + 1);
+        last++;
+      }
+    }
+    if (options.line && input.includes('#')) {
+      profile.scan(input, (start, end) => {
+        newlines(start);
+        tokens.push(Kind.Line, start, end);
+        last = end;
+      });
+    }
+    newlines(input.length);
+    return tokens;
+  }
   const len = input.length;
   let end = len;
   if (!tree && profile.markers) {

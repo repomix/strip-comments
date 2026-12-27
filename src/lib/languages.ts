@@ -120,6 +120,9 @@ exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 
+exports.shell = { LINE_REGEX: /^#[^\r\n]*/ };
+exports.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
+
 exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
 
 exports.vue = {};

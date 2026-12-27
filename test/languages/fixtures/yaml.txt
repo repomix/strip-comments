@@ -1,0 +1,6 @@
+# pipeline
+steps:
+  - run: |
+      #!/bin/sh
+      echo abc # keep
+    name: "Step #1"

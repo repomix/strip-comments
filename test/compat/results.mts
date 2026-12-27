@@ -32,6 +32,8 @@ export const profiles = {
   rust: [],
   kotlin: [],
   dart: [],
+  shell: [],
+  yaml: [],
   elixir: [],
   vue: ['svelte'],
 };
@@ -71,7 +73,7 @@ export const frozenLanguages = [
   'xml',
 ];
 
-export const addedLanguages = ['rust', 'kotlin', 'dart', 'elixir', 'vue', 'svelte'];
+export const addedLanguages = ['rust', 'kotlin', 'dart', 'shell', 'yaml', 'elixir', 'vue', 'svelte'];
 export const languages = [...frozenLanguages, ...addedLanguages];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
