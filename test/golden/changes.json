@@ -133,5 +133,269 @@
       "9iOlyXm4aP8a5P69OxEht+d7KyjGWXHeVpEtM1uzftg=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
       "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
     }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "banner.js",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "fRoAoCrEbzLIAF0EhHG5XWwMHtJliaAB+8KLwDR/JDk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "banner.js#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "6d1Ns0AnKByPX2MdByAASVQYa2VDJYZtwlZxMcjUSts=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "line.js",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "wNp4X3fgvsPEY7ejrLujZxoeluaMFTZBKyArLEoaxjk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "line.js#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "eEFVdnV81kmJjTfLmjOd0EcXTSk5po0BX0u2/jiug8o=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "no-comment.js",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "Mkrp6R7IBKej7KCLp31RdKBBt9bpW+XlehIsbWGmFzs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "uJsTyyQHAeh4P42CEK9WeQV1+Ttb0JbGRKlFuiaQwl8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "T27RwDVdAidy6e5hs8cad0CnzL6ovwk2RjeEGZsaQFY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/php.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
+      "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "SZ7UXqH+VokYcWmEzBvw6/qRQDKK9IRt3tkbArpuH/A=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "a9o/z3fSCRXY0tmhCAzZvHr/lr4Vi5Muf1GCupX9G7E=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "go"],
+    "fixture": "other/python.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "UgIUaqVryByOV/sPYWElXoZIgRkJ+Gr/KrIWGLBZljk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "go"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "kQUxcPKCUyIdgb3Iyd0n16pK4ZtXS+goXz7UcHySuG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/swift.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "3i5Y+RL7aTj0a0yfh4vwBCRV0QH91ZdzvoT+2S613pU=": ["strip", "strip keepProtected", "strip safe"],
+      "4N5/BXUzafyOUoXFxKfdzhXZKvat49bfGJ5/3yBR7WU=": ["block", "block keepProtected", "block safe"],
+      "NFIbuHaT54XM/0XB9oXETtgA2xfRhdyDMYXF/KrVmZg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "gcI6gZcbXQUDsww1WLXx0h3qqrDvvjMoY5HhCRAhg3A=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "v7UpKhEzCjsv18GZpUnIPoBdjUCu5dIzkNDVGXpJKXY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "rZg4i/OLgV7z5yr2A9wqXeWCzdn2EoC6xNdPkQq1Qis=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "lJUaBobKz3voFwrRg65P/hW2rUuPSPHsgeessak8DUo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "6591U8ohLUYPL1L3jpay9UuKwLm3InwFZ/jXOznrZoE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
+      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
+      "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "eLf0Q9UveKqN2ef4WReQTOp8aVHiL2A4mKwbjUoMNQI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
+      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
+      "r2qyF+3OPr0WuMG6el4LDUkSoTwST8hNXuqAMPBL3QU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
+      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
+      "wGZRiMpU33ml+BWCcO+9gzPdKOtK/a0lk+mFADKxxdw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "strip-all.js",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "FD/tnoHA5wxIL+MVvazSCc68UeOIaeAniyssfOCw1mY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "fe+JA9zQVHIO1vmHugQvGFzpE9SZjvKALozyHOLxpSk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "qtdqSKhWwXkqCh/5jOR3P8PR46+yv+YJvriZq8wFX/w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "tqBsEZqFhQl3y5Tzu19VOahDd19STFf5opZvfHDyzas=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["java"],
+    "fixture": "other/python.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "8e5E3ECUQuHB8hPZR8fGGhWmAdB/h92u/kw3/jvFgTo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["java"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "hJb6Qwo2Ha7SqusTUwKnhww5K8uY9OqcdYZ/0UUdP+M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "7Uppl0CdXL0VDTZJx5gHdKtH14XXp5+aCWdH2INMC9A=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/php.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "gIi6QLpt93jcbWCxTOO5uJKEvU+Ie9Z+DSfnb7blEUQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "FN98WkbOGdtPCO+2AFeWZEJ4G1jqPBWcK3+AlVN0oqg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
+      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
+      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "CwiSfTvdttliEy1M99Ns7ZMsNX3aWCfMRcQCysJ/UMg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
+    "outputs": {
+      "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
+      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
+      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "/SynceQXuwIj+v3A9flQ9N79h8tCdSNIXPktKXJ51Ks=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
+    }
   }
 ]

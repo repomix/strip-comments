@@ -1,6 +1,7 @@
 import type { StripOptions } from '../../..';
 import { Char } from '../scanner/chars';
 import { MASK, type Profile } from './profile';
+import { skipString } from './strings';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 export const QUOTED = /(['"`])((?:\\\1|[^\x01])+?)(\1)/y;
@@ -22,7 +23,7 @@ const isWord = (c: number) =>
 
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
-  const { open, close, line, lineStart, triple, nested } = profile;
+  const { open, close, line, lineStart, triple, nested, strings } = profile;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
@@ -39,7 +40,6 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   let pos = 0;
   let delimiter = '';
   let atLineStart = true;
-
   while (pos < end) {
     const from = pos;
     while (pos < end && special[input.charCodeAt(pos) & MASK] === 0) pos++;
@@ -72,7 +72,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     }
 
     // Backslash escapes use the same line terminator exclusions as /\\./.
-    if (c === Char.Backslash) {
+    if (c === Char.Backslash && (!strings || depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
       if (
         pos + 1 < len &&
@@ -85,6 +85,16 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
         pos += 2;
         atLineStart = false;
         continue;
+      }
+    } else if (strings) {
+      if (depth === 0) {
+        const at = skipString(input, pos, strings);
+        if (at !== -1) {
+          if (tree) tokens.push(Kind.Text, pos, at);
+          pos = at;
+          atLineStart = false;
+          continue;
+        }
       }
     } else if (depth === 0 && (c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)) {
       if (triple && (input.startsWith('"""', pos) || input.startsWith("'''", pos))) {

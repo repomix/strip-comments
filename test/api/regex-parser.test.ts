@@ -32,8 +32,8 @@ describe('regex parser', () => {
     });
   }
 
-  it('should ignore a quote after a word character', () => {
-    assert.strictEqual(strip("don't /*remove*/'", { language: 'c' }), "don't '");
+  it('should ignore a quote after a word character in the legacy JavaScript profile', () => {
+    assert.strictEqual(strip("don't /*remove*/'", { language: 'javascript' }), "don't '");
   });
 
   it('should recognize a string at the start of input, after a newline or after a block comment', () => {

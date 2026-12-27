@@ -92,13 +92,13 @@ exports.go = {
   LINE_REGEX: /^\/\/(?!go:)(!?).*/,
 };
 
-exports.c = exports.javascript;
-exports.cpp = exports.javascript;
-exports.cxx = exports.javascript;
-exports.cc = exports.javascript;
+exports.c = { ...exports.javascript };
+exports.cpp = exports.c;
+exports.cxx = exports.c;
+exports.cc = exports.c;
 exports.csharp = exports.javascript;
 exports.css = exports.javascript;
-exports.java = exports.javascript;
+exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
 exports.less = exports.javascript;
 exports.pascal = exports.applescript;
