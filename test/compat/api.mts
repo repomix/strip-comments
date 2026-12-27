@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { entryPoint, languages, profiles } from './results.mts';
+import { addedLanguages, entryPoint, languages, profiles } from './results.mts';
 
 const entry = entryPoint();
 const { default: strip }: { default: typeof import('../../index.js') } = await import(entry.href);
@@ -63,7 +63,7 @@ test('the language table has exactly the published names and shared profiles', a
     (existsSync(nested) ? nested : new URL('./languages.js', entry)).href
   );
   const table: Record<string, unknown> = registry.default ?? registry;
-  assert.deepEqual(Object.keys(table).sort(), [...languages].sort());
+  assert.deepEqual(Object.keys(table), languages);
   const covered = Object.entries(profiles).flatMap(([name, aliases]) => [name, ...aliases]);
   assert.deepEqual(covered.sort(), [...languages].sort());
   assert.equal(new Set(Object.values(table)).size, Object.keys(profiles).length);
@@ -77,7 +77,8 @@ test('every published file offers the same named imports as 2.6.0', async () => 
   const baseline = import.meta.resolve('strip-comments-baseline/index.js');
   for (const file of files) {
     const expected = Object.keys(await import(new URL(file, baseline).href));
-    assert.deepEqual(Object.keys(await import(new URL(file, entry).href)), expected, file);
+    if (file === 'lib/languages.js') expected.push(...addedLanguages);
+    assert.deepEqual(Object.keys(await import(new URL(file, entry).href)), expected.sort(), file);
   }
 });
 

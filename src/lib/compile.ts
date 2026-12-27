@@ -9,60 +9,32 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
   const keepProtected = options.safe === true || options.keepProtected === true;
   let firstSeen = false;
 
-  const walk = (node: Tree, parent?: Tree): string => {
-    let output = '';
-    let inner: string;
-    let lines: string[];
-
-    for (const child of node.nodes) {
-      switch (child.type) {
-        case 'block':
-          if (options.first && firstSeen === true) {
-            output += walk(child, node);
-            break;
-          }
-
-          if (options.preserveNewlines === true) {
-            inner = walk(child, node);
-            lines = inner.split('\n');
-            output += '\n'.repeat(lines.length - 1);
-            break;
-          }
-
-          if (keepProtected === true && child.protected === true) {
-            output += walk(child, node);
-            break;
-          }
-
-          firstSeen = true;
-          break;
-        case 'line':
-          if (options.first && firstSeen === true) {
-            output += child.value;
-            break;
-          }
-
-          if (keepProtected === true && child.protected === true) {
-            output += child.value;
-          }
-
-          firstSeen = true;
-          break;
-        case 'open':
-        case 'close':
-        case 'text':
-        case 'newline':
-        default: {
-          output += child.value || '';
-          break;
-        }
-      }
+  // Visit each leaf once, even with deeply nested blocks. While preserving
+  // newlines, only count breaks inside the outermost removed block.
+  const stack = [{ node: cst, index: 0, breaksOnly: false }];
+  let output = '';
+  while (stack.length) {
+    const frame = stack[stack.length - 1];
+    if (frame.index === frame.node.nodes.length) {
+      stack.pop();
+      continue;
     }
-
-    return output;
-  };
-
-  return walk(cst);
+    const child = frame.node.nodes[frame.index++];
+    const keepRest = options.first && firstSeen;
+    if (child.type === 'block') {
+      const breaksOnly = frame.breaksOnly || (!keepRest && options.preserveNewlines === true);
+      if (breaksOnly || keepRest || (keepProtected && child.protected)) {
+        stack.push({ node: child, index: 0, breaksOnly });
+      } else firstSeen = true;
+    } else if (child.type === 'line' && !keepRest) {
+      firstSeen = true;
+      if (keepProtected && child.protected) output += child.value;
+    } else if (frame.breaksOnly) {
+      const text = child.value || '';
+      for (let i = 0; i < text.length; i++) if (text[i] === '\n') output += '\n';
+    } else output += child.value || '';
+  }
+  return output;
 };
 
 export = compile;

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import baseline from 'strip-comments-baseline';
 import type { StripOptions } from '../../index.js';
-import { entryPoint, languages, type Method, methods, result } from './results.mts';
+import { entryPoint, frozenLanguages, type Method, methods, result } from './results.mts';
 
 const args = process.argv.slice(2);
 if (args.length !== 1) throw new Error('Expected a module path or --update');
@@ -31,7 +31,7 @@ collect('');
 inputs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 const modes: Record<string, StripOptions> = { default: {} };
-for (const language of languages) modes[language] = { language };
+for (const language of frozenLanguages) modes[language] = { language };
 for (const jsx of [true, false]) {
   for (const typescript of [true, false, undefined]) {
     const mode: StripOptions = { language: 'js-scanner', jsx };

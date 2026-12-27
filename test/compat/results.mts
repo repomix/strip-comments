@@ -24,9 +24,12 @@ export const profiles = {
   shebang: ['hashbang'],
   go: [],
   swift: [],
+  rust: [],
+  kotlin: [],
+  dart: [],
 };
 
-export const languages = [
+export const frozenLanguages = [
   'ada',
   'apl',
   'applescript',
@@ -40,8 +43,8 @@ export const languages = [
   'php',
   'python',
   'ruby',
-  'shebang',
   'hashbang',
+  'shebang',
   'go',
   'c',
   'cpp',
@@ -60,6 +63,9 @@ export const languages = [
   'typscript',
   'xml',
 ];
+
+export const addedLanguages = ['rust', 'kotlin', 'dart'];
+export const languages = [...frozenLanguages, ...addedLanguages];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
 export type Method = (typeof methods)[number];
@@ -100,6 +106,7 @@ export function result(
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
+  if (addedLanguages.includes(language)) return false;
   if (language === 'php') return !/#|\/\//.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python'].includes(language)) return !/['"`\\]/.test(input);

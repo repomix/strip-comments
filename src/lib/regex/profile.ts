@@ -31,6 +31,10 @@ register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.swift, ['//', '/*'], ['*/', '/*']);
 
+for (const name of ['rust', 'kotlin', 'dart'] as const) {
+  register(languages[name], ['//', '/*'], ['*/', '/*'], strings[name]);
+}
+
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
 /** A triple-quoted string that is a statement of its own, not an argument or operand. */
