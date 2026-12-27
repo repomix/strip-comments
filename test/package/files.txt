@@ -12,6 +12,7 @@ package/lib/regex/shell.js
 package/lib/regex/strings.js
 package/lib/regex/tokens.js
 package/lib/regex/tree.js
+package/lib/regex/yaml.js
 package/lib/scanner.js
 package/lib/scanner/angles.js
 package/lib/scanner/brackets.js

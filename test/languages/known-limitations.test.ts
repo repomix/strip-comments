@@ -34,3 +34,8 @@ it.skip('handles unmatched case pattern parentheses inside quoted shell substitu
   const input = 'x="$(case $v in a) echo " # keep";; esac)"';
   assert.equal(strip(input, { language: 'shell' }), input);
 });
+
+it.skip('recognizes a quote at the start of a YAML plain scalar continuation as text', () => {
+  const input = 'note: plain\n  " # comment';
+  assert.equal(strip(input, { language: 'yaml' }), 'note: plain\n  " ');
+});

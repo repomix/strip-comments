@@ -121,5 +121,6 @@ exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 
 exports.shell = { LINE_REGEX: /^#[^\r\n]*/ };
+exports.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
 
 export = exports;
