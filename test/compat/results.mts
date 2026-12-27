@@ -7,10 +7,12 @@ export function entryPoint() {
 }
 
 export const profiles = {
+  c: ['cpp', 'cxx', 'cc'],
+  java: [],
   ada: ['sql'],
   apl: [],
   applescript: ['pascal', 'ocaml'],
-  javascript: ['csharp', 'c', 'cpp', 'cxx', 'cc', 'css', 'java', 'js', 'less', 'sass', 'ts', 'typscript'],
+  javascript: ['csharp', 'css', 'js', 'less', 'sass', 'ts', 'typscript'],
   haskell: [],
   html: ['xml'],
   lua: [],
@@ -99,5 +101,6 @@ export function result(
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
   if (language === 'php') return !/#|\/\//.test(input);
+  if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   return true;
 }

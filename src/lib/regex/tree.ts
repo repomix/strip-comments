@@ -34,7 +34,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
       end = tokens[i + 2];
     if (kind === Kind.Text) {
       // Merged text inherits a match only from its first piece.
-      if (start === last) textMatch = match(input[start] === '\\' ? escaped : QUOTED, start);
+      if (start === last && !profile.strings) textMatch = match(input[start] === '\\' ? escaped : QUOTED, start);
       continue;
     }
     flush(start);

@@ -1,15 +1,17 @@
 import type { StripOptions } from '../../..';
 
+import { type Strings, strings } from './strings';
+
 import languages = require('../languages');
 
 type Language = (typeof languages)[string];
-type Markers = { outside: string[]; inside: string[] };
+type Markers = { outside: string[]; inside: string[]; strings?: Strings };
 
 // Prefixes to probe for line and block comments outside a block, and for
 // closing or nested delimiters inside one. Aliases share a language object.
 const markers = new Map<Language, Markers>();
-function register(language: Language, outside: string[], inside: string[] = []) {
-  markers.set(language, { outside, inside });
+function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings) {
+  markers.set(language, { outside, inside, strings });
 }
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
@@ -24,7 +26,9 @@ register(languages.php, ['#', '//', '/*'], ['*/']);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"]);
 register(languages.ruby, ['#', '=begin'], ['=end']);
 register(languages.shebang, ['#!']);
-register(languages.go, ['//', '/*'], ['*/']);
+register(languages.go, ['//', '/*'], ['*/'], strings.go);
+register(languages.c, ['//', '/*'], ['*/'], strings.c);
+register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.swift, ['//', '/*'], ['*/', '/*']);
 
 // Preserve the original parser's probe characters for custom languages.
@@ -58,13 +62,14 @@ function setup(lang: Language) {
   const sources = [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
   const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
   const newline = lineStart ? '\n' : '';
-  const text = '\\\'"`';
+  const text = `\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
+    strings: known?.strings,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),

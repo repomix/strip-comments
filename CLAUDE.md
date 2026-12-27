@@ -50,6 +50,9 @@ for example `node test/compat/api.mts ./index.js`.
 
 `src/index.ts` exposes the callable CommonJS API. Most languages use the regexes in
 `src/lib/languages.ts`, the CST built by `parse.ts` with `Node.ts`, and `compile.ts`.
+`src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
+skips them, so a new kind of literal is a new row. Languages without a table use the
+legacy `QUOTED` pattern.
 
 For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
 and `parseScanner`. The following files live in `src/lib/scanner/`.
@@ -85,6 +88,11 @@ exports.newlang = {
   LINE_REGEX: /^\/\/.*/
 };
 ```
+
+Then add its literals to `src/lib/regex/strings.ts` and register both in `src/lib/regex/profile.ts`.
+
+`test/golden/hashes.json` is frozen at 2.6.0. List outputs that change on purpose in
+`test/golden/changes.json`, with a reason and a hash of the new output.
 
 ## Publishing
 
