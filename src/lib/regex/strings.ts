@@ -14,7 +14,9 @@ interface Literal {
   /** Text that ends the literal. */
   close: string;
   /** A heredoc closes at a label on a subsequent line. */
-  heredoc?: boolean;
+  heredoc?: 'word' | 'line' | 'indented';
+  /** Paired delimiters in percent literals can nest. */
+  nest?: string;
   /** The character after this text is part of the literal. */
   escapePrefix?: string;
   /** Two successive delimiters stand for one literal quote. */
@@ -133,10 +135,50 @@ const php: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
-  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: true })]],
+  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
 };
 
-export const strings = { php, swift, csharp, rust, kotlin, dart, python, c, java, go };
+const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
+
+const percent = (kind: string, bracket: string): Literal => ({
+  close: PAIRS[bracket] || bracket,
+  nest: PAIRS[bracket] && bracket,
+  escapePrefix: backslash,
+  multiline,
+  hole: /[qwis]/.test(kind) ? undefined : '#{',
+});
+
+const ruby: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
+  "'": [quoted("'", { escapePrefix: backslash, multiline })],
+  '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
+  '<': [
+    // `x <<name` appends. Only <<~name, <<-name and <<NAME open a heredoc.
+    [
+      /(?<![\w)\]])<<(?:[~-](?:(["'`])([^"'\r\n`]+)\1|(\w+))|(["'`]?)([A-Z_]\w*)\4)/y,
+      ([, , quotedTag, indented, , plain]) => ({
+        close: quotedTag || indented || plain,
+        heredoc: plain ? 'line' : 'indented',
+      }),
+    ],
+  ],
+  '%': [
+    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
+    [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
+  ],
+  '/': [
+    // Prefer division after a value. A few keywords and split commonly
+    // introduce a regex without parentheses.
+    [
+      /(?<![\w)\]}"'][ \t]*)\/|(?<=\b(?:when|if|unless|return|split)[ \t]+)\/(?![\s=])/y,
+      { close: '/', escapePrefix: backslash, hole: '#{' },
+    ],
+  ],
+  // Punctuation globals such as $' consist of just the two characters.
+  $: [[/\$["'`/<]/y, { close: '' }]],
+};
+
+export const strings = { ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -151,16 +193,31 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
 
 // Compare one physical line at a time. A label can be arbitrarily long,
 // so do not compile it as a pattern or look beyond the current line.
-function skipHeredoc(input: string, pos: number, tag: string) {
+function skipHeredoc(input: string, pos: number, literal: Literal, strings: Strings) {
   let end = input.indexOf('\n', pos);
+  const tags = [literal];
+  // Ruby can open several bodies on one line. Consume them in order.
+  if (literal.heredoc !== 'word') {
+    for (let i = pos; i < end; i++) {
+      if (input[i] !== '<') continue;
+      const next = open(input, i, strings);
+      if (next?.literal.heredoc) {
+        tags.push(next.literal);
+        i = next.end - 1;
+      }
+    }
+  }
+  let pending = 0;
   while (end !== -1) {
     const start = end + 1;
     end = input.indexOf('\n', start);
     const line = input.slice(start, end === -1 ? input.length : end);
-    const indent = line.search(/[^ \t]/);
-    if (indent !== -1 && line.startsWith(tag, indent) && !/\w/.test(line[indent + tag.length] ?? '')) {
-      return start + indent + tag.length;
-    }
+    const { close: tag, heredoc } = tags[pending];
+    const indent = heredoc === 'line' ? 0 : line.search(/[^ \t]/);
+    if (indent === -1 || !line.startsWith(tag, indent)) continue;
+    const tail = line.slice(indent + tag.length);
+    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^\w/.test(tail)) continue;
+    if (++pending === tags.length) return start + indent + tag.length;
   }
   return input.length;
 }
@@ -169,14 +226,16 @@ interface Frame {
   literal: Literal;
   /** Zero in text, positive while balancing brackets in an expression. */
   depth: number;
+  nested: number;
 }
 
 /** Returns the end of a literal, or -1 if none opens at pos. */
 export function skipString(input: string, pos: number, strings: Strings, profile: Profile): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
-  if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal.close);
-  const stack: Frame[] = [{ literal: first.literal, depth: 0 }];
+  if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal, strings);
+  if (!first.literal.close) return first.end;
+  const stack: Frame[] = [{ literal: first.literal, depth: 0, nested: 0 }];
   let i = first.end;
   while (i < input.length) {
     const top = stack[stack.length - 1];
@@ -208,7 +267,8 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
       const inner = strings[ch] && open(input, i, strings);
       if (inner) {
-        stack.push({ literal: inner.literal, depth: 0 });
+        if (inner.literal.heredoc) return input.length;
+        if (inner.literal.close) stack.push({ literal: inner.literal, depth: 0, nested: 0 });
         i = inner.end;
         continue;
       }
@@ -231,6 +291,11 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       i += escapePrefix.length;
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
+      if (top.nested) {
+        top.nested--;
+        i++;
+        continue;
+      }
       if (top.literal.doubled && input[i + 1] === close) {
         i += 2;
         continue;
@@ -238,7 +303,10 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       i += close.length;
       stack.pop();
       if (!stack.length) return i;
-    } else i++;
+    } else {
+      if (ch === top.literal.nest) top.nested++;
+      i++;
+    }
   }
   return input.length;
 }

@@ -24,7 +24,7 @@ register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
-register(languages.ruby, ['#', '=begin'], ['=end']);
+register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);

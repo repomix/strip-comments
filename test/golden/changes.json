@@ -987,5 +987,205 @@
       "9iOlyXm4aP8a5P69OxEht+d7KyjGWXHeVpEtM1uzftg=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
       "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
     }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "banner.js",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "banner.js#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "c4P1ZqOWj4LocFGmTLQICI7pjuYC0M5TPxgN5fACDl0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "html/index.html#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "WQd8x5JI8jaSWu119IYK70UJJgGod2u1sRCnQi3Wg9A=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "Jhl0wazID2Z56Mm3kS8C1yDr9pXA/pr/tMlTb/qIZLY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "line.js",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "line.js#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "no-comment.js",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "3Fkb+EkBDH9XUoIprroDJbNTWY9O4yHU5okqAttzFzE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "9qrXMHxuUf1pLMW4A2Txw5ekoYotwewEttOeLk6a9iA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/lua.txt",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "rtSgQ1t7Wezj/B8fdR/1d9hcyoSLdrWQ3KWiuLEq9YE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "JlAjgoIJuvSjj5EGZ3wnjEjzzI1TFfNiOB7zV2gp3XQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/matlab.txt",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "FHH+EEhYECj7NyL2k959xJE7rtx9h6F/jL28RUYPtwY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "m630SJt2881W+0cMu7FZJk1ucdvwtJj+iBmdksAw7Ms=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/php.txt",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "cJ1UHzeMw6s+EnXQ1Tr1XV0JVCq7nZb4EUNu8CTaV+M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "oZaPTb5qFwTWHj6MmKC4W52AHu9CHjYOMAEoOuMcjfg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/python.txt",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "f6cMh0ofDN/66rh9qc3BmtyhFlpAeiFvI6DSuhjZ+Kc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "CHJxPNHwoZAXtl6q/hh7TJ20sQvxTs/nZ5JEjBDpu0M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "mOpRfGMuYjJ9QyKZ8vR3lOk6bS1zNogczk7+IdNeu7k=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "QDuKQQTccPFpK7U9GWsqSDjJuuY8M64dHoUNO/2VePw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "Z0zyQJq6USXESOxpflQO/9Xiy+4gW2bO8utqx8nBv+g=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "strip-all.js",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "fcWyHAYWoue7Vj+mWtt5rWcLJvx/YsofD3EZYynIBGI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
+    "outputs": {
+      "Z4ZOIUcLdskloIOhtlR3eoEc5XY5XXl+yYkvN47A7BM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]
