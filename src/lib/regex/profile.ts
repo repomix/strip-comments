@@ -22,7 +22,7 @@ register(languages.javascript, ['//', '/*'], ['*/']);
 register(languages.lua, ['--'], [']]']);
 register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
-register(languages.php, ['#', '//', '/*'], ['*/']);
+register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end']);
 register(languages.shebang, ['#!']);
@@ -75,6 +75,7 @@ function setup(lang: Language) {
   const sources = [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
   const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
   const newline = lineStart ? '\n' : '';
+  const markup = lang === languages.php ? { start: '<?', end: '?>' } : undefined;
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
@@ -84,13 +85,14 @@ function setup(lang: Language) {
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,
+    markup,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),
-    text: table(outside, text + newline),
+    text: table(outside, text + newline + (markup?.end[0] ?? '')),
     block: table(inside, `\\${newline}`),
-    textTree: table(outside, `${text}\r\n`),
+    textTree: table(outside, `${text}${markup?.end[0] ?? ''}\r\n`),
     blockTree: table(inside, '\\\r\n'),
   };
 }

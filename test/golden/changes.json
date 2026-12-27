@@ -1,140 +1,5 @@
 [
   {
-    "profiles": ["php"],
-    "fixture": "banner.js#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
-      "RRfrF+y3y/a1+BcOjGWbg4ZDQrfyLGThXsk91DwfcCA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "H30NGob7+Iqf09Vc0vYo+JKJ0F2BPVkgbwGzFoRvXJI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
-      "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"],
-      "TSO1TqiDWqCfWhDSUBNLIjAgH9E3dnkkaQrgP/56ibY=": ["line first", "line first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "line.js#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "AYoasg9KjZ3fp5BEleGFsV9ZifLy5UA1J2pX3X8FCwk=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "3wOu8S7fFFRe26bLcfmucgdlHHk0xlHUW69wdRrVGD8=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "16qeTSEtuOYsc884Hcp72ZeZhU/Dj7Z5Aa7xkTS+kCE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/go.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "eLV0vAyFwCt4slrUiBAMJZo20LnMeZManQitgUZdBIU=": ["strip", "strip keepProtected", "strip safe"],
-      "xZoDNYvaymlge6ZK42QeyQxwy316UqlUF1MdyiGxuL4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "Coz2Cki9IQUR3eFe59KjMVOd3o5UgGMgFBilzTcobzg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "Nxv4rAut/AIRchZbQk3ixYva2dzksf0vwzy86EUwUmY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "MGYRwf4i6mK5S5E+8X4qOJpa85r9i9KNjJElVynrvTE=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/perl.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "qH5JWzT7+78Qmo4bh9kunjAsycMUucF72K9Q15umgE8=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "On+Ix2zyQ6MJFK5CN0QtAKAsTRrzSNh1duLb50EQLUs=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "rExma2nik8QvmyaBjIBAfFP4G2J4bKB8GcQWjOzBAd4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/php.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "inYPX0d3vn+JTvRVgpEQqZZAmB/8RTXpVVTqGkbL3OU=": ["strip", "strip keepProtected", "strip safe"],
-      "0sNqOu3Hb2iYcJTkk3HF6xvWj262w1fXpoxsI/TJUHQ=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "wkAWYMeDng18SqXvHhfZR8zT1uZ6wCydwdM+vXeDjsI=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "IbjNonXvB7kZZeIhJm2nnlyUDki87TE8yhvS74FNYFs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "jKk4a9YNvzzh19p7fdWxUo40jzm7uDZEknyHTdn/Exg=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/python.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "JQpn/2aihLUBtoHrXkYeoGcoSRp1qkqtZ1usl2atp1o=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "a+LcwdJNidhec266a6IOHHPNrejXxE4zoZK2eEzmbgg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "nc0eQDLglHOsZBPV3RBPV7nbCXOsCJm/ebdgbhM8m/I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/ruby.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "0n8m0esyWTmsdh7IvLUHg/T+EcEAre0787QWZQWJLuE=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "/7+k/ZOJTThGMUgWhqqzaufUoh/S+5c83doeGm07tRo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/shebang.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "0XkD8cLGNkHwc6ib+QJ0D6l9cCYYEWbTOYv3P25cZzU=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "2JsiYlZM7KmOn9NCj+ynFbY/5BKhYqOEyKX+bvBZKxU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "other/swift.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "X/HTkES3CtbRRA+h32xAywCkodr33bcDoHtdHOzyP84=": ["strip", "strip keepProtected", "strip safe"],
-      "V0TCP8iP016FHuX9jcSYojy+mI0GThZqW9YTIiZyA4Q=": ["line", "first", "line preserveNewlines", "first preserveNewlines", "line keepProtected", "first keepProtected", "line safe", "first safe", "strip first", "line first", "first first", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "/dmCvXHPBGqZDA4J15mYSrObux1iMScnNjFjItNJdrI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "M8WAmWqPklN2Si+wfDz6fE064ETUaf+Z/6IhdMthrd0=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "Ia/Q7/A1nx0fGuN+DrgFvJ130oTFA5AduPJcmFXU/7g=": ["strip", "strip keepProtected", "strip safe"],
-      "efWjSpxSSvjObOVjMzgQ3CMwXP8xdVe7Td0bI6ThVKI=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "NRzPIqTbOBPKmmSyIg2rSyY7rtyGbRXd6iP5cDqHbZQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "KynVrBTGTuNdIHGPOsiZWG9L2uplGefyYOgt61GydII=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "8yoO/AUWTPXLPggNNhZ2YZ8erikPgVmKmfzsPWTfL9s=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "strip-all.js#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "iKkPkrJnm6sK5ZYXlOjoZ7TqN54ScToILs0hb3kVZwg=": ["strip"],
-      "xDoW67f0+bfW7I6DpmLaGtzwTKJKULgoEwx80VC29K8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "IFQlDxay8KjW/fFPej1wzCSzDZ2q7npyvjSzQ904xqI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "OysvGaT+JVFoM5DDcYOiAjyx+kkoj76e5PtT0N1lrBc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "zpSKC4ziqiXAiRJB6dLOg+7iw7EwvdcVG3s9Kra9Jd4=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
-      "YY0VbbHx6gRZ//csqi52iyLV+kMo57wXPtRGBaylB6s=": ["strip keepProtected", "strip safe"],
-      "6QJWghGvuvM2MaXQMhTbfo0smaKgRqXQMtV2CGdIc8I=": ["line first", "line first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "strip-keep-line.js#crlf",
-    "reason": "Recognize attributes and terminate PHP line comments at CRLF or EOF.",
-    "outputs": {
-      "Fx2FfyKqAJUB5MWbN9vdCP5hOUi2/01n6mIVdsBOFUk=": ["strip", "strip keepProtected", "strip safe"],
-      "FSa6o4g+xTesFx7FpCO/pTKil+cXssTwvMxaozUFQZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "7B6mZSV/QSJMNY7mssiPTZ//gX1inT/15Cy11eYvgiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "/m0tGWYrCPNdEqEnF33vdxrbWXEj4Ug7iOy1SauIkgA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "9iOlyXm4aP8a5P69OxEht+d7KyjGWXHeVpEtM1uzftg=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
-      "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
-    }
-  },
-  {
     "profiles": ["c", "cpp", "cxx", "cc", "java", "go"],
     "fixture": "banner.js",
     "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
@@ -872,6 +737,255 @@
     "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
     "outputs": {
       "tqBsEZqFhQl3y5Tzu19VOahDd19STFf5opZvfHDyzas=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "HuTZoP0d4F7sgoH1+P1nlhQB4m1yMT2m7+8/cN2lj30=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
+      "RRfrF+y3y/a1+BcOjGWbg4ZDQrfyLGThXsk91DwfcCA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "O4m5QXxJEojLEYAC3uiqMDUFM35KcMWhbRJyvYoa/CU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
+      "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"],
+      "TSO1TqiDWqCfWhDSUBNLIjAgH9E3dnkkaQrgP/56ibY=": ["line first", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "line.js",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "vGO5qjPycg8XvUy86EBFJ6e6X/mF/20/pJE4tvwwm7k=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "line.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "AYoasg9KjZ3fp5BEleGFsV9ZifLy5UA1J2pX3X8FCwk=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "3wOu8S7fFFRe26bLcfmucgdlHHk0xlHUW69wdRrVGD8=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "Z/CCAZ5WQHel7LYcagGGrHGHikHxlZRaTtg546RAxQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "no-comment.js",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "ga4WYWOfgVW4TEFZPlZpwApwaFShPhDnQtlpeRWFg3w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "d7AVQrzQLS3LqhTg/dn4UDt5wU/wCcGtlklWtqB7Mms=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "eLV0vAyFwCt4slrUiBAMJZo20LnMeZManQitgUZdBIU=": ["strip", "strip keepProtected", "strip safe"],
+      "xZoDNYvaymlge6ZK42QeyQxwy316UqlUF1MdyiGxuL4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "Coz2Cki9IQUR3eFe59KjMVOd3o5UgGMgFBilzTcobzg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "Nxv4rAut/AIRchZbQk3ixYva2dzksf0vwzy86EUwUmY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "MGYRwf4i6mK5S5E+8X4qOJpa85r9i9KNjJElVynrvTE=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/lua.txt",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "rtSgQ1t7Wezj/B8fdR/1d9hcyoSLdrWQ3KWiuLEq9YE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "JlAjgoIJuvSjj5EGZ3wnjEjzzI1TFfNiOB7zV2gp3XQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/matlab.txt",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "FHH+EEhYECj7NyL2k959xJE7rtx9h6F/jL28RUYPtwY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "b5mQUZoNNX7YRnHdeo3yIPr5DP95RzPF4sa5cKyxBi4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/perl.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "qH5JWzT7+78Qmo4bh9kunjAsycMUucF72K9Q15umgE8=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "On+Ix2zyQ6MJFK5CN0QtAKAsTRrzSNh1duLb50EQLUs=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "rExma2nik8QvmyaBjIBAfFP4G2J4bKB8GcQWjOzBAd4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/php.txt",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "z27UGUylO1kWC+Kx7HjlC62xVqa+3YAzv6JhegJrkVI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "inYPX0d3vn+JTvRVgpEQqZZAmB/8RTXpVVTqGkbL3OU=": ["strip", "strip keepProtected", "strip safe"],
+      "0sNqOu3Hb2iYcJTkk3HF6xvWj262w1fXpoxsI/TJUHQ=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "wkAWYMeDng18SqXvHhfZR8zT1uZ6wCydwdM+vXeDjsI=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "zahqeK/CqdO7REpkgSVZv3cwJY5DRMkdA1JTN1Aili0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "jKk4a9YNvzzh19p7fdWxUo40jzm7uDZEknyHTdn/Exg=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/python.txt",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "eEmsUTurLdDk6m/9Of7+/V4N80d1tHzh3iI32lcBsPw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "JQpn/2aihLUBtoHrXkYeoGcoSRp1qkqtZ1usl2atp1o=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "a+LcwdJNidhec266a6IOHHPNrejXxE4zoZK2eEzmbgg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "yFzgUiENFdIgswt7jVylPE7ueDNYUl4xbtTUXqeOdbc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "0n8m0esyWTmsdh7IvLUHg/T+EcEAre0787QWZQWJLuE=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "/7+k/ZOJTThGMUgWhqqzaufUoh/S+5c83doeGm07tRo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/shebang.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "0XkD8cLGNkHwc6ib+QJ0D6l9cCYYEWbTOYv3P25cZzU=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "2JsiYlZM7KmOn9NCj+ynFbY/5BKhYqOEyKX+bvBZKxU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "X/HTkES3CtbRRA+h32xAywCkodr33bcDoHtdHOzyP84=": ["strip", "strip keepProtected", "strip safe"],
+      "V0TCP8iP016FHuX9jcSYojy+mI0GThZqW9YTIiZyA4Q=": ["line", "first", "line preserveNewlines", "first preserveNewlines", "line keepProtected", "first keepProtected", "line safe", "first safe", "strip first", "line first", "first first", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "/dmCvXHPBGqZDA4J15mYSrObux1iMScnNjFjItNJdrI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "M8WAmWqPklN2Si+wfDz6fE064ETUaf+Z/6IhdMthrd0=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
+      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
+      "/u3kbJjGrONlF8E3yUEbElq1PqIT0RGLUJE3EewrQ/w=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "66D8Qf4bi51dozRArz1q71vbYf6eotUozBP/+O3acV4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
+      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
+      "GeJ0yQCzS4grklyLqY8CuhtlURImBrjQKj0axP9OFj0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "3JPlecbBzNrCvP/2x3ld4la5cU3BHRCYptTs/KEKXdE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "7u4EvFPugGZV0VwLu4DUgTTDINCFSkhTiXaD4K/Bxgw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "iKkPkrJnm6sK5ZYXlOjoZ7TqN54ScToILs0hb3kVZwg=": ["strip"],
+      "xDoW67f0+bfW7I6DpmLaGtzwTKJKULgoEwx80VC29K8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "7YHbvIbmxDj3lfk/MuQYTAcuhRrNEjl0CO0Ol+zR/HA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "OysvGaT+JVFoM5DDcYOiAjyx+kkoj76e5PtT0N1lrBc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "zpSKC4ziqiXAiRJB6dLOg+7iw7EwvdcVG3s9Kra9Jd4=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
+      "YY0VbbHx6gRZ//csqi52iyLV+kMo57wXPtRGBaylB6s=": ["strip keepProtected", "strip safe"],
+      "6QJWghGvuvM2MaXQMhTbfo0smaKgRqXQMtV2CGdIc8I=": ["line first", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "MEmqcu3caW6/A2dG1dClPwnDXObSuI+TmoCE4HI6/7s=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "outputs": {
+      "Fx2FfyKqAJUB5MWbN9vdCP5hOUi2/01n6mIVdsBOFUk=": ["strip", "strip keepProtected", "strip safe"],
+      "FSa6o4g+xTesFx7FpCO/pTKil+cXssTwvMxaozUFQZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "StlK6CsHSCN7Et0k2mD6F6UaWFsqk8LJFGRbg7yjHgE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "/m0tGWYrCPNdEqEnF33vdxrbWXEj4Ug7iOy1SauIkgA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "9iOlyXm4aP8a5P69OxEht+d7KyjGWXHeVpEtM1uzftg=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
+      "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
     }
   }
 ]

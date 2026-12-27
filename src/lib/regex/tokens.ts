@@ -37,7 +37,10 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const outerEnd = end;
   let special = outer;
   let depth = 0;
-  let pos = 0;
+  const { markup } = profile;
+  const firstTag = markup ? input.indexOf(markup.start) : -1;
+  // Without an opening tag, treat the input as a code snippet.
+  let pos = Math.max(0, firstTag);
   let delimiter = '';
   let atLineStart = true;
   const docstring = options.block ? profile.isDocstring : undefined;
@@ -109,6 +112,12 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       }
     } else if (strings) {
       if (depth === 0) {
+        if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
+          const next = input.indexOf(markup.start, pos + markup.end.length);
+          if (next === -1) break;
+          pos = next;
+          continue;
+        }
         const at = skipString(input, pos, strings, profile);
         if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
           if (tree) tokens.push(Kind.Text, pos, at);

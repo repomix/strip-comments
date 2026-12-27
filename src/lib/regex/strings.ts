@@ -13,6 +13,8 @@ import type { Profile } from './profile';
 interface Literal {
   /** Text that ends the literal. */
   close: string;
+  /** A heredoc closes at a label on a subsequent line. */
+  heredoc?: boolean;
   /** The character after this text is part of the literal. */
   escapePrefix?: string;
   /** Two successive delimiters stand for one literal quote. */
@@ -127,7 +129,14 @@ const csharp: Strings = {
   "'": [quoted("'")],
 };
 
-export const strings = { swift, csharp, rust, kotlin, dart, python, c, java, go };
+const php: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
+  "'": [quoted("'", { escapePrefix: backslash, multiline })],
+  '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
+  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: true })]],
+};
+
+export const strings = { php, swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -140,6 +149,22 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
   return null;
 }
 
+// Compare one physical line at a time. A label can be arbitrarily long,
+// so do not compile it as a pattern or look beyond the current line.
+function skipHeredoc(input: string, pos: number, tag: string) {
+  let end = input.indexOf('\n', pos);
+  while (end !== -1) {
+    const start = end + 1;
+    end = input.indexOf('\n', start);
+    const line = input.slice(start, end === -1 ? input.length : end);
+    const indent = line.search(/[^ \t]/);
+    if (indent !== -1 && line.startsWith(tag, indent) && !/\w/.test(line[indent + tag.length] ?? '')) {
+      return start + indent + tag.length;
+    }
+  }
+  return input.length;
+}
+
 interface Frame {
   literal: Literal;
   /** Zero in text, positive while balancing brackets in an expression. */
@@ -150,6 +175,7 @@ interface Frame {
 export function skipString(input: string, pos: number, strings: Strings, profile: Profile): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
+  if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal.close);
   const stack: Frame[] = [{ literal: first.literal, depth: 0 }];
   let i = first.end;
   while (i < input.length) {

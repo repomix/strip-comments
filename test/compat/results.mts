@@ -108,7 +108,7 @@ export function result(
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
-  if (language === 'php') return !/#|\/\//.test(input);
+  if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python'].includes(language)) return !/['"`\\]/.test(input);
   if (language === 'swift' && input.includes('#/')) return false;
