@@ -174,10 +174,10 @@ const ruby: Strings = {
       /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=(?:\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)|\w[?!])[ \t]+)\/(?![\s=])/y,
       regex,
     ],
-    // `name /x/, y` passes a regex. It divides if the next slash is inside a
-    // string, as in `name /2, "/x"`, or if the text after that slash is a value.
+    // `name /x/, y` passes a regex. It divides if the next slash is inside a string
+    // or opens a regex, as in `name /2, "/x"`, or if a value follows that slash.
     [
-      /(?<=(?<![\w@$])[A-Za-z_]\w*[ \t]+)\/(?![\s=]|[^/\n]*[ \t(,]["'][^"'/\n]*\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue|end)\b))/y,
+      /(?<=(?<![\w@$])[A-Za-z_]\w*[ \t]+)\/(?![\s=]|[^/\n]*(?:=~[ \t]*|\(|[ \t([{,]["'][^"'/\n]*)\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue|end)\b))/y,
       regex,
     ],
   ],
