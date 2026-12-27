@@ -12,7 +12,8 @@ export const profiles = {
   csharp: [],
   css: [],
   sass: ['less'],
-  ada: ['sql'],
+  ada: [],
+  sql: [],
   apl: [],
   applescript: ['pascal', 'ocaml'],
   javascript: ['js', 'ts', 'typscript'],
@@ -112,7 +113,7 @@ export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
-  if (['python'].includes(language)) return !/['"`\\]/.test(input);
+  if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);
   if (language === 'swift' && input.includes('#/')) return false;
   if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
   if (['ruby'].includes(language)) return !/['"`\\%$/<]/.test(input);

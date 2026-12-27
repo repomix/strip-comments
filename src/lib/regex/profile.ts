@@ -13,6 +13,7 @@ const markers = new Map<Language, Markers>();
 function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings) {
   markers.set(language, { outside, inside, strings });
 }
+register(languages.sql, ['--'], [], strings.sql);
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
 register(languages.applescript, ['(*'], ['*)', '(*']);

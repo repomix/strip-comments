@@ -19,3 +19,13 @@ it.skip('should keep hashes in multiline Ruby regexes', () => {
 it.skip('should strip a Ruby comment after a heredoc opener', () => {
   assert.equal(strip('x = <<A # c\ntext\nA', { language: 'ruby' }), 'x = <<A \ntext\nA');
 });
+
+it.skip('should recognize a trailing backslash in standard SQL when MySQL escapes are disabled', () => {
+  const input = "SELECT 'foo\\' COLLATE x; ";
+  assert.equal(strip(input + '-- c', { language: 'sql' }), input);
+});
+
+it.skip('should resume SQL comments after a Perl regex inside a dollar-quoted body', () => {
+  const input = `DO $$ s/(['])/x/; return "'$arg'"; $$;\n`;
+  assert.equal(strip(input + '-- c', { language: 'sql' }), input);
+});
