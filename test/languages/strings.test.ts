@@ -130,3 +130,37 @@ it('counts each newline once in deeply nested blocks', () => {
   const input = '/*\n'.repeat(20000) + '*/'.repeat(20000);
   assert.equal(strip(input, { language: 'rust', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
 });
+
+for (const language of ['swift', 'csharp']) textNode(language, '//');
+examples('swift', [
+  ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
+  ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
+  ['let url = #/https?://[^ ]+/# // c', 'let url = #/https?://[^ ]+/# '],
+  ['a = #"x"#/* c */ + "/#abc//text"', 'a = #"x"# + "/#abc//text"'],
+  ['let url = #/https?:\\/\\/[^ ]+/# // c', 'let url = #/https?:\\/\\/[^ ]+/# '],
+  ['#"a " // keep"# // c', '#"a " // keep"# '],
+  ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
+  ['"\\(f("//")) // keep" // c', '"\\(f("//")) // keep" '],
+]);
+examples('csharp', [
+  ['@"C:\\"; "//"; // c', '@"C:\\"; "//"; '],
+  ['@"a "" // keep" // c', '@"a "" // keep" '],
+  ['$"{d["//"]}" // c', '$"{d["//"]}" '],
+  ['$$"""{{d["//"]}} // keep""" // c', '$$"""{{d["//"]}} // keep""" '],
+]);
+it('handles raw delimiters up to sixteen characters', () => {
+  const hashes = '#'.repeat(16);
+  const quotes = '"'.repeat(16);
+  for (const [language, start, end] of [
+    ['rust', 'r' + hashes + '"', '"' + hashes],
+    ['swift', hashes + '"', '"' + hashes],
+    ['csharp', quotes, quotes],
+  ]) {
+    const input = start + 'a " // keep ' + end;
+    assert.equal(strip(input + ' // c', { language }), input + ' ');
+  }
+});
+it('preserves line counts in deeply nested Swift blocks', () => {
+  const input = '/*\n'.repeat(20000) + '*/'.repeat(20000);
+  assert.equal(strip(input, { language: 'swift', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
+});

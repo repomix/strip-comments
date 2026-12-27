@@ -9,10 +9,11 @@ export function entryPoint() {
 export const profiles = {
   c: ['cpp', 'cxx', 'cc'],
   java: [],
+  csharp: [],
   ada: ['sql'],
   apl: [],
   applescript: ['pascal', 'ocaml'],
-  javascript: ['csharp', 'css', 'js', 'less', 'sass', 'ts', 'typscript'],
+  javascript: ['css', 'js', 'less', 'sass', 'ts', 'typscript'],
   haskell: [],
   html: ['xml'],
   lua: [],
@@ -110,5 +111,7 @@ export function unchanged(language: string, input: string) {
   if (language === 'php') return !/#|\/\//.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python'].includes(language)) return !/['"`\\]/.test(input);
+  if (language === 'swift' && input.includes('#/')) return false;
+  if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
   return true;
 }

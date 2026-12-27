@@ -15,6 +15,8 @@ interface Literal {
   close: string;
   /** The character after this text is part of the literal. */
   escapePrefix?: string;
+  /** Two successive delimiters stand for one literal quote. */
+  doubled?: boolean;
   /** Without this, a line break ends the literal. */
   multiline?: boolean;
   /** Opens an expression ending at the matching bracket. */
@@ -95,7 +97,37 @@ const dartQuotes = (quote: string): Rule[] => [
 ];
 const dart: Strings = { '"': dartQuotes('"'), "'": dartQuotes("'") };
 
-export const strings = { rust, kotlin, dart, python, c, java, go };
+const swift: Strings = {
+  // Open at the hashes. A slash after them may follow a raw string: #"a"#/* c */.
+  '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash })]],
+  '"': [
+    [
+      /(?<=(#{1,16}))("""|")/y,
+      ([, hashes, quote]) => ({
+        close: quote + hashes,
+        escapePrefix: `\\${hashes}`,
+        hole: `\\${hashes}(`,
+        multiline: quote !== '"',
+      }),
+    ],
+    quoted('"""', { escapePrefix: backslash, multiline, hole: '\\(' }),
+    quoted('"', { escapePrefix: backslash, hole: '\\(' }),
+  ],
+  '`': [quoted('`', {})],
+};
+
+const csharp: Strings = {
+  '"': [
+    [/(?<=@\$|\$@)"/y, { close: '"', doubled: true, multiline, hole: '{' }],
+    [/(?<=@)"/y, { close: '"', doubled: true, multiline }],
+    [/(?<=(\${0,16}))("{3,16})/y, ([, dollars, close]) => ({ close, multiline, hole: '{'.repeat(dollars.length) })],
+    [/(?<=\$)"/y, { close: '"', escapePrefix: backslash, hole: '{' }],
+    quoted('"'),
+  ],
+  "'": [quoted("'")],
+};
+
+export const strings = { swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -154,8 +186,9 @@ export function skipString(input: string, pos: number, strings: Strings, profile
         i = inner.end;
         continue;
       }
-      if (ch === '{') top.depth++;
-      if (ch === '}') top.depth--;
+      const parentheses = hole?.endsWith('(');
+      if (ch === (parentheses ? '(' : '{')) top.depth++;
+      if (ch === (parentheses ? ')' : '}')) top.depth--;
       i++;
     } else if (ch === '\n' && !multiline) {
       // An unmatched quote inside an expression can be a format fill character.
@@ -172,6 +205,10 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       i += escapePrefix.length;
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
+      if (top.literal.doubled && input[i + 1] === close) {
+        i += 2;
+        continue;
+      }
       i += close.length;
       stack.pop();
       if (!stack.length) return i;

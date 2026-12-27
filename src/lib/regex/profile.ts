@@ -29,9 +29,9 @@ register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
-register(languages.swift, ['//', '/*'], ['*/', '/*']);
+register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
 
-for (const name of ['rust', 'kotlin', 'dart'] as const) {
+for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
   register(languages[name], ['//', '/*'], ['*/', '/*'], strings[name]);
 }
 
