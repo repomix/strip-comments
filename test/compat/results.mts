@@ -95,3 +95,9 @@ export function result(
   }
   return JSON.stringify(output, method === 'parse' ? treeValue : undefined);
 }
+
+// Only compare against 2.6.0 where the syntax under test has not changed.
+export function unchanged(language: string, input: string) {
+  if (language === 'php') return !/#|\/\//.test(input);
+  return true;
+}

@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
-import { entryPoint, methods, profiles, result } from './results.mts';
+import { entryPoint, methods, profiles, result, unchanged } from './results.mts';
 
 const { default: strip }: { default: typeof import('../../index.js') } = await import(entryPoint().href);
+const {
+  default: compile,
+}: { default: (tree: import('../../index.js').Block, options: import('../../index.js').StripOptions) => string } =
+  await import(new URL('./lib/compile.js', entryPoint()).href);
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
 assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
 
@@ -39,11 +43,20 @@ for (const [name, source] of Object.entries(sources)) {
     fc.property(source, flags, ({ input, ...mode }, options) => {
       for (const method of methods) {
         const opts = { ...mode, ...options };
+        if (!unchanged(name, input)) {
+          if (method === 'parse') continue;
+          if (method !== 'line') opts.block = true;
+          if (method !== 'block') opts.line = true;
+          if (method === 'first') opts.first = true;
+          const fn = method === 'strip' ? strip : strip[method];
+          assert.equal(fn(input, { ...mode, ...options }), compile(strip.parse(input, opts), opts), method);
+          continue;
+        }
         const expected = result(baseline, method, input, opts);
         assert.equal(result(strip, method, input, opts), expected, method);
       }
     }),
     { numRuns },
   );
-  console.log(`${name}: ${numRuns} inputs, ${numRuns * methods.length} comparisons with 2.6.0`);
+  console.log(`${name}: ${numRuns} inputs`);
 }
