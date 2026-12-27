@@ -5,7 +5,7 @@ import baseline from 'strip-comments-baseline';
 import type { Block, StripOptions } from '../../index.js';
 import { corpus } from '../support/corpus.mts';
 import { markers } from '../support/generators.mts';
-import { entryPoint, languages, result } from './results.mts';
+import { entryPoint, languages, result, unchanged } from './results.mts';
 
 const entry = entryPoint();
 const { default: strip }: { default: typeof baseline } = await import(entry.href);
@@ -16,12 +16,14 @@ let comparisons = 0;
 function compare(input: string, language: string, preserveNewlines: boolean) {
   const options = { language, preserveNewlines };
   const both = { ...options, block: true, line: true };
-  assert.equal(result(strip, 'parse', input, both), result(baseline, 'parse', input, both), language + ' tree');
+  if (unchanged(language, input))
+    assert.equal(result(strip, 'parse', input, both), result(baseline, 'parse', input, both), language + ' tree');
   for (const method of ['strip', 'block', 'line'] as const) {
     const fn = method === 'strip' ? strip : strip[method];
     const flags = method === 'strip' ? both : { ...options, [method]: true };
     const output = fn(input, options);
-    assert.equal(JSON.stringify(output), result(baseline, method, input, options), language + ' ' + method);
+    if (unchanged(language, input))
+      assert.equal(JSON.stringify(output), result(baseline, method, input, options), language + ' ' + method);
     assert.equal(output, compile(strip.parse(input, flags), flags), language + ' ' + method + ' vs tree');
   }
   comparisons++;
@@ -42,4 +44,4 @@ for (const [i, file] of files.entries()) {
   const input = readFileSync(file, 'utf8').slice(0, 1024);
   compare(input, languages[i % languages.length], i % 2 === 0);
 }
-console.log(`${files.length} files, ${comparisons} regex inputs compared with 2.6.0 and compile(parse())`);
+console.log(`${files.length} files, ${comparisons} regex inputs checked against compile(parse())`);

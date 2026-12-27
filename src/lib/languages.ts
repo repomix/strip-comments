@@ -65,7 +65,8 @@ exports.perl = {
 
 exports.php = {
   ...exports.javascript,
-  LINE_REGEX: /^(#|\/\/).*?(?=\?>|\n)/,
+  // Attributes begin with #[. A closing tag also ends a line comment.
+  LINE_REGEX: /^(#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
 };
 
 exports.python = {
