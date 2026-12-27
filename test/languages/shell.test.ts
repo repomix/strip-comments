@@ -117,7 +117,7 @@ it('keeps escaped quotes inside a double-quoted backtick command', () => {
   assert.equal(strip(code + ' # remove', options), code + ' ');
 });
 
-it.each(['EOF\\\n  | cat', 'E\\\nOF'])('joins a continued heredoc delimiter %s', (word) => {
+it.each(['EOF\\\n  | cat', 'E\\\nOF', '\\\n  EOF\n'])('joins a continued heredoc delimiter %s', (word) => {
   const code = `cat <<${word}\n# keep\nEOF\n`;
   assert.equal(strip(code + '# remove', options), code);
 });

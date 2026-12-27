@@ -11,7 +11,13 @@ const separators = ' \t\r\n;&|()<>';
 function delimiter(input: string, i: number) {
   const tabs = input[i] === '-';
   if (tabs) i++;
-  while (input[i] === ' ' || input[i] === '\t') i++;
+  // The word may start after a line continuation.
+  for (;;) {
+    if (input[i] === ' ' || input[i] === '\t') i++;
+    else if (input.startsWith('\\\n', i)) i += 2;
+    else if (input.startsWith('\\\r\n', i)) i += 3;
+    else break;
+  }
   let tag = '';
   let quote = '';
   let quoted = false;
