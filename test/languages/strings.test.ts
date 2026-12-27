@@ -182,3 +182,24 @@ it('reads long PHP labels literally', () => {
   const input = '<<<' + tag + '\n# keep\n' + tag + '; ';
   assert.equal(strip(input + '// c', { language: 'php' }), input);
 });
+
+textNode('ruby', '#');
+examples('ruby', [
+  ['s = <<END\n"first\n  END\n# keep"\nEND\n', 's = <<END\n"first\n  END\n# keep"\nEND\n'],
+  ['p <<-A, <<B\n  A\n  B\n# keep\nB\n# c', 'p <<-A, <<B\n  A\n  B\n# keep\nB\n'],
+  ['p <<A, <<~B\n  A\n# keep\nA\n  B\n# c', 'p <<A, <<~B\n  A\n# keep\nA\n  B\n'],
+  ["eval <<-'end;'\n  # keep\n  end;\n# c", "eval <<-'end;'\n  # keep\n  end;\n"],
+  ['x = a /b + "http://host/#frag".size; puts x # c', 'x = a /b + "http://host/#frag".size; puts x '],
+  ['split /a#b/ # c', 'split /a#b/ '],
+  ['x = %q(a (b) # keep) # c', 'x = %q(a (b) # keep) '],
+  ['s = "#{m["#"]} # keep" # c', 's = "#{m["#"]} # keep" '],
+  ["x = $' # c", "x = $' "],
+  ['p <<~A, <<B\n # keep\n A\n# keep\nB\n# c', 'p <<~A, <<B\n # keep\n A\n# keep\nB\n'],
+]);
+it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
+  const tag = 'A'.repeat(70000);
+  const input = '<<' + tag + '\n# keep\n' + tag + '\n';
+  assert.equal(strip(input + '# c', { language: 'ruby' }), input);
+  const many = '<<A, '.repeat(114000) + '\n# keep';
+  assert.equal(strip(many, { language: 'ruby' }), many);
+});

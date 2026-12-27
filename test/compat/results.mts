@@ -113,5 +113,6 @@ export function unchanged(language: string, input: string) {
   if (['python'].includes(language)) return !/['"`\\]/.test(input);
   if (language === 'swift' && input.includes('#/')) return false;
   if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
+  if (['ruby'].includes(language)) return !/['"`\\%$/<]/.test(input);
   return true;
 }
