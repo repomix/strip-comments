@@ -157,6 +157,13 @@ const tokens = [
   'await',
   'yield',
   'return',
+  'return ',
+  '++',
+  '&&',
+  '||',
+  'a.b',
+  'className="a//b"',
+  '<div ',
   'for (',
   'if (',
   'interface I',
@@ -212,6 +219,26 @@ compare('\\u{', 0, seeds[0], flags);
 for (const prefix of boundaries()) {
   for (let mode = 0; mode < 4; mode++) compare(prefix + probe, mode, seeds[0], flags);
 }
+// The dependency corpus may ship no TSX. Keep representative components
+// here so the TSX floor is independent of installed package versions.
+const tsxFixtures = [
+  'function Page() { return (\n<main className="x">a//b</main>); }',
+  'const Item = ({name}: Props) => <li>{name}</li>;',
+  'function App() { return <Layout><Item<User> /></Layout> }',
+  'const children = rows.map(row => <Item key={row.id} />);',
+  'root.render(<App url="https://example.org" />);',
+  'const view = <div>{ready && <Content />}</div>;',
+  'const icon = value || <Icon />;',
+  'const label = active ? <b>On</b> : <i>Off</i>;',
+  'const text = <div>{/* note */}{title}</div>;',
+  'const form = <Input\n // hint\n title="x" />;',
+];
+let tsxHandled = 0;
+for (const code of tsxFixtures) {
+  const input = code + ' // end';
+  if (skim(input, true, true, code.length + 1)) tsxHandled++;
+  compare(input, 3, seeds[0], flags);
+}
 let marked = 0;
 let handled = 0;
 const generators = seeds.map(generator);
@@ -238,6 +265,8 @@ for (const [index, seed] of seeds.entries()) {
 }
 console.log(`${files.length} files, ${comparisons} scanner comparisons with 2.6.0`);
 console.log(`Skim handled ${handled}/${marked} files with markers`);
+console.log(`Skim handled ${tsxHandled}/${tsxFixtures.length} TSX fixtures`);
+assert.ok(tsxHandled / tsxFixtures.length >= 0.9, 'Too few TSX fixtures handled by skim');
 assert.ok(handled / marked >= 0.9, 'Too few files handled by skim');
 if (shortest) {
   console.error('Shortest difference:', JSON.stringify(shortest));

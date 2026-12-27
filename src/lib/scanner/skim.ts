@@ -10,10 +10,12 @@ const enum Mode {
   Tag,
   Children,
   Paren,
+  PossibleType,
+  Statement,
 }
 
-// Global (not sticky): let the engine jump over ordinary code. Only an
-// interpolation needs balanced groups to find the matching right brace.
+// Global (not sticky): jump over ordinary code. Balance groups inside
+// interpolations and in TSX, where the enclosing frame can suppress JSX.
 const CODE = /["'`/<\\]/g;
 const NESTED = /["'`/<{}()\\]/g;
 const TEMPLATE = /[`\\$]/g;
@@ -21,10 +23,14 @@ const TAG = /["'{/><`]/g;
 const CHILDREN = /[<{]/g;
 const HOPS = [CODE, TEMPLATE, TAG, CHILDREN];
 const CLOSE = /<\/[\w$.:-]*\s*>/y;
+const TYPE_ARGUMENT = /<[A-Za-z_$][\w$]*>/y;
 const NAME = /<[A-Za-z_$][\w$.:-]*(?=[\s>/])/y;
 const EOL = /[\n\r\u2028\u2029]/g;
-const REST = /["'`/\\\n\r]/g;
-const NOT_TAG = /<\s*(?:[0-9]|[A-Za-z_$][\w$]*[,);(])/y;
+const OPENERS = '(,=:[&|?;{';
+const REST = /[/\\\n\r]/g;
+// A name can include dots, colons and hyphens. Inspect its first delimiter
+// without backtracking into the name or crossing an escape or non-ASCII text.
+const NOT_TAG = /<\s*(?:[0-9]|[A-Za-z_$][\w$.:-]*[^\w$.:\s>/<{\\\u0080-\uffff-])/y;
 const PAIR = /<[\w$\s]+,\s*[A-Za-z_$][\w$]*<(?:[\w$\s.,|]+|\[[\w$\s.,|]+\])>(?:\s*,)?\s*>/y;
 
 const lineEnd = (input: string, start: number) => {
@@ -46,14 +52,30 @@ const stringEnd = (input: string, i: number, quote: number) => {
 
 const slashEnd = (input: string, pos: number, start: number) => {
   let k = pos - 1;
-  let newline = false;
+  let ambiguous = false;
   while (k >= start && isSpace(input.charCodeAt(k))) {
-    if (isLineTerminator(input.charCodeAt(k))) newline = true;
+    if (isLineTerminator(input.charCodeAt(k))) ambiguous = true;
     k--;
+  }
+  let regex = k >= start && OPENERS.includes(input[k]);
+  if (!regex && k >= start) {
+    ambiguous = true;
+    if (input[k] === '!') {
+      // A postfix non-null assertion can be followed by division.
+      k--;
+      while (k >= start && isSpace(input.charCodeAt(k))) k--;
+      regex = k < 0 || (k >= start && OPENERS.includes(input[k]));
+    } else if (k > start && input.startsWith('=>', k - 1)) regex = true;
+    else if (k >= start + 5 && input.startsWith('return', k - 5)) {
+      // Exclude property names, regex flags and TypeScript assertions.
+      k -= 6;
+      while (k >= start && isSpace(input.charCodeAt(k))) k--;
+      regex = k < 0 || (k >= start && '{};)'.includes(input[k]));
+    }
   }
   // Outside these expression openers, accept division only when a regex
   // cannot close on this line or escape the line break.
-  if (k < start || !'(,=:[&|?;{'.includes(input[k])) {
+  if (!regex) {
     REST.lastIndex = pos + 1;
     if (REST.test(input) && !isLineTerminator(input.charCodeAt(REST.lastIndex - 1))) return -1;
     return pos + 1;
@@ -67,8 +89,8 @@ const slashEnd = (input: string, pos: number, start: number) => {
     } else if (c === Char.BracketOpen) inClass = true;
     else if (c === Char.BracketClose) inClass = false;
     else if (c === Char.Slash && !inClass) {
-      // The filter revisits a line-leading regex at subsequent comments.
-      if (newline && input.slice(i + 1, lineEnd(input, i + 1)).includes('/')) return -1;
+      // The filter revisits ambiguous regexes at subsequent comments.
+      if (ambiguous && input.slice(i + 1, lineEnd(input, i + 1)).includes('/')) return -1;
       return i + 1;
     }
   }
@@ -99,18 +121,37 @@ const comparison = (input: string, k: number, start: number, ranges: number[], p
   return k < start || !/(?:let|var|const|break|continue|[,/])$/.test(input.slice(Math.max(start, k - 7), k + 1));
 };
 
-const tagStart = (input: string, pos: number, k: number, start: number, ranges: number[]) => {
+const tagStart = (
+  input: string,
+  pos: number,
+  k: number,
+  start: number,
+  ranges: number[],
+  tsx: boolean,
+  frame: Mode | undefined,
+) => {
+  // Inside a member list even a word like return can be a method name.
+  if (tsx && frame === Mode.PossibleType) return false;
+  const member = tsx && frame === Mode.Code;
+  if (member && '{;,?'.includes(input[k])) return false;
   // JSX after a property named return or a regex flag is ambiguous.
   if (k >= start && !'(,=&|?[:{;'.includes(input[k]) && !input.startsWith('=>', k - 1)) {
-    if (!input.startsWith('return', k - 5) || isIdPart(input.charCodeAt(k - 6))) return false;
+    if (member || !input.startsWith('return', k - 5) || isIdPart(input.charCodeAt(k - 6))) return false;
     k = previous(input, k - 6, ranges, start);
     if (k >= start && './#'.includes(input[k])) return false;
+    if (tsx && input[k] === 's') return false; // as return, satisfies return
   }
   if (input[pos + 1] === '>') return true;
   NAME.lastIndex = pos;
   if (!NAME.test(input)) return false;
   let i = NAME.lastIndex;
   while (/\s/.test(input[i])) i++;
+  while (input.startsWith('//', i)) {
+    i = lineEnd(input, i);
+    while (/\s/.test(input[i])) i++;
+    // A comment before '>' can hide a generic arrow.
+    if (input[i] === '>') return false;
+  }
   // Exclude type parameters, including generic arrows with trivia.
   if (input[i] === '>') {
     i++;
@@ -127,6 +168,13 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
   // expressions, distinguish parentheses from braces even on broken input.
   const stack: Mode[] = [];
 
+  const tsx = jsx && typescript;
+  // A simple interface I { opens at the name. Other declarations could
+  // turn a distant brace into a type or class body. Ignore named imports.
+  const uncertainBraces =
+    tsx &&
+    (/\bclass\b|\binterface\b(?!\s+[A-Z][\w$]*\s*\{)/.test(input) ||
+      /\btype\b\s*(?:\/|[\w$]+\s*[=</]|[\w$]*[\u0080-\uffff])/.test(input));
   let mode: Mode = Mode.Code;
   let i = start;
   let end = -1;
@@ -134,7 +182,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
   let annexClose = input.indexOf('-->', start);
   let pairEnd = -1;
   while (i <= last) {
-    const hop: RegExp = mode === Mode.Code && stack.length ? NESTED : HOPS[mode];
+    const hop: RegExp = mode === Mode.Code && (tsx || stack.length) ? NESTED : HOPS[mode];
     hop.lastIndex = i;
     if (!hop.test(input) || hop.lastIndex - 1 > last) break;
     const pos = hop.lastIndex - 1;
@@ -193,17 +241,23 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
           i = pos + 1;
           continue;
         }
-        // TSX member lists and type bodies can suppress JSX.
-        if (typescript || !tagStart(input, pos, k, start, ranges)) return;
+        if (!tagStart(input, pos, k, start, ranges, tsx, stack[stack.length - 1])) return;
         stack.push(mode);
         mode = Mode.Tag;
       } else if (c === Char.ParenOpen) stack.push(Mode.Paren);
-      else if (c === Char.BraceOpen) stack.push(Mode.Code);
-      else if (c === Char.ParenClose) {
-        if (stack.pop() !== Mode.Paren) return;
+      else if (c === Char.BraceOpen) {
+        if (!tsx) stack.push(Mode.Code);
+        else {
+          const prev = previous(input, pos - 1, ranges, start);
+          if (uncertainBraces || input[prev] === ':' || isIdPart(input.charCodeAt(prev))) stack.push(Mode.PossibleType);
+          else stack.push(input[prev] === ')' ? Mode.Statement : Mode.Code);
+        }
+      } else if (c === Char.ParenClose) {
+        if (stack.length && stack.pop() !== Mode.Paren) return;
       } else {
-        mode = stack.pop() as Mode;
+        mode = stack.pop() ?? Mode.Code;
         if (mode === Mode.Paren) return;
+        if (mode === Mode.Statement || mode === Mode.PossibleType) mode = Mode.Code;
       }
     } else if (mode === Mode.Template) {
       if (c === Char.Backslash) {
@@ -235,12 +289,24 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
       i = input.indexOf(input[pos], pos + 1) + 1;
       if (!i) return;
       continue;
+    } else if (c === Char.LessThan && ID_CODES[input.charCodeAt(pos - 1)]) {
+      TYPE_ARGUMENT.lastIndex = pos;
+      if (!TYPE_ARGUMENT.test(input)) return;
+      i = TYPE_ARGUMENT.lastIndex;
+      continue;
+    } else if (c === Char.Slash && next === Char.Slash) {
+      // Only block comments in tags need tagComments metadata.
+      if (input[pos - 1] === ':') return;
+      i = lineEnd(input, pos);
+      if (input.slice(pos, i).includes('</')) checkJsx = true;
+      ranges.push(pos, i);
+      continue;
     } else if (c === Char.GreaterThan) mode = Mode.Children;
     else if (c === Char.Slash && next === Char.GreaterThan) {
       mode = stack.pop() as Mode;
       i = pos + 2;
       continue;
-    } else return; // Tag comments, attribute elements and type arguments.
+    } else return; // Block comments, attribute elements and complex types.
     i = pos + 1;
   }
   // A closing tag later on a comment line can make the filter keep a range.

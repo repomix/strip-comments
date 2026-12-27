@@ -9,6 +9,14 @@ describe('skimming comment ranges', () => {
     ['escaped quote', String.raw`"a\"//b"`],
     ['nested template expressions', '`// ${f({ x: `x${"/*"}` })}`'],
     ['regex character class', 'const re = /[//]/;'],
+    ['regex after return', 'return /[//]/.test(x);\n'],
+    ['regex in an arrow', 'x => /[//]/.test(x);\n'],
+    ['prefix negation', '!/re/.test(x);\n'],
+    ['negated condition', 'if (!/re/.test(x)) f();\n'],
+    ['comparison with indexing', 'i++ < this[k]'],
+    ['comparison before a conditional', 'i<a?b:c'],
+    ['comparison with a dotted name', 'n++<e.length&&f()'],
+    ['division in a template', '`size: ${n / 2}`\n'],
     ['division', 'x / 2;\n'],
     ['JSX text', "return <p>it's // text</p>"],
     ['JSX attribute', '<p title="a//b" />'],
@@ -35,6 +43,13 @@ describe('skimming comment ranges', () => {
     ['open block', '/* '],
     ['open regex', 'x = /[\n'],
     ['ambiguous slash', 'const theme/[//]/mes'],
+    ['property named return', 'obj.return /[//]/;\n'],
+    ['postfix non-null assertion', 'x! /[//]/;\n'],
+    ['another slash after return regex', 'return /x/;'],
+    ['another slash after arrow regex', 'x => /x/;'],
+    ['another slash after negated regex', 'if (!/x/) {}'],
+    ['non-ASCII tag name', 'i++ < a界[k]'],
+    ['escaped tag name', 'i++ < a\\u0041[k]'],
     ['escaped newline', '/ \\\n? / 2;'],
     ['line-leading regex before a comment', 'x =\n/re/'],
     ['identifier escape', '\\u{'],
@@ -59,8 +74,39 @@ describe('skimming comment ranges', () => {
     });
   }
 
-  it('hands back possible TSX member signatures', () => {
-    const input = 'interface I { <T>(): T } // c';
-    assert.equal(skim(input, true, true, input.lastIndexOf('//')), undefined);
+  for (const code of [
+    'return (\n<main className="x">a//b</main>)',
+    'function f() { return <p /> }',
+    'x => <p />',
+    'ok && <p />',
+    'ok || <p />',
+    'ok ? <p /> : <b />',
+    'render(root, <p />)',
+    'const x = <a>{<b />}</a>',
+    'const x = <a><Box<T> /></a>',
+  ]) {
+    it(`handles TSX in ${code}`, () => {
+      const input = code + ' // c';
+      assert.deepEqual(skim(input, true, true, code.length + 1), [code.length + 1, input.length]);
+    });
+  }
+
+  it('handles TSX line comments between attributes', () => {
+    const input = '<A x // c\n y />';
+    assert.deepEqual(skim(input, true, true, 5), [5, 9]);
   });
+
+  for (const code of [
+    'interface I { <T>(): T }',
+    'type T = { f: <X> }',
+    'class X { return <A /> }',
+    'const obj = { name?<T>() {} }',
+    'const f = <T>(x: T) => x',
+    'x as return <A />',
+  ]) {
+    it(`hands back ambiguous TSX in ${code}`, () => {
+      const input = code + ' // c';
+      assert.equal(skim(input, true, true, input.lastIndexOf('//')), undefined);
+    });
+  }
 });
