@@ -95,7 +95,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     }
 
     // Backslash escapes use the same line terminator exclusions as /\\./.
-    if (c === Char.Backslash && (!strings || depth === 0 || triple)) {
+    if (c === Char.Backslash && (depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
       if (docstring && depth === 0 && (n === Char.LineFeed || n === Char.CarriageReturn)) continued = true;
       if (

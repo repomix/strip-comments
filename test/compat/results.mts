@@ -109,9 +109,28 @@ export function result(
   return JSON.stringify(output, method === 'parse' ? treeValue : undefined);
 }
 
+// A backslash in a legacy block no longer creates an escape match in the
+// tree or hides a delimiter. Still compare the direct and CST paths.
+const blockOpeners: Record<string, string> = {
+  html: '<!--',
+  xml: '<!--',
+  javascript: '/*',
+  js: '/*',
+  ts: '/*',
+  typscript: '/*',
+  applescript: '(*',
+  pascal: '(*',
+  ocaml: '(*',
+  haskell: '{-',
+  matlab: '%{',
+  lua: '--[[',
+};
+
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
+  const opener = blockOpeners[language];
+  if (opener && input.indexOf(opener) >= 0 && input.lastIndexOf('\\') > input.indexOf(opener)) return false;
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);
