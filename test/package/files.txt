@@ -23,6 +23,7 @@ package/lib/scanner/literals.js
 package/lib/scanner/lookahead.js
 package/lib/scanner/punctuation.js
 package/lib/scanner/scan.js
+package/lib/scanner/skim.js
 package/lib/scanner/slash.js
 package/lib/scanner/state.js
 package/lib/scanner/types.js

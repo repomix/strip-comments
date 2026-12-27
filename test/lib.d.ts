@@ -8,3 +8,7 @@ declare module '*/lib/compile.js' {
   const compile: typeof import('../src/lib/compile');
   export default compile;
 }
+
+declare module '*/lib/scanner/skim.js' {
+  export const skim: typeof import('../src/lib/scanner/skim').skim;
+}

@@ -10,6 +10,10 @@ import { entryPoint, result } from './results.mts';
 const entry = entryPoint();
 const { default: strip }: { default: typeof baseline } = await import(entry.href);
 const candidate: { scanComments: typeof scanComments } = await import(new URL('./lib/scanner.js', entry).href);
+const { scanFull }: { scanFull: typeof scanComments } = await import(new URL('./lib/scanner/scan.js', entry).href);
+const { skim }: typeof import('../../src/lib/scanner/skim') = await import(
+  new URL('./lib/scanner/skim.js', entry).href
+);
 const runs = Number(process.env.SCANNER_RUNS ?? 10000);
 const seeds = [260, Number(process.env.SCANNER_SEED ?? randomInt(2 ** 32))];
 assert.ok(Number.isSafeInteger(runs) && runs > 0, 'SCANNER_RUNS must be a positive integer');
@@ -52,7 +56,12 @@ function compare(input: string, mode: number, seed: number, optionSets: typeof f
   comparisons++;
   const before = scan(scanComments, input, jsx, typescript);
   const after = scan(candidate.scanComments, input, jsx, typescript);
+  const full = scan(scanFull, input, jsx, typescript);
   for (const field of ['error', 'ranges', 'candidates', 'kept', 'tagComments'] as const) {
+    if (!isDeepStrictEqual(full[field], after[field])) {
+      shortest = { input, seed, jsx, typescript, field: 'skim vs full ' + field };
+      return;
+    }
     if (!isDeepStrictEqual(before[field], after[field])) {
       shortest = { input, seed, jsx, typescript, field };
       return;
@@ -71,6 +80,13 @@ function compare(input: string, mode: number, seed: number, optionSets: typeof f
 // A slash read as a regex can hide the comment marker in the probe.
 const probe = ' / 2; "a/b//c"; // end\n}';
 function* boundaries() {
+  yield 'let x<T>?';
+  yield 'name<T>= require("x")';
+  yield 'const name<T>= require("x")';
+  yield '/ \\\n?';
+  yield 'const theme/[//]/mes';
+  yield 'for () <T>';
+  yield 'let // c\nx <p>';
   // Filter budgets, escapes, and overlapping slash probes.
   yield '0'.repeat(64) + '://host\n';
   yield ' 1://host\n';
@@ -141,6 +157,13 @@ const tokens = [
   'await',
   'yield',
   'return',
+  'return ',
+  '++',
+  '&&',
+  '||',
+  'a.b',
+  'className="a//b"',
+  '<div ',
   'for (',
   'if (',
   'interface I',
@@ -158,6 +181,12 @@ const tokens = [
   '/[//]/',
   '// c\n',
   '/* c */',
+  'let x',
+  'break ',
+  'const ',
+  '\\',
+  '<!--',
+  '-->',
   '/*!\n*/',
 ];
 
@@ -190,9 +219,37 @@ compare('\\u{', 0, seeds[0], flags);
 for (const prefix of boundaries()) {
   for (let mode = 0; mode < 4; mode++) compare(prefix + probe, mode, seeds[0], flags);
 }
+// The dependency corpus may ship no TSX. Keep representative components
+// here so the TSX floor is independent of installed package versions.
+const tsxFixtures = [
+  'function Page() { return (\n<main className="x">a//b</main>); }',
+  'const Item = ({name}: Props) => <li>{name}</li>;',
+  'function App() { return <Layout><Item<User> /></Layout> }',
+  'const children = rows.map(row => <Item key={row.id} />);',
+  'root.render(<App url="https://example.org" />);',
+  'const view = <div>{ready && <Content />}</div>;',
+  'const icon = value || <Icon />;',
+  'const label = active ? <b>On</b> : <i>Off</i>;',
+  'const text = <div>{/* note */}{title}</div>;',
+  'const form = <Input\n // hint\n title="x" />;',
+];
+let tsxHandled = 0;
+for (const code of tsxFixtures) {
+  const input = code + ' // end';
+  if (skim(input, true, true, code.length + 1)) tsxHandled++;
+  compare(input, 3, seeds[0], flags);
+}
+let marked = 0;
+let handled = 0;
 const generators = seeds.map(generator);
 for (const [index, file] of files.entries()) {
   const input = readFileSync(file, 'utf8');
+  const last = Math.max(input.lastIndexOf('//'), input.lastIndexOf('/*'));
+  const start = input.startsWith('#!') ? input.search(/[\r\n\u2028\u2029]/) : 0;
+  if (start >= 0 && last >= start) {
+    marked++;
+    if (skim(input, !/\.[cm]?ts$/.test(file), /\.[cm]?tsx?$/.test(file), last, start)) handled++;
+  }
   for (let mode = 0; mode < 4; mode++) compare(input, mode, seeds[0], index % 100 === 0 ? flags : defaults);
   for (const [i, random] of generators.entries()) {
     for (const variant of mutations(input, random)) compare(variant, random(4), seeds[i], []);
@@ -207,6 +264,10 @@ for (const [index, seed] of seeds.entries()) {
   }
 }
 console.log(`${files.length} files, ${comparisons} scanner comparisons with 2.6.0`);
+console.log(`Skim handled ${handled}/${marked} files with markers`);
+console.log(`Skim handled ${tsxHandled}/${tsxFixtures.length} TSX fixtures`);
+assert.ok(tsxHandled / tsxFixtures.length >= 0.9, 'Too few TSX fixtures handled by skim');
+assert.ok(handled / marked >= 0.9, 'Too few files handled by skim');
 if (shortest) {
   console.error('Shortest difference:', JSON.stringify(shortest));
   process.exitCode = 1;
