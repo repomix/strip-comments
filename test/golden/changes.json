@@ -1563,5 +1563,133 @@
     "outputs": {
       "tqBsEZqFhQl3y5Tzu19VOahDd19STFf5opZvfHDyzas=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "banner.js",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "line.js",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "jG+k+tFYtfh2MpJn/NG6CLWvAcmJ9Thne+JcytgcSSs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "line.js#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "TgUeq/vOnxiI/UdtBbwDuqUzcewHf402nJ1YEAe/qSA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "no-comment.js",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "other/php.txt",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "AYUs+Ju+FZ/r9XdNgN05jWEjOa+9gN8NDTdupdnFO80=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "MPrzbmroigCV4gIUUBV1V++PcraynEtM6CtwW0v27a8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "other/python.txt",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "8e5E3ECUQuHB8hPZR8fGGhWmAdB/h92u/kw3/jvFgTo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "ElLMMOMiHjkKa/xy8jjw2zVQs4QOTxIj3GpUwdO4kYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "kT0nbj0f6JKnlDgdutxdtr/GcmeGDy9tj+RxCGic6bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "CG1UqDLyZYy+g1s3o4URN1/ovIszZQS44pxZ1O6aaYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "strip-all.js",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sql"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]

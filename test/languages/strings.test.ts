@@ -227,3 +227,20 @@ for (const language of ['less', 'sass']) {
     ['a{b:url("x)//y")} // c', 'a{b:url("x)//y")} '],
   ]);
 }
+
+textNode('sql', '--');
+examples('sql', [
+  [
+    "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
+    "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
+  ],
+  ["SELECT '', 'it''s -- text'; -- c", "SELECT '', 'it''s -- text'; "],
+  ['SELECT "", "an""--id"; -- c', 'SELECT "", "an""--id"; '],
+  ['SELECT $$a /*keep*/ b$$; -- c', 'SELECT $$a /*keep*/ b$$; '],
+  ['SELECT [a/*b] FROM t; -- c', 'SELECT [a/*b] FROM t; '],
+  ['SELECT/*comment*/1; -- c', 'SELECT/*comment*/1; '],
+  ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
+]);
+for (const prefix of ['N', 'e', 'B', 'x']) {
+  examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
+}
