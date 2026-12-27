@@ -148,6 +148,7 @@ const percent = (kind: string, bracket: string): Literal => ({
   hole: /[qwis]/.test(kind) ? undefined : '#{',
 });
 
+const regex: Literal = { close: '/', escapePrefix: backslash, hole: '#{' };
 const ruby: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
@@ -167,11 +168,17 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // Prefer division after a value. A few keywords and split commonly
-    // introduce a regex without parentheses.
+    // A slash after a value divides. It opens a regex after an operator or a keyword,
+    // and after names that can only be methods.
     [
-      /(?<![\w)\]}"'][ \t]*)\/|(?<=\b(?:when|if|unless|return|split)[ \t]+)\/(?![\s=])/y,
-      { close: '/', escapePrefix: backslash, hole: '#{' },
+      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=(?:\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)|\w[?!])[ \t]+)\/(?![\s=])/y,
+      regex,
+    ],
+    // `name /x/, y` passes a regex. It divides if the next slash is inside a string
+    // or opens a regex, as in `name /2, "/x"`, or if a value follows that slash.
+    [
+      /(?<=(?<![\w@$])[A-Za-z_]\w*[ \t]+)\/(?![\s=]|[^/\n]*(?:=~[ \t]*|\(|[ \t([{,]["'][^"'/\n]*)\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue|end)\b))/y,
+      regex,
     ],
   ],
   // Punctuation globals such as $' consist of just the two characters.
@@ -199,6 +206,8 @@ const sql: Strings = {
   "'": [
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
+    // Oracle picks its own delimiter: q'[it's]'.
+    [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
     [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
