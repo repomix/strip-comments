@@ -19,6 +19,7 @@ import {
   scanQuestion,
   scanSemicolon,
 } from './punctuation';
+import { skim } from './skim';
 import { scanSlash } from './slash';
 import { State } from './state';
 import type { ScanMetadata } from './types';
@@ -40,8 +41,13 @@ export interface ScanResult extends ScanMetadata {
  *   being type arguments and a division. Defaults to `!jsx`.
  * @return {Number[]}
  */
+export const scanComments = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) =>
+  scan(input, jsx, typescript, metadata, true);
 
-export const scanComments = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) => {
+export const scanFull = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) =>
+  scan(input, jsx, typescript, metadata, false);
+
+const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMetadata | undefined, fast: boolean) => {
   const len = input.length;
   let i = 0;
   // A hashbang line is not a comment.
@@ -50,7 +56,6 @@ export const scanComments = (input: string, jsx = true, typescript = !jsx, metad
     while (i < len && !isLineTerminator(input.charCodeAt(i))) i++;
     if (i >= len) return [];
   }
-  const s = new State(input, len, jsx, typescript, i, metadata);
 
   // Ranges are appended in order. Later tokens cannot add a comment or affect an earlier range.
   let lastMarker = len - 1;
@@ -59,6 +64,14 @@ export const scanComments = (input: string, jsx = true, typescript = !jsx, metad
     if (c === Char.Slash && (next === Char.Slash || next === Char.Asterisk)) break;
     next = c;
   }
+  if (fast) {
+    const ranges = i > lastMarker ? [] : skim(input, jsx, typescript, lastMarker, i);
+    if (ranges) {
+      if (metadata?.captureCandidates) metadata.candidates = ranges.slice();
+      return ranges;
+    }
+  }
+  const s = new State(input, len, jsx, typescript, i, metadata);
   while (s.i <= lastMarker) {
     const c = input.charCodeAt(s.i);
 

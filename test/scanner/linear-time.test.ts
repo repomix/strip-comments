@@ -3,6 +3,21 @@ import { describe, it } from 'vitest';
 import { scanComments } from '../../lib/scanner.js';
 
 describe('linear scanning', () => {
+  for (const [name, unit] of [
+    ['block comments on one line', 'x;/**/'],
+    ['closing tags on one line', 'x=<p>{/**/}</p>;'],
+    ['Annex B markers inside strings', '"<!-- -->";'],
+    ['line-leading regexes without later slashes', 'x =\n/re/;\n'],
+  ]) {
+    it(`should stay linear on repeated ${name} before a late fallback`, { timeout: 10000 }, () => {
+      const input = unit.repeat(32000) + '\nx / 2; // end';
+      const start = Date.now();
+      const ranges = scanComments(input);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+      assert.strictEqual(ranges[ranges.length - 1], input.length);
+    });
+  }
+
   it('should stay linear on many generics without a closing tag', { timeout: 10000 }, () => {
     const lines = [];
     for (let k = 0; k < 50000; k++) lines.push(`const f${k} = <T>(x: T) => x; // c`);
