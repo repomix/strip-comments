@@ -178,21 +178,33 @@ const ruby: Strings = {
   $: [[/\$["'`/<]/y, { close: '' }]],
 };
 
-const css: Strings = {
-  '"': [quoted('"')],
-  "'": [quoted("'")],
-  '(': [[/(?<=(?<![\w-])url)\((?!\s*["'])/iy, { close: ')', escapePrefix: backslash, multiline, hole: '#{' }]],
+const url = (options: Partial<Literal> = {}): Rule => [
+  /(?<=(?<![\w-])url)\((?!\s*~?["'])/iy,
+  { close: ')', escapePrefix: backslash, multiline, ...options },
+];
+const css: Strings = { '"': [quoted('"')], "'": [quoted("'")], '(': [url()] };
+const interpolated = { escapePrefix: backslash, hole: '#{' };
+const sass: Strings = {
+  '"': [quoted('"', interpolated)],
+  "'": [quoted("'", interpolated)],
+  '(': [url(interpolated)],
 };
+// Backticks hold inline JavaScript, where a regex may contain `/*`.
+const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
-  "'": [[/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }]],
+  "'": [
+    // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
+    [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
+    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
+  ],
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
-export const strings = { sql, css, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
+export const strings = { sql, css, sass, less, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {

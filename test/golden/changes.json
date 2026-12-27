@@ -1451,7 +1451,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "other/php.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1462,7 +1462,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "other/php.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1473,7 +1473,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "other/swift.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1488,7 +1488,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "other/swift.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1503,7 +1503,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "scanner/adversarial.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1518,7 +1518,7 @@
     }
   },
   {
-    "profiles": ["sass", "less"],
+    "profiles": ["sass"],
     "fixture": "scanner/adversarial.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
@@ -1690,6 +1690,52 @@
     "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["less"],
+    "fixture": "other/php.txt",
+    "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
+    "outputs": {
+      "gIi6QLpt93jcbWCxTOO5uJKEvU+Ie9Z+DSfnb7blEUQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["less"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
+    "outputs": {
+      "FN98WkbOGdtPCO+2AFeWZEJ4G1jqPBWcK3+AlVN0oqg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["less"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
+    "outputs": {
+      "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
+      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
+      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "CwiSfTvdttliEy1M99Ns7ZMsNX3aWCfMRcQCysJ/UMg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["less"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
+    "outputs": {
+      "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
+      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
+      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "/SynceQXuwIj+v3A9flQ9N79h8tCdSNIXPktKXJ51Ks=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   }
 ]
