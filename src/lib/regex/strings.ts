@@ -168,14 +168,15 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // A slash after a value divides. After an operator or a keyword it opens a regex.
+    // A slash after a value divides. After an operator, a keyword or split it opens a regex.
     [
-      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\b(?:when|if|elsif|unless|while|until|and|or|not|return)[ \t]+)\/(?![\s=])/y,
+      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)[ \t]+)\/(?![\s=])/y,
       regex,
     ],
-    // `name /x/, y` passes a regex, unless the text after it continues a division.
+    // `name /x/, y` passes a regex. It divides if the next slash is inside a
+    // string, as in `name /2, "/x"`, or if the text after that slash is a value.
     [
-      /(?<=(?<![\w@$])[A-Za-z_]\w*[?!]?[ \t]+)\/(?=[^\s=/](?:\\.|[^\\/\n])*\/[a-z]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then)\b))/y,
+      /(?<=(?<![\w@$])[A-Za-z_]\w*[?!]?[ \t]+)\/(?![\s=]|[^/\n]*[ \t]["'][^"'/\n]*\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue)\b))/y,
       regex,
     ],
   ],
@@ -200,16 +201,13 @@ const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, mul
 const sql: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
-  // subsequent strings. Allow the SQL prefixes and keywords that may touch a quote.
+  // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     // Oracle picks its own delimiter: q'[it's]'.
     [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
-    [
-      /(?<!\w)'|(?<=(?<!\w)[NEBX])'|(?<=\b(?:and|as|date|else|in|interval|like|or|select|then|timestamp|when))'(?!s\b)/iy,
-      { close: "'", escapePrefix: backslash, doubled: true, multiline },
-    ],
+    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
 };

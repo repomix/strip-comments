@@ -1153,7 +1153,7 @@
     "fixture": "scanner/adversarial.txt#crlf",
     "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
     "outputs": {
-      "LwdtgiL3D4sC/w+veeVV5MRa+Z9B3eRiGJcWa/GjWJk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "Z0zyQJq6USXESOxpflQO/9Xiy+4gW2bO8utqx8nBv+g=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
