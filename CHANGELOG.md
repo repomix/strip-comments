@@ -30,6 +30,13 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.6.2] - 2026-12-27
+
+- Comment stripping is faster. No changes to the public API or to the output are intended.
+- CSS, HTML, XML, C, Rust, Ruby and Python take a third to a fortieth of the time on ordinary files.
+- Very long lines no longer get disproportionately slow.
+- JavaScript and TypeScript with `js-scanner` take about a third less time.
+
 ## [2.6.1] - 2026-12-26
 
 - Split the JavaScript and TypeScript scanner into smaller files and functions. No changes to the public API or comment stripping behavior are intended.
@@ -128,6 +135,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.6.2]: https://github.com/repomix/strip-comments/compare/v2.6.1...v2.6.2
 [2.6.1]: https://github.com/repomix/strip-comments/compare/v2.6.0...v2.6.1
 [2.6.0]: https://github.com/repomix/strip-comments/compare/v2.5.8...v2.6.0
 [1.0.2]: https://github.com/jonschlinkert/strip-comments/compare/1.0.1...1.0.2
