@@ -535,5 +535,343 @@
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "banner.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "fRoAoCrEbzLIAF0EhHG5XWwMHtJliaAB+8KLwDR/JDk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "banner.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "6d1Ns0AnKByPX2MdByAASVQYa2VDJYZtwlZxMcjUSts=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "line.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "wNp4X3fgvsPEY7ejrLujZxoeluaMFTZBKyArLEoaxjk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "line.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "eEFVdnV81kmJjTfLmjOd0EcXTSk5po0BX0u2/jiug8o=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "no-comment.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "KKTZZO+rEbJoYRHVCiwoGdoiBU+Db1OqN/0h2dXvgzo=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "9ihQDlUnTYv1Yj4Q09mdCjWNzP4/Sh9aZgswjgsNYhY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "BZNRMFZ9H3UT+eVFi1iOO1DKMpuIzTMJkzRo80dlKGc=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "PkJpYAjn2/KFy76bBiB62sAGi7nL1UGY6dL/LP8HCo0=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "IASY4jn559As4hq3Edg/JfK1FbK6wm2UHvrVbKOEyoE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "TscuRRAmC1XPeLhhlnveGubE+1NmsZ0urA4c/WID3gU=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/php.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "VtFGKjhsiushmtInDjGVCVLfgkNGmPwOzFEJnGkGVwg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "quaSjTjIdd/rbFRj05+xCJOBwC2h0HFpAtQ/C7QCfGg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift", "csharp"],
+    "fixture": "other/python.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "8e5E3ECUQuHB8hPZR8fGGhWmAdB/h92u/kw3/jvFgTo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "ElLMMOMiHjkKa/xy8jjw2zVQs4QOTxIj3GpUwdO4kYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "h6ZaYdLAZUQ8NNoVY80OoR5M7wFlrEq7iOlEVK8nkVs=": ["strip", "strip keepProtected", "strip safe"],
+      "X8PRieR2uSHGpyX/0gBscLt9siPmLYIJM++QIlrQH6Y=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "UNDakRMHagU64wPwccl4ahHiWIGD7qrw61qFOFF9Mn4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "yGW9gpIJQu4uWRKmVKsnuD6tNZilbfylXvlf5J35/OI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "qW9qknaAZGZnVsgXwAS3Do2w4R3v3lJdjOWPX4ZYPWI=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "YJtQFyaBCWGidCyxgLbg5T+2/aOFCnaS6Fm+UZorpvU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "SaT15gDUqJNpM6JNXzbTqFpY9MRJG7sPigFtxUWGNKk=": ["strip", "strip keepProtected", "strip safe"],
+      "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "0gBRK8e0G+wUVuf+nCX7PomqFoRs1iIK/DWZL0dZaxU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "Rg11guOgTUw486c/SpNVQlU7szoWY7caclBalQzuhuU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "VFbO83R5nZEmvPlHPLv54sformdWbA+U2bQJSg0GyFY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "tJHD4UptrTg6YGaExzRhQIdXPLFVP9FHM2iY8+rcqeY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "aNa/6RYnsxg8e3kC7JfontCfN4U7SRt8QbO59NBUCJE=": ["strip"],
+      "slgQNqX9KgAzZVEiiAOO1driFDl6oaaA+8e4KBKEJS4=": ["block"],
+      "8z1L8SiaDgAa7e7P/R2ddXhPmMEoZTWSJthSr2jVeZg=": ["line", "line preserveNewlines"],
+      "NlRXns4/sPa58HE6AVl/yl+1Q34igXtXI0xPW5PAYFc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "iO+EOIZ5DKAZJkGHtz0Tnzf5gCWGcmXfaC2C4dfFBvs=": ["strip preserveNewlines"],
+      "UkwFeEPmDLgDIJ1i8kqpidMKWePXBxmI/fQS/a+2Eb0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "iBPPpycGSuPV4c2FnLHfXC2Udszswfmzo5Yv7gHB0xQ=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
+      "vwmrQvP77PDziWVrKuYgH8FSRCKh3RS3bGMxaSMKANo=": ["strip keepProtected", "strip safe"],
+      "o24wQTho9zawoFAG4G46HrmiZgBa0ktcSGbIAIRu094=": ["block keepProtected", "block safe"],
+      "Iu5eYbgw1Minqnqwjwki5IOr/xD/sou0qICumt3W2A0=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "zc4+P0sBAdVfhAPZMoOomkLK3JQ2U5piTfw5rw+2Ib8=": ["line first", "line first keepProtected"],
+      "Am5VkRKim5xp+1ikoLqHAe22XQq45ObxbwCvI+07UUc=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "uUbbDTs6K87QyrXIp5Cqh2XEE9tYHejfl0iMkRX37mA=": ["strip"],
+      "kgN7h7PvjXRdwYU3/03ITcKIQd/XNPDz9BD6aDy+Wvo=": ["block"],
+      "gaPv+1Kwom5MKJmFBdoOKjCTZhMcIdrYasht4bom/RI=": ["line", "line preserveNewlines"],
+      "0Xkl1Pds9i9YSpBVxEyXGjOs3FSAJAKaAUgG67E3+b4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "mZ19rSKgsE/uEG5IAsKm293NwSxPYA1q+I7oHLj0uB4=": ["strip preserveNewlines"],
+      "220VktKdaVPZYNd135bk40jq+DUMD+fZUv61oSs/71Y=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "T7B1aUJPHSjjsrs/RXrqAWShadlg+ct+Nm9vzSbffUA=": ["first preserveNewlines", "first preserveNewlines keepProtected"],
+      "JUt9PVgpg5CxdvYU7vQvWNwWt8q0/WVPyzP3+pri9js=": ["strip keepProtected", "strip safe"],
+      "I5dje8gHKTw/4Sxihrd2JU/lrn65cqw43LkCPb/UBQM=": ["block keepProtected", "block safe"],
+      "2RhuV+rh1nxGNXh9PEe6InyDLhoneNAePZMJUsFYJhc=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"],
+      "1dvO/8X9fNZEwdSVlBq8lFmsxlZUdwiHBbuK6aXG/L4=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "EAfBPDOn6zT2QXI5G3X8FBL8u2ZKhEnfStbr9HTOpDk=": ["strip"],
+      "0NcvX3RKZoeAWbYKBZsal8dJrbSQ4Xn9c3iksqzyLjY=": ["block", "block keepProtected", "block safe"],
+      "QuebDD3oP4v14hfKVrfkCjIUfIqDjYodDhx/MWKqc5w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "prZwWcbvS7MdtyzE5Spg0id8ufOLTQWOK3ZyL6yTkpM=": ["strip preserveNewlines"],
+      "LURyvPr2YZPko6DYYQgiuYgpYR1GUz1QB6HT/W4i0bQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "1fCahdL1+RKo1WWp9bGOZddymVFLCUJlPTtT9Bw5VU0=": ["strip keepProtected", "strip safe"],
+      "9gqVjcJ8P3426EPn9EY+UOZEtRghTcZApuEFU9p2N5k=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "MoGw6OljexallR4Df49UjzZ+7bwjEw6QmzYgk3xQCBQ=": ["strip"],
+      "mSnE1PLIWGpMZBCLo3MmQpZuwc7plrIUJgbS8irq+QM=": ["block", "block keepProtected", "block safe"],
+      "Yh1pTI8Xuj6a2F/SQTgtLgC1tDUYi2PrQUKunEiFyA4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "TmFtA8b3T/t43UsBo0xOp/PgPekMeJLhskI9yYseCbw=": ["strip preserveNewlines"],
+      "uL1rQoLQFrl5dJAM9Kw5OoQQNaFNLq4mqZsn9ecklBM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "Uc9dfpZxcL/yIrlF71HW+o44YB6vMOByNzLOu6KOGzs=": ["strip keepProtected", "strip safe"],
+      "W4RPHeDKjtmW9yDezpzcdQM+4Kh3JSXP3bKom7hkvg8=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "Mkrp6R7IBKej7KCLp31RdKBBt9bpW+XlehIsbWGmFzs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "uJsTyyQHAeh4P42CEK9WeQV1+Ttb0JbGRKlFuiaQwl8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "T27RwDVdAidy6e5hs8cad0CnzL6ovwk2RjeEGZsaQFY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/php.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
+      "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "SZ7UXqH+VokYcWmEzBvw6/qRQDKK9IRt3tkbArpuH/A=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "a9o/z3fSCRXY0tmhCAzZvHr/lr4Vi5Muf1GCupX9G7E=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "hJb6Qwo2Ha7SqusTUwKnhww5K8uY9OqcdYZ/0UUdP+M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/swift.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "3i5Y+RL7aTj0a0yfh4vwBCRV0QH91ZdzvoT+2S613pU=": ["strip", "strip keepProtected", "strip safe"],
+      "4N5/BXUzafyOUoXFxKfdzhXZKvat49bfGJ5/3yBR7WU=": ["block", "block keepProtected", "block safe"],
+      "NFIbuHaT54XM/0XB9oXETtgA2xfRhdyDMYXF/KrVmZg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "gcI6gZcbXQUDsww1WLXx0h3qqrDvvjMoY5HhCRAhg3A=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "v7UpKhEzCjsv18GZpUnIPoBdjUCu5dIzkNDVGXpJKXY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "rZg4i/OLgV7z5yr2A9wqXeWCzdn2EoC6xNdPkQq1Qis=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "lJUaBobKz3voFwrRg65P/hW2rUuPSPHsgeessak8DUo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "6591U8ohLUYPL1L3jpay9UuKwLm3InwFZ/jXOznrZoE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
+      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
+      "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "eLf0Q9UveKqN2ef4WReQTOp8aVHiL2A4mKwbjUoMNQI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
+      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
+      "r2qyF+3OPr0WuMG6el4LDUkSoTwST8hNXuqAMPBL3QU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
+      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
+      "wGZRiMpU33ml+BWCcO+9gzPdKOtK/a0lk+mFADKxxdw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "strip-all.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "FD/tnoHA5wxIL+MVvazSCc68UeOIaeAniyssfOCw1mY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "fe+JA9zQVHIO1vmHugQvGFzpE9SZjvKALozyHOLxpSk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "qtdqSKhWwXkqCh/5jOR3P8PR46+yv+YJvriZq8wFX/w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "outputs": {
+      "tqBsEZqFhQl3y5Tzu19VOahDd19STFf5opZvfHDyzas=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]
