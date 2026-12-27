@@ -28,6 +28,8 @@ register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
+register(languages.css, ['/*'], ['*/'], strings.css);
+register(languages.sass, ['//', '/*'], ['*/'], strings.css);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
 

@@ -203,3 +203,27 @@ it('handles many Ruby heredocs on one line and long labels without compiling a p
   const many = '<<A, '.repeat(114000) + '\n# keep';
   assert.equal(strip(many, { language: 'ruby' }), many);
 });
+
+examples('sass', [
+  ['a{background:url(#{asset("icon(2)//x.png")})}', 'a{background:url(#{asset("icon(2)//x.png")})}'],
+  ['url(#{asset("icon(2)//x.png")}) // c', 'url(#{asset("icon(2)//x.png")}) '],
+]);
+examples('css', [
+  ['@import url(https://fonts.example.com/a.css); /* c */', '@import url(https://fonts.example.com/a.css); '],
+  ['// keep\na{content:""} /* c */', '// keep\na{content:""} '],
+]);
+it('keeps CSS double slashes as plain text', () => {
+  const { nodes } = strip.parse('"x" // keep', { language: 'css', line: true });
+  assert.deepEqual(
+    nodes.map((n) => [n.type, n.value, n.match]),
+    [['text', '"x" // keep', undefined]],
+  );
+});
+for (const language of ['less', 'sass']) {
+  textNode(language, '//');
+  examples(language, [
+    ['a{b:url(//host/x)} // c', 'a{b:url(//host/x)} '],
+    ['a{b:URL(\nhttps://host/*x*/a)} // c', 'a{b:URL(\nhttps://host/*x*/a)} '],
+    ['a{b:url("x)//y")} // c', 'a{b:url("x)//y")} '],
+  ]);
+}
