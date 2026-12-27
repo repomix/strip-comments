@@ -1,0 +1,6 @@
+#!/bin/sh
+cat <<-'END'
+	# body
+	END
+# comment
+echo "${file##*/}"

@@ -54,6 +54,8 @@ for example `node test/compat/api.mts ./index.js`.
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
+The regex tokenizer takes line ranges from `regex/shell.ts` (nested commands and heredocs) and `regex/yaml.ts` (quoted and indented scalars).
+
 For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
 and `parseScanner`. The following files live in `src/lib/scanner/`.
 

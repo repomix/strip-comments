@@ -41,8 +41,15 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
     last = end;
     const value = input.slice(start, end);
     if (kind === Kind.Newline) block.push(new Node({ type: 'newline', value, match: match(newline, start) }));
-    else if (kind === Kind.Line) block.push(new Node({ type: 'line', value, match: match(profile.line, start) }));
-    else if (kind === Kind.Open) {
+    else if (kind === Kind.Line) {
+      // A shell comment may end before a closing backtick on the same line.
+      const line = profile.scan ? /^#.*/s.exec(value) : match(profile.line, start);
+      if (profile.scan && line) {
+        line.index = start;
+        line.input = input;
+      }
+      block.push(new Node({ type: 'line', value, match: line }));
+    } else if (kind === Kind.Open) {
       const child = new Block({ type: 'block' });
       if (profile.triple) child.openDelimiter = value;
       block.push(child);
