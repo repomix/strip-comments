@@ -20,7 +20,7 @@ register(languages.applescript, ['(*'], ['*)', '(*']);
 register(languages.haskell, ['--', '{-'], ['-}']);
 register(languages.html, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
-register(languages.lua, ['--'], [']]']);
+register(languages.lua, ['--'], [']'], strings.lua);
 register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
@@ -83,6 +83,7 @@ function setup(lang: Language) {
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
+    longBrackets: lang === languages.lua,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),

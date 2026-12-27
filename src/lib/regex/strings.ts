@@ -21,6 +21,8 @@ interface Literal {
   escapePrefix?: string;
   /** Two successive delimiters stand for one literal quote. */
   doubled?: boolean;
+  /** A backslash-z escape consumes following whitespace, including line breaks. */
+  escapeWhitespace?: boolean;
   /** Without this, a line break ends the literal. */
   multiline?: boolean;
   /** Opens an expression ending at the matching bracket. */
@@ -55,6 +57,15 @@ const c: Strings = {
 const java: Strings = {
   '"': [quoted('"""', { escapePrefix: backslash, multiline }), quoted('"')],
   "'": [quoted("'")],
+};
+
+const luaQuote = { escapePrefix: backslash, escapeWhitespace: true };
+const lua: Strings = {
+  '"': [quoted('"', luaQuote)],
+  "'": [quoted("'", luaQuote)],
+  // Retain backtick-delimited examples in prose accepted by the old profile.
+  '`': [quoted('`')],
+  '[': [[/\[(={0,16})\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
 const go: Strings = {
@@ -213,7 +224,7 @@ const sql: Strings = {
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
-export const strings = { sql, css, sass, less, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
+export const strings = { lua, sql, css, sass, less, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -324,6 +335,11 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
     } else if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
       i += escapePrefix.length;
+      if (top.literal.escapeWhitespace && input[i] === 'z') {
+        i++;
+        while (i < input.length && /[ \t\n\r\v\f]/.test(input[i])) i++;
+        continue;
+      }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
       if (top.nested) {

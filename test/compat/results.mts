@@ -123,7 +123,6 @@ const blockOpeners: Record<string, string> = {
   ocaml: '(*',
   haskell: '{-',
   matlab: '%{',
-  lua: '--[[',
 };
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
@@ -131,6 +130,7 @@ export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
   const opener = blockOpeners[language];
   if (opener && input.indexOf(opener) >= 0 && input.lastIndexOf('\\') > input.indexOf(opener)) return false;
+  if (language === 'lua') return !/['"`\\]|\[=*\[|--.*[\u2028\u2029]/.test(input);
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);

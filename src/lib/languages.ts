@@ -47,9 +47,9 @@ exports.javascript = {
 };
 
 exports.lua = {
-  BLOCK_OPEN_REGEX: /^--\[\[/,
-  BLOCK_CLOSE_REGEX: /^\]\]/,
-  LINE_REGEX: /^--.*/,
+  BLOCK_OPEN_REGEX: /^--\[={0,16}\[/,
+  BLOCK_CLOSE_REGEX: /^\]={0,16}\]/,
+  LINE_REGEX: /^--[^\r\n]*/,
 };
 
 exports.matlab = {

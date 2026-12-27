@@ -29,3 +29,8 @@ it.skip('should resume SQL comments after a Perl regex inside a dollar-quoted bo
   const input = `DO $$ s/(['])/x/; return "'$arg'"; $$;\n`;
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);
 });
+
+it.skip('should resume after Lua brackets above level 16', () => {
+  const value = '[=================[--keep]=================]';
+  assert.equal(strip(value + '-- c', { language: 'lua' }), value);
+});
