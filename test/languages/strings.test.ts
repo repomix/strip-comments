@@ -207,6 +207,7 @@ it('handles many Ruby heredocs on one line and long labels without compiling a p
 examples('sass', [
   ['a{background:url(#{asset("icon(2)//x.png")})}', 'a{background:url(#{asset("icon(2)//x.png")})}'],
   ['url(#{asset("icon(2)//x.png")}) // c', 'url(#{asset("icon(2)//x.png")}) '],
+  ['a{b:url("#{if($c, "//host/a", "//host/b")}")} // c', 'a{b:url("#{if($c, "//host/a", "//host/b")}")} '],
 ]);
 examples('css', [
   ['@import url(https://fonts.example.com/a.css); /* c */', '@import url(https://fonts.example.com/a.css); '],
@@ -229,6 +230,7 @@ for (const language of ['less', 'sass']) {
 }
 
 examples('less', [
+  ['a{b:url(~"\'@{base}/icon(2).png\'")} // c', 'a{b:url(~"\'@{base}/icon(2).png\'")} '],
   ['@x: `/[/*]/.test("x")`; // c', '@x: `/[/*]/.test("x")`; '],
   [
     '@f: ~`(function() {\n  return "\\`".length; // js\n})()`; // c',
@@ -249,6 +251,7 @@ examples('sql', [
   ['SELECT [a/*b] FROM t; -- c', 'SELECT [a/*b] FROM t; '],
   ['SELECT/*comment*/1; -- c', 'SELECT/*comment*/1; '],
   ["SELECT a LIKE b ESCAPE '\\', '--'; -- c", "SELECT a LIKE b ESCAPE '\\', '--'; "],
+  ["SELECT a LIKE b ESCAPE\n          N'\\', '--'; -- c", "SELECT a LIKE b ESCAPE\n          N'\\', '--'; "],
   ["SELECT a LIKE b escape '\\\\', '--'; -- c", "SELECT a LIKE b escape '\\\\', '--'; "],
   ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],

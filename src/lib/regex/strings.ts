@@ -179,11 +179,16 @@ const ruby: Strings = {
 };
 
 const url = (options: Partial<Literal> = {}): Rule => [
-  /(?<=(?<![\w-])url)\((?!\s*["'])/iy,
+  /(?<=(?<![\w-])url)\((?!\s*~?["'])/iy,
   { close: ')', escapePrefix: backslash, multiline, ...options },
 ];
 const css: Strings = { '"': [quoted('"')], "'": [quoted("'")], '(': [url()] };
-const sass: Strings = { ...css, '(': [url({ hole: '#{' })] };
+const interpolated = { escapePrefix: backslash, hole: '#{' };
+const sass: Strings = {
+  '"': [quoted('"', interpolated)],
+  "'": [quoted("'", interpolated)],
+  '(': [url(interpolated)],
+};
 // Backticks hold inline JavaScript, where a regex may contain `/*`.
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
@@ -193,7 +198,7 @@ const sql: Strings = {
   // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
-    [/'\\'(?!')(?<=\bescape\s{0,8}'\\')/iy, { close: '' }],
+    [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
