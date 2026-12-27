@@ -30,6 +30,16 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.7.1] - 2026-12-27
+
+**Fixed**
+
+- Less: inline JavaScript between backticks is a string again, as in 2.6.3. In 2.7.0 a regex such as `/[/*]/` in it opened a block comment and cut the rest of the file.
+- Less: a `)` inside `url(~"...")` no longer ends the URL.
+- Sass: interpolation is recognized in quoted strings, as in `"#{if($dark, "//host/a", "//host/b")}"`.
+- SQL: `ESCAPE '\'` no longer shifts the quotes after it.
+- CSS and Less: `#{` inside `url()` is plain text.
+
 ## [2.7.0] - 2026-12-27
 
 Strings and code in languages other than JavaScript and TypeScript are no longer cut as comments. The output for JavaScript and TypeScript is not intended to change.
@@ -163,6 +173,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.7.1]: https://github.com/repomix/strip-comments/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/repomix/strip-comments/compare/v2.6.3...v2.7.0
 [2.6.3]: https://github.com/repomix/strip-comments/compare/v2.6.2...v2.6.3
 [2.6.2]: https://github.com/repomix/strip-comments/compare/v2.6.1...v2.6.2
