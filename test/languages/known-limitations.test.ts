@@ -29,3 +29,8 @@ it.skip('should resume SQL comments after a Perl regex inside a dollar-quoted bo
   const input = `DO $$ s/(['])/x/; return "'$arg'"; $$;\n`;
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);
 });
+
+it.skip('handles unmatched case pattern parentheses inside quoted shell substitutions', () => {
+  const input = 'x="$(case $v in a) echo " # keep";; esac)"';
+  assert.equal(strip(input, { language: 'shell' }), input);
+});
