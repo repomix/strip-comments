@@ -148,6 +148,7 @@ const percent = (kind: string, bracket: string): Literal => ({
   hole: /[qwis]/.test(kind) ? undefined : '#{',
 });
 
+const regex: Literal = { close: '/', escapePrefix: backslash, hole: '#{' };
 const ruby: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
@@ -167,11 +168,15 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // Prefer division after a value. A few keywords and split commonly
-    // introduce a regex without parentheses.
+    // A slash after a value divides. After an operator or a keyword it opens a regex.
     [
-      /(?<![\w)\]}"'][ \t]*)\/|(?<=\b(?:when|if|unless|return|split)[ \t]+)\/(?![\s=])/y,
-      { close: '/', escapePrefix: backslash, hole: '#{' },
+      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\b(?:when|if|elsif|unless|while|until|and|or|not|return)[ \t]+)\/(?![\s=])/y,
+      regex,
+    ],
+    // `name /x/, y` passes a regex, unless the text after it continues a division.
+    [
+      /(?<=(?<![\w@$])[A-Za-z_]\w*[?!]?[ \t]+)\/(?=[^\s=/](?:\\.|[^\\/\n])*\/[a-z]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then)\b))/y,
+      regex,
     ],
   ],
   // Punctuation globals such as $' consist of just the two characters.
@@ -195,11 +200,16 @@ const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, mul
 const sql: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
-  // subsequent strings. Allow the common single-letter SQL prefixes.
+  // subsequent strings. Allow the SQL prefixes and keywords that may touch a quote.
   "'": [
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
-    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
+    // Oracle picks its own delimiter: q'[it's]'.
+    [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
+    [
+      /(?<!\w)'|(?<=(?<!\w)[NEBX])'|(?<=\b(?:and|as|date|else|in|interval|like|or|select|then|timestamp|when))'(?!s\b)/iy,
+      { close: "'", escapePrefix: backslash, doubled: true, multiline },
+    ],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
 };
