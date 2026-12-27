@@ -10,6 +10,7 @@ import compile = require('./lib/compile');
 
 import { emit } from './lib/regex/emit';
 import { profile } from './lib/regex/profile';
+import { stripSfc } from './lib/sfc';
 
 import parse = require('./lib/parse');
 import scanner = require('./lib/scanner');
@@ -17,8 +18,9 @@ import scanner = require('./lib/scanner');
 const { stripScanner } = scanner;
 
 function stripRegex(input: string, options: StripOptions) {
-  if (typeof input === 'string' && !options.first && !options.keepProtected && !options.safe) {
+  if (typeof input === 'string') {
     const language = profile(options);
+    if (language?.sfc) return stripSfc(input, options);
     if (language) return emit(input, language, options);
   }
   return compile(parse(input, options), options);
@@ -116,7 +118,7 @@ strip.line = (input: string, options?: StripOptions): string => {
 
 strip.first = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true, first: true };
-  return compile(parse(input, opts), opts);
+  return stripRegex(input, opts);
 };
 
 /**

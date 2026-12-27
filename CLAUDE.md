@@ -56,6 +56,8 @@ legacy `QUOTED` pattern.
 
 The regex tokenizer takes line ranges from `regex/shell.ts` (nested commands and heredocs) and `regex/yaml.ts` (quoted and indented scalars).
 
+`src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
+
 For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
 and `parseScanner`. The following files live in `src/lib/scanner/`.
 

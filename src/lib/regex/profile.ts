@@ -22,7 +22,7 @@ register(languages.applescript, ['(*'], ['*)', '(*']);
 register(languages.haskell, ['--', '{-'], ['-}']);
 register(languages.html, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
-register(languages.lua, ['--'], [']]']);
+register(languages.lua, ['--'], [']'], strings.lua);
 register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
@@ -42,6 +42,8 @@ register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
 for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
   register(languages[name], ['//', '/*'], ['*/', '/*'], strings[name]);
 }
+
+register(languages.elixir, ['#'], [], strings.elixir);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
@@ -87,6 +89,8 @@ function setup(lang: Language) {
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
+    sfc: lang === languages.vue,
+    longBrackets: lang === languages.lua,
     scan: lang === languages.shell ? scanShell : lang === languages.yaml ? scanYaml : undefined,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),

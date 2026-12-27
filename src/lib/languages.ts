@@ -47,9 +47,9 @@ exports.javascript = {
 };
 
 exports.lua = {
-  BLOCK_OPEN_REGEX: /^--\[\[/,
-  BLOCK_CLOSE_REGEX: /^\]\]/,
-  LINE_REGEX: /^--.*/,
+  BLOCK_OPEN_REGEX: /^--\[={0,16}\[/,
+  BLOCK_CLOSE_REGEX: /^\]={0,16}\]/,
+  LINE_REGEX: /^--[^\r\n]*/,
 };
 
 exports.matlab = {
@@ -122,5 +122,10 @@ exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 
 exports.shell = { LINE_REGEX: /^#[^\r\n]*/ };
 exports.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
+
+exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
+
+exports.vue = {};
+exports.svelte = exports.vue;
 
 export = exports;

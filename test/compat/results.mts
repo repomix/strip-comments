@@ -34,6 +34,8 @@ export const profiles = {
   dart: [],
   shell: [],
   yaml: [],
+  elixir: [],
+  vue: ['svelte'],
 };
 
 export const frozenLanguages = [
@@ -71,7 +73,7 @@ export const frozenLanguages = [
   'xml',
 ];
 
-export const addedLanguages = ['rust', 'kotlin', 'dart', 'shell', 'yaml'];
+export const addedLanguages = ['rust', 'kotlin', 'dart', 'shell', 'yaml', 'elixir', 'vue', 'svelte'];
 export const languages = [...frozenLanguages, ...addedLanguages];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
@@ -111,9 +113,28 @@ export function result(
   return JSON.stringify(output, method === 'parse' ? treeValue : undefined);
 }
 
+// A backslash in a legacy block no longer creates an escape match in the
+// tree or hides a delimiter. Still compare the direct and CST paths.
+const blockOpeners: Record<string, string> = {
+  html: '<!--',
+  xml: '<!--',
+  javascript: '/*',
+  js: '/*',
+  ts: '/*',
+  typscript: '/*',
+  applescript: '(*',
+  pascal: '(*',
+  ocaml: '(*',
+  haskell: '{-',
+  matlab: '%{',
+};
+
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
+  const opener = blockOpeners[language];
+  if (opener && input.indexOf(opener) >= 0 && input.lastIndexOf('\\') > input.indexOf(opener)) return false;
+  if (language === 'lua') return !/['"`\\]|\[=*\[|--.*[\u2028\u2029]/.test(input);
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
   if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);

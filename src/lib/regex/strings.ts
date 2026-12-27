@@ -13,6 +13,8 @@ import type { Profile } from './profile';
 interface Literal {
   /** Text that ends the literal. */
   close: string;
+  /** Optional sticky assertion at the start of the closing delimiter. */
+  closeAt?: RegExp;
   /** A heredoc closes at a label on a subsequent line. */
   heredoc?: 'word' | 'line' | 'indented';
   /** Paired delimiters in percent literals can nest. */
@@ -21,6 +23,8 @@ interface Literal {
   escapePrefix?: string;
   /** Two successive delimiters stand for one literal quote. */
   doubled?: boolean;
+  /** A backslash-z escape consumes following whitespace, including line breaks. */
+  escapeWhitespace?: boolean;
   /** Without this, a line break ends the literal. */
   multiline?: boolean;
   /** Opens an expression ending at the matching bracket. */
@@ -55,6 +59,15 @@ const c: Strings = {
 const java: Strings = {
   '"': [quoted('"""', { escapePrefix: backslash, multiline }), quoted('"')],
   "'": [quoted("'")],
+};
+
+const luaQuote = { escapePrefix: backslash, escapeWhitespace: true };
+const lua: Strings = {
+  '"': [quoted('"', luaQuote)],
+  "'": [quoted("'", luaQuote)],
+  // Retain backtick-delimited examples in prose accepted by the old profile.
+  '`': [quoted('`')],
+  '[': [[/\[(={0,16})\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
 const go: Strings = {
@@ -140,6 +153,34 @@ const php: Strings = {
 
 const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
 
+// Heredocs close at indentation. Raw sigils escape only their own delimiter.
+const elixirOptions = (delimiter: string, raw = false) => ({
+  multiline,
+  closeAt: delimiter.length === 3 ? /(?<=\n[ \t]*)/y : raw ? /(?<!\\)/y : undefined,
+  escapePrefix: raw ? undefined : backslash,
+  hole: raw ? undefined : '#{',
+});
+const elixirQuotes = (quote: string): Rule[] => [
+  quoted(quote.repeat(3), elixirOptions(quote.repeat(3))),
+  quoted(quote, elixirOptions(quote)),
+];
+
+const elixir: Strings = {
+  '"': elixirQuotes('"'),
+  "'": elixirQuotes("'"),
+  // A trailing question mark in a predicate belongs to the name.
+  '?': [[/(?<![\p{L}\p{M}\p{N}_])\?(?:\\.|.)/uy, { close: '' }]],
+  '~': [
+    [
+      /~([a-z]|[A-Z][A-Z0-9]*)("""|'''|[/"'([{<|])/y,
+      ([, name, delimiter]) => ({
+        close: PAIRS[delimiter] || delimiter,
+        ...elixirOptions(delimiter, /[A-Z]/.test(name)),
+      }),
+    ],
+  ],
+};
+
 const percent = (kind: string, bracket: string): Literal => ({
   close: PAIRS[bracket] || bracket,
   nest: PAIRS[bracket] && bracket,
@@ -213,7 +254,25 @@ const sql: Strings = {
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
-export const strings = { sql, css, sass, less, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
+export const strings = {
+  elixir,
+  lua,
+  sql,
+  css,
+  sass,
+  less,
+  ruby,
+  php,
+  swift,
+  csharp,
+  rust,
+  kotlin,
+  dart,
+  python,
+  c,
+  java,
+  go,
+};
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -324,8 +383,21 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
     } else if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
       i += escapePrefix.length;
+      if (top.literal.escapeWhitespace && input[i] === 'z') {
+        i++;
+        while (i < input.length && /[ \t\n\r\v\f]/.test(input[i])) i++;
+        continue;
+      }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
+      const { closeAt } = top.literal;
+      if (closeAt) {
+        closeAt.lastIndex = i;
+        if (!closeAt.test(input)) {
+          i++;
+          continue;
+        }
+      }
       if (top.nested) {
         top.nested--;
         i++;

@@ -1,0 +1,8 @@
+
+defmodule Example do
+  @moduledoc """
+  # Example
+  """
+  @doc "Read #1"
+  def read, do: {?#, :"#key", ~w[#tag]}
+end

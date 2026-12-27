@@ -1,7 +1,11 @@
 import type { StripOptions } from '../../..';
+
+import compile = require('../compile');
+
 import { Char } from '../scanner/chars';
 import type { Profile } from './profile';
 import { Kind, tokenize } from './tokens';
+import { buildTree } from './tree';
 
 function breaks(input: string, start: number, end: number) {
   let count = 0;
@@ -10,6 +14,8 @@ function breaks(input: string, start: number, end: number) {
 }
 
 export function emit(input: string, profile: Profile, options: StripOptions) {
+  if (options.first || options.keepProtected || options.safe)
+    return compile(buildTree(input, profile, options), options);
   const tokens = tokenize(input, profile, options, false);
   if (!tokens.length) return input;
   const preserve = options.preserveNewlines === true;

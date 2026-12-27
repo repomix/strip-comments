@@ -59,7 +59,7 @@ The scanner inserts a space when removing a comment would join tokens. It keeps 
 
 The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are aliases for `javascript`. The spelling `typescript` is not accepted as a language name.
 
-`ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `rust`, `sass`, `shebang`, `shell`, `sql`, `swift`, `ts`, `typscript`, `xml`, `yaml`.
+`ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `elixir`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `rust`, `sass`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `ts`, `typscript`, `vue`, `xml`, `yaml`.
 
 ## Contributing
 
