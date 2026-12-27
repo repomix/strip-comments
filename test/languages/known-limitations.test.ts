@@ -38,3 +38,8 @@ it.skip('should resume after Lua brackets above level 16', () => {
 it.skip('should strip comments inside Elixir interpolation', () => {
   assert.equal(strip('"#{1 # note\n}"', { language: 'elixir' }), '"#{1 \n}"');
 });
+
+it.skip('should strip HTML comments between empty attributes in Svelte markup', () => {
+  const input = '<img alt=""><!-- note --><img alt="">';
+  assert.equal(strip(input, { language: 'svelte' }), '<img alt=""><img alt="">');
+});

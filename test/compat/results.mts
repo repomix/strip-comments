@@ -33,6 +33,7 @@ export const profiles = {
   kotlin: [],
   dart: [],
   elixir: [],
+  vue: ['svelte'],
 };
 
 export const frozenLanguages = [
@@ -70,7 +71,7 @@ export const frozenLanguages = [
   'xml',
 ];
 
-export const addedLanguages = ['rust', 'kotlin', 'dart', 'elixir'];
+export const addedLanguages = ['rust', 'kotlin', 'dart', 'elixir', 'vue', 'svelte'];
 export const languages = [...frozenLanguages, ...addedLanguages];
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;

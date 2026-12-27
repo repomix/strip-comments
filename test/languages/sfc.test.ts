@@ -1,0 +1,77 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import strip from '../../index.js';
+import compile from '../../lib/compile.js';
+import { read } from '../support/read.mts';
+
+describe.each(['vue', 'svelte'])('%s', (language) => {
+  const options = { language, preserveNewlines: true };
+  it('reads markup, scripts and styles in source order', () => {
+    expect(strip(read(`languages/fixtures/${language}.txt`), options)).toBe(read(`expected/other/${language}.txt`));
+  });
+
+  it.each([
+    [
+      '<SCRIPT data-lang="tsx" title="lang=tsx >" LANG = TS>const x = <T>v;//c</script >',
+      '<SCRIPT data-lang="tsx" title="lang=tsx >" LANG = TS>const x = <T>v;</script >',
+    ],
+    [
+      '<script lang="tsx">const x = <A> //keep </A>;//c</script>',
+      '<script lang="tsx">const x = <A> //keep </A>;</script>',
+    ],
+    ['<!-- <script>//c</script> -->http://a/*b*/', 'http://a/*b*/'],
+    ['<script src="a"/>http://a<script>//c</script>', '<script src="a"/>http://a<script></script>'],
+    ['<style lang=less>a{`/[/*]/`}//c</style>', '<style lang=less>a{`/[/*]/`}</style>'],
+    [
+      '<style lang="sass">a{background:url(https://x)}//c</style>',
+      '<style lang="sass">a{background:url(https://x)}</style>',
+    ],
+  ])('respects tags in %s', (input, expected) => expect(strip(input, options)).toBe(expected));
+
+  it('applies first to the first section that changes, using its own comment rules', () => {
+    const markup = '<!--a--><!--b-->';
+    const rest = '<script>//c</script>';
+    expect(strip.first(markup + rest, options)).toBe(strip.first(markup, { ...options, language: 'html' }) + rest);
+    expect(strip.first('<style>/*!keep*/</style>' + rest, { language, safe: true })).toBe(
+      '<style>/*!keep*/</style><script></script>',
+    );
+  });
+
+  it('treats a style body exactly like standalone Sass', () => {
+    const body = '/*!keep*///!keep\n/* // */x// /*\ny';
+    for (const run of [strip, strip.line, strip.block, strip.first]) {
+      for (const flags of [{}, { safe: true }, { keepProtected: true }, { first: true, preserveNewlines: true }]) {
+        const expected = run(body, { language: 'sass', ...flags });
+        expect(run(`<style lang=scss>${body}</style>`, { language, ...flags })).toBe(
+          `<style lang=scss>${expected}</style>`,
+        );
+      }
+    }
+  });
+
+  it('exposes one flat tree and recompiles with the JS separator rules', () => {
+    const flags = { ...options, line: true, block: true };
+    const tree = strip.parse('<!--m--><script>let/**/x;//c</script><style>/*s*/</style>', flags) as Parameters<
+      typeof compile
+    >[0];
+    expect(tree.nodes.filter((n) => n.type !== 'text').map((n) => n.type)).toEqual(['block', 'block', 'line', 'block']);
+    expect(compile(tree, flags)).toBe('<script>let x;</script><style></style>');
+    expect(compile(tree, { ...flags, block: false })).toBe('<!--m--><script>let/**/x;</script><style>/*s*/</style>');
+  });
+
+  it('scans repeated unclosed openers in linear time', () => {
+    for (const opener of ['<!--', '<script ', '<style ', '<script>', '<style>']) {
+      const text = opener.repeat(50000);
+      expect(strip('<!--c-->' + text, options)).toBe(opener === '<!--' ? '' : text);
+    }
+  });
+
+  it('preserves slashes and hashes in plain markup', () => {
+    fc.assert(
+      fc.property(fc.string(), (s) => {
+        const value = s.replace(/</g, '') + '// # /* */';
+        expect(strip(value, options)).toBe(value);
+      }),
+    );
+  });
+});

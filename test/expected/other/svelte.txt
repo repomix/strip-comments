@@ -1,0 +1,12 @@
+<script context="module">
+export const name = 'a//b';
+</script>
+<script lang="typescript">
+
+const n = <number>value;
+</script>
+
+<p>{name} // {n}</p>
+<style>
+p { color: red; }
+</style>

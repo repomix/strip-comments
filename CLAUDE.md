@@ -54,6 +54,8 @@ for example `node test/compat/api.mts ./index.js`.
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
+`src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
+
 For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
 and `parseScanner`. The following files live in `src/lib/scanner/`.
 

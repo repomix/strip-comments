@@ -1,0 +1,11 @@
+<template>
+<!-- info -->
+  <a href="https://example.org">Visit // here</a>
+</template>
+<script setup lang="ts">
+const n = <number>value/* note */;
+</script>
+<style lang="scss">
+// color
+p { color: red; }
+</style>

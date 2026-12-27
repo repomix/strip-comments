@@ -122,4 +122,7 @@ exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 
 exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
 
+exports.vue = {};
+exports.svelte = exports.vue;
+
 export = exports;

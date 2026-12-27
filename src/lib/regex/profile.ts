@@ -85,6 +85,7 @@ function setup(lang: Language) {
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
+    sfc: lang === languages.vue,
     longBrackets: lang === languages.lua,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
