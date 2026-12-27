@@ -23,13 +23,22 @@ register(languages.lua, ['--'], [']]']);
 register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/']);
-register(languages.python, ['#', '"""', "'''"], ['"""', "'''"]);
+register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end']);
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.swift, ['//', '/*'], ['*/', '/*']);
+
+const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
+
+/** A triple-quoted string that is a statement of its own, not an argument or operand. */
+function isDocstring(input: string, pos: number, end: number) {
+  if (!input.startsWith('"""', pos) && !input.startsWith("'''", pos)) return false;
+  AFTER_DOCSTRING.lastIndex = end;
+  return AFTER_DOCSTRING.test(input);
+}
 
 // Preserve the original parser's probe characters for custom languages.
 function legacyMarkers(lang: Language) {
@@ -62,7 +71,8 @@ function setup(lang: Language) {
   const sources = [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
   const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
   const newline = lineStart ? '\n' : '';
-  const text = `\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
+  const brackets = lang === languages.python ? '()[]{}' : '';
+  const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
@@ -70,6 +80,7 @@ function setup(lang: Language) {
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,
+    isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),

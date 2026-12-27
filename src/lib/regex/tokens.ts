@@ -40,22 +40,41 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   let pos = 0;
   let delimiter = '';
   let atLineStart = true;
+  const docstring = options.block ? profile.isDocstring : undefined;
+  let brackets = 0;
+  let continued = false;
   while (pos < end) {
     const from = pos;
     while (pos < end && special[input.charCodeAt(pos) & MASK] === 0) pos++;
-    if (lineStart && atLineStart && pos > from && /\S/.test(input.slice(from, pos))) atLineStart = false;
     if (pos >= end) break;
+    const c = input.charCodeAt(pos);
+    // Brackets in strings and comments never reach this branch.
+    if (docstring && depth === 0) {
+      if (c === Char.ParenOpen || c === Char.BracketOpen || c === Char.BraceOpen) {
+        brackets++;
+        atLineStart = false;
+        pos++;
+        continue;
+      }
+      if (c === Char.ParenClose || c === Char.BracketClose || c === Char.BraceClose) {
+        if (brackets > 0) brackets--;
+        atLineStart = false;
+        pos++;
+        continue;
+      }
+    }
+    if (lineStart && atLineStart && pos > from && /\S/.test(input.slice(from, pos))) atLineStart = false;
     // Custom patterns can match arbitrary characters. Ignore table collisions.
     if (profile.legacy && !profile.legacy.has(input[pos])) {
       if (lineStart && atLineStart && /\S/.test(input[pos])) atLineStart = false;
       pos++;
       continue;
     }
-    const c = input.charCodeAt(pos);
     if (c === Char.LineFeed) {
       if (tree) tokens.push(Kind.Newline, pos, pos + 1);
       pos++;
-      atLineStart = true;
+      atLineStart = !continued;
+      continued = false;
       continue;
     }
     if (c === Char.CarriageReturn) {
@@ -65,7 +84,8 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       if (input.charCodeAt(k) === Char.LineFeed) {
         k++;
         if (tree) tokens.push(Kind.Newline, pos, k);
-        atLineStart = true;
+        atLineStart = !continued;
+        continued = false;
       }
       pos = k;
       continue;
@@ -74,6 +94,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     // Backslash escapes use the same line terminator exclusions as /\\./.
     if (c === Char.Backslash && (!strings || depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
+      if (docstring && depth === 0 && (n === Char.LineFeed || n === Char.CarriageReturn)) continued = true;
       if (
         pos + 1 < len &&
         n !== Char.LineFeed &&
@@ -88,8 +109,8 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       }
     } else if (strings) {
       if (depth === 0) {
-        const at = skipString(input, pos, strings);
-        if (at !== -1) {
+        const at = skipString(input, pos, strings, profile);
+        if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
           if (tree) tokens.push(Kind.Text, pos, at);
           pos = at;
           atLineStart = false;
@@ -144,10 +165,10 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       }
     }
 
-    if (line && depth === 0 && options.line) {
+    if (line && depth === 0 && (options.line || docstring)) {
       line.lastIndex = pos;
       if (line.test(input)) {
-        tokens.push(Kind.Line, pos, line.lastIndex);
+        if (options.line) tokens.push(Kind.Line, pos, line.lastIndex);
         pos = line.lastIndex;
         continue;
       }

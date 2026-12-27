@@ -397,5 +397,143 @@
       "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "banner.js",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "line.js",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "line.js#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "no-comment.js",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "Mkrp6R7IBKej7KCLp31RdKBBt9bpW+XlehIsbWGmFzs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "uJsTyyQHAeh4P42CEK9WeQV1+Ttb0JbGRKlFuiaQwl8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "T27RwDVdAidy6e5hs8cad0CnzL6ovwk2RjeEGZsaQFY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/php.txt",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "/LMcJaqigXY8u/jcsMz/PCnTv3di12VQAEGBwFuhSaw=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "rwHL8MonmsCzH0f1cENbhQ6R5pRYQezq8U0fkWVn4u8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "3QoO1403WIhBTIYqgMReDCUn+vrqbb5gKbcRhx+eLlA=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "bphpqPiFuIrjr0i0/xrRNKnSJKLsgWqBJjrjrYd4fn4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "2UwjxRDy1wej2gAWXz1Mu0YTw0drunmbxfSJ1dKBc+M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "QDuKQQTccPFpK7U9GWsqSDjJuuY8M64dHoUNO/2VePw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "k7JoMonZ3crlS8hDaLtqJJsU4KNc9g+2LQPSYX+7qoQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "strip-all.js",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep prefixed and triple-quoted Python expressions as literal text without a quote match. Only strip standalone docstrings in block mode.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]
