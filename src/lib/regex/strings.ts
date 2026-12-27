@@ -70,7 +70,32 @@ const pythonQuotes = (quote: string): Rule[] => [
 ];
 const python: Strings = { '"': pythonQuotes('"'), "'": pythonQuotes("'") };
 
-export const strings = { python, c, java, go };
+const rust: Strings = {
+  '"': [
+    [/(?<=(?<!\w)[bc]?r(#{0,16}))"/y, ([, hashes]) => ({ close: `"${hashes}`, multiline })],
+    quoted('"', { escapePrefix: backslash, multiline }),
+  ],
+  // A quote without a closing one after a single character is a lifetime.
+  "'": [[/'(?=\\|.')/uy, { close: "'", escapePrefix: backslash }]],
+};
+
+const kotlin: Strings = {
+  '"': [quoted('"""', { multiline, hole: '${' }), quoted('"', { escapePrefix: backslash, hole: '${' })],
+  "'": [quoted("'")],
+  '`': [quoted('`', {})],
+};
+
+const dartQuotes = (quote: string): Rule[] => [
+  [
+    new RegExp(`(?<=(?<!\\w)r)(${quote.repeat(3)}|${quote})`, 'y'),
+    ([, close]) => ({ close, multiline: close.length > 1 }),
+  ],
+  quoted(quote.repeat(3), { escapePrefix: backslash, multiline, hole: '${' }),
+  quoted(quote, { escapePrefix: backslash, hole: '${' }),
+];
+const dart: Strings = { '"': dartQuotes('"'), "'": dartQuotes("'") };
+
+export const strings = { rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -108,6 +133,20 @@ export function skipString(input: string, pos: number, strings: Strings, profile
           i = profile.line.lastIndex;
           continue;
         }
+      }
+      if (ch === '/' && input[i + 1] === '*' && profile.open && !profile.triple) {
+        let depth = 1;
+        i += 2;
+        while (i < input.length && depth) {
+          if (input.startsWith('*/', i)) {
+            depth--;
+            i += 2;
+          } else if (profile.nested && input.startsWith('/*', i)) {
+            depth++;
+            i += 2;
+          } else i++;
+        }
+        continue;
       }
       const inner = strings[ch] && open(input, i, strings);
       if (inner) {

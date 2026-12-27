@@ -103,3 +103,30 @@ it.skip('should ignore quotes and braces inside Python interpolation comments', 
 it('keeps docstrings when stripping only Python line comments', () => {
   assert.equal(strip.line('"""doc # x"""\nx = 1 # c\n', { language: 'python' }), '"""doc # x"""\nx = 1 \n');
 });
+
+for (const language of ['rust', 'kotlin', 'dart']) {
+  textNode(language, '//');
+  examples(language, [['/* a /* b */ c */x', 'x']]);
+}
+examples('rust', [
+  ["fn f<'a>(x: &'a str) {} // c", "fn f<'a>(x: &'a str) {} "],
+  [`let c = '"'; let s = r#"a " // keep"#; // c`, `let c = '"'; let s = r#"a " // keep"#; `],
+]);
+examples('kotlin', [
+  ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
+  ['"${m["//"]}" // c', '"${m["//"]}" '],
+  ['"${x /* } " /* { */ */} // keep" // c', '"${x /* } " /* { */ */} // keep" '],
+]);
+examples('dart', [
+  ["r'a\\' // c", "r'a\\' "],
+  ["'''\n// keep\n''' // c", "'''\n// keep\n''' "],
+  ['"${x // } " {\n} // keep" // c', '"${x // } " {\n} // keep" '],
+]);
+it('balances deeply nested strings without recursion', () => {
+  const input = '"${'.repeat(50000) + 'x' + '}"'.repeat(50000);
+  assert.equal(strip(input + '// c', { language: 'kotlin' }), input);
+});
+it('counts each newline once in deeply nested blocks', () => {
+  const input = '/*\n'.repeat(20000) + '*/'.repeat(20000);
+  assert.equal(strip(input, { language: 'rust', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
+});

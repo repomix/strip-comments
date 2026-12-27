@@ -113,4 +113,8 @@ exports.ts = exports.javascript;
 exports.typscript = exports.javascript;
 exports.xml = exports.html;
 
+exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
+exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
+exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
+
 export = exports;
