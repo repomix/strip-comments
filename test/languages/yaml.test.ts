@@ -28,9 +28,9 @@ it('ends a scalar at the sibling key of a compact mapping', () => {
   assert.equal(strip(code + '# c', options), code);
 });
 
-it('ends a block before less indented comments', () => {
-  const code = 'key: >\n    text # kept\n  ';
-  assert.equal(strip(code + '# c', options), code);
+it.each(['|', '|4', '>'])('keeps text deeper than the parent of %s', (header) => {
+  const code = `config: ${header}\n  {{ banner }}\n    details\n  # keep\n`;
+  assert.equal(strip(code + '# remove', options), code);
 });
 
 it.each([

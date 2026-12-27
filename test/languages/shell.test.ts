@@ -111,3 +111,23 @@ it('matches Python line options and CST for hash comments', () => {
 it('strips shell comments around a script', () => {
   assert.equal(strip(read('languages/fixtures/shell.txt'), options), read('expected/other/shell.txt'));
 });
+
+it('keeps escaped quotes inside a double-quoted backtick command', () => {
+  const code = 'echo "`printf \\"build #42\\"`"';
+  assert.equal(strip(code + ' # remove', options), code + ' ');
+});
+
+it.each(['EOF\\\n  | cat', 'E\\\nOF', '\\\n  EOF\n'])('joins a continued heredoc delimiter %s', (word) => {
+  const code = `cat <<${word}\n# keep\nEOF\n`;
+  assert.equal(strip(code + '# remove', options), code);
+});
+
+it('folds an odd trailing backslash only in unquoted heredocs', () => {
+  for (const tag of ['END', "'END'", '\\END']) {
+    for (const count of [1, 2, 3]) {
+      const code = `cat <<${tag}\nline${'\\'.repeat(count)}\nEND\n`;
+      const expected = tag === 'END' && count % 2 ? '# keep' : '';
+      assert.equal(strip(code + '# keep\nEND\n# remove', options), code + expected + '\nEND\n');
+    }
+  }
+});

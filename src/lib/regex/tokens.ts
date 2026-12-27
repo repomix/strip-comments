@@ -15,7 +15,7 @@ export const enum Kind {
   Line,
 }
 
-const isWord = (c: number) =>
+export const isWord = (c: number) =>
   (c >= Char.LowerA && c <= Char.LowerZ) ||
   (c >= Char.UpperA && c <= Char.UpperZ) ||
   (c >= Char.Digit0 && c <= Char.Digit9) ||

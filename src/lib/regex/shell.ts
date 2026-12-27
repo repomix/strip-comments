@@ -1,6 +1,7 @@
 interface Heredoc {
   tag: string;
   tabs: boolean;
+  quoted: boolean;
 }
 
 const patternQuote = /'[^'}]*'/y;
@@ -10,32 +11,53 @@ const separators = ' \t\r\n;&|()<>';
 function delimiter(input: string, i: number) {
   const tabs = input[i] === '-';
   if (tabs) i++;
-  while (input[i] === ' ' || input[i] === '\t') i++;
+  // The word may start after a line continuation.
+  for (;;) {
+    if (input[i] === ' ' || input[i] === '\t') i++;
+    else if (input.startsWith('\\\n', i)) i += 2;
+    else if (input.startsWith('\\\r\n', i)) i += 3;
+    else break;
+  }
   let tag = '';
   let quote = '';
+  let quoted = false;
   while (i < input.length) {
     const c = input[i];
     if (!quote && separators.includes(c)) break;
     i++;
+    if (c === '\\' && quote !== "'" && (input[i] === '\n' || input.startsWith('\r\n', i))) {
+      i += input[i] === '\r' ? 2 : 1;
+      continue;
+    }
+    if (c === '\\' || c === "'" || c === '"') quoted = true;
     if (!quote && c === '$' && (input[i] === '"' || input[i] === "'")) continue;
     if (!quote && (c === '"' || c === "'")) quote = c;
     else if (c === quote) quote = '';
     else if (c === '\\' && quote !== "'" && (!quote || '$`"\\'.includes(input[i]))) tag += input[i++];
     else tag += c;
   }
-  return { tag, tabs, end: i };
+  return { tag, tabs, quoted, end: i };
 }
 
 function bodies(input: string, i: number, pending: Heredoc[]) {
   const crlf = input[i - 1] === '\r';
-  for (const { tag, tabs } of pending) {
+  for (const { tag, tabs, quoted } of pending) {
+    let prefix = '';
     while (i < input.length) {
       let start = i + 1;
       i = input.indexOf('\n', start);
       if (i < 0) return input.length;
-      if (tabs) while (input[start] === '\t') start++;
+      if (tabs && !prefix) while (input[start] === '\t') start++;
       const end = crlf && input[i - 1] === '\r' ? i - 1 : i;
-      if (end - start === tag.length && input.startsWith(tag, start)) break;
+      // Only unquoted heredocs fold backslash-newline before testing the tag.
+      let k = end;
+      if (!quoted) while (k > start && input[k - 1] === '\\') k--;
+      if ((end - k) % 2) {
+        prefix += input.slice(start, end - 1);
+        continue;
+      }
+      if (prefix.length + end - start === tag.length && prefix + input.slice(start, end) === tag) break;
+      prefix = '';
     }
   }
   return i;
@@ -67,6 +89,9 @@ export function scanShell(input: string, comment: (start: number, end: number) =
       stack.push({ first: pending.length, open: arithmetic ? '$((' : `$${next}` });
       i += arithmetic ? 2 : 1;
       boundary = true;
+    } else if (c === '`' && open === '"') {
+      // Backticks in double quotes reinterpret escapes before parsing the command.
+      while (++i < input.length && input[i] !== '`') if (input[i] === '\\') i++;
     } else if (c === '`' || c === '"') {
       if (open === c) stack.pop();
       else stack.push({ first: pending.length, open: c });
