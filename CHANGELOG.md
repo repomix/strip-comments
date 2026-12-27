@@ -30,6 +30,13 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.7.2] - 2026-12-28
+
+**Fixed**
+
+- Ruby: a regex passed without parentheses, as in `name.gsub /'/, '_'`, is no longer read as a division. A quote in it shifted every string after it.
+- SQL: Oracle's `q'[it's]'` is recognized as a string.
+
 ## [2.7.1] - 2026-12-27
 
 **Fixed**
@@ -173,6 +180,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.7.2]: https://github.com/repomix/strip-comments/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/repomix/strip-comments/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/repomix/strip-comments/compare/v2.6.3...v2.7.0
 [2.6.3]: https://github.com/repomix/strip-comments/compare/v2.6.2...v2.6.3
