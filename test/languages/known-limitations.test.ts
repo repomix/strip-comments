@@ -34,3 +34,7 @@ it.skip('should resume after Lua brackets above level 16', () => {
   const value = '[=================[--keep]=================]';
   assert.equal(strip(value + '-- c', { language: 'lua' }), value);
 });
+
+it.skip('should strip comments inside Elixir interpolation', () => {
+  assert.equal(strip('"#{1 # note\n}"', { language: 'elixir' }), '"#{1 \n}"');
+});

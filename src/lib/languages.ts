@@ -120,4 +120,6 @@ exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 
+exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
+
 export = exports;
