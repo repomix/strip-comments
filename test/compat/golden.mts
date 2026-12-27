@@ -2,6 +2,7 @@
 // Only --update records snapshots, always from the pinned npm tarball.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import baseline from 'strip-comments-baseline';
 import type { StripOptions } from '../../index.js';
 import { entryPoint, languages, type Method, methods, result } from './results.mts';
 
@@ -52,12 +53,35 @@ const url = new URL('../golden/hashes.json', import.meta.url);
 const expected: Record<string, string> = update ? {} : JSON.parse(readFileSync(url, 'utf8'));
 const hashes: Record<string, string> = {};
 
+// Each label is the method followed by the enabled flags. The #crlf
+// suffix is part of the fixture name, just as in the frozen aggregate.
+interface Change {
+  profiles: string[];
+  reason: string;
+  fixture: string;
+  outputs: Record<string, string[]>;
+}
+const changes: Change[] = JSON.parse(readFileSync(new URL('../golden/changes.json', import.meta.url), 'utf8'));
+const pending = new Map<string, string>();
+for (const { profiles, reason, fixture, outputs } of changes) {
+  if (!reason.trim() || !profiles.length || !Object.keys(outputs).length) throw new Error('Empty golden change');
+  for (const [digest, labels] of Object.entries(outputs)) {
+    if (!labels.length) throw new Error('Missing golden labels');
+    for (const profile of profiles) {
+      for (const label of labels) {
+        const id = [profile, fixture, label].join(' / ');
+        if (pending.has(id)) throw new Error('Duplicate change: ' + id);
+        pending.set(id, digest);
+      }
+    }
+  }
+}
+
 function excerpt(value: string, start: number) {
   return (start ? '…' : '') + value.slice(start, start + 160) + (value.length > start + 160 ? '…' : '');
 }
 
 async function diagnose(key: string, method: Method, opts: StripOptions, outputs: string[]) {
-  const { default: baseline } = await import('strip-comments-baseline');
   for (const [index, [file, input]] of inputs.entries()) {
     const before = result(baseline, method, input, opts);
     const after = outputs[index];
@@ -83,7 +107,18 @@ for (const [name, mode] of Object.entries(modes)) {
       const outputs = [];
       const hash = createHash('sha256');
       for (const [file, input] of inputs) {
-        const output = result(strip, method, input, opts);
+        let output = result(strip, method, input, opts);
+        const id = [name, file, label].join(' / ');
+        if (!update && pending.has(id)) {
+          const before = result(baseline, method, input, opts);
+          if (output === before) throw new Error('Stale change: ' + id);
+          if (createHash('sha256').update(output).digest('base64') !== pending.get(id)) {
+            throw new Error('Unexpected output: ' + id);
+          }
+          pending.delete(id);
+          // Verify the original output as part of the frozen aggregate too.
+          output = before;
+        }
         outputs.push(output);
         hash.update(file + '\0' + output + '\0');
       }
@@ -100,6 +135,7 @@ for (const [name, mode] of Object.entries(modes)) {
 if (update) {
   writeFileSync(url, JSON.stringify(hashes, null, 2) + '\n');
 } else {
+  if (pending.size) throw new Error('Unused change: ' + pending.keys().next().value);
   const keys = new Set([...Object.keys(expected), ...Object.keys(hashes)]);
   const changed = [...keys].filter((key) => hashes[key] !== expected[key]);
   if (changed.length) {
