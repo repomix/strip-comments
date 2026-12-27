@@ -178,7 +178,13 @@ const ruby: Strings = {
   $: [[/\$["'`/<]/y, { close: '' }]],
 };
 
-export const strings = { ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
+const css: Strings = {
+  '"': [quoted('"')],
+  "'": [quoted("'")],
+  '(': [[/(?<=(?<![\w-])url)\((?!\s*["'])/iy, { close: ')', escapePrefix: backslash, multiline, hole: '#{' }]],
+};
+
+export const strings = { css, ruby, php, swift, csharp, rust, kotlin, dart, python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {

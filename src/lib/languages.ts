@@ -97,13 +97,16 @@ exports.cpp = exports.c;
 exports.cxx = exports.c;
 exports.cc = exports.c;
 exports.csharp = { ...exports.javascript };
-exports.css = exports.javascript;
+exports.css = {
+  BLOCK_OPEN_REGEX: exports.javascript.BLOCK_OPEN_REGEX,
+  BLOCK_CLOSE_REGEX: exports.javascript.BLOCK_CLOSE_REGEX,
+};
 exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
-exports.less = exports.javascript;
+exports.less = { ...exports.javascript };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;
-exports.sass = exports.javascript;
+exports.sass = exports.less;
 exports.sql = exports.ada;
 exports.swift = {
   ...exports.javascript,

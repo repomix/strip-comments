@@ -10,10 +10,12 @@ export const profiles = {
   c: ['cpp', 'cxx', 'cc'],
   java: [],
   csharp: [],
+  css: [],
+  sass: ['less'],
   ada: ['sql'],
   apl: [],
   applescript: ['pascal', 'ocaml'],
-  javascript: ['css', 'js', 'less', 'sass', 'ts', 'typscript'],
+  javascript: ['js', 'ts', 'typscript'],
   haskell: [],
   html: ['xml'],
   lua: [],
@@ -114,5 +116,6 @@ export function unchanged(language: string, input: string) {
   if (language === 'swift' && input.includes('#/')) return false;
   if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
   if (['ruby'].includes(language)) return !/['"`\\%$/<]/.test(input);
+  if (['css', 'sass', 'less'].includes(language)) return !/['"`\\]|url\(|\/\//i.test(input);
   return true;
 }

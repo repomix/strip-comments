@@ -1187,5 +1187,381 @@
     "outputs": {
       "Z4ZOIUcLdskloIOhtlR3eoEc5XY5XXl+yYkvN47A7BM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "g/3XDglq3ocwnQrcJjYyp7cAdU3chydv3O4u+Ksl0EA=": ["strip"],
+      "Onfu6MQB9JCODZlcp35xqKOs6X1rX7mjw+y4990fLYM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "yMUq77+xU/YXDiB7KqFAF60g7TEcaCkHNO05XG+hPq0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "QwEYgsnJmPRKyS5uqxdJYyErzJJaN6W9ujFOhgQ1uYM=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
+      "wDFHyB9SW/xpcmG8wP8isQvQQVQts3nzKElQ671FvZQ=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "TwIzDR7aUtRZcS3htXyIGPIbLHKdTQXvVM2Rky971J8=": ["strip"],
+      "qmmYO8dFkLa5P/evDaITIJiLwcFeKVnhapRpCAkBeUA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "2x+cI6WTnJnHpom43nVLQG8SMahgrlAQbCPQe3IP/cg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "XOwGgOfOkgpHq0kEzGzK7Pz2i7jC1PkEeVgyNi8GTUs=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
+      "xs9Fu+4SNNme4Aic8sSiMTF4uHcUOPwR6+C4WJRIa9g=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "line.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "OlNV2JXikBTP7xDqCxXW41Bow/mbLJx3727JVoM64nM=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "xk7F4jAsFMcMU/cCXEwqOhLxyv+G/GT3DxQg3lVja7Y=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "no-comment.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "Mkrp6R7IBKej7KCLp31RdKBBt9bpW+XlehIsbWGmFzs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "pMAkMFjwY/g8UYbPuaDvW4ravV/0igtHiWfg5I/tO0k=": ["strip", "first", "strip keepProtected", "first keepProtected", "strip safe", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
+      "GLam6j8QVaTbz//2fbnRqVIh6EzynwUmDmtm/yV8QE0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "07BQ+29O4C6+2c52SLc+skeN16evh2P3MLSjjpsiv2k=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "CLvW4S17+nQmPDijof0qAvxyKHDnBGVyg/EVa9VKNes=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "SC0q9Pnmq/PcHdfrwBHDah6W98c4LgepJfxJDEo4KLk=": ["strip", "first", "strip keepProtected", "first keepProtected", "strip safe", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
+      "XWf6S0lfWcVLrszobFLZb5lZBtP4NzhFjQn6Q124CyE=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "zhTFvEjL+JGmyoLEvQQqRkNoCZvKi4lAZ6ntIbKS00I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "/pQMyQdvrfrJaUKwlURJkxkYokCfhdLSAqRr1Ob80dc=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "uJsTyyQHAeh4P42CEK9WeQV1+Ttb0JbGRKlFuiaQwl8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "T27RwDVdAidy6e5hs8cad0CnzL6ovwk2RjeEGZsaQFY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "qblvOdSA60FcL0pZ2JG52ELPMRoZ1Fs1Gs8za9fXaHw=": ["strip", "strip keepProtected", "strip safe"],
+      "A9HeUfYY3Cn3epXUvHuCPG0YPPNlEokThvNg5l/dbms=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "YgPaWiMUqkmwVIExzv3lyTeC5kQenKpuUoPklpGjIoM=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
+      "QwRGCMJ9s3oCMwvHnusVecWzheYxFe8wDRle+VdDlac=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "YyjES/Xv/V45YWX0YSDbmRKgMIbKieb39jPU+Dn40Z4=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "WSG9Jn+nCiukP6tGpwDXI7MuGltfQsbl8chgrxr/swI=": ["strip", "strip keepProtected", "strip safe"],
+      "eqJVceFVBjAAzFsB7xGswBdT0FR/WUMSRHS3nUMR/6c=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "uX/5UAIljsPkm3kNVpRwuMw4a2YnEH2uYrlZ4nW5L+4=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
+      "K8rykdRNVCXKF/4JKtFrIwrmFJ06qUe3fOHVwVUE65w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "qNThlv/z2OuyojPj574FNt0OZU/PY1uM2ztPbxtdbKg=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "other/python.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "UgIUaqVryByOV/sPYWElXoZIgRkJ+Gr/KrIWGLBZljk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css", "sass", "less"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "kQUxcPKCUyIdgb3Iyd0n16pK4ZtXS+goXz7UcHySuG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/swift.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "4N5/BXUzafyOUoXFxKfdzhXZKvat49bfGJ5/3yBR7WU=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "yYNX1lsP9sND1uugMnF0bUfdLdzrgEFoB+6NAJnrCXk=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "6591U8ohLUYPL1L3jpay9UuKwLm3InwFZ/jXOznrZoE=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
+      "qSjUQmVInGUZGKBmfboLH8yXPTaTnhgSBpf37Kml6t8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "lJUaBobKz3voFwrRg65P/hW2rUuPSPHsgeessak8DUo=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "FWxFxD/SqAFPgB42wEdVTqVuJCe+dJ957wDZwq6OQcg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
+      "ojdeRHf1f3hc286RTIv0Vl0m+PsBHQmXmm0qVMlzJbA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "dfm7g+k9dy2xT2QnObNiyz4oP+l0Dd3FfkdQrZp+ex8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
+      "NoEISUArWjsTk8WvryFZK3SgXudWsAneAJO+f2FnTnc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
+      "wzZ/5Hdz27Tyhsf3q1MpHQqsJpXhS5pTjRqbDMT+QT0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
+      "rMpXew6jdtG5pRVY/zeEt12XoNyIJv9BJp24Zmasx1M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["strip preserveNewlines", "block preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "EbjrVY1tPBsH5DLBJOyC4osmQSWHXcF8CPckwxXM6Z4=": ["strip"],
+      "AIpyikCfI72TKs6fj242PfVLx7eeRyxNvwFxxsQWdBc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "sowh4Fc2cfXeNm0tT6T6A9QSePNvBGTE1ppWnXxBlUY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "xvh3qICQHcDZ4mZE2q/lzp/AL5V8aiRX9IER6r8Kp9k=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
+      "wI1qhlUUv1iRJ+s2X+fmDoyIIAYbtX8pY9b8pRp5gK4=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "aqUZV1oziGNM1OfK2eaBqW+RWnUyj9WI5GlUN0F/9So=": ["strip"],
+      "O13BZbMCkUsaIgiTkx6RdqzG7ZjAFAsm1oxGrgExP0k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
+      "riNHsZoNZrvtBw0PhtUYmI/cgbRMZpKGr+vA7/L+8Uw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "5TMje0FSnh4aTLm8rWHH5M422MUgasnzrYt93OOz2us=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"],
+      "MxKsiCyQ/s07pXvFPbW667yI4EgD2Q3ElMh2ENSfjqk=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-keep-line.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "XMmeu1Cme4ExsXefKj+nRS8HuH0zOb0W1X4w+rRAylA=": ["strip", "strip keepProtected", "strip safe"],
+      "yS0SUkOHvcQCborJ4MHQ5xQLzXfD7EI1mvSIabxRYTs=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected"],
+      "C7Z3XP53UUnc3+5HcbOYbFHASFyfz34Bow+VVabmv0M=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "5D1SkU8YeJSA8fFies2ZgpiqM25khQsSs7cvT24hYks=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "FZ8xMs/jwq3nP+7OcCdofSpFzN2HZeV6kDeNdSiQgQ4=": ["strip", "strip keepProtected", "strip safe"],
+      "wStj877yf6MJMi9ibdEls1bMq7fnvjyz1beBJi6Sgbg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected"],
+      "D6H5odeJTSpdcu7mKQ39UQl9KSjDC5NCNyUHpttrVxU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "LJaT+qbY+0HGRsOAxiXH6he4i/kaOHPeSeVayGA3kNc=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "banner.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "fRoAoCrEbzLIAF0EhHG5XWwMHtJliaAB+8KLwDR/JDk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "6d1Ns0AnKByPX2MdByAASVQYa2VDJYZtwlZxMcjUSts=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "line.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "wNp4X3fgvsPEY7ejrLujZxoeluaMFTZBKyArLEoaxjk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "eEFVdnV81kmJjTfLmjOd0EcXTSk5po0BX0u2/jiug8o=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "other/php.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
+      "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "SZ7UXqH+VokYcWmEzBvw6/qRQDKK9IRt3tkbArpuH/A=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "a9o/z3fSCRXY0tmhCAzZvHr/lr4Vi5Muf1GCupX9G7E=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "other/swift.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "3i5Y+RL7aTj0a0yfh4vwBCRV0QH91ZdzvoT+2S613pU=": ["strip", "strip keepProtected", "strip safe"],
+      "4N5/BXUzafyOUoXFxKfdzhXZKvat49bfGJ5/3yBR7WU=": ["block", "block keepProtected", "block safe"],
+      "NFIbuHaT54XM/0XB9oXETtgA2xfRhdyDMYXF/KrVmZg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "gcI6gZcbXQUDsww1WLXx0h3qqrDvvjMoY5HhCRAhg3A=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "v7UpKhEzCjsv18GZpUnIPoBdjUCu5dIzkNDVGXpJKXY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "rZg4i/OLgV7z5yr2A9wqXeWCzdn2EoC6xNdPkQq1Qis=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "lJUaBobKz3voFwrRg65P/hW2rUuPSPHsgeessak8DUo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "6591U8ohLUYPL1L3jpay9UuKwLm3InwFZ/jXOznrZoE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
+      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
+      "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "eLf0Q9UveKqN2ef4WReQTOp8aVHiL2A4mKwbjUoMNQI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
+      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
+      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
+      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
+      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "strip-all.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "FD/tnoHA5wxIL+MVvazSCc68UeOIaeAniyssfOCw1mY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "fe+JA9zQVHIO1vmHugQvGFzpE9SZjvKALozyHOLxpSk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "strip-keep-line.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "qtdqSKhWwXkqCh/5jOR3P8PR46+yv+YJvriZq8wFX/w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass", "less"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "outputs": {
+      "tqBsEZqFhQl3y5Tzu19VOahDd19STFf5opZvfHDyzas=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]
