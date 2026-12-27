@@ -164,3 +164,21 @@ it('preserves line counts in deeply nested Swift blocks', () => {
   const input = '/*\n'.repeat(20000) + '*/'.repeat(20000);
   assert.equal(strip(input, { language: 'swift', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
 });
+
+textNode('php', '//');
+examples('php', [
+  ['$a; // c\n', '$a; \n'],
+  ['$a; ?> // c', '$a; ?> '],
+  ['# title <?php // c ?> // keep <?php # end', '# title <?php ?> // keep <?php '],
+  ['<?php echo "{$d["//"]}"; // c', '<?php echo "{$d["//"]}"; '],
+  ["<<<'TAG'\n  # keep\n  TAGGED // keep\n  TAG; // c", "<<<'TAG'\n  # keep\n  TAGGED // keep\n  TAG; "],
+  [
+    '<?php\r\n$x = <<<TAG\r\nfoo\u2028TAG //keep\r\nTAG;\r\n// c',
+    '<?php\r\n$x = <<<TAG\r\nfoo\u2028TAG //keep\r\nTAG;\r\n',
+  ],
+]);
+it('reads long PHP labels literally', () => {
+  const tag = 'T'.repeat(70000);
+  const input = '<<<' + tag + '\n# keep\n' + tag + '; ';
+  assert.equal(strip(input + '// c', { language: 'php' }), input);
+});
