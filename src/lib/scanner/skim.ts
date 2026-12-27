@@ -121,6 +121,12 @@ const comparison = (input: string, k: number, start: number, ranges: number[], p
   return k < start || !/(?:let|var|const|break|continue|[,/])$/.test(input.slice(Math.max(start, k - 7), k + 1));
 };
 
+// A simple interface I { opens at the name. Other declarations could
+// turn a distant brace into a type or class body. Ignore named imports.
+const uncertainBraces = (input: string) =>
+  /\bclass\b|\binterface\b(?!\s+[A-Z][\w$]*\s*\{)/.test(input) ||
+  /\btype\b\s*(?:\/|[\w$]+\s*[=</]|[\w$]*[\u0080-\uffff])/.test(input);
+
 const tagStart = (
   input: string,
   pos: number,
@@ -131,7 +137,7 @@ const tagStart = (
   frame: Mode | undefined,
 ) => {
   // Inside a member list even a word like return can be a method name.
-  if (tsx && frame === Mode.PossibleType) return false;
+  if (frame === Mode.PossibleType) return false;
   const member = tsx && frame === Mode.Code;
   if (member && '{;,?'.includes(input[k])) return false;
   // JSX after a property named return or a regex flag is ambiguous.
@@ -145,21 +151,23 @@ const tagStart = (
   NAME.lastIndex = pos;
   if (!NAME.test(input)) return false;
   let i = NAME.lastIndex;
-  while (/\s/.test(input[i])) i++;
+  while (i < input.length && /\s/.test(input[i])) i++;
   while (input.startsWith('//', i)) {
     i = lineEnd(input, i);
-    while (/\s/.test(input[i])) i++;
+    while (i < input.length && /\s/.test(input[i])) i++;
     // A comment before '>' can hide a generic arrow.
     if (input[i] === '>') return false;
   }
   // Exclude type parameters, including generic arrows with trivia.
   if (input[i] === '>') {
     i++;
-    while (/\s/.test(input[i])) i++;
+    while (i < input.length && /\s/.test(input[i])) i++;
     return input[i] !== '(' && !input.startsWith('//', i) && !input.startsWith('/*', i);
   }
   if (input.startsWith('/>', i)) return true;
-  return !input.startsWith('<const', pos) && !input.startsWith('extends', i) && /[A-Za-z_${]/.test(input[i]);
+  if (input.startsWith('<const', pos) || input.startsWith('extends', i)) return false;
+  // A damaged tag can end in trivia, including a line comment.
+  return i === input.length || /[A-Za-z_${]/.test(input[i]);
 };
 
 export const skim = (input: string, jsx: boolean, typescript: boolean, last: number, start = 0) => {
@@ -169,12 +177,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
   const stack: Mode[] = [];
 
   const tsx = jsx && typescript;
-  // A simple interface I { opens at the name. Other declarations could
-  // turn a distant brace into a type or class body. Ignore named imports.
-  const uncertainBraces =
-    tsx &&
-    (/\bclass\b|\binterface\b(?!\s+[A-Z][\w$]*\s*\{)/.test(input) ||
-      /\btype\b\s*(?:\/|[\w$]+\s*[=</]|[\w$]*[\u0080-\uffff])/.test(input));
+  let checkedBraces = false;
   let mode: Mode = Mode.Code;
   let i = start;
   let end = -1;
@@ -241,7 +244,13 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
           i = pos + 1;
           continue;
         }
-        if (!tagStart(input, pos, k, start, ranges, tsx, stack[stack.length - 1])) return;
+        const frame = stack[stack.length - 1];
+        if (!tagStart(input, pos, k, start, ranges, tsx, frame)) return;
+        // Only a tag directly inside a brace depends on distant declarations.
+        if (tsx && !checkedBraces && (frame === Mode.Code || frame === Mode.Statement)) {
+          if (uncertainBraces(input)) return;
+          checkedBraces = true;
+        }
         stack.push(mode);
         mode = Mode.Tag;
       } else if (c === Char.ParenOpen) stack.push(Mode.Paren);
@@ -249,7 +258,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
         if (!tsx) stack.push(Mode.Code);
         else {
           const prev = previous(input, pos - 1, ranges, start);
-          if (uncertainBraces || input[prev] === ':' || isIdPart(input.charCodeAt(prev))) stack.push(Mode.PossibleType);
+          if (input[prev] === ':' || isIdPart(input.charCodeAt(prev))) stack.push(Mode.PossibleType);
           else stack.push(input[prev] === ')' ? Mode.Statement : Mode.Code);
         }
       } else if (c === Char.ParenClose) {

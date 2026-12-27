@@ -77,6 +77,7 @@ describe('skimming comment ranges', () => {
   for (const code of [
     'return (\n<main className="x">a//b</main>)',
     'function f() { return <p /> }',
+    'type T = string; function f() { return (<p>{ok && <b />}</p>) }',
     'x => <p />',
     'ok && <p />',
     'ok || <p />',
@@ -91,6 +92,10 @@ describe('skimming comment ranges', () => {
     });
   }
 
+  it('handles a tag ending in a line comment at EOF', () => {
+    assert.deepEqual(skim('<A //', true, true, 3), [3, 5]);
+  });
+
   it('handles TSX line comments between attributes', () => {
     const input = '<A x // c\n y />';
     assert.deepEqual(skim(input, true, true, 5), [5, 9]);
@@ -99,6 +104,7 @@ describe('skimming comment ranges', () => {
   for (const code of [
     'interface I { <T>(): T }',
     'type T = { f: <X> }',
+    'type T = { f: (<A />), g: <X> }',
     'class X { return <A /> }',
     'const obj = { name?<T>() {} }',
     'const f = <T>(x: T) => x',

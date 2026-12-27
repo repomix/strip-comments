@@ -245,10 +245,10 @@ const generators = seeds.map(generator);
 for (const [index, file] of files.entries()) {
   const input = readFileSync(file, 'utf8');
   const last = Math.max(input.lastIndexOf('//'), input.lastIndexOf('/*'));
-  if (last >= 0) {
+  const start = input.startsWith('#!') ? input.search(/[\r\n\u2028\u2029]/) : 0;
+  if (start >= 0 && last >= start) {
     marked++;
-    const start = input.startsWith('#!') ? input.search(/[\r\n\u2028\u2029]/) : 0;
-    if (start >= 0 && skim(input, !/\.[cm]?ts$/.test(file), /\.[cm]?tsx?$/.test(file), last, start)) handled++;
+    if (skim(input, !/\.[cm]?ts$/.test(file), /\.[cm]?tsx?$/.test(file), last, start)) handled++;
   }
   for (let mode = 0; mode < 4; mode++) compare(input, mode, seeds[0], index % 100 === 0 ? flags : defaults);
   for (const [i, random] of generators.entries()) {
