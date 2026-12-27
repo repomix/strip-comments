@@ -30,6 +30,28 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.7.0] - 2026-12-27
+
+Strings and code in languages other than JavaScript and TypeScript are no longer cut as comments. The output for JavaScript and TypeScript is not intended to change.
+
+**Added**
+
+- `rust`, `kotlin` and `dart` as language names.
+
+**Changed**
+
+- `css` removes only block comments. It no longer treats `//` as a comment.
+- Languages other than JavaScript and TypeScript take up to about 1.5 times as long to strip as with 2.6.3.
+- Text nodes from `strip.parse()` no longer carry the optional `match` in these languages.
+
+**Fixed**
+
+- An empty string (`""`) no longer shifts the quotes after it, which made later strings read as code in most languages.
+- PHP attributes such as `#[Attr]` are kept, and `//` comments on CRLF lines and at the end of the input are removed.
+- Raw, multi-line and interpolated strings are recognized in C, C++, C#, Java, Go, Swift, PHP, Ruby and Python, and heredocs in PHP and Ruby.
+- Python triple-quoted arguments and values are no longer removed as docstrings.
+- `url(//host/a.css)` stays whole in CSS, Less and Sass.
+
 ## [2.6.3] - 2026-12-27
 
 - JavaScript and TypeScript comment stripping with `js-scanner` is two to three times faster on most code. No changes to the public API or to the output are intended.
@@ -141,6 +163,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.7.0]: https://github.com/repomix/strip-comments/compare/v2.6.3...v2.7.0
 [2.6.3]: https://github.com/repomix/strip-comments/compare/v2.6.2...v2.6.3
 [2.6.2]: https://github.com/repomix/strip-comments/compare/v2.6.1...v2.6.2
 [2.6.1]: https://github.com/repomix/strip-comments/compare/v2.6.0...v2.6.1
