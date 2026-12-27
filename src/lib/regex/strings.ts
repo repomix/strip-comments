@@ -1,3 +1,5 @@
+import type { Profile } from './profile';
+
 /**
  * String rules for the languages whose literals the shared QUOTED pattern
  * cannot read. A rule is found by the first character of the literal and says
@@ -15,6 +17,8 @@ interface Literal {
   escapePrefix?: string;
   /** Without this, a line break ends the literal. */
   multiline?: boolean;
+  /** Opens an expression ending at the matching bracket. */
+  hole?: string;
 }
 
 /** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
@@ -55,7 +59,18 @@ const go: Strings = {
   '/': [[/\/\/go:/y, { close: '\n' }]],
 };
 
-export const strings = { c, java, go };
+// Backslashes protect quotes even in raw Python strings.
+const pythonQuotes = (quote: string): Rule[] => [
+  [
+    new RegExp(`(?<=(?<!\\w)(?:r?[ft]|[ft]r))(${quote.repeat(3)}|${quote})`, 'iy'),
+    ([, close]) => ({ close, multiline: close.length > 1, escapePrefix: backslash, hole: '{' }),
+  ],
+  quoted(quote.repeat(3), { escapePrefix: backslash, multiline }),
+  quoted(quote),
+];
+const python: Strings = { '"': pythonQuotes('"'), "'": pythonQuotes("'") };
+
+export const strings = { python, c, java, go };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
   for (const [regex, literal] of strings[input[pos]] || []) {
@@ -68,20 +83,59 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
   return null;
 }
 
+interface Frame {
+  literal: Literal;
+  /** Zero in text, positive while balancing brackets in an expression. */
+  depth: number;
+}
+
 /** Returns the end of a literal, or -1 if none opens at pos. */
-export function skipString(input: string, pos: number, strings: Strings): number {
+export function skipString(input: string, pos: number, strings: Strings, profile: Profile): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
-  const { close, escapePrefix, multiline } = first.literal;
+  const stack: Frame[] = [{ literal: first.literal, depth: 0 }];
   let i = first.end;
   while (i < input.length) {
+    const top = stack[stack.length - 1];
+    const { close, escapePrefix, multiline, hole } = top.literal;
     const ch = input[i];
-    if (ch === '\n' && !multiline) return i;
-    if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
+    if (top.depth) {
+      // Keep comments inside expressions verbatim. Ignore their quotes and brackets.
+      // In Python a hash often belongs to a format specifier such as {addr:#x}.
+      if (strings !== python && profile.line) {
+        profile.line.lastIndex = i;
+        if (profile.line.test(input)) {
+          i = profile.line.lastIndex;
+          continue;
+        }
+      }
+      const inner = strings[ch] && open(input, i, strings);
+      if (inner) {
+        stack.push({ literal: inner.literal, depth: 0 });
+        i = inner.end;
+        continue;
+      }
+      if (ch === '{') top.depth++;
+      if (ch === '}') top.depth--;
+      i++;
+    } else if (ch === '\n' && !multiline) {
+      // An unmatched quote inside an expression can be a format fill character.
+      // Recover at the next line without interrupting a valid multiline hole.
+      if (!first.literal.multiline) return i;
+      while (stack.length && !stack[stack.length - 1].literal.multiline) stack.pop();
+    } else if (hole && ch === hole[0] && input.startsWith(hole, i)) {
+      if (hole === '{' && input[i + 1] === '{') i += 2;
+      else {
+        top.depth = 1;
+        i += hole.length;
+      }
+    } else if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
       i += escapePrefix.length;
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
-      return i + close.length;
+      i += close.length;
+      stack.pop();
+      if (!stack.length) return i;
     } else i++;
   }
   return input.length;

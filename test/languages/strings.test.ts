@@ -55,3 +55,51 @@ function textNode(language: string, marker: string) {
   });
 }
 for (const language of ['c', 'cpp', 'java', 'go']) textNode(language, '//');
+
+textNode('python', '#');
+it('ignores brackets and quotes in retained Python comments', () => {
+  const input = '# ( """\n"""doc"""\nrun( # )\n    """keep"""\n)';
+  assert.equal(strip.block(input, { language: 'python' }), input.replace('"""doc"""', ''));
+});
+for (const argument of ['db', '"# not a comment"']) {
+  it(`keeps a Python triple-quoted argument after ${argument} and a trailing comment`, () => {
+    const options = { language: 'python' };
+    const input = `run(\n    ${argument}, # main\n    '''SELECT 1''' # SQL\n)`;
+    assert.equal(strip(input, options), `run(\n    ${argument}, \n    '''SELECT 1''' \n)`);
+    assert.equal(strip.block(input, options), input);
+    assert.equal(strip.first(input, options), `run(\n    ${argument}, \n    '''SELECT 1''' # SQL\n)`);
+  });
+}
+
+examples('python', [
+  ['data = {"sql": # query goes here ->\n    """SELECT 1""" # SQL\n}', 'data = {"sql": \n    """SELECT 1""" \n}'],
+  ['data = {"sql":\n    """SELECT 1"""\n}', 'data = {"sql":\n    """SELECT 1"""\n}'],
+  ['run(\n """a"""\n """b"""\n """c"""\n)', 'run(\n """a"""\n """b"""\n """c"""\n)'],
+  ['x = \\\n    """value""" # c', 'x = \\\n    """value""" '],
+  ['x = \\\r\n    """value""" # c', 'x = \\\r\n    """value""" '],
+  ['# header (\n# note \\\n"""module"""\nx = 1', '\n\n\nx = 1'],
+  ['def f(a, b=(1, 2)):\n    """doc"""\n    pass', 'def f(a, b=(1, 2)):\n    \n    pass'],
+  ['class A(B[C]):\n    """doc"""; pass', 'class A(B[C]):\n    ; pass'],
+  ['x = "(" + f"{d["["]} (" # {\n"""doc"""', 'x = "(" + f"{d["["]} (" \n'],
+  [')\n"""doc"""', ')\n'],
+  ['x = (\n"""keep"""', 'x = (\n"""keep"""'],
+  ['# Author <user@example.org>\n\n"""doc"""\nx = 1 # c', '\n\n\nx = 1 '],
+  ['call(\n  # URL/\n  """# keep"""\n)', 'call(\n  \n  """# keep"""\n)'],
+  ['x = f"{d["#key"]}" # c', 'x = f"{d["#key"]}" '],
+  ['x = t"{{ {d["#key"]} }}" # c', 'x = t"{{ {d["#key"]} }}" '],
+  ['print(f"{addr:#x}")  # c1\nd = {"a": 1}  # c2\ny = 2  # c3\n', 'print(f"{addr:#x}")  \nd = {"a": 1}  \ny = 2  \n'],
+  [
+    's = f"""{addr:#x}"""\nd = {}\nv = g("""\n# keep\n""")\n# c2\n',
+    's = f"""{addr:#x}"""\nd = {}\nv = g("""\n# keep\n""")\n\n',
+  ],
+  [`print(f"{name:'>10}")  # c1\nd = {"a": 1}  # c2\n`, `print(f"{name:'>10}")  # c1\nd = {"a": 1}  \n`],
+  ['f"{(\n d["#key"]\n)} # keep" # c', 'f"{(\n d["#key"]\n)} # keep" '],
+  ['call(\n  """a # b"""\n) # c', 'call(\n  """a # b"""\n) '],
+  ['b"" b"#" # c', 'b"" b"#" '],
+]);
+it.skip('should ignore quotes and braces inside Python interpolation comments', () => {
+  assert.equal(strip('f"{x # } " {\n} # keep" # c', { language: 'python' }), 'f"{x # } " {\n} # keep" ');
+});
+it('keeps docstrings when stripping only Python line comments', () => {
+  assert.equal(strip.line('"""doc # x"""\nx = 1 # c\n', { language: 'python' }), '"""doc # x"""\nx = 1 \n');
+});
