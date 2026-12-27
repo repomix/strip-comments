@@ -33,10 +33,9 @@ function actionEnd(input: string, i: number, close: string) {
   return -1;
 }
 
-// The first non-blank line determines the body indentation unless the
-// indicator gives it explicitly. Less indented hashes are YAML comments.
-function skipBody(input: string, line: number, parent: number, width: number) {
-  let indent = width ? Math.max(0, parent) + width : -1;
+// Templates can change the apparent indentation. Keep everything deeper
+// than the parent, even with an explicit indentation indicator.
+function skipBody(input: string, line: number, parent: number) {
   while (line < input.length) {
     let i = line;
     while (input[i] === ' ') i++;
@@ -44,8 +43,9 @@ function skipBody(input: string, line: number, parent: number, width: number) {
     const action = input.startsWith('{{', i) || input.startsWith('{%', i);
     if (!action && input[i] !== '\r' && input[i] !== '\n') {
       if (i === line && /^(---|\.\.\.)(?:\s|$)/.test(input.slice(i, i + 4))) break;
-      if (i - line <= parent || i - line < indent) break;
-      if (indent < 0) indent = i - line;
+      if (i - line <= parent) break;
+      // Root scalars may start at column zero.
+      if (parent < 0 && i > line) parent = 0;
     }
     const end = input.indexOf('\n', i);
     if (end < 0) return input.length;
@@ -64,7 +64,7 @@ export function scanYaml(input: string, comment: (start: number, end: number) =>
     // In "- run: |" the key starts at "run". In "- |" the dash is the parent.
     let key = i - line;
     let parent = key ? 0 : -1;
-    let width = -1;
+    let block = false;
     let value = true;
     let afterAction = false;
     for (; i < input.length && input[i] !== '\n'; i++) {
@@ -125,15 +125,11 @@ export function scanYaml(input: string, comment: (start: number, end: number) =>
       } else {
         if (value && (c === '|' || c === '>')) {
           header.lastIndex = i;
-          const match = header.exec(input);
-          if (match) {
-            const digit = match[0].match(/[1-9]/);
-            width = digit ? Number(digit[0]) : 0;
-          }
+          block = header.test(input);
         }
         value = false;
       }
     }
-    line = width < 0 ? i + 1 : skipBody(input, i + 1, parent, width);
+    line = block ? skipBody(input, i + 1, parent) : i + 1;
   }
 }
