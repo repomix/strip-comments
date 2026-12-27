@@ -106,7 +106,7 @@ exports.js = exports.javascript;
 exports.less = { ...exports.javascript };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;
-exports.sass = exports.less;
+exports.sass = { ...exports.javascript };
 exports.sql = { ...exports.ada };
 exports.swift = {
   ...exports.javascript,

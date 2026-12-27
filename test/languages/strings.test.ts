@@ -228,6 +228,15 @@ for (const language of ['less', 'sass']) {
   ]);
 }
 
+examples('less', [
+  ['@x: `/[/*]/.test("x")`; // c', '@x: `/[/*]/.test("x")`; '],
+  [
+    '@f: ~`(function() {\n  return "\\`".length; // js\n})()`; // c',
+    '@f: ~`(function() {\n  return "\\`".length; // js\n})()`; ',
+  ],
+]);
+examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
+
 textNode('sql', '--');
 examples('sql', [
   [
@@ -239,6 +248,9 @@ examples('sql', [
   ['SELECT $$a /*keep*/ b$$; -- c', 'SELECT $$a /*keep*/ b$$; '],
   ['SELECT [a/*b] FROM t; -- c', 'SELECT [a/*b] FROM t; '],
   ['SELECT/*comment*/1; -- c', 'SELECT/*comment*/1; '],
+  ["SELECT a LIKE b ESCAPE '\\', '--'; -- c", "SELECT a LIKE b ESCAPE '\\', '--'; "],
+  ["SELECT a LIKE b escape '\\\\', '--'; -- c", "SELECT a LIKE b escape '\\\\', '--'; "],
+  ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
 ]);
 for (const prefix of ['N', 'e', 'B', 'x']) {
