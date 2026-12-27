@@ -17,7 +17,7 @@ describe('regex parser', () => {
       assert.throws(() => fn(null as unknown as string, { language: 'UNKNOWN' }), /Expected input to be a string/);
       assert.throws(() => fn('', { language: 'UNKNOWN' }), /Language "unknown" is not supported/);
     }
-    assert.strictEqual(strip('a/*b*/c', { language: 'CSS' }), 'ac');
+    assert.strictEqual(strip('a/*b*/c', { language: 'CSS' }), 'a c');
     assert.strictEqual(strip('a/*b*/c', { language: 'JS-SCANNER' }), 'a c');
   });
 

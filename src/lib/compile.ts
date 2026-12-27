@@ -1,5 +1,7 @@
 import type { StripOptions } from '../..';
 import type { Block } from './Node';
+import { isWord } from './regex/tokens';
+import { separateWords } from './regex/tree';
 
 type Tree = InstanceType<typeof Block> & { compileScanner?: (options: StripOptions) => string };
 
@@ -8,6 +10,9 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
   if (typeof cst.compileScanner === 'function') return cst.compileScanner(options);
   const keepProtected = options.safe === true || options.keepProtected === true;
   let firstSeen = false;
+  const separate = separateWords.has(cst);
+  let previous = '';
+  let gap = false;
 
   // Visit each leaf once, even with deeply nested blocks. While preserving
   // newlines, only count breaks inside the outermost removed block.
@@ -23,6 +28,7 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
     const keepRest = options.first && firstSeen;
     if (child.type === 'block') {
       const breaksOnly = frame.breaksOnly || (!keepRest && options.preserveNewlines === true);
+      if (separate && !keepRest && (breaksOnly || !(keepProtected && child.protected))) gap = true;
       if (breaksOnly || keepRest || (keepProtected && child.protected)) {
         stack.push({ node: child, index: 0, breaksOnly });
       } else firstSeen = true;
@@ -31,8 +37,19 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
       if (keepProtected && child.protected) output += child.value;
     } else if (frame.breaksOnly) {
       const text = child.value || '';
-      for (let i = 0; i < text.length; i++) if (text[i] === '\n') output += '\n';
-    } else output += child.value || '';
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === '\n') {
+          output += '\n';
+          previous = '';
+        }
+      }
+    } else {
+      const value = child.value || '';
+      if (gap && isWord(previous.charCodeAt(previous.length - 1)) && isWord(value.charCodeAt(0))) output += ' ';
+      output += value;
+      previous = value;
+      gap = false;
+    }
   }
   return output;
 };

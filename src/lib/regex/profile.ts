@@ -98,6 +98,7 @@ function setup(lang: Language) {
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,
+    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),

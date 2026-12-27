@@ -4,7 +4,7 @@ import compile = require('../compile');
 
 import { Char } from '../scanner/chars';
 import type { Profile } from './profile';
-import { Kind, tokenize } from './tokens';
+import { isWord, Kind, tokenize } from './tokens';
 import { buildTree } from './tree';
 
 function breaks(input: string, start: number, end: number) {
@@ -22,16 +22,23 @@ export function emit(input: string, profile: Profile, options: StripOptions) {
   let output = '';
   let last = 0;
   let depth = 0;
+  let wordBefore = false;
   for (let i = 0; i < tokens.length; i += 3) {
     const kind = tokens[i],
       start = tokens[i + 1],
       end = tokens[i + 2];
     if (kind === Kind.Close) {
       if (--depth > 0) continue;
-      if (preserve) output += breaks(input, last, end);
+      const lines = preserve ? breaks(input, last, end) : '';
+      if (lines) {
+        output += lines;
+        wordBefore = false;
+      } else if (wordBefore && isWord(input.charCodeAt(end))) output += ' ';
       last = end;
     } else {
       if (kind === Kind.Open && depth++ > 0) continue;
+      // Carry the left boundary across adjacent removed blocks.
+      if (profile.separateWords && start > last) wordBefore = isWord(input.charCodeAt(start - 1));
       output += input.slice(last, start);
       last = kind === Kind.Open ? start : end;
     }
