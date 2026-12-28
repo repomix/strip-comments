@@ -1,0 +1,327 @@
+SPECIAL = [?", ?#, ?%]
+%%
+read_until ?"
+%%
+read_until(?")
+%%
+case ch
+when ?"
+  quote
+end
+%%
+case ch
+when ?', ?"
+  quote
+end
+%%
+return if c == ?"
+%%
+return if c == ?#
+%%
+q = ?" + name + ?"
+%%
+buf << ?" << name << ?'
+%%
+x = ok ? "yes" : "no"
+%%
+warn($! ? "error #{$!}" : "ok")
+%%
+warn "line=#{n}" # c
+%%
+File.write("logs/exceptions/#{id}.txt", line) # c
+%%
+Dir["logs/export/*.log"].each { |f| puts "x/#{f}" } # c
+%%
+puts "/users/#{id}/x"
+%%
+if line =~ /
+  ^(ERROR|WARN)
+  \s*:
+/x
+  log(line)
+end
+%%
+if line =~ /
+  ^#{level}:\s+
+  .+
+/x
+  log(line)
+end
+%%
+RE = /
+  a # it's
+  "b"
+/x
+%%
+RE = /\A
+  (?<key>\w+)=
+/xm.freeze
+%%
+def token
+  /
+  # text
+  \w+
+  /x
+end
+%%
+rules = { :id => /
+  [0-9]+
+/x }
+%%
+rules = { id: /
+  [0-9]+,
+/x, b: 1 }
+%%
+validates :name, format: { with: /\A[a-z#]+\z/i, message: "bad #{x}" }
+%%
+get "/a/:id", id: /[^\/#]+/
+%%
+fields = line.split /[",]/
+%%
+fields = line.split(/,/) # c
+%%
+fields = line.split /,/ # c
+%%
+csv = row.gsub /","\s+/, '","'
+%%
+csv = row.gsub(/["']/, "x#y") # c
+%%
+s.gsub! %r{/+}, "/#{a}" # c
+%%
+html = html.gsub(%r%href="/old/%, %q%href="/new/%)
+%%
+html = html.sub %r%<a#b>%, "it's"
+%%
+text = %Q^it's "#{a}" # b^
+%%
+sql = %q(it's # "b")
+%%
+assert_equal %q;Don't;, capitalize(%q;don't;)
+%%
+assert_equal 'Issue #1', title
+%%
+list = %w[a#b c] + %i(d e) # c
+%%
+r = n % 3 # rem
+%%
+r = total / count # avg
+%%
+r = (a + b) / 2 # it's
+%%
+r = a.size/2; s = "a/#{r}" # c
+%%
+avg = total \
+  /
+  count
+%%
+tags = row.split(tsv ? /\t/ : /,/).map { |t| "tags/#{t}" }
+%%
+tags = row.split(tsv ? /\t/ :/,/)
+%%
+r = [1, 2].inject(:/) # c
+%%
+ops = [:+, :-, :*, :/, :%] # c
+%%
+send(:/, 2) # c
+%%
+v ||=begin
+  load("a#b") # c
+end
+%%
+v ||= begin
+  1
+end # c
+%%
+=begin
+it's "note" / x
+=end
+%%
+sql = <<~SQL
+  select '#{a}' -- "x
+  # keep / x
+SQL
+%%
+puts <<-'EOS', "b#c"
+  it's # keep
+  EOS
+%%
+@lines << "a # b" # c
+%%
+@lines <<"a # b"
+%%
+name = $'; other = $" # c
+%%
+puts `ls #{dir}/x` # c
+%%
+unless path =~ /^\/x#/ then puts "n#" end # c
+%%
+when_x = str[/#(\d+)/, 1] # c
+%%
+puts str =~ /=/ ? "a=#{b}" : 'c' # c
+%%
+puts x /2, "/#{x}" # c
+%%
+%w(a: /b # c).each { |x| puts "#{x}" } # c
+%%
+"%s/%d" % [a, b] # it's
+%%
+ok = true
+x = ok ?"yes" : "no"
+%%
+n = i = 5
+r = n %i # rem
+%%
+if simple then row.split(simple ? ?, :/,\s*/) end
+%%
+puts ?a, ?/ # c
+%%
+path = File.join("a", "b#c") + "/" # c
+%%
+x = y /
+  3 # it's
+%%
+foo(a, /
+  b # "c
+/x)
+%%
+puts "a" if s =~ /=/ # c
+%%
+s.scan(/\w+=/) { |m| puts "m/#{m}" } # c
+%%
+digits = /
+ ^[0-9]+ # n
+/mix
+%%
+if msg =~ /
+ ^#{level}
+/x
+puts "logs/export/#{id}"
+end
+%%
+if msg=~/
+ ^(#{level}),
+/x
+puts "logs/exceptions/#{id}"
+end
+%%
+p(/
+ ^#{host}:
+/x)
+%%
+test(1,/
+ ^#{user}=
+/mx)
+%%
+name = /
+ #{name} # note
+/x.freeze
+%%
+foo = /a\\/b#c/x
+%%
+foo = /abc/x
+%%
+foo = /mx/
+%%
+y = n + /x/.source
+%%
+item = %r%a#b%
+%%
+item=%q@a#b@
+%%
+p(%Q^##{s}^)
+%%
+p %Q^##{s}^
+%%
+p( %r%a#b% )
+%%
+p %r%a#b%
+%%
+pattern=%r@https?://host/#@i
+%%
+refs = [%i!a b!, %I@a b@]
+%%
+refs = [%w;a#b;, %W^a#b^]
+%%
+labels = [%s@a#b@, %q!a#b!]
+%%
+text = %x;echo "#id";
+%%
+"%s" % name
+%%
+"%s"%[item]
+%%
+format("%s", x)
+%%
+format "%s",x
+%%
+msg = "%s" % x
+%%
+arr = [n % i, n % x]
+%%
+n%i == 2
+%%
+a = ary.map(&:to_s)
+%%
+s.gsub %r%href="/old/%, %q%href="/new/%
+%%
+s.gsub(%r%href="/old/%,%q%href="/new/%)
+%%
+s.sub %r%a#b%, "c"
+%%
+assert_equal %q;a#b;, s
+%%
+assert_equal(%q;Don't;, capitalize(%q;don't;))
+%%
+assert_match %r%a#b%, out
+%%
+refute_match(%r%a#b%, out)
+%%
+p(:/, :+)
+%%
+a = [:+, :/, :*]
+%%
+p( :/ )
+%%
+v = str.split(tsv ? /t/ :/,/)
+%%
+v = str.split(tsv ? ?, :/,/)
+%%
+p ch == ?#
+%%
+p(ch==?#)
+%%
+read_until ?"
+%%
+read_until(?")
+%%
+read_until ?'
+%%
+read_until(?')
+%%
+case ch
+when ?"
+read_until ?"
+end
+%%
+case ch
+when ?'
+read_until(?')
+end
+%%
+v=$! ?"bad #{id}" : "ok"
+%%
+v = total \
+  /
+  count
+%%
+p "a/export/#{n}"
+%%
+=begin notes
+hello
+=end
+%%
+x=begin
+42
+end
+%%
+msg = "=begin # hi"

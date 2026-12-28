@@ -1,0 +1,126 @@
+{
+  "intended improvements": {
+    "matlab / comments": {
+      "reason": "Keep Octave test lines starting with %! in column zero. Indented lines and %!! emphasis remain ordinary comments.",
+      "count": 4,
+      "sha256": "bf0a4f57eb96fc19023a69bba3248d2142050e356a947a3b2c6b6e098f05c108",
+      "examples": [
+        {"input": "%!test\ny = \"%\"; % drop", "release": "\ny = \"%\"; ", "head": "%!test\ny = \"%\"; "}
+      ]
+    },
+    "ruby / quotes": {
+      "reason": "Keep ?# after == as a character literal. Ignore =begin inside a line.",
+      "count": 872,
+      "sha256": "d6e1bd3e13b5a00f45d590dac294cf83764788cd3092ae674c917511899a47a1",
+      "examples": [
+        {"input": "?a =begin\n b", "release": "?a \n", "head": "?a =begin\n b"}
+      ]
+    },
+    "ruby / operator": {
+      "reason": "Keep :/ in argument lists, read %x with a punctuation delimiter at a value boundary and ignore inline =begin.",
+      "count": 770,
+      "sha256": "5d1e6dee4668dd6454bca25f2db09b7dff36055479c59253d81021b83152ce15",
+      "examples": [
+        {"input": "%a =begin\n b", "release": "%a \n", "head": "%a =begin\n b"}
+      ]
+    },
+    "ruby / regex": {
+      "reason": "Allow /x patterns at expression starts to span lines without losing interpolation. Ignore inline =begin.",
+      "count": 395,
+      "sha256": "78d67e56f825fdd54fbe607171325b62ff4925d59f3a2871350d2871352a8d99",
+      "examples": [
+        {"input": "x/a =begin\n b/", "release": "x/a \n", "head": "x/a =begin\n b/"}
+      ]
+    },
+    "ruby / percent": {
+      "reason": "An inline =begin in a percent expression cannot start embedded documentation.",
+      "count": 6870,
+      "sha256": "296fb7e250521b70e1ba5f7edbf14b25f33ca1452f3f0d015b59c602603e7860",
+      "examples": [
+        {"input": "%$a =begin\n b$", "release": "%$a \n", "head": "%$a =begin\n b$"}
+      ]
+    },
+    "ruby / typedPercent": {
+      "reason": "Recognize typed percent literals with punctuation delimiters at value starts and in specific bare calls. Ignore inline =begin.",
+      "count": 120462,
+      "sha256": "9152dca3766abd1054b195c5c9411283cacee33901a8ec40c1e0017ca46f7cca",
+      "examples": [
+        {"input": "%q#\"#", "release": "%q", "head": "%q#\"#"}
+      ]
+    },
+    "ruby / heredoc": {
+      "reason": "Only a line-leading =begin can start documentation, even when a heredoc-like opener was read as an operator.",
+      "count": 2140,
+      "sha256": "aa365cf3f7da1bce587d1e6e257c78213938b3a58010d4f9318ce5837a35aa5d",
+      "examples": [
+        {"input": "x<<T\na =begin\n b\nT", "release": "x<<T\na \n\n", "head": "x<<T\na =begin\n b\nT"}
+      ]
+    },
+    "ruby / comments": {
+      "reason": "Require =begin and =end at the start of a line with a valid boundary so embedded text cannot change the scan.",
+      "count": 3420,
+      "sha256": "903c21a812c942c54ea79ad8e41ef7744ad4233d7aa5c48a9be8e1b9ee09de67",
+      "examples": [
+        {"input": " =begin\n\"\n=end", "release": " \n\n", "head": " =begin\n\"\n=end"}
+      ]
+    },
+    "sql / comments": {
+      "reason": "Keep -- and the closing */ inside a simple one-line block comment on a line of its own.",
+      "count": 8,
+      "sha256": "bda992568c90ff2024ae7d09613d632813669ad125e736a67fddd4bae18f28c2",
+      "examples": [
+        {"input": "/*--x*/", "release": "/*", "head": "/*--x*/"}
+      ]
+    }
+  },
+  "known tradeoffs": {
+    "ruby / percent arguments": {
+      "reason": "A quote in a replacement can prevent recognition of the second percent literal. The following interpolation is cut.",
+      "count": 6,
+      "sha256": "5ee2d9057e43b4aaa5b5fea40eded4b4b1330486d973bbc5720c777e53110abd",
+      "examples": [
+        {"input": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v.#{x}\"", "release": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v.#{x}\"", "head": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v."}
+      ]
+    },
+    "ruby / character replacement": {
+      "reason": "After a multiline /x argument, the hash character literal ?# is read as a comment and the call is truncated.",
+      "count": 2,
+      "sha256": "8d2cf670868d1aa0665accdb8af358954a955894f36921f5dfbad85cccab2bbb",
+      "examples": [
+        {"input": "s.gsub(/\na\n/x, ?#)", "release": "s.gsub(/\na\n/x, ?#)", "head": "s.gsub(/\na\n/x, ?"}
+      ]
+    },
+    "ruby / pattern before path": {
+      "reason": "A closing slash can start a new pattern when a later path segment looks like regex flags. The path loses its interpolation.",
+      "count": 6,
+      "sha256": "ebf496b6fd01864127eed7e82fa93084f31a7907d45dde590ee649bce252f3c6",
+      "examples": [
+        {"input": "f(/a\nb: /)\nputs \"a/x/#{x}\"", "release": "f(/a\nb: /)\nputs \"a/x/#{x}\"", "head": "f(/a\nb: /)\nputs \"a/x/"}
+      ]
+    },
+    "ruby / ternary separator": {
+      "reason": "After an escaped comma character, the regex in the other branch looks like a :/ symbol. Interpolation later on the line is cut.",
+      "count": 2,
+      "sha256": "9b9b26bd836af1bf583a6a9bafa58e55b72d7a53375e8caae92aa281cbf421b5",
+      "examples": [
+        {"input": "s.split(x ? ?\\, :/,/).map { |v| \"a/#{v}\" }", "release": "s.split(x ? ?\\, :/,/).map { |v| \"a/#{v}\" }", "head": "s.split(x ? ?\\, :/,/).map { |v| \"a/"}
+      ]
+    },
+    "ruby / continued format": {
+      "reason": "After a line continuation, a format operator next to a short variable name can open a percent literal and cut a later string.",
+      "count": 3,
+      "sha256": "7b564724163533879470ad27170f1f3cfabfb8628c32023d643d81b3be521dc5",
+      "examples": [
+        {"input": "k = \"%s\" \\\n  %s.strip\nputs \"v.#{x}\"", "release": "k = \"%s\" \\\n  %s.strip\nputs \"v.#{x}\"", "head": "k = \"%s\" \\\n  %s.strip\nputs \"v."}
+      ]
+    },
+    "ruby / consecutive patterns": {
+      "reason": "A quote in a multiline /x pattern and a quote in a later substitution can shift the string boundary and cut interpolation.",
+      "count": 4,
+      "sha256": "0d17e78b1eeb3054c74b437c13595892cbd8c7773cb3f0603c0aeb7edd161c62",
+      "examples": [
+        {"input": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v.#{x}\"", "release": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v.#{x}\"", "head": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v."}
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import strip from '../../index.js';
 import compile from '../../lib/compile.js';
+import { sectionOpeners } from '../support/growth.mts';
 import { read } from '../support/read.mts';
 
 describe.each(['vue', 'svelte'])('%s', (language) => {
@@ -60,7 +61,7 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
   });
 
   it('scans repeated unclosed openers in linear time', () => {
-    for (const opener of ['<!--', '<script ', '<style ', '<script>', '<style>']) {
+    for (const opener of sectionOpeners) {
       const text = opener.repeat(50000);
       expect(strip('<!--c-->' + text, options)).toBe(opener === '<!--' ? '' : text);
     }
