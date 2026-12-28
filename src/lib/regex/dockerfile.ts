@@ -1,6 +1,7 @@
-// Accept simple delimiter words. If a word needs shell expansion or quote
-// removal across segments, leave the remaining text alone.
-const opener = /<<(-?)[ \t]*(["']?)([\w.-]+)\2(?=[ \t]|$)/y;
+// BuildKit checks whole words, optionally prefixed by a file descriptor.
+// A shift inside a word or a here-string (<<<) does not open a body.
+const opener = /(?:^|[ \t])\d*<<(-?)([^< \t]*)(?=[ \t]|$)/g;
+const delimiter = /^(["']?)([\w.-]+)\1$/;
 
 export function scanDockerfile(input: string, offset: number, comment: (start: number, end: number) => void) {
   let directives = offset === 0;
@@ -34,17 +35,18 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
       continue;
     }
     if (!text) continue;
-    for (let at = line.indexOf('<<'); at >= 0; at = line.indexOf('<<', opener.lastIndex)) {
-      opener.lastIndex = at;
-      const match = opener.exec(line);
-      if (!match) return;
-      pending.push({ tag: match[3], tabs: !!match[1] });
+    opener.lastIndex = 0;
+    for (let match = opener.exec(line); match; match = opener.exec(line)) {
+      // Leave the rest alone if the delimiter needs shell quote removal.
+      const word = delimiter.exec(match[2]);
+      if (!word) return;
+      pending.push({ tag: word[2], tabs: !!match[1] });
     }
     let k = line.length;
     while (k && /[ \t]/.test(line[k - 1])) k--;
     const tail = line.slice(0, k);
     continued = tail.endsWith(continuation) && !tail.endsWith(continuation + continuation);
     // A delimiter split across physical lines cannot be read in isolation.
-    if (continued && tail.endsWith(`<${continuation}`)) return;
+    if (continued && /(?:^|[ \t])\d*<$/.test(tail.slice(0, -1))) return;
   }
 }

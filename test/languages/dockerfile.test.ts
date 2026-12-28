@@ -20,6 +20,23 @@ it('keeps directives and removes comments between continued arguments', () => {
   assert.equal(strip(header + '  # c\n a # b', options), header + '  \n a # b');
 });
 
+it.each(['RUN echo $((1<<3))', 'RUN cat <<< "a"', 'RUN echo a<<B', 'RUN echo <<a<<b'])(
+  'removes comments after %s',
+  (code) => {
+    assert.equal(strip(code + '\n# remove', options), code + '\n');
+  },
+);
+
+it('finds a numbered heredoc after a shift and a here-string', () => {
+  const code = 'RUN echo $((1<<3)) <<< "a" 12<<-END\n# data\n\tEND\n';
+  assert.equal(strip(code + '# remove', options), code);
+});
+
+it('keeps the remaining text for a complex delimiter', () => {
+  const code = 'RUN 3<<E"OF"\n# data\nEOF\n# keep';
+  assert.equal(strip(code, options), code);
+});
+
 it('reads several bodies in order', () => {
   const code = "RUN <<-A <<'B'\r\n# a\r\n\tA\r\n# b\r\nB\r\n";
   assert.equal(strip(code + '# c', options), code);
