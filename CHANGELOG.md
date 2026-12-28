@@ -30,6 +30,21 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.8.0] - 2026-12-28
+
+**Added**
+
+- `shell`: comments in nested `$(...)`, heredocs, `${x#y}` and regexes are told apart from text.
+- `yaml`: text in block scalars stays, also after a tag (`!Sub |`) and around Helm or Jinja templates.
+- `elixir`: sigils, heredocs and interpolated strings are read as strings. `@doc` texts stay.
+- `vue` and `svelte`: scripts, styles and markup are each stripped with their own language.
+
+**Fixed**
+
+- Lua: `[[ -- text ]]` and `[==[ ... ]==]` strings were cut, an empty string shifted later quotes, and `--[==[ ... ]==]` was read as a line comment.
+- HTML, XML and languages without a string table: a comment ending in a backslash, such as `<!-- C:\path\-->`, removed everything after it.
+- Removing a block comment between two words joined them: `return/* x */value` became `returnvalue`. One space is left now, in Lua, C, C++, C#, Java, Go, Rust, Kotlin, Dart, Swift, PHP, CSS, Sass and Less.
+
 ## [2.7.2] - 2026-12-28
 
 **Fixed**
@@ -180,6 +195,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.8.0]: https://github.com/repomix/strip-comments/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/repomix/strip-comments/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/repomix/strip-comments/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/repomix/strip-comments/compare/v2.6.3...v2.7.0
