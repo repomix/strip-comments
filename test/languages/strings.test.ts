@@ -373,3 +373,19 @@ examples('ruby', [
   ['f() / 2 # c', 'f() / 2 '],
   ['a[0] / 2 # c', 'a[0] / 2 '],
 ]);
+
+examples('ruby', [
+  ['x = %r%a#b% # c', 'x = %r%a#b% '],
+  ['s.sub %r@#{x}#@ # c', 's.sub %r@#{x}#@ '],
+  ['%Q^#@foo^ # c', '%Q^#@foo^ '],
+  ["%q'#' # c", "%q'#' "],
+  ['x = %q\\a#b\\ # c', 'x = %q\\a#b\\ '],
+  ['s.gsub %r%a#b%, "" # c', 's.gsub %r%a#b%, "" '],
+  ['assert_equal %q;a#b;, s # c', 'assert_equal %q;a#b;, s '],
+  ['foo(n %i, m) # c', 'foo(n %i, m) '],
+  ['foo(n %i) # c', 'foo(n %i) '],
+  ['a[n %w] # c', 'a[n %w] '],
+  ['n %x.size # c "\nx = "#{y}"', 'n %x.size \nx = "#{y}"'],
+  ['x = %q,a#b, # c', 'x = %q,a#b, '],
+  ['5 %r+1 # c', '5 %r+1 '],
+]);

@@ -190,7 +190,7 @@ const elixir: Strings = {
 const percent = (kind: string, bracket: string): Literal => ({
   close: PAIRS[bracket] || bracket,
   nest: PAIRS[bracket] && bracket,
-  escapePrefix: backslash,
+  escapePrefix: bracket === backslash ? undefined : backslash,
   multiline,
   hole: /[qwis]/.test(kind) ? undefined : '#{',
 });
@@ -219,7 +219,12 @@ const ruby: Strings = {
     // ambiguous after a name (modulo followed by a comment).
     [/(?<![\w)\]])(?<![\d)\]}"'][ \t]*)%[qQwWiIrxs]#/y, { close: '#', escapePrefix: backslash, multiline }],
     [/(?<=(?:^|[=(:,[;\n])[ \t]*)%#/y, { close: '#', escapePrefix: backslash, multiline }],
-    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
+    // After a name, avoid reading modulo expressions like foo(n %i, m) as literals.
+    [
+      /(?:(?<![\w)\]}"'`][ \t]*)|(?<=\b(?:when|return|and|or|not|if|unless|then|puts|assert_equal)[ \t]+))%([qQwWiIrxs])([^a-zA-Z0-9\s])/y,
+      ([, kind, bracket]) => percent(kind, bracket),
+    ],
+    [/(?<=[a-zA-Z_][ \t]+)%([qQwWiIrxs])([([{<|!/%@^~"'$])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
