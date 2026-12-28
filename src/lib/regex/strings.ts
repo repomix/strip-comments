@@ -201,7 +201,10 @@ const ruby: Strings = {
   '?': [
     [/(?<![\w)\]}"'`])\?#/y, { close: '' }],
     // In a ternary such as a ?"b" : "c", the quote starts a string.
-    [/(?<=(?:^|[\n=(,[{|&!~<>:]|\b(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`/]/y, { close: '' }],
+    [
+      /(?<=(?:^|[\n=(,[{|&!~<>:]|(?<![\w@$.:])(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`/]/y,
+      { close: '' },
+    ],
   ],
   // As with Perl __DATA__, leave the entire remaining input opaque.
   _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
@@ -227,7 +230,7 @@ const ruby: Strings = {
     [/(?<=(?:^|[=(:,[;\n])[ \t]*)%#/y, { close: '#', escapePrefix: backslash, multiline }],
     // After a name, avoid reading modulo expressions like foo(n %i, m) as literals.
     [
-      /(?:(?<![\w)\]}"'`][ \t]*)|(?<=\b(?:when|return|and|or|not|if|unless|then|puts|assert_equal)[ \t]+))%([qQwWiIrxs])([^a-zA-Z0-9\s])/y,
+      /(?:(?<![\w)\]}"'`][ \t]*)|(?<=(?<![\w@$.:])(?:when|return|and|or|not|if|unless|then|puts|assert_equal)[ \t]+))%([qQwWiIrxs])([^a-zA-Z0-9\s])/y,
       ([, kind, bracket]) => percent(kind, bracket),
     ],
     [/(?<=(?<!\w)[a-zA-Z_]\w*[ \t]+)%([qQwWiIrxs])([%@^~"'$])/y, ([, kind, bracket]) => percent(kind, bracket)],
@@ -238,7 +241,7 @@ const ruby: Strings = {
     [/(?<=(?<!\w):)\/(?=[),\s\]};.]|$)/y, { close: '' }],
     // Only definite expression starts can pair a slash with one on a later line.
     [
-      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$])(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
+      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$.:])(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
       rubyRegex(true),
     ],
     [/(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\w[?!][ \t]+)\/(?![\s=])/y, rubyRegex()],

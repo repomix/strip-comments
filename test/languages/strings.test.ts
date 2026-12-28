@@ -490,3 +490,17 @@ it('bounds COPY probes on long SQL statements and unterminated data', () => {
   const input = 'copy\n'.repeat(20000) + 'FROM stdin;\n-- keep';
   assert.equal(strip(input, { language: 'sql' }), input);
 });
+
+examples('ruby', [
+  ['x = @if ?/a#b/ : nil', 'x = @if ?/a#b/ : nil'],
+  ['x = @return ?/a#b/ : nil', 'x = @return ?/a#b/ : nil'],
+  ['x = @if ?"a#b" : nil', 'x = @if ?"a#b" : nil'],
+  ['x = $if ?"a#b" : nil', 'x = $if ?"a#b" : nil'],
+  ["x = @@if ?'a#b' : nil", "x = @@if ?'a#b' : nil"],
+  ['x = obj.if ?`a#b` : nil', 'x = obj.if ?`a#b` : nil'],
+  ['x = :if ?/a#b/ : nil', 'x = :if ?/a#b/ : nil'],
+  ['x = if ?/ == c # drop', 'x = if ?/ == c '],
+  ['half = obj.split / 2\nputs "id/#{half}"', 'half = obj.split / 2\nputs "id/#{half}"'],
+  ['f(@when %i, other) # c', 'f(@when %i, other) '],
+  ['{if: /a#b/} # c', '{if: /a#b/} '],
+]);
