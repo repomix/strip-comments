@@ -185,6 +185,13 @@ it('reads long PHP labels literally', () => {
 
 textNode('ruby', '#');
 examples('ruby', [
+  ["'url#id'.split(?#).last # c", "'url#id'.split(?#).last "],
+  ['x = ?# # c', 'x = ?# '],
+  ['cond ? # comment\n1 : 2', 'cond ? \n1 : 2'],
+  ['ready?# comment', 'ready?'],
+  [String.raw`x = \?# comment`, String.raw`x = \?`],
+  ['"#{split(?#)}" # c', '"#{split(?#)}" '],
+  ['(cond)?# comment\n1 : 2', '(cond)?\n1 : 2'],
   ['# c\n__END__\n# data\n=begin\n=end\n', '\n__END__\n# data\n=begin\n=end\n'],
   ['__END__\r\n# data\r\n', '__END__\r\n# data\r\n'],
   ['# c\n__END__', '\n__END__'],
