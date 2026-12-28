@@ -30,6 +30,20 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.1] - 2026-12-29
+
+**Fixed**
+
+- Ruby: regexes over several lines with the `x` flag keep their `#` comments and quotes, instead of losing text and shifting the strings after them.
+- Ruby: percent literals work with any punctuation delimiter where a value starts, such as `%r%a#b%`.
+- Ruby: `=begin` and `=end` only count at the start of a line, so `x ||=begin` is code. The character literal in `== ?#` and the symbol `:/` are read as values.
+- SQL: `--` inside a one-line `/* */` comment stays, as in the header of PostgreSQL extension scripts.
+- MATLAB and Octave: lines that start with `%!` stay, because Octave runs them as tests.
+
+Ruby is about 2 to 4% slower than in 2.9.0.
+
+A comparison with 2.9.0 on about 130,000 files from public projects and one Mac found no file that lost code. Forms that are known to go wrong are listed in the tests as known limitations.
+
 ## [2.9.0] - 2026-12-28
 
 **Added**
@@ -224,6 +238,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.1]: https://github.com/repomix/strip-comments/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/repomix/strip-comments/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/repomix/strip-comments/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/repomix/strip-comments/compare/v2.7.2...v2.8.0
