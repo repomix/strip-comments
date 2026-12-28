@@ -397,3 +397,11 @@ examples('ruby', [
   ['=begin_date # c', '=begin_date '],
   ['=begin note\n =end\n=endless\n=end\nx', '\nx'],
 ]);
+
+examples('ruby', [
+  ['s = <<eos\n# keep\neos\n# c', 's = <<eos\n# keep\neos\n'],
+  ['foo(<<eos)\n# keep\neos\n# c', 'foo(<<eos)\n# keep\neos\n'],
+  ['[<<a, <<b]\n# a\na\n# b\nb\n# c', '[<<a, <<b]\n# a\na\n# b\nb\n'],
+  ['class << self # c', 'class << self '],
+  ['list <<item # c', 'list <<item '],
+]);

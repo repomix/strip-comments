@@ -205,6 +205,7 @@ const ruby: Strings = {
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
   '<': [
+    [/(?<=(?:^|[=(:,[;{\n])[ \t]*)<<(\w+)/y, ([, close]) => ({ close, heredoc: 'line' })],
     // A quoted label can also be an append. Keep the rest if it never closes.
     [
       /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-](\w+)|([A-Z_]\w*))/y,
