@@ -51,6 +51,9 @@ describe('HTML raw text', () => {
   const options = { language: 'html' };
 
   it.each([
+    '<textarea><!-- keep --></textarea>',
+    '<title><!-- keep --></title>',
+    '<XMP><!-- keep --></xmp>',
     '<style><!-- p { } --></style>',
     '<ScRiPt type="text/javascript"><!--\nrun();\n//--></sCrIpT >',
     '<style media="(width > 10px)"><!-- p {} --></style>',
@@ -78,6 +81,7 @@ describe('HTML raw text', () => {
 
   it.each(['vue', 'svelte'])('keeps the existing %s markup rules', (language) => {
     assert.equal(strip('<script src="x"/><!-- remove -->', { language }), '<script src="x"/>');
+    assert.equal(strip('<textarea><!-- remove --></textarea>', { language }), '<textarea></textarea>');
     assert.equal(strip('<style><!-- remove -->', { language }), '<style>');
   });
 });
