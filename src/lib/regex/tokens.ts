@@ -268,5 +268,12 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
   }
+  // Indented Sass allows an open comment without a closing delimiter.
+  // Drop just the unmatched opener. Leave newlines in the parse tree.
+  if (depth && strings === literals.sass) {
+    let i = tokens.length - 3;
+    while (i >= 0 && tokens[i] !== Kind.Open) i -= 3;
+    if (i >= 0) tokens.splice(i, 3);
+  }
   return tokens;
 }

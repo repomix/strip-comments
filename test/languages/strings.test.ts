@@ -430,3 +430,10 @@ for (const language of ['sass', 'less']) {
     ['a: // c', 'a: '],
   ]);
 }
+
+it('retains the rest of indented Sass after an unclosed comment', () => {
+  const code = '/* note\n  text\na\n  color: red';
+  assert.equal(strip('/* drop */' + code, { language: 'sass', preserveNewlines: true }), code);
+  assert.equal(strip(code, { language: 'sass', safe: true }), code);
+  assert.equal(strip('/* '.repeat(50000), { language: 'sass' }), '/* '.repeat(50000));
+});

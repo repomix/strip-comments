@@ -195,6 +195,10 @@ export function unchanged(language: string, input: string) {
   if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
   if (language === 'ruby' && /[^\n]=(?:begin|end)|=(?:begin|end)(?![ \t]|\r?\n|$)/.test(input)) return false;
   if (['ruby'].includes(language)) return !/['"`\\%$/<]/.test(input);
+  if (language === 'sass') {
+    const last = input.lastIndexOf('/*');
+    if (last >= 0 && last + 1 >= input.lastIndexOf('*/')) return false;
+  }
   if (['css', 'sass', 'less'].includes(language)) return !/['"`\\]|url\(|\/\//i.test(input);
   return true;
 }
