@@ -539,3 +539,5 @@ examples('ruby', [
   ['split / 1\n"/#"', 'split / 1\n"/#"'],
   ['a.split /x#y/', 'a.split /x#y/'],
 ]);
+
+examples('haskell', [['x=f"""" """" "--"', 'x=f"""" """" "--"']]);
