@@ -27,6 +27,6 @@ export function table(results) {
     ...lines,
     '',
     `First strip per fresh Node process, alternating sides. ${counts.join(', ')} per language.\n`,
-    'Each process also contributes one require sample. Small changes (around 5%) can be runner noise.',
+    'Each process also contributes one require sample. Changes below 10% can be runner noise.',
   ].join('\n');
 }
