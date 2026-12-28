@@ -3,6 +3,7 @@ import { scanBatch } from './batch';
 import { scanDockerfile } from './dockerfile';
 import { scanMakefile } from './makefile';
 import { scanMatlab } from './matlab';
+import { scanPerl } from './perl';
 import { scanPowershell } from './powershell';
 import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
@@ -42,7 +43,7 @@ register(languages.xml, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--', opaqueComments: 'legacy' });
 register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
-register(languages.perl, ['#']);
+register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
@@ -99,6 +100,7 @@ const scanners = new Map<Language, Scan>([
   [languages.yaml, scanYaml],
   [languages.dockerfile, scanDockerfile],
   [languages.makefile, scanMakefile],
+  [languages.perl, scanPerl],
   [languages.powershell, scanPowershell],
   [languages.matlab, scanMatlab],
   [languages.batch, scanBatch],

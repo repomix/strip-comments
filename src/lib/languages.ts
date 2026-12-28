@@ -61,7 +61,9 @@ exports.matlab = {
 };
 
 exports.perl = {
-  LINE_REGEX: /^#.*/,
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  BLOCK_OPEN_REGEX: /^=[a-zA-Z]\w*/,
+  BLOCK_CLOSE_REGEX: /^(?:=cut\b[^\r\n]*|$)/,
 };
 
 exports.php = {
