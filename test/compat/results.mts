@@ -40,6 +40,7 @@ export const profiles = {
   dockerfile: [],
   makefile: [],
   cmake: [],
+  hcl: [],
 };
 
 export const frozenLanguages = [
@@ -90,6 +91,7 @@ export const addedLanguages = [
   'dockerfile',
   'makefile',
   'cmake',
+  'hcl',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

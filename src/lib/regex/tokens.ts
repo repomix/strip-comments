@@ -24,6 +24,7 @@ export const isWord = (c: number) =>
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
+  const opaque = longBrackets || profile.configBlocks;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
@@ -178,7 +179,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       /^(?:--)?\[={17,}\[/.test(input.slice(pos))
     )
       break;
-    if (options.block || longBrackets) {
+    if (options.block || opaque) {
       if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
         open.lastIndex = pos;
         if (open.test(input)) {
@@ -211,7 +212,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       }
     }
 
-    if (line && depth === 0 && (options.line || docstring || longBrackets)) {
+    if (line && depth === 0 && (options.line || docstring || opaque)) {
       line.lastIndex = pos;
       if (line.test(input)) {
         if (options.line) tokens.push(Kind.Line, pos, line.lastIndex);

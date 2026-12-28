@@ -62,3 +62,7 @@ it.skip('removes comments after mixed quotes in a Dockerfile delimiter', () => {
 it.skip('removes comments after semicolons in Makefile variable assignments', () => {
   assert.equal(strip('x = a;b # c', { language: 'makefile' }), 'x = a;b ');
 });
+
+it.skip('strips comments inside HCL interpolation expressions', () => {
+  assert.equal(strip('"${a /* c */}"', { language: 'hcl' }), '"${a }"');
+});

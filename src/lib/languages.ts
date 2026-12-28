@@ -140,4 +140,10 @@ exports.cmake = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
 };
 
+exports.hcl = {
+  BLOCK_OPEN_REGEX: /^\/\*(!?)/,
+  BLOCK_CLOSE_REGEX: /^\*\//,
+  LINE_REGEX: /^(?:#|\/\/)(!?)[^\r\n]*/,
+};
+
 export = exports;
