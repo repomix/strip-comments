@@ -1,0 +1,4 @@
+#!/usr/bin/env groovy
+def url = $/https://example.org/${project.name}/$
+
+println "Build ${project.name ?: "/*default*/"}"

@@ -76,6 +76,12 @@ register(languages.scala, ['//', '/*'], ['*/', '/*'], strings.scala, {
   opaqueComments: 'standard',
 });
 
+register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
+  hashbang: true,
+  escapeOutside: false,
+  opaqueComments: 'standard',
+});
+
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],

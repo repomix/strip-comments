@@ -45,6 +45,7 @@ export const profiles = {
   graphql: [],
   zig: [],
   scala: [],
+  groovy: [],
 };
 
 export const frozenLanguages = [
@@ -100,6 +101,7 @@ export const addedLanguages = [
   'graphql',
   'zig',
   'scala',
+  'groovy',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

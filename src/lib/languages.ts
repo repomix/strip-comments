@@ -159,4 +159,6 @@ exports.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
 
 exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
 
+exports.groovy = { ...exports.javascript };
+
 export = exports;
