@@ -155,7 +155,12 @@ function setup(lang: Language) {
   const markup = lang === languages.php ? { start: '<?', end: '?>' } : undefined;
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
+  // Only probe underscores if Ruby has a possible DATA marker. The literal
+  // rule still checks the exact line outside strings and heredocs.
+  const rubyText = lang === languages.ruby ? text.replace('_', '') : undefined;
   return {
+    rubyText: rubyText ? table(outside, rubyText) : undefined,
+    rubyTree: rubyText ? table(outside, rubyText + '\r\n') : undefined,
     hashbang: known?.hashbang,
     escapeOutside: known?.escapeOutside ?? true,
     opaqueComments: known?.opaqueComments,

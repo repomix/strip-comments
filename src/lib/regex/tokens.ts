@@ -25,7 +25,8 @@ export const isWord = (c: number) =>
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
   const opaque = profile.opaqueComments;
-  const outer = tree ? profile.textTree : profile.text;
+  const ruby = tree ? profile.rubyTree : profile.rubyText;
+  const outer = ruby && !/^__END__$/m.test(input) ? ruby : tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.

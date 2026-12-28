@@ -185,6 +185,14 @@ it('reads long PHP labels literally', () => {
 
 textNode('ruby', '#');
 examples('ruby', [
+  ['# c\n__END__\n# data\n=begin\n=end\n', '\n__END__\n# data\n=begin\n=end\n'],
+  ['__END__\r\n# data\r\n', '__END__\r\n# data\r\n'],
+  ['# c\n__END__', '\n__END__'],
+  [' __END__\n# c', ' __END__\n'],
+  ['__END__ \n# c', '__END__ \n'],
+  ['__END__more\n# c', '__END__more\n'],
+  ['"a\n__END__\n# keep" # c', '"a\n__END__\n# keep" '],
+  ['puts <<A\n__END__\n# keep\nA\n# c', 'puts <<A\n__END__\n# keep\nA\n'],
   ['s = <<END\n"first\n  END\n# keep"\nEND\n', 's = <<END\n"first\n  END\n# keep"\nEND\n'],
   ['p <<-A, <<B\n  A\n  B\n# keep\nB\n# c', 'p <<-A, <<B\n  A\n  B\n# keep\nB\n'],
   ['p <<A, <<~B\n  A\n# keep\nA\n  B\n# c', 'p <<A, <<~B\n  A\n# keep\nA\n  B\n'],

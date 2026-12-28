@@ -193,6 +193,8 @@ const percent = (kind: string, bracket: string): Literal => ({
 
 const regex: Literal = { close: '/', escapePrefix: backslash, hole: '#{' };
 const ruby: Strings = {
+  // As with Perl __DATA__, leave the entire remaining input opaque.
+  _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
