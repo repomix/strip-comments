@@ -30,6 +30,14 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.8.1] - 2026-12-28
+
+**Fixed**
+
+- YAML: a single-quoted string in a template, such as `{{ 'a }} # b' }}`, is read as a string. A `}}` or an odd `"` in it made the text after the next `#` disappear.
+- YAML: a Jinja comment (`{# ... #}`) at the start of a line no longer ends a block scalar, and unindented text in a root block scalar is kept.
+- Shell: a `[[` that is only an argument, as in `echo [[ <<EOF`, no longer hides the heredoc after it.
+
 ## [2.8.0] - 2026-12-28
 
 **Added**
@@ -195,6 +203,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.8.1]: https://github.com/repomix/strip-comments/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/repomix/strip-comments/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/repomix/strip-comments/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/repomix/strip-comments/compare/v2.7.0...v2.7.1
