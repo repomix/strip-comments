@@ -209,10 +209,10 @@ const ruby: Strings = {
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
   '<': [
-    [/(?<=(?:^|[=(:,[;{\n])[ \t]*)<<(\w+)/y, ([, close]) => ({ close, heredoc: 'line' })],
+    [/(?<=(?:^|[=(:,[;{\n])[ \t]*)<<([\w\u0080-\uffff]+)/y, ([, close]) => ({ close, heredoc: 'line' })],
     // A quoted label can also be an append. Keep the rest if it never closes.
     [
-      /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-](\w+)|([A-Z_]\w*))/y,
+      /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-]([\w\u0080-\uffff]+)|([A-Z_\u0080-\uffff][\w\u0080-\uffff]*))/y,
       ([, modifier, , quotedTag, indented, plain]) => ({
         close: quotedTag ?? indented ?? plain,
         heredoc: modifier || indented ? 'indented' : 'line',

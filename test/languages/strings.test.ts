@@ -417,3 +417,8 @@ examples('ruby', [
   ['return ?" # c', 'return ?" '],
   ['ok?"# keep" # c', 'ok?"# keep" '],
 ]);
+
+examples('ruby', [
+  ['x = <<本文\n# keep\n本文\n# c', 'x = <<本文\n# keep\n本文\n'],
+  ['puts <<~DOCé\n # keep\n DOCé\n# c', 'puts <<~DOCé\n # keep\n DOCé\n'],
+]);
