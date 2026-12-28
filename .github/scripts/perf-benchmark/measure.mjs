@@ -9,7 +9,12 @@ function stats(values) {
     const low = Math.floor(index);
     return sorted[low] + (sorted[Math.ceil(index)] - sorted[low]) * (index - low);
   };
-  return { median: quantile(0.5), iqr: quantile(0.75) - quantile(0.25) };
+  // Some timings have two peaks, and a median jumps between them from run to run.
+  // Average the middle 80% instead.
+  const cut = Math.floor(sorted.length * 0.1);
+  const middle = sorted.slice(cut, sorted.length - cut);
+  const mean = middle.reduce((sum, value) => sum + value, 0) / middle.length;
+  return { mean, iqr: quantile(0.75) - quantile(0.25) };
 }
 
 export function measure(candidate, baseline) {

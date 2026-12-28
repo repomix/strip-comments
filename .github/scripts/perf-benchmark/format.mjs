@@ -1,8 +1,8 @@
-const time = ({ median, iqr }) => `${median.toFixed(2)} ± ${iqr.toFixed(2)}`;
+const time = ({ mean, iqr }) => `${mean.toFixed(2)} ± ${iqr.toFixed(2)}`;
 
 function comparison({ pr, main }) {
   if (!main) return `${time(pr)} (new)`;
-  const delta = (pr.median / main.median - 1) * 100;
+  const delta = (pr.mean / main.mean - 1) * 100;
   return `${time(main)} → ${time(pr)} (${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%)`;
 }
 
@@ -22,7 +22,7 @@ export function table(results) {
   }
   const counts = Object.entries(results).map(([os, data]) => `${os} × ${data.runs}`);
   return [
-    'main → PR in ms (median ± IQR). Negative changes are faster.',
+    'main → PR in ms (mean of the middle 80% ± IQR). Negative changes are faster.',
     '',
     ...lines,
     '',

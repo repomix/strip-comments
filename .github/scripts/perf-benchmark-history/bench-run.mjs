@@ -9,10 +9,10 @@ const cpu = cpus();
 const result = rows.map(({ name, pr }) => ({
   name: `${name} (${os})`,
   unit: 'ms',
-  value: pr.median,
+  value: pr.mean,
   range: `±${pr.iqr.toFixed(2)}`,
   extra: [
-    `Median ± IQR of ${name === 'require' ? runs * (rows.length - 1) : runs} fresh processes`,
+    `Mean of the middle 80% ± IQR of ${name === 'require' ? runs * (rows.length - 1) : runs} fresh processes`,
     `Node ${process.version}, ${cpu[0]?.model} x${cpu.length}`,
   ].join('\n'),
 }));
