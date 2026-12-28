@@ -27,7 +27,8 @@ exports.csharp = {
 exports.haskell = {
   BLOCK_OPEN_REGEX: /^\{-/,
   BLOCK_CLOSE_REGEX: /^-\}/,
-  LINE_REGEX: /^--.*/,
+  LINE_REGEX: /^--[^\r\n]*/,
+  NESTED_BLOCK_COMMENTS: true,
 };
 
 exports.html = {

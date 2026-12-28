@@ -1,0 +1,46 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import strip from '../../index.js';
+import { read } from '../support/read.mts';
+
+const options = { language: 'haskell' };
+
+describe('Haskell', () => {
+  it('keeps pragmas and removes nested comments', () => {
+    expect(strip(read('languages/fixtures/haskell.txt'), options)).toBe(read('expected/other/haskell-pragmas.txt'));
+  });
+
+  it.each([
+    'foldl\' f "" "Supports --format"',
+    'f \'Just \'"\' "--"',
+    '"gap\\\n  \\"',
+    '"gap\\\n  \\--"',
+    '{- stack script --package text -}',
+    '[r| -- {- |]',
+    '[| f "--" |]',
+    'a --> b |-- c ----> d',
+    '{-# OPTIONS_GHC -Wall #-}',
+  ])('keeps %s', (text) => {
+    expect(strip(text + ' -- comment', options)).toBe(text + ' ');
+  });
+
+  it('skips the other comment kind and preserves a shebang', () => {
+    const src = '#!runhaskell --opt\n{- -- -}x-- {-';
+    expect(strip.line(src, options)).toBe('#!runhaskell --opt\n{- -- -}x');
+    expect(strip.block(src, options)).toBe('#!runhaskell --opt\nx-- {-');
+  });
+
+  it('handles long symbolic operators', () => {
+    const op = '-'.repeat(100000) + '>';
+    expect(strip(op + ' -- end', options)).toBe(op + ' ');
+  });
+
+  it('preserves string contents', () => {
+    fc.assert(
+      fc.property(fc.string(), (s) => {
+        const text = JSON.stringify(s + '-- {-');
+        expect(strip(text, options)).toBe(text);
+      }),
+    );
+  });
+});

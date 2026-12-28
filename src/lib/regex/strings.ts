@@ -285,6 +285,22 @@ const nix: Strings = {
   ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
 };
 
+const haskell: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  // A prime in foldl' or a promoted constructor is not a character literal.
+  "'": [[/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }]],
+  '{': [
+    [/\{-#/y, { close: '#-}', multiline }],
+    [/\{-[ \t]*stack\b/y, { close: '-}', multiline }],
+  ],
+  '[': [[/\[(?:[A-Z][\w']*\.)*[a-z_][\w']*\||\[\|\|?/y, { close: '|]', multiline }]],
+  // Consume a whole run once, even when a long sequence of dashes ends in an operator.
+  '-': [
+    [/--[ \t]*stack[ \t]+(?:--|script|runhaskell)/y, { close: '\n' }],
+    [/(?<=[!#$%&*+./<=>?@\\^|~:\p{S}])--+|--+(?=[!#$%&*+./<=>?@\\^|~:\p{S}])/uy, { close: '' }],
+  ],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -307,6 +323,7 @@ export const strings = {
   cmake,
   hcl,
   nix,
+  haskell,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
@@ -425,6 +442,11 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
     } else if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
       i += escapePrefix.length;
+      if (strings === haskell && /\s/.test(input[i])) {
+        while (i < input.length && /\s/.test(input[i])) i++;
+        if (input[i] === '\\') i++;
+        continue;
+      }
       if (top.literal.escapeWhitespace && input[i] === 'z') {
         i++;
         while (i < input.length && /[ \t\n\r\v\f]/.test(input[i])) i++;

@@ -24,7 +24,7 @@ export const isWord = (c: number) =>
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
-  const opaque = longBrackets || profile.configBlocks;
+  const opaque = profile.opaqueComments;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
@@ -120,7 +120,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     }
 
     // Backslash escapes use the same line terminator exclusions as /\\./.
-    if (c === Char.Backslash && (depth === 0 || triple)) {
+    if (c === Char.Backslash && profile.escapeOutside && (depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
       if (docstring && depth === 0 && (n === Char.LineFeed || n === Char.CarriageReturn)) continued = true;
       if (
