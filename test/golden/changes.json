@@ -2539,19 +2539,19 @@
   {
     "profiles": ["sql"],
     "fixture": "other/c.txt",
-    "reason": "Keep -- inside a simple SQL block on one line.",
+    "reason": "Preserve standalone SQL extension headers.",
     "outputs": {
-      "kwQmBT/vOTMIPhdXs5lrbEVbmewnU1T4a3HJ9HwogPI=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "IBKa+NaFft0OnEdfBz5RBci0RMMWRL05zV1qrF1SFgg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "ZgC+WBsO063sY99+LywLTGtDWH++YC7VsU1hL+FwQn4=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "lmCH430BiXhIACbqydfvRHFBi4Eib/8QvVo0iJVVftc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "other/c.txt#crlf",
-    "reason": "Keep -- inside a simple SQL block on one line.",
+    "reason": "Preserve standalone SQL extension headers.",
     "outputs": {
-      "sL4nFq7n/VS8wg7SSADIHmT8sIQsXs6bKwS6mlv3xg8=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "nVD6+R8Fs0Cb1VqJEtbLl/uwWa360ZqIecPIXcSa6rU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "dRfe29wQnM2trJf7E0qR3gMmP97x9uxpNrU7W/S8Sqs=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "suQHbRd92EWQ32rux+cu4k5lEt3YYtrUfF+VJGjlm6I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   }
 ]

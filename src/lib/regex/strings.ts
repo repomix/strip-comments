@@ -272,7 +272,7 @@ const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, mul
 
 const sql: Strings = {
   // Protect -- in simple headers without crossing a quote, nested opener or line break.
-  '/': [[/\/\*[^*'"`$\r\n]*\*\//y, { close: '' }]],
+  '/': [[/(?<=(?:^|\n)[ \t]*)\/\*[^*'"`$\r\n]*\*\/(?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.

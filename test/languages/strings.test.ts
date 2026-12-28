@@ -304,9 +304,14 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
-  ['/* a--b */ SELECT 1; -- c', '/* a--b */ SELECT 1; '],
-  ['SELECT 1 /* -- note */ + 2;', 'SELECT 1 /* -- note */ + 2;'],
-  ["SELECT $$/*$$, '*/', '--';", "SELECT $$/*$$, '*/', '--';"],
+  ["/* tools--1.0.sql */ /* Added in '24\n */\nSELECT '--help';", "/* tools\n */\nSELECT '--help';"],
+  [
+    "SELECT /* id,\n path */* FROM files -- src/*/test (since '24)\nWHERE name LIKE '%--%';",
+    "SELECT /* id,\n path */* FROM files \nWHERE name LIKE '%--%';",
+  ],
+  [' \t/* tools--1.0.sql */ \t\r\nSELECT 1; -- c', ' \t/* tools--1.0.sql */ \t\r\nSELECT 1; '],
+  ['SELECT $$/*$$; -- */', 'SELECT $$/*$$; '],
+  ['/*$$; -- */', '/*$$; '],
   ["/* SELECT 'old', '/* note */'; */\nSELECT '--help';", "/* SELECT 'old', '/* note */'; */\nSELECT '--help';"],
   ["SELECT ARRAY [NULL, ']', '--'];", "SELECT ARRAY [NULL, ']', '--'];"],
   [
