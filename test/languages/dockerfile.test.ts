@@ -20,16 +20,26 @@ it('keeps directives and removes comments between continued arguments', () => {
   assert.equal(strip(header + '  # c\n a # b', options), header + '  \n a # b');
 });
 
-it.each(['RUN echo $((1<<3))', 'RUN cat <<< "a"', 'RUN echo a<<B', 'RUN echo <<a<<b'])(
-  'removes comments after %s',
-  (code) => {
-    assert.equal(strip(code + '\n# remove', options), code + '\n');
-  },
-);
+it.each([
+  'RUN echo $((1<<3))',
+  'RUN echo $((1 << 2))',
+  'RUN echo 1 << 2',
+  'RUN echo <<',
+  'RUN cat <<< "a"',
+  'RUN echo a<<B',
+  'RUN echo <<a<<b',
+])('removes comments after %s', (code) => {
+  assert.equal(strip(code + '\n# remove', options), code + '\n');
+});
 
 it('finds a numbered heredoc after a shift and a here-string', () => {
-  const code = 'RUN echo $((1<<3)) <<< "a" 12<<-END\n# data\n\tEND\n';
+  const code = 'RUN echo $((1 << 2)) <<< "a" 12<<-END\n# data\n\tEND\n';
   assert.equal(strip(code + '# remove', options), code);
+});
+
+it.each(['EOF', '"EOF"', '2EOF'])('keeps a possible body after a separated delimiter %s', (tag) => {
+  const input = `RUN cat << ${tag}\n# c`;
+  assert.equal(strip(input, options), input);
 });
 
 it('keeps the remaining text for a complex delimiter', () => {
