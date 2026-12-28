@@ -53,3 +53,8 @@ it.skip('should strip HTML comments between empty attributes in Svelte markup', 
   const input = '<img alt=""><!-- note --><img alt="">';
   assert.equal(strip(input, { language: 'svelte' }), '<img alt=""><img alt="">');
 });
+
+it.skip('removes comments after mixed quotes in a Dockerfile delimiter', () => {
+  const code = 'RUN <<E"OF"\n# data\nEOF\n';
+  assert.equal(strip(code + '# c', { language: 'dockerfile' }), code);
+});

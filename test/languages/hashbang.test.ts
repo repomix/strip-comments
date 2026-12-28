@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
 
-it.each(['shell', 'yaml', 'perl', 'python', 'ruby', 'elixir', 'php', 'toml'])(
+it.each(['shell', 'yaml', 'perl', 'python', 'ruby', 'elixir', 'php', 'dockerfile', 'toml'])(
   'keeps a leading hashbang as text in %s',
   (language) => {
     const options = { language };

@@ -46,7 +46,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
     if (kind === Kind.Newline) block.push(new Node({ type: 'newline', value, match: match(newline, start) }));
     else if (kind === Kind.Line) {
       // A shell comment may end before a closing backtick on the same line.
-      const line = profile.scan ? /^#.*/s.exec(value) : match(profile.line, start);
+      const line = profile.scan && profile.shortLine ? /^#.*/s.exec(value) : match(profile.line, start);
       if (profile.scan && line) {
         line.index = start;
         line.input = input;

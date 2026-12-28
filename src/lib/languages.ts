@@ -130,4 +130,6 @@ exports.svelte = exports.vue;
 
 exports.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
+exports.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+
 export = exports;

@@ -1,5 +1,6 @@
 import type { StripOptions } from '../../..';
 
+import { scanDockerfile } from './dockerfile';
 import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
 import { scanYaml } from './yaml';
@@ -46,6 +47,8 @@ for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
 register(languages.elixir, ['#'], [], strings.elixir);
 
 register(languages.toml, ['#'], [], strings.toml);
+
+register(languages.dockerfile, ['#']);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
@@ -94,7 +97,15 @@ function setup(lang: Language) {
     hashbang: known?.outside.includes('#'),
     sfc: lang === languages.vue,
     longBrackets: lang === languages.lua,
-    scan: lang === languages.shell ? scanShell : lang === languages.yaml ? scanYaml : undefined,
+    shortLine: lang === languages.shell || lang === languages.yaml,
+    scan:
+      lang === languages.dockerfile
+        ? scanDockerfile
+        : lang === languages.shell
+          ? scanShell
+          : lang === languages.yaml
+            ? scanYaml
+            : undefined,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),

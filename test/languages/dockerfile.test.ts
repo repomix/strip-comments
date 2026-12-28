@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import * as fc from 'fast-check';
+import { it } from 'vitest';
+import strip from '../../index.js';
+import { read } from '../support/read.mts';
+
+const options = { language: 'dockerfile' };
+
+it('strips dockerfile comments', () => {
+  assert.equal(strip(read('languages/fixtures/dockerfile.txt'), options), read('expected/other/dockerfile.txt'));
+});
+
+it('keeps protected comments', () => {
+  const code = '  #! license\n';
+  assert.equal(strip(code + '# remove', { ...options, safe: true }), code);
+});
+
+it('keeps directives and removes comments between continued arguments', () => {
+  const header = '# syntax=x\n# escape=`\n# check=skip=all\nRUN echo `\n';
+  assert.equal(strip(header + '  # c\n a # b', options), header + '  \n a # b');
+});
+
+it('reads several bodies in order', () => {
+  const code = "RUN <<-A <<'B'\r\n# a\r\n\tA\r\n# b\r\nB\r\n";
+  assert.equal(strip(code + '# c', options), code);
+});
+
+it('keeps inline hashes', () => {
+  fc.assert(
+    fc.property(fc.stringMatching(/^[a-z# ]*$/), (s) => {
+      const code = `ENV A=b#${s}\n`;
+      assert.equal(strip(code + '# c', options), code);
+    }),
+  );
+});
+
+it('consumes a long queue of heredocs once', () => {
+  const code = 'RUN' + ' <<A'.repeat(30000) + '\n' + '# x\nA\n'.repeat(30000);
+  assert.equal(strip(code + '# c', options), code);
+});
