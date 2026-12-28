@@ -134,4 +134,10 @@ exports.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
 exports.makefile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
+exports.cmake = {
+  BLOCK_OPEN_REGEX: /^#\[=*\[(!?)/,
+  BLOCK_CLOSE_REGEX: /^\]=*\]/,
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+};
+
 export = exports;

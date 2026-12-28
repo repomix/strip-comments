@@ -172,7 +172,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
 
     // Beyond the supported Lua levels, keep the remaining input as text.
     if (
-      longBrackets &&
+      longBrackets === '--' &&
       !depth &&
       (c === Char.BracketOpen || input.startsWith('--[', pos)) &&
       /^(?:--)?\[={17,}\[/.test(input.slice(pos))
@@ -184,7 +184,11 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
         if (open.test(input)) {
           if (options.block) tokens.push(Kind.Open, pos, open.lastIndex);
           if (depth++ === 0) {
-            if (longBrackets) delimiter = `]${input.slice(pos + 3, open.lastIndex - 1)}]`;
+            if (longBrackets) {
+              const start = pos + longBrackets.length + 1;
+              const level = input.slice(start, input.indexOf('[', start));
+              delimiter = `]${level}]`;
+            }
             if (triple) delimiter = input.slice(pos, open.lastIndex);
             end = len;
             special = inner;

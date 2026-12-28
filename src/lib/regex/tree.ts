@@ -8,6 +8,7 @@ import { Kind, QUOTED, tokenize } from './tokens';
 const { Node, Block } = nodes;
 // Remember the parsing profile without adding properties to the public CST.
 export const separateWords = new WeakSet<InstanceType<typeof Block>>();
+export const configBlocks = new WeakSet<InstanceType<typeof Block>>();
 const escaped = /\\./y;
 const newline = /\r*\n/y;
 
@@ -15,6 +16,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
   const tokens = tokenize(input, profile, options, true);
   const root = new Block({ type: 'root' });
   if (profile.separateWords) separateWords.add(root);
+  if (profile.configBlocks) configBlocks.add(root);
   const stack = [root];
   let block = root;
   let last = 0;

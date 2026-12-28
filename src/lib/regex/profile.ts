@@ -60,6 +60,8 @@ const scanners = new Map([
   [languages.makefile, scanMakefile],
 ]);
 
+register(languages.cmake, ['#'], [']'], strings.cmake);
+
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
 /** A triple-quoted string that is a statement of its own, not an argument or operand. */
@@ -106,7 +108,8 @@ function setup(lang: Language) {
   return {
     hashbang: known?.outside.includes('#'),
     sfc: lang === languages.vue,
-    longBrackets: lang === languages.lua,
+    longBrackets: lang === languages.lua ? '--' : lang === languages.cmake ? '#' : '',
+    configBlocks: lang === languages.cmake,
     scanLine: lang === languages.makefile || lang === languages.dockerfile ? /^#(!?).*/s : /^#.*/s,
     multilineLine: lang === languages.makefile,
     scan: scanners.get(lang),

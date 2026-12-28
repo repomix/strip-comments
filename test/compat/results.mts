@@ -39,6 +39,7 @@ export const profiles = {
   toml: [],
   dockerfile: [],
   makefile: [],
+  cmake: [],
 };
 
 export const frozenLanguages = [
@@ -88,6 +89,7 @@ export const addedLanguages = [
   'toml',
   'dockerfile',
   'makefile',
+  'cmake',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

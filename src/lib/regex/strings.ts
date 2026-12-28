@@ -260,6 +260,11 @@ const toml: Strings = {
   "'": [quoted("'''", { multiline, closeAt: /'''(?!')/y }), quoted("'", {})],
 };
 
+const cmake: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  '[': [[/\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -279,6 +284,7 @@ export const strings = {
   java,
   go,
   toml,
+  cmake,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
