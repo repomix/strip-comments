@@ -297,7 +297,9 @@ function copyBody({ input, index }: RegExpExecArray) {
 
 const sql: Strings = {
   // SQL only strips line comments. Keep block comments verbatim.
-  '/': [[/\/\*/y, sqlLiteral('*/')]],
+  // If another opener comes first, defer to the normal quote rules.
+  // Stop the probe at either delimiter so repeated openers stay linear.
+  '/': [[/\/\*(?!(?:(?!\/\*|\*\/)[\s\S])*\/\*)/y, sqlLiteral('*/')]],
   ';': [[/;/y, copyBody]],
   // An odd run of ] closes the identifier. Bound lookahead at the next
   // opener so repeated unterminated brackets stay linear.

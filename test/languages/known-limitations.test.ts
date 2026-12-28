@@ -129,11 +129,6 @@ it.skip('keeps textarea tags inside component attributes', () => {
   assert.equal(strip(input, { language: 'vue' }), input);
 });
 
-it.skip('keeps nested SQL comments opaque', () => {
-  const input = "/* SELECT '/* x */' */\nSELECT '--';";
-  assert.equal(strip(input, { language: 'sql' }), input);
-});
-
 it.skip('keeps Octave tests inside block comments', () => {
   assert.equal(strip('%{\n%!assert (true)\n%}', { language: 'matlab' }), '\n%!assert (true)\n');
 });

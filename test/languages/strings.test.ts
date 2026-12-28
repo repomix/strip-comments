@@ -510,3 +510,11 @@ examples('swift', [
   ['f($in/2, "src/lib/*.swift")', 'f($in/2, "src/lib/*.swift")'],
   ['f(label: /a#b/) // c', 'f(label: /a#b/) '],
 ]);
+
+it('keeps SQL quotes around nested block comments paired', () => {
+  for (const input of ["/*'/**/'*/SELECT '--'", "/* SELECT '/* x */' */\nSELECT '--';"]) {
+    assert.equal(strip(input + ' -- remove', { language: 'sql' }), input + ' ');
+  }
+  const input = '/* '.repeat(100000) + '-- keep';
+  assert.equal(strip(input, { language: 'sql' }), input);
+});
