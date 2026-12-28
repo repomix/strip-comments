@@ -55,3 +55,30 @@ it('honors first and protected blocks while preserving newlines', () => {
   assert.equal(strip.first(code, preserve), '\n <#remove#> # last');
   assert.equal(strip(code, { ...preserve, safe: true }), '<#!keep\nme#>  ');
 });
+
+it.each(["'one',# it's first", "[string]$User,#the user's name", "&# it's"])(
+  'ends the token before a comment in %s',
+  (code) => {
+    const suffix = "\n'a # b'";
+    assert.equal(strip(code + suffix, options), code.split('#')[0] + suffix);
+  },
+);
+
+it.each([
+  "'foo'# don't",
+  "5# don't",
+  "$true# don't",
+  "[string]#it's",
+  "$a =# don't",
+  "[int]<# it's #>2",
+  "Get-Foo `\n# it's",
+  "Get-Foo `\r\n# it's",
+])('ignores apostrophes in ambiguous comments after %s', (prefix) => {
+  const code = prefix + "\n$y = 'a # b'";
+  assert.equal(strip(code + ' # drop', options), code + ' ');
+});
+
+it('stops at an ambiguous nested here-string terminator', () => {
+  const code = '$md = @"\n# Title\n$(if ($x) { @"\n## Sub\n"@ })\n# Second\ntext\n"@\n';
+  assert.equal(strip(code, options), code);
+});

@@ -12,7 +12,9 @@ export const scanPowershell: Scan = (input, offset, comment) => {
   let depth = 0;
   let quote = '';
   let boundary = true;
+  let token = offset;
   for (let i = offset; i < input.length; ) {
+    if (boundary) token = i;
     const c = input[i++];
     if (quote !== "'" && c === '$' && input[i] === '{') {
       while (++i < input.length && input[i] !== '}') if (input[i] === '`') i++;
@@ -36,6 +38,7 @@ export const scanPowershell: Scan = (input, offset, comment) => {
       continue;
     }
     if (c === '`') {
+      if (input.startsWith('\r\n', i)) i++;
       i++;
       boundary = false;
       continue;
@@ -51,25 +54,32 @@ export const scanPowershell: Scan = (input, offset, comment) => {
       if (match) {
         const end = input.indexOf(`\n${match[1]}@`, here.lastIndex - 1);
         if (end < 0) return;
+        // A nested here-string in a subexpression may own this terminator.
+        if (match[1] === '"') {
+          const body = input.slice(here.lastIndex, end);
+          if (body.includes('$(') && /@"[ \t]*\r?$/m.test(body)) return;
+        }
         i = end + 3;
         boundary = false;
         continue;
       }
     }
     if (c === "'" || c === '"') quote = c;
-    else if (c === '<' && input[i] === '#' && boundary) {
+    else if (c === '<' && input[i] === '#') {
       const end = input.indexOf('#>', i + 1);
       if (end < 0) return;
-      if (!stack.length) comment(i - 1, end + 2, i + 1, end);
+      if (boundary && !stack.length) comment(i - 1, end + 2, i + 1, end);
       i = end + 2;
       boundary = true;
       continue;
-    } else if (c === '#' && boundary) {
+    } else if (c === '#' && (boundary || /[$\d]/.test(input[token]) || /['"\]=+\r\n]/.test(input[i - 2]))) {
+      // A glued hash may start a comment in expression mode. Keep the
+      // ambiguous tail, but do not let its apostrophes open a string.
       endLine.lastIndex = i;
       const end = endLine.exec(input)?.index ?? input.length;
       directive.lastIndex = i - 1;
       if (input.startsWith('# SIG # Begin signature block', i - 1)) return;
-      if (!stack.length && !directive.test(input)) comment(i - 1, end);
+      if (boundary && !stack.length && !directive.test(input)) comment(i - 1, end);
       i = end;
       continue;
     } else if (c === '(') depth++;
@@ -77,6 +87,6 @@ export const scanPowershell: Scan = (input, offset, comment) => {
       stack.pop();
       quote = '"';
     }
-    boundary = /[\s;|(){}]/.test(c);
+    boundary = /[\s;|(){}&,]/.test(c);
   }
 };
