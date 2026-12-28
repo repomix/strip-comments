@@ -106,10 +106,11 @@ exports.css = {
 };
 exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
-exports.less = { ...exports.javascript };
+const styleLine = /^(?<!:)\/\/(!?).*/;
+exports.less = { ...exports.javascript, LINE_REGEX: styleLine };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;
-exports.sass = { ...exports.javascript };
+exports.sass = { ...exports.javascript, LINE_REGEX: styleLine };
 exports.sql = { ...exports.ada };
 exports.swift = {
   ...exports.javascript,

@@ -1432,16 +1432,18 @@
   {
     "profiles": ["sass", "less"],
     "fixture": "banner.js",
-    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "reason": "Preserve protocol slashes after a colon, including when stripping line comments only.",
     "outputs": {
+      "A3pvEJWMHFbps7g2CbWFn/VAmhUsNGYrRHd51vog/So=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
       "fRoAoCrEbzLIAF0EhHG5XWwMHtJliaAB+8KLwDR/JDk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sass", "less"],
     "fixture": "banner.js#crlf",
-    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
+    "reason": "Preserve protocol slashes after a colon, including when stripping line comments only.",
     "outputs": {
+      "qZQkhIzEBnv7xX7DB3pet/C8cs6Rmib14Y//GJJLR9k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
       "6d1Ns0AnKByPX2MdByAASVQYa2VDJYZtwlZxMcjUSts=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },

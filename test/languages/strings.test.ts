@@ -422,3 +422,11 @@ examples('ruby', [
   ['x = <<本文\n# keep\n本文\n# c', 'x = <<本文\n# keep\n本文\n'],
   ['puts <<~DOCé\n # keep\n DOCé\n# c', 'puts <<~DOCé\n # keep\n DOCé\n'],
 ]);
+
+for (const language of ['sass', 'less']) {
+  examples(language, [
+    ['--cdn:https://cdn.test; // c', '--cdn:https://cdn.test; '],
+    ['a: b; // c', 'a: b; '],
+    ['a: // c', 'a: '],
+  ]);
+}
