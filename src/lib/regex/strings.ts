@@ -312,6 +312,18 @@ const zig: Strings = {
   '\\': [[/\\\\[^\r\n]*/y, { close: '' }]],
 };
 
+const scala: Strings = {
+  '"': [
+    // A trailing run of quotes closes at the last three.
+    [/(?<=[\p{L}\p{N}_$`])"""/uy, { close: '"""', closeAt: /(?!"""")/y, multiline, hole: '${' }],
+    quoted('"""', { closeAt: /(?!"""")/y, multiline }),
+    [/(?<=[\p{L}\p{N}_$`])"/uy, { close: '"', escapePrefix: backslash, multiline, hole: '${' }],
+    quoted('"'),
+  ],
+  "'": [[/'(?=\\|.')/uy, { close: "'", escapePrefix: backslash }]],
+  '`': [quoted('`', {})],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -337,6 +349,7 @@ export const strings = {
   haskell,
   graphql,
   zig,
+  scala,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
@@ -440,6 +453,8 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       // Recover at the next line without interrupting a valid multiline hole.
       if (!first.literal.multiline) return i;
       while (stack.length && !stack[stack.length - 1].literal.multiline) stack.pop();
+    } else if (strings === scala && hole && ch === '$' && (input[i + 1] === '$' || input[i + 1] === '"')) {
+      i += 2;
     } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
       i += 2;
     } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {

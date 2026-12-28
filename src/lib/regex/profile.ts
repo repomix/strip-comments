@@ -70,6 +70,12 @@ register(languages.graphql, ['#'], [], strings.graphql);
 
 register(languages.zig, ['//'], [], strings.zig, { hashbang: true, escapeOutside: false });
 
+register(languages.scala, ['//', '/*'], ['*/', '/*'], strings.scala, {
+  hashbang: true,
+  escapeOutside: false,
+  opaqueComments: 'standard',
+});
+
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],

@@ -157,4 +157,6 @@ exports.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
 
 exports.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
 
+exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
+
 export = exports;

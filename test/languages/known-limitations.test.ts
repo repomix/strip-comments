@@ -70,3 +70,8 @@ it.skip('strips comments inside HCL interpolation expressions', () => {
 it.skip('strips comments inside Nix interpolation expressions', () => {
   assert.equal(strip('"${a /* c */}"', { language: 'nix' }), '"${a }"');
 });
+
+it.skip('keeps unquoted text in Scala XML literals', () => {
+  const src = 'val site = <url>https://example.com</url>';
+  assert.equal(strip(src, { language: 'scala' }), src);
+});

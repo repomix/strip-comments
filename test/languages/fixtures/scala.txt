@@ -1,0 +1,4 @@
+/* outer /* inner */ rest */
+val url = s"https://${host.getOrElse("localhost")}"
+// note
+val raw = """// /* text */"""
