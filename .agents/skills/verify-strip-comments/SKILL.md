@@ -10,6 +10,10 @@ metadata:
 
 # Verify strip-comments
 
+Keep a rule only if removing it loses code in a real file. Apply it only
+where the text has no other reading. Recognizing a form in one place and
+missing it in another is worse than never recognizing it.
+
 Run from the repository root. Rebuild after every edit. Only run trusted builds.
 
 ```sh
@@ -37,6 +41,23 @@ regressions and add tests. For reviewed changes, copy the reported group
 into `test/compat/release-changes.json` with a specific reason. Keep
 `known tradeoffs` separate from `intended improvements`. The hash covers
 every input and both outputs. The shortest examples alone cannot justify it.
+
+## For every Ruby rule change
+
+```sh
+scripts=.agents/skills/verify-strip-comments/scripts
+node "$scripts/ruby-statements.mjs"
+ruby "$scripts/ripper.rb" "$out/diff.jsonl" "$out/worse.jsonl"
+```
+
+The first command checks 126 statements alone, in every ordered pair and
+in 20,000 seeded groups of four. The second checks the Ruby differences
+from the fast run above. Use a current Ruby with Ripper. Neither runs in CI.
+
+Ripper compares non-comment tokens with the original for changed outputs
+only. Inspect each `worse.jsonl` where the release kept code and head lost
+it. The statement command fails on any such program. The fast run includes
+known tradeoffs. `both_lose` and `unreadable` need separate review.
 
 ## Check real files
 
