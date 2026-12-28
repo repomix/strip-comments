@@ -81,7 +81,9 @@ describe('HTML raw text', () => {
 
   it.each(['vue', 'svelte'])('keeps the existing %s markup rules', (language) => {
     assert.equal(strip('<script src="x"/><!-- remove -->', { language }), '<script src="x"/>');
-    assert.equal(strip('<!-- drop --><textarea><!-- keep -->', { language }), '<textarea><!-- keep -->');
+    assert.equal(strip('<!-- drop --><textarea><!-- keep -->', { language }), '<textarea>');
+    const component = '<Textarea disabled={n > 0} />';
+    assert.equal(strip(component + '<!-- c --><style>/*x*/</style>', { language }), component + '<style></style>');
     const selfClosing = '<textarea on:input={() => edit()} />';
     assert.equal(strip(selfClosing + '<!-- drop -->', { language }), selfClosing);
     const raw = '<textarea><!-- keep --><script>// keep</script></textarea>';

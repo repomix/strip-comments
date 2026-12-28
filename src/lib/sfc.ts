@@ -52,6 +52,7 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
       continue;
     }
     const name = match[1].toLowerCase();
+    if (name === 'textarea' && match[1] !== name) continue;
     const close = name === 'script' ? script : name === 'style' ? style : textarea;
     const attrStart = start.lastIndex;
     const end = tagEnd(input, attrStart);
@@ -61,11 +62,6 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
     if (input[end - 1] === '/' || close.lastIndex === -1) continue;
     close.lastIndex = end + 1;
     const tail = close.exec(input);
-    if (!tail && close === textarea) {
-      yield [input.slice(last, match.index), { language: 'html' }];
-      yield [input.slice(match.index)];
-      return;
-    }
     if (!tail) {
       close.lastIndex = -1;
       continue;
