@@ -264,7 +264,7 @@ const toml: Strings = {
 
 const cmake: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
-  '[': [[/\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
+  '[': [[/(?<![^\s("])\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
 const hcl: Strings = {
@@ -288,7 +288,10 @@ const nix: Strings = {
 const haskell: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
-  "'": [[/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }]],
+  "'": [
+    [/(?<=[\p{L}\p{N}_])'+/uy, { close: '' }],
+    [/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }],
+  ],
   '{': [
     [/\{-#/y, { close: '#-}', multiline }],
     [/\{-[ \t]*stack\b/y, { close: '-}', multiline }],
@@ -335,6 +338,12 @@ const groovy: Strings = {
   $: [[/\$\//y, { close: '/$', multiline, hole: '${' }]],
   // A slash after a value divides. Slashy strings escape only the closing slash.
   '/': [
+    // Spaced division can continue on another line or follow a postfix operator.
+    // Leave / / to the slashy rule, including at the start of a new statement.
+    [
+      /(?<!(?<!\.)\b(?:return|case|throw|assert|in)\s*)(?<=(?:[\p{L}\p{N}_$)\]}"']|\+\+|--)\s*)\/(?=\s+[^\s/])/uy,
+      { close: '' },
+    ],
     [
       /(?<![^*]\/)(?:(?<![\p{L}\p{N}_$)\]}"'][ \t]*)|(?<=\b(?:return|case|throw|assert|in)[ \t]+))\/(?![/*])/uy,
       { close: '/', closeAt: /(?<!\\)/y, multiline, hole: '${' },

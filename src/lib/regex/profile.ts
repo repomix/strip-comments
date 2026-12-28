@@ -141,8 +141,8 @@ function sticky(regex?: RegExp) {
 
 const xmlText = { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y };
 const htmlText = {
-  open: /<(?:script|style)(?=[\s/>])/i,
-  section: /<(script|style)(?=[\s/>])[^>]*(?:>[\s\S]*?(?:<\/\1\s*>|$)|$)/iy,
+  open: /<(?:script|style|textarea|title|xmp)(?=[\s/>])/i,
+  section: /<(script|style|textarea|title|xmp)(?=[\s/>])[^>]*(?:>[\s\S]*?(?:<\/\1\s*>|$)|$)/iy,
 };
 
 function setup(lang: Language) {

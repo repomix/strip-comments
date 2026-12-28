@@ -44,3 +44,16 @@ describe('Haskell', () => {
     );
   });
 });
+
+it.each(["q = char' '\"' <* ws", "x = span' '\"' s", "x = go (c':'\"':cs)", "x = span'' '\"' s"])(
+  'distinguishes identifier primes from characters in %s',
+  (line) => {
+    const code = line + '\nsep = "a -- b"';
+    expect(strip(code + ' -- comment', options)).toBe(code + ' ');
+  },
+);
+
+it('resumes after list comprehensions without searching the remaining input for each one', () => {
+  const code = 's = [r| -- text |]\n' + 'x = [x|x <- xs]\n'.repeat(30000);
+  expect(strip(code + '-- comment\ny = 1 -- end', options)).toBe(code + '\ny = 1 ');
+});

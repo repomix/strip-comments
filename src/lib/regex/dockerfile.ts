@@ -1,6 +1,7 @@
 // BuildKit checks whole words, optionally prefixed by a file descriptor.
 // A shift inside a word or a here-string (<<<) does not open a body.
 const opener = /(?:^|[ \t])\d*<<(-?)([^< \t]*)(?=[ \t]|$)/g;
+const shift = /[ \t]*(?:\d+(?=[ \t)]|$)|$)/y;
 const delimiter = /^(["']?)([\w.-]+)\1$/;
 
 export function scanDockerfile(input: string, offset: number, comment: (start: number, end: number) => void) {
@@ -37,6 +38,11 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
     if (!text) continue;
     opener.lastIndex = 0;
     for (let match = opener.exec(line); match; match = opener.exec(line)) {
+      // Skip numeric shifts, but keep ambiguous input such as RUN cat << EOF.
+      if (!match[1] && !match[2]) {
+        shift.lastIndex = opener.lastIndex;
+        if (shift.test(line)) continue;
+      }
       // Leave the rest alone if the delimiter needs shell quote removal.
       const word = delimiter.exec(match[2]);
       if (!word) return;

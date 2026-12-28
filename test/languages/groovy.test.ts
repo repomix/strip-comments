@@ -63,3 +63,21 @@ describe('Groovy', () => {
     );
   });
 });
+
+it.each(['def pct = (covered\n    / total * 100)', 'i++ / 2', 'i-- / 2', 'a.in / 2'])(
+  'keeps division in %s separate from the next string',
+  (expression) => {
+    const next = "\ndef u = 'a/b // c'";
+    expect(strip(expression + next, options)).toBe(expression + next);
+  },
+);
+
+it('allows a slashy string after a commented assignment', () => {
+  const text = 'def pattern = /* note */ / text " /';
+  expect(strip(text + ' // end', options)).toBe('def pattern =  / text " / ');
+});
+
+it('keeps a whitespace-only slashy string followed by division on a new line', () => {
+  const text = 'def x = 1\n/ // divisor';
+  expect(strip(text, options)).toBe(text);
+});

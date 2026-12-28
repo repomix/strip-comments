@@ -23,11 +23,13 @@ export function scanMakefile(input: string, offset: number, comment: (start: num
       if (/^[ \t]*endef\b/.test(line)) defines--;
       continue;
     }
-    const assignment = /^[ \t]*(?:override[ \t]+)?\.RECIPEPREFIX[ \t]*[:?+!]*=[ \t]*(.)?/.exec(line);
+    const assignment = /^[ \t]*(?:override[ \t]+)?\.RECIPEPREFIX[ \t]*([:?+!]*=)[ \t]*(.)?/.exec(line);
     if (assignment) {
-      if (assignment[1] === '$' || assignment[1] === '\\') return;
+      if (assignment[2] === '$' || assignment[2] === '\\') return;
       // Assignments can be conditional, so remember every possible prefix.
-      if (assignment[1]) prefixes.add(assignment[1]);
+      // Older GNU make versions can use a space after an empty append.
+      if (assignment[1] === '+=' || !assignment[2] || assignment[2] === '#') prefixes.add(' ');
+      if (assignment[2]) prefixes.add(assignment[2]);
     }
     const stack: string[] = [];
     for (let i = 0; i < line.length; i++) {

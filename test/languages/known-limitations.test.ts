@@ -89,3 +89,8 @@ it.skip('recognizes legacy Perl package separators', () => {
   const input = "Foo'Bar; print 'a # b'";
   assert.equal(strip(input, { language: 'perl' }), input);
 });
+
+it.skip('recognizes Groovy division after an intervening comment', () => {
+  const next = "\ndef u = 'a/b // c'";
+  assert.equal(strip('b /* x */ / 2' + next, { language: 'groovy' }), 'b  / 2' + next);
+});
