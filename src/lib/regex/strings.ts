@@ -267,26 +267,39 @@ const sass: Strings = {
 // Backticks hold inline JavaScript, where a regex may contain `/*`.
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
+// Use a consistent property layout for SQL delimiters in the string loop.
+const sqlLiteral = (close: string, doubled = false, multiline = true, closeAt?: RegExp): Literal => ({
+  close,
+  doubled,
+  multiline,
+  closeAt,
+});
+const sqlEmpty = sqlLiteral('');
+const sqlData = sqlLiteral('\\.', false, true, /(?<=\n)\\\.(?=\r?\n|$)/y);
+
+// Bound each probe at the preceding semicolon, allowing a quoted ';'
+// delimiter in a COPY header. Check COPY and FROM separately for linear time.
+function copyBody({ input, index }: RegExpExecArray) {
+  let start = input.lastIndexOf(';', index - 1);
+  if (start > 0 && input[start - 1] === "'" && input[start + 1] === "'") start = input.lastIndexOf(';', start - 1);
+  const header = input.slice(start + 1, index);
+  const copy = header.search(/(?<=(?:^|\n)[ \t]*)copy\b/i);
+  return copy >= 0 && /\bfrom\s+stdin\b/i.test(header.slice(copy)) ? sqlData : sqlEmpty;
+}
+
 const sql: Strings = {
   // SQL only strips line comments. Keep block comments verbatim.
-  '/': [[/\/\*/y, { close: '*/', multiline }]],
-  // Probe at the semicolon so a COPY check crosses at most one quoted delimiter.
-  ';': [
-    [
-      /(?<=(?:^|[;\n])[ \t]*copy\b([^;]*(?:';'[^;]*)?));/iy,
-      ([, header]) =>
-        /\bfrom\s+stdin\b/i.test(header)
-          ? { close: '\\.', closeAt: /(?<=\n)\\\.(?=\r?\n|$)/y, multiline }
-          : { close: '' },
-    ],
-  ],
+  '/': [[/\/\*/y, sqlLiteral('*/')]],
+  ';': [[/;/y, copyBody]],
   // An odd run of ] closes the identifier. Bound lookahead at the next
   // opener so repeated unterminated brackets stay linear.
-  '[': [[/(?<![\w\][)"'])\[(?![\s"'[])(?=[^\r\n[]*(?<!\])\](?:\]\])*(?!\]))/y, { close: ']', doubled: true }]],
+  '[': [[/(?<![\w\][)"'])\[(?![\s"'[])(?=[^\r\n[]*(?<!\])\](?:\]\])*(?!\]))/y, sqlLiteral(']', true, false)]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
+    // Consume simple strings in one match. Escapes and doubled quotes fall through.
+    [/(?<!\w)'[^'\\]*'(?!')/y, sqlEmpty],
     // BigQuery raw regexes can contain brackets and both quote characters.
     [/(?<=\br)'''/iy, { close: "'''", multiline, escapePrefix: backslash }],
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
@@ -295,7 +308,7 @@ const sql: Strings = {
     [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
     [/(?<!\w)'|(?<=(?<!\w)[NEBXR])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
-  '`': [quoted('`', { doubled: true, multiline })],
+  '`': [[/`/y, sqlLiteral('`', true)]],
 };
 
 // The last three quotes close the value. One or two more belong to its text.

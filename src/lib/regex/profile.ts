@@ -13,6 +13,7 @@ import languages = require('../languages');
 
 type Language = (typeof languages)[string];
 interface Rules {
+  optionalStop?: [character: string, probe: RegExp];
   hashbang?: boolean;
   escapeOutside?: boolean;
   // Both modes skip disabled comments. Legacy keeps preserveNewlines precedence.
@@ -29,7 +30,7 @@ const markers = new Map<Language, Markers>();
 function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings, rules: Rules = {}) {
   markers.set(language, { outside, inside, strings, hashbang: outside.includes('#'), ...rules });
 }
-register(languages.sql, ['--'], [], strings.sql);
+register(languages.sql, ['--'], [], strings.sql, { optionalStop: [';', /from\s+stdin/i] });
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
 register(languages.applescript, ['(*'], ['*)', '(*']);
@@ -46,7 +47,7 @@ register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: tr
 register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
-register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
+register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby, { optionalStop: ['_', /^__END__$/m] });
 register(languages.shell, ['#'], [], undefined, { scanLine: /^#.*/s });
 register(languages.yaml, ['#'], [], undefined, { scanLine: /^#.*/s });
 register(languages.shebang, ['#!']);
@@ -157,12 +158,15 @@ function setup(lang: Language) {
   let text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   // Ruby probes ?# at the hash, not at every predicate name.
   if (lang === languages.ruby) text = text.replace('?', '');
-  // Only probe underscores if Ruby has a possible DATA marker. The literal
-  // rule still checks the exact line outside strings and heredocs.
-  const rubyText = lang === languages.ruby ? text.replace('_', '') : undefined;
+  // Avoid stopping on common characters when the corresponding syntax
+  // cannot occur. The literal rules still check the exact context.
+  const optional = known?.optionalStop;
+  const plain = optional && text.replace(optional[0], '');
   return {
-    rubyText: rubyText ? table(outside, rubyText) : undefined,
-    rubyTree: rubyText ? table(outside, rubyText + '\r\n') : undefined,
+    ruby: lang === languages.ruby,
+    probe: optional?.[1],
+    plain: plain ? table(outside, plain) : undefined,
+    plainTree: plain ? table(outside, plain + '\r\n') : undefined,
     hashbang: known?.hashbang,
     escapeOutside: known?.escapeOutside ?? true,
     opaqueComments: known?.opaqueComments,

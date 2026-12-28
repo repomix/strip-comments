@@ -477,3 +477,16 @@ examples('swift', [
 for (const language of ['sass', 'less']) {
   examples(language, [['.a{background:// icons/*.svg\n none; /* fallback */}', '.a{background:\n none; }']]);
 }
+
+it('recognizes COPY across whitespace after many ordinary SQL statements', () => {
+  const prefix = "SELECT 'x';".repeat(10000);
+  const input = prefix + 'CoPy t FrOm\n\tStDiN;\n-- row\n\\.\n';
+  for (const first of [false, true]) {
+    assert.equal(strip(input + '-- drop', { language: 'sql', first, preserveNewlines: true }), input);
+  }
+});
+
+it('bounds COPY probes on long SQL statements and unterminated data', () => {
+  const input = 'copy\n'.repeat(20000) + 'FROM stdin;\n-- keep';
+  assert.equal(strip(input, { language: 'sql' }), input);
+});
