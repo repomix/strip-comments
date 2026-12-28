@@ -1,0 +1,7 @@
+"""A # description
+with \""" # inside"""
+# comment
+type Query {
+  "# example"
+  lookup(key: String = "#"): String
+}

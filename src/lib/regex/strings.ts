@@ -301,6 +301,11 @@ const haskell: Strings = {
   ],
 };
 
+const graphql: Strings = {
+  // Only a backslash immediately before three quotes escapes a block delimiter.
+  '"': [quoted('"""', { multiline, closeAt: /(?<!\\)/y }), quoted('"')],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -324,6 +329,7 @@ export const strings = {
   hcl,
   nix,
   haskell,
+  graphql,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {

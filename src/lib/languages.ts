@@ -153,4 +153,6 @@ exports.nix = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
 };
 
+exports.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
+
 export = exports;

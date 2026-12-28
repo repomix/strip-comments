@@ -66,6 +66,8 @@ register(languages.cmake, ['#'], [']'], strings.cmake, { longBrackets: '#', opaq
 register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl, { opaqueComments: 'standard' });
 register(languages.nix, ['#', '/*'], ['*/'], strings.nix, { opaqueComments: 'standard' });
 
+register(languages.graphql, ['#'], [], strings.graphql);
+
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],

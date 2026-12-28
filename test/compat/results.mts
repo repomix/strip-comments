@@ -42,6 +42,7 @@ export const profiles = {
   cmake: [],
   hcl: [],
   nix: [],
+  graphql: [],
 };
 
 export const frozenLanguages = [
@@ -94,6 +95,7 @@ export const addedLanguages = [
   'cmake',
   'hcl',
   'nix',
+  'graphql',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 
