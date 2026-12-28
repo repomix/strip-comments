@@ -106,7 +106,7 @@ exports.css = {
 };
 exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
-const styleLine = /^(?<!:)\/\/(!?).*/;
+const styleLine = /^(?:(?<!:)|(?=\/\/(?!\S)))\/\/(!?).*/;
 exports.less = { ...exports.javascript, LINE_REGEX: styleLine };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;

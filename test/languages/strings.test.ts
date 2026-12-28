@@ -473,3 +473,7 @@ examples('swift', [
   ['let rates = zip([6, 8], [2, 4]).map(/) // ratios', 'let rates = zip([6, 8], [2, 4]).map(/) '],
   ['f(/, x) // c', 'f(/, x) '],
 ]);
+
+for (const language of ['sass', 'less']) {
+  examples(language, [['.a{background:// icons/*.svg\n none; /* fallback */}', '.a{background:\n none; }']]);
+}
