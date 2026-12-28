@@ -392,6 +392,31 @@ function* expressions(language: string) {
       }
     }
   }
+  if (language === 'matlab') {
+    // Octave reads test and demo directives even inside block comments.
+    for (const marker of ['%', '#']) {
+      for (const body of ['%!test\n%! x = 1;', '%!demo\n%! disp(1)', '% note', '# note']) {
+        for (const indent of ['', '  ']) {
+          yield { group: 'directives', input: marker + '{\n' + indent + body + '\n' + marker + '}' };
+        }
+      }
+    }
+  }
+  if (language === 'sass') {
+    // Indented syntax can end a comment at a dedent without a closing */.
+    for (const open of ['/*', '//']) {
+      for (const close of ['', ' */']) {
+        for (const indent of ['  ', '\t']) {
+          for (const comment of ['/* end */', '// end']) {
+            yield {
+              group: 'indentation',
+              input: open + ' start' + close + '\n.x\n' + indent + 'width: 1em\n' + comment,
+            };
+          }
+        }
+      }
+    }
+  }
   if (language === 'sass' || language === 'less') {
     for (const space of ['', ' ']) {
       for (const text of ['x', ' x', 'a/*b', ' a/*b', 'https://a', ' https://a', ' "']) {

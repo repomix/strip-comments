@@ -112,6 +112,14 @@
         {"input": " =begin\n\"\n=end", "release": " \n\n", "head": " =begin\n\"\n=end"}
       ]
     },
+    "sass / indentation": {
+      "reason": "Preserve declarations and comments after an unclosed block in indented Sass. A later block terminator can still hide a declaration in both builds.",
+      "count": 2,
+      "sha256": "0e5d723aae765ae9ec3744d5063e4e614bd39599b530ab430fb6d675015ee76c",
+      "examples": [
+        {"input": "/* start\n.x\n\twidth: 1em\n// end", "release": "\n\n\n", "head": "/* start\n.x\n\twidth: 1em\n// end"}
+      ]
+    },
     "sass / url": {
       "reason": "Keep the rest of a file after an unterminated Sass block, including one inside an unrecognized URL-like call.",
       "count": 30,
