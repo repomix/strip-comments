@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798462736903,
+  "lastUpdate": 1798470042185,
   "repoUrl": "https://github.com/repomix/strip-comments",
   "entries": {
     "Strip Comments Performance": [
@@ -624,6 +624,174 @@ window.BENCHMARK_DATA = {
             "value": 102,
             "unit": "% of 2.9.0",
             "extra": "27.34 ms with 2.9.0, 27.87 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "89c425a503b665f0a1cae54767bd9337d12b171c",
+          "message": "fix: keep only the rules that protect real Ruby, SQL and Octave files (#76)\n\n* fix(ruby): keep multiline regex literals at expression starts\n\nPreserve hashes in /x patterns and distinguish slash characters and operator symbols from regexes.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): allow punctuation delimiters in typed percent literals\n\nPreserve patterns such as %r%a#b% and quoted text such as %Q^#@name^.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): require standalone embedded document markers\n\nKeep assignments such as x=begin_date and only recognize markers in column zero. Compare misplaced or suffixed document markers with compile(parse()) because 2.6.0 treats them as comments.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): recognize lowercase heredocs at expression starts\n\nKeep s = <<eos bodies intact while leaving list <<item as an append.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): recognize quote character literals\n\nAvoid treating a question mark followed by a quote as the start of a multiline string.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): allow non-ASCII heredoc labels\n\nMatch the full label in <<本文 and <<~DOCé.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(shell): recognize comments immediately after a pipe\n\nIgnore quotes in a pipeline comment before scanning the next command.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(styles): keep protocol slashes after a colon in Sass and Less\n\nPreserve unquoted https:// URLs while still removing comments after whitespace.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sass): retain unterminated block comments\n\nAn indented Sass comment without a closing delimiter must not swallow later rules. Compare unmatched Sass openers with compile(parse()) because 2.6.0 removes the entire suffix.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(perl): treat punctuation variables as operands\n\nRead a slash after $? as division so it cannot consume later string delimiters.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(batch): protect scripts read by for /f\n\nKeep labels and REM data when a loop reads %~f0.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* test: document remaining comment and literal limitations\n\nCover token separation, statement boundaries, Java Unicode escapes and extended raw delimiters.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): distinguish slash characters, symbols and ternary patterns\n\nCheck ?/ at expression starts and keep :/ in operator lists. Treat @split as a variable before division.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): restore percent literals after names ending in digits\n\nKeep the original delimiters after calls such as Base64.encode64 and limit context checks to additional delimiters.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(shell): preserve hashes in extended glob alternatives\n\nOnly recognize a pipeline comment when whitespace or the line end follows the hash.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(perl): distinguish scalar dereferences from the process ID\n\nRead the second dollar in $$ref2 as part of the operand before division.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sql): distinguish bracketed identifiers from array expressions\n\nRequire an unescaped closing bracket on the same line and avoid recursive backtracking on large arrays.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sql): restrict COPY data to statement starts\n\nKeep stripping comments after quoted text such as SELECT 'COPY t FROM stdin'.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(swift): recognize division operators in argument lists\n\nKeep the slash in map(/) from opening a regular expression.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(styles): recognize spaced comments after colons\n\nStrip the comment in background:// icons/*.svg without changing https:// URLs.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sfc): limit textarea protection to paired lowercase tags\n\nLeave components such as Textarea and unmatched tags to the markup rules.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(batch): require usebackq for quoted script paths\n\nDistinguish reading a script file from iterating over the string \"%~f0\".\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* test: document four remaining syntax limitations\n\nCover nested SQL comments, indented Sass, textarea attributes and Octave tests in block comments.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* perf(sql): skip COPY probes in ordinary statements\n\nSelect the semicolon table only for possible FROM stdin data. Bound the header search and keep simple quoted strings on the fast path. Include SQL in the CI benchmark.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): distinguish prefixed names from expression keywords\n\nKeep ternary branches after @if and $if intact, and treat obj.split as a method before division.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(swift): keep division after keyword-shaped members\n\nDo not open a regex after obj.return or $in when a slash introduces division.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sql): keep quotes paired around nested comment delimiters\n\nDefer to the original quote rules if a second opener appears before the first close. Bound the probe at either delimiter.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sfc): ignore textarea openers inside tag attributes\n\nReuse the tag boundary while checking textarea candidates so quoted HTML stays intact in Vue and Svelte.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(styles): keep block markers in declaration line comments\n\nKeep //a/* inside the line comment after a property colon without cutting off the following declaration or bare URL values.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): read split like other method calls\n\nKeep split/1 as division while retaining regex arguments such as a.split /x#y/.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(haskell): keep adjacent empty strings distinct\n\nDo not open a multiline string at four consecutive quotes in a call such as f\"\"\"\" \"\"\"\" \"--\".\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): bound ambiguous split arguments at line endings\n\nRecognize split /pattern/ without pairing an ambiguous slash with one inside a quoted value on a later line.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sql): preserve existing comment boundaries outside quotes\n\nProbe only to the next delimiter and fall back for an isolated quote before a nested opener. Preserve multiline parse nodes when quotes are paired.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* perf(sfc): defer attribute checks until a textarea candidate\n\nAvoid a full markup search in ordinary components and reuse the previous tag boundary for repeated textarea text.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix: drop ambiguous script and component rules\n\nRestore the 2.9.0 handling of shell globs, Perl operators, Batch loops and component attributes. Keep Octave tests but strip emphatic MATLAB comments such as %!!! TODO.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix: narrow Ruby and SQL literals to cases supported by real files\n\nKeep Ruby patterns such as text.gsub %r%a#b% and simple SQL headers containing --. Remove speculative literal rules and optional stop tables. Exclude only single-line SQL blocks without nested stars or quotes and inline Ruby documentation markers from legacy comparisons because their token boundaries change.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* perf(ruby): check documentation markers before column position\n\nReject ordinary assignments before checking the preceding character. For example, x = 1 never needs a lookbehind.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): restrict multiline matching to extended regexes\n\nProbe the next unescaped slash for x before spanning lines. Recognize quote characters in argument positions and avoid reading a ternary like tsv ? /t/ :/,/ as a symbol.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(sql): protect only standalone extension headers\n\nRequire blanks around a header such as /* tools--1.0.sql */ so adjacent quotes and wildcards keep their previous behavior. Narrow the compatibility exclusion to the same standalone form.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix(ruby): keep paired delimiters consistent across statements\n\nRequire complete extended regex flags, recognize =~ and avoid treating closing slashes as openers. Fall back on ambiguous quote characters and percent literals, including paired gsub arguments. Use a complete dollar-quoted SQL example in the header test.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n---------\n\nCo-authored-by: OpenAI Codex <codex@openai.com>",
+          "timestamp": "2026-12-28T23:58:09+09:00",
+          "tree_id": "4e203665218a7b2f9c4c9ffb124fc9be9a386192",
+          "url": "https://github.com/repomix/strip-comments/commit/89c425a503b665f0a1cae54767bd9337d12b171c"
+        },
+        "date": 1798470041565,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "require (Linux)",
+            "value": 98.8,
+            "unit": "% of 2.9.0",
+            "extra": "14.85 ms with 2.9.0, 14.67 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "JavaScript (Linux)",
+            "value": 100.7,
+            "unit": "% of 2.9.0",
+            "extra": "49.26 ms with 2.9.0, 49.62 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "TypeScript (Linux)",
+            "value": 99.6,
+            "unit": "% of 2.9.0",
+            "extra": "56.80 ms with 2.9.0, 56.56 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "TSX (Linux)",
+            "value": 99.7,
+            "unit": "% of 2.9.0",
+            "extra": "57.07 ms with 2.9.0, 56.87 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "C (Linux)",
+            "value": 100.8,
+            "unit": "% of 2.9.0",
+            "extra": "23.75 ms with 2.9.0, 23.93 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Python (Linux)",
+            "value": 100,
+            "unit": "% of 2.9.0",
+            "extra": "44.30 ms with 2.9.0, 44.30 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Ruby (Linux)",
+            "value": 108.7,
+            "unit": "% of 2.9.0",
+            "extra": "27.60 ms with 2.9.0, 30.00 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "SQL (Linux)",
+            "value": 107.4,
+            "unit": "% of 2.9.0",
+            "extra": "19.86 ms with 2.9.0, 21.32 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Shell (Linux)",
+            "value": 100.5,
+            "unit": "% of 2.9.0",
+            "extra": "39.23 ms with 2.9.0, 39.44 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "HTML (Linux)",
+            "value": 106.1,
+            "unit": "% of 2.9.0",
+            "extra": "23.80 ms with 2.9.0, 25.24 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "CSS (Linux)",
+            "value": 100.9,
+            "unit": "% of 2.9.0",
+            "extra": "25.22 ms with 2.9.0, 25.45 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "YAML (Linux)",
+            "value": 96.3,
+            "unit": "% of 2.9.0",
+            "extra": "25.97 ms with 2.9.0, 25.00 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "require (Windows)",
+            "value": 94.4,
+            "unit": "% of 2.9.0",
+            "extra": "18.45 ms with 2.9.0, 17.42 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "JavaScript (Windows)",
+            "value": 99.7,
+            "unit": "% of 2.9.0",
+            "extra": "55.53 ms with 2.9.0, 55.38 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "TypeScript (Windows)",
+            "value": 100.2,
+            "unit": "% of 2.9.0",
+            "extra": "65.40 ms with 2.9.0, 65.50 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "TSX (Windows)",
+            "value": 100.5,
+            "unit": "% of 2.9.0",
+            "extra": "65.30 ms with 2.9.0, 65.61 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "C (Windows)",
+            "value": 101.1,
+            "unit": "% of 2.9.0",
+            "extra": "25.88 ms with 2.9.0, 26.16 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "Python (Windows)",
+            "value": 101,
+            "unit": "% of 2.9.0",
+            "extra": "48.03 ms with 2.9.0, 48.52 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "Ruby (Windows)",
+            "value": 104.9,
+            "unit": "% of 2.9.0",
+            "extra": "30.13 ms with 2.9.0, 31.62 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "SQL (Windows)",
+            "value": 104.4,
+            "unit": "% of 2.9.0",
+            "extra": "21.26 ms with 2.9.0, 22.20 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "Shell (Windows)",
+            "value": 106.1,
+            "unit": "% of 2.9.0",
+            "extra": "41.24 ms with 2.9.0, 43.74 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "HTML (Windows)",
+            "value": 98.2,
+            "unit": "% of 2.9.0",
+            "extra": "23.99 ms with 2.9.0, 23.54 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "CSS (Windows)",
+            "value": 98.5,
+            "unit": "% of 2.9.0",
+            "extra": "27.76 ms with 2.9.0, 27.33 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
+          },
+          {
+            "name": "YAML (Windows)",
+            "value": 99.5,
+            "unit": "% of 2.9.0",
+            "extra": "27.11 ms with 2.9.0, 26.99 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor                 x4"
           }
         ]
       }
