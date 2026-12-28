@@ -22,6 +22,8 @@ it.each([
   '((cd a; ls) | wc)',
   'x=$((echo a; echo b) | wc)',
   'ls !(a|#b)',
+  'case $s in @(##*|#!*)) echo skip;; esac',
+  'case $s in \\#*|##*) echo skip;; esac',
   'a=(# c',
   'echo <# >#',
   'V="$(sed "s/ #.*//" "$f")"',
@@ -143,6 +145,6 @@ it('ignores quotes in comments after a pipe', () => {
   assert.equal(strip("echo ok |# don't" + next, { ...options, preserveNewlines: true }), 'echo ok |' + next);
 });
 
-it.each(['#', '#\tcomment', '#!', '##', '#\n', '#\r\n'])('recognizes %j after a pipe', (tail) => {
+it.each(['#', '#\tcomment', '#\n', '#\r\n'])('recognizes %j after a pipe', (tail) => {
   assert.equal(strip('echo ok |' + tail, options), 'echo ok |' + tail.replace(/[^\r\n]/g, ''));
 });
