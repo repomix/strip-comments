@@ -467,3 +467,9 @@ examples('sql', [
   ["SELECT 'COPY t FROM stdin';-- c", "SELECT 'COPY t FROM stdin';"],
   ['SELECT 1; COPY t FROM stdin;\na--b\n\\.', 'SELECT 1; COPY t FROM stdin;\na--b\n\\.'],
 ]);
+
+examples('swift', [
+  ['print([2, 3].reduce(12, /), "src/lib/*.swift")', 'print([2, 3].reduce(12, /), "src/lib/*.swift")'],
+  ['let rates = zip([6, 8], [2, 4]).map(/) // ratios', 'let rates = zip([6, 8], [2, 4]).map(/) '],
+  ['f(/, x) // c', 'f(/, x) '],
+]);
