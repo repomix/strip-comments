@@ -167,7 +167,7 @@ export const scanPerl: Scan = (input, offset, comment) => {
       continue;
     }
     // Special variables include $#array, $/ and the post-match variable $'.
-    if (c === '$' && /[#'`"/]/.test(input[i + 1])) {
+    if (c === '$' && /[!#$%&'()*+,\-./:;<=>?@[\\\]^`|~"]/.test(input[i + 1])) {
       i += 2;
     } else if (c === '<' && input[i + 1] === '<') {
       // A numeric shift after a value must not enqueue a heredoc body.
