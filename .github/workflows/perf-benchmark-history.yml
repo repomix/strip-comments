@@ -82,3 +82,9 @@ jobs:
           comment-on-alert: true
           summary-always: true
           fail-on-alert: false
+      # The action writes its own index.html only when there is none. The results
+      # are already pushed here, so a failure cannot lose them.
+      - name: Publish the page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/perf-benchmark-history/publish-page.sh
