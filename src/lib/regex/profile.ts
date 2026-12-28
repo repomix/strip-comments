@@ -45,6 +45,8 @@ for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
 
 register(languages.elixir, ['#'], [], strings.elixir);
 
+register(languages.toml, ['#'], [], strings.toml);
+
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
 /** A triple-quoted string that is a statement of its own, not an argument or operand. */

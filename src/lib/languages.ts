@@ -128,4 +128,6 @@ exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
 exports.vue = {};
 exports.svelte = exports.vue;
 
+exports.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+
 export = exports;

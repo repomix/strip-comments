@@ -254,6 +254,12 @@ const sql: Strings = {
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
+// The last three quotes close the value. One or two more belong to its text.
+const toml: Strings = {
+  '"': [quoted('"""', { multiline, escapePrefix: backslash, closeAt: /"""(?!")/y }), quoted('"')],
+  "'": [quoted("'''", { multiline, closeAt: /'''(?!')/y }), quoted("'", {})],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -272,6 +278,7 @@ export const strings = {
   c,
   java,
   go,
+  toml,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
