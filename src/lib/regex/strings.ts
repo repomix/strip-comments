@@ -193,20 +193,28 @@ const percent = (kind: string, bracket: string): Literal => ({
 
 const regex: Literal = { close: '/', escapePrefix: backslash, hole: '#{' };
 const ruby: Strings = {
+  // A character literal, except directly after a value or in a predicate name.
+  '?': [[/(?<![\w)\]}"'`])\?#/y, { close: '' }]],
+  // As with Perl __DATA__, leave the entire remaining input opaque.
+  _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
   '<': [
-    // `x <<name` appends. Only <<~name, <<-name and <<NAME open a heredoc.
+    // A quoted label can also be an append. Keep the rest if it never closes.
     [
-      /(?<![\w)\]])<<(?:[~-](?:(["'`])([^"'\r\n`]+)\1|(\w+))|(["'`]?)([A-Z_]\w*)\4)/y,
-      ([, , quotedTag, indented, , plain]) => ({
-        close: quotedTag || indented || plain,
-        heredoc: plain ? 'line' : 'indented',
+      /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-](\w+)|([A-Z_]\w*))/y,
+      ([, modifier, , quotedTag, indented, plain]) => ({
+        close: quotedTag ?? indented ?? plain,
+        heredoc: modifier || indented ? 'indented' : 'line',
       }),
     ],
   ],
   '%': [
+    // With # as delimiter, even #{ closes the literal. Bare %# is
+    // ambiguous after a name (modulo followed by a comment).
+    [/(?<![\w)\]])(?<![\d)\]}"'][ \t]*)%[qQwWiIrxs]#/y, { close: '#', escapePrefix: backslash, multiline }],
+    [/(?<=(?:^|[=(:,[;\n])[ \t]*)%#/y, { close: '#', escapePrefix: backslash, multiline }],
     [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
