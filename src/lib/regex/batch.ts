@@ -4,8 +4,14 @@ export function scanBatch(input: string, offset: number, line: (start: number, e
   // A script can read back its own labels or REM lines as help or data.
   // Check before reporting any ranges, since the reader can come last.
   if (/^\uFEFF?[ \t]*(?::[ \t]*<<|@?rem[ \t]+=|::\[Bat To Exe Converter\])/i.test(input)) return;
-  if (/(?:^|[\r\n])(?=[^\r\n]*\b(?:findstr|find|more)\b)[^\r\n]*%(?:~(?:f|dpnx)?)?0/i.test(input)) return;
-
+  const self = /%(?:~(?:f|dpnx)?)?0/i;
+  if (self.test(input)) {
+    for (const row of input.split(/[\r\n]/)) {
+      if (!self.test(row)) continue;
+      if (/\b(?:findstr|find|more)\b/i.test(row)) return;
+      if (/\bfor[ \t]+\/f\b/i.test(row) && /\bin[ \t]*\([ \t]*"?%(?:~(?:f|dpnx)?)?0"?[ \t]*\)/i.test(row)) return;
+    }
+  }
   let depth = 0;
   let continued = false;
   const rows = /([^\r\n]*)(?:\r\n?|\n|$)/g;
