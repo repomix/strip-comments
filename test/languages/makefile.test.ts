@@ -44,3 +44,8 @@ it('handles deeply nested references in linear time', () => {
   const code = '$('.repeat(30000) + '#' + ')'.repeat(30000);
   assert.equal(strip(code + '# c', options), code);
 });
+
+it.each(['+=', '+= >', ':=', '='])('keeps space-prefixed recipes after .RECIPEPREFIX %s', (assignment) => {
+  const code = `.RECIPEPREFIX ${assignment}\n\nfoo:\n  echo "# keep"\n`;
+  assert.equal(strip(code + '# remove', options), code);
+});
