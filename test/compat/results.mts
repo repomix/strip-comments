@@ -43,6 +43,7 @@ export const profiles = {
   hcl: [],
   nix: [],
   graphql: [],
+  zig: [],
 };
 
 export const frozenLanguages = [
@@ -96,6 +97,7 @@ export const addedLanguages = [
   'hcl',
   'nix',
   'graphql',
+  'zig',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

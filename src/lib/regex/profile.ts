@@ -68,6 +68,8 @@ register(languages.nix, ['#', '/*'], ['*/'], strings.nix, { opaqueComments: 'sta
 
 register(languages.graphql, ['#'], [], strings.graphql);
 
+register(languages.zig, ['//'], [], strings.zig, { hashbang: true, escapeOutside: false });
+
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],

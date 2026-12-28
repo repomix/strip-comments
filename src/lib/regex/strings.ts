@@ -306,6 +306,12 @@ const graphql: Strings = {
   '"': [quoted('"""', { multiline, closeAt: /(?<!\\)/y }), quoted('"')],
 };
 
+const zig: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  "'": [quoted("'")],
+  '\\': [[/\\\\[^\r\n]*/y, { close: '' }]],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -330,6 +336,7 @@ export const strings = {
   nix,
   haskell,
   graphql,
+  zig,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
