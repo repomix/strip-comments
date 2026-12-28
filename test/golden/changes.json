@@ -2411,19 +2411,21 @@
   {
     "profiles": ["perl"],
     "fixture": "other/php.txt",
-    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "reason": "Interpret slashes after operands and bare names with Perl rules in this non-Perl fixture.",
     "outputs": {
-      "kOKEq/IzOtaXZm5QZHLvH5VW4fVulNe1n0Hn+ICsRxQ=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "8mGmdTD7ShuC59aQV/6r1B03BvkJz6HQsxHUhzUsb40=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "pnG1C6CGsrOhspttvzKwIq8DUmJpO8lJWZdjXlgIQv4=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "oWq5DVVeDCrqy5La1cv3+3gHt46eeW+iVWeZyP+4xq8=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "+kPSjUvR74oFP9I3qjrhs4MTzsUffuqMdnm2lHJ+mUo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["perl"],
     "fixture": "other/php.txt#crlf",
-    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "reason": "Interpret slashes after operands and bare names with Perl rules in this non-Perl fixture.",
     "outputs": {
-      "1PKLGPWn7I6MmCaCkFrXNOiU70UcVuEntfsZ77OEDZw=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "XDsBthgsqYKK9BrDmKuE+Dtp7xfSkNy7Q2xXSLJ7iuA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "00XcNEHOoH4fbX6ISZhEWRYRS7foY6MrjCqrzKiN9pg=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "O2aR7vhPVoEld1VSn0dpUxnS/FNX/kUR+eP10aVlEcw=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "kMLlgGiKmW49e5qAf8N1E8widjoajG1uqp/KSZ1UmbU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {

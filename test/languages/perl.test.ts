@@ -108,3 +108,57 @@ it('keeps hashes in quoted text', () => {
     }),
   );
 });
+
+it.each([
+  '$o->width/2',
+  'time/60',
+  'int(time/86400)',
+  'PI/180',
+  '$main::sum/$main::n',
+  '$i++/2',
+  '$i--/2',
+  '0xff/2',
+  '1e3/2',
+  '$./2',
+  '$^T/2',
+  '<STDIN>/2',
+])('keeps strings after division in %s', (expr) => {
+  const code = `my $a = ${expr};\nmy $u = "a/b # c";`;
+  assert.equal(strip(code + ' # end', options), code + ' ');
+});
+
+it.each([
+  's,#.*,,;',
+  'grep { $_ } /#(\\w+)/g;',
+  'map { lc } /"([^"]*)"/g;',
+  'sort { $a cmp $b } /#(\\w+)/g;',
+  'grep { $x{q} } /#(\\w+)/g;',
+])('keeps a pattern in %s', (code) => {
+  assert.equal(strip(code + ' # end', options), code + ' ');
+});
+
+it.each(['s', 'tr', 'y'])('skips a comment between paired halves of %s', (operator) => {
+  const code = operator + '{foo}   ';
+  const tail = operator === 's' ? '\n{bar}x;' : '\n{bar};';
+  assert.equal(strip(code + '# match' + tail + ' # end', options), code + tail + ' ');
+});
+
+it('bounds unsuccessful slash probes to a single line', () => {
+  const code = 'PI/180; # drop\n'.repeat(30000);
+  assert.equal(strip(code, options), 'PI/180; \n'.repeat(30000));
+});
+
+it('keeps slashes in glob expressions', () => {
+  const code = 'my @z = <*/*.c>;\nmy $u = "a/b # c";';
+  assert.equal(strip(code + ' # drop', options), code + ' ');
+});
+
+it('stops at a possible heredoc in an evaluated replacement', () => {
+  const code = '$x = $y =~ s/a/<<E/e;\n# data\nE\n';
+  assert.equal(strip(code, options), code);
+});
+
+it('resumes scanning after shifts in evaluated replacements', () => {
+  const code = '$x =~ s/<<name>>/length($1)<<3/e; ';
+  assert.equal(strip(code + '# end', options), code);
+});
