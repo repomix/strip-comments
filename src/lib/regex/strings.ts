@@ -338,6 +338,12 @@ const groovy: Strings = {
   $: [[/\$\//y, { close: '/$', multiline, hole: '${' }]],
   // A slash after a value divides. Slashy strings escape only the closing slash.
   '/': [
+    // Spaced division can continue on another line or follow a postfix operator.
+    // Leave / / to the slashy rule, including at the start of a new statement.
+    [
+      /(?<!(?<!\.)\b(?:return|case|throw|assert|in)\s*)(?<=(?:[\p{L}\p{N}_$)\]}"']|\+\+|--)\s*)\/(?=\s+[^\s/])/uy,
+      { close: '' },
+    ],
     [
       /(?<![^*]\/)(?:(?<![\p{L}\p{N}_$)\]}"'][ \t]*)|(?<=\b(?:return|case|throw|assert|in)[ \t]+))\/(?![/*])/uy,
       { close: '/', closeAt: /(?<!\\)/y, multiline, hole: '${' },
