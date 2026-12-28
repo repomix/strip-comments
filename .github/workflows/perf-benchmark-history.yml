@@ -31,7 +31,10 @@ jobs:
           node-version-file: .tool-versions
           cache: npm
       - run: npm ci --ignore-scripts && npm run build
-      - run: node .github/scripts/perf-benchmark-history/bench-run.mjs .
+      # Runners differ in speed by more than 50%, so record the time relative to a
+      # fixed release measured on the same runner. Changing it breaks the history.
+      - run: npm install --prefix reference --no-save --ignore-scripts @repomix/strip-comments@2.9.0
+      - run: node .github/scripts/perf-benchmark-history/bench-run.mjs . reference/node_modules/@repomix/strip-comments
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-history-${{ matrix.os }}
