@@ -123,6 +123,12 @@ function sticky(regex?: RegExp) {
   return regex && new RegExp(regex.source.replace(/^\^/, ''), 'y');
 }
 
+const xmlText = { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y };
+const htmlText = {
+  open: /<(?:script|style)(?=[\s/>])/i,
+  section: /<(script|style)(?=[\s/>])[^>]*(?:>[\s\S]*?(?:<\/\1\s*>|$)|$)/iy,
+};
+
 function setup(lang: Language) {
   const known = markers.get(lang);
   const outside = known ? known.outside : legacyMarkers(lang);
@@ -150,7 +156,7 @@ function setup(lang: Language) {
     strings: known?.strings,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
-    rawText: lang === languages.xml ? { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y } : undefined,
+    rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
