@@ -120,7 +120,12 @@ const dartQuotes = (quote: string): Rule[] => [
 const dart: Strings = { '"': dartQuotes('"'), "'": dartQuotes("'") };
 
 const swift: Strings = {
-  '/': [[/\/(?![\s/*),])(?<=(?:^|[\n=(,:[]|\b(?:return|try|in))[ \t]*\/)/y, { close: '/', escapePrefix: backslash }]],
+  '/': [
+    [
+      /\/(?![\s/*),])(?<=(?:^|[\n=(,:[]|(?<![\w@$.:])(?:return|try|in))[ \t]*\/)/y,
+      { close: '/', escapePrefix: backslash },
+    ],
+  ],
   // Open at the hashes. A slash after them may follow a raw string: #"a"#/* c */.
   '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash, multiline })]],
   '"': [

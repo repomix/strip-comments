@@ -504,3 +504,9 @@ examples('ruby', [
   ['f(@when %i, other) # c', 'f(@when %i, other) '],
   ['{if: /a#b/} # c', '{if: /a#b/} '],
 ]);
+
+examples('swift', [
+  ['f(obj.return/2, "src/lib/*.swift")', 'f(obj.return/2, "src/lib/*.swift")'],
+  ['f($in/2, "src/lib/*.swift")', 'f($in/2, "src/lib/*.swift")'],
+  ['f(label: /a#b/) // c', 'f(label: /a#b/) '],
+]);
