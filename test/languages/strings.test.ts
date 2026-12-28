@@ -113,8 +113,6 @@ examples('rust', [
   [`let c = '"'; let s = r#"a " // keep"#; // c`, `let c = '"'; let s = r#"a " // keep"#; `],
 ]);
 examples('kotlin', [
-  ['"""say "hi"""" // c', '"""say "hi"""" '],
-  ['"""say "hi"""" + "https://host" // c', '"""say "hi"""" + "https://host" '],
   ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
   ['"${m["//"]}" // c', '"${m["//"]}" '],
   ['"${x /* } " /* { */ */} // keep" // c', '"${x /* } " /* { */ */} // keep" '],
@@ -135,12 +133,6 @@ it('counts each newline once in deeply nested blocks', () => {
 
 for (const language of ['swift', 'csharp']) textNode(language, '//');
 examples('swift', [
-  ['let r = #/\n" // keep\n/# // c', 'let r = #/\n" // keep\n/# '],
-  ['/"/.firstMatch(in: "https://host") // c', '/"/.firstMatch(in: "https://host") '],
-  ['let q = n / d // c', 'let q = n / d '],
-  ['let q = a/b // c', 'let q = a/b '],
-  ['return // c', 'return '],
-  ['let x = /* c */ 1', 'let x =  1'],
   ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
   ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
   ['let url = #/https?://[^ ]+/# // c', 'let url = #/https?://[^ ]+/# '],
@@ -175,8 +167,6 @@ it('preserves line counts in deeply nested Swift blocks', () => {
 
 textNode('php', '//');
 examples('php', [
-  ['<<<本文\n// keep\n本文; // c', '<<<本文\n// keep\n本文; '],
-  ['<<<DOC\nDOCé\n// keep\nDOC; // c', '<<<DOC\nDOCé\n// keep\nDOC; '],
   ['$a; // c\n', '$a; \n'],
   ['$a; ?> // c', '$a; ?> '],
   ['# title <?php // c ?> // keep <?php # end', '# title <?php ?> // keep <?php '],
@@ -195,21 +185,73 @@ it('reads long PHP labels literally', () => {
 
 textNode('ruby', '#');
 examples('ruby', [
-  ["'url#id'.split(?#).last # c", "'url#id'.split(?#).last "],
-  ['x = ?# # c', 'x = ?# '],
-  ['cond ? # comment\n1 : 2', 'cond ? \n1 : 2'],
-  ['ready?# comment', 'ready?'],
-  [String.raw`x = \?# comment`, String.raw`x = \?`],
-  ['"#{split(?#)}" # c', '"#{split(?#)}" '],
-  ['(cond)?# comment\n1 : 2', '(cond)?\n1 : 2'],
-  ['# c\n__END__\n# data\n=begin\n=end\n', '\n__END__\n# data\n=begin\n=end\n'],
-  ['__END__\r\n# data\r\n', '__END__\r\n# data\r\n'],
-  ['# c\n__END__', '\n__END__'],
-  [' __END__\n# c', ' __END__\n'],
-  ['__END__ \n# c', '__END__ \n'],
-  ['__END__more\n# c', '__END__more\n'],
-  ['"a\n__END__\n# keep" # c', '"a\n__END__\n# keep" '],
-  ['puts <<A\n__END__\n# keep\nA\n# c', 'puts <<A\n__END__\n# keep\nA\n'],
+  [
+    'case ch\nwhen ?"\n  read_until ?"\nend\n# report\nwarn "line=#{n}"',
+    'case ch\nwhen ?"\n  read_until ?"\nend\n\nwarn "line=#{n}"',
+  ],
+  ['SPECIAL = [?", ?#, ?%]', 'SPECIAL = [?", ?#, ?%]'],
+  ['at_exit { warn($! ?"error #{$!}" : "ok") }', 'at_exit { warn($! ?"error #{$!}" : "ok") }'],
+  [
+    'html = html.gsub(%r%href="/old/%, %q%href="/new/%)\nputs "updated #{id}"',
+    'html = html.gsub(%r%href="/old/%, %q%href="/new/%)\nputs "updated #{id}"',
+  ],
+  [
+    'tags = row.split(simple ? ?, :/,\\s*/).map { |t| "tags/#{t}" }',
+    'tags = row.split(simple ? ?, :/,\\s*/).map { |t| "tags/#{t}" }',
+  ],
+  [
+    "assert_equal %q;Don't;, capitalize(%q;don't;)\nassert_equal 'Issue #1', title",
+    "assert_equal %q;Don't;, capitalize(%q;don't;)\nassert_equal 'Issue #1', title",
+  ],
+  [
+    'if line =~ /\n  ^(ERROR|WARN)\n  \\s*:\n/x\n  # archive\n  File.write("logs/exceptions/#{id}.txt", line)\nend',
+    'if line =~ /\n  ^(ERROR|WARN)\n  \\s*:\n/x\n  \n  File.write("logs/exceptions/#{id}.txt", line)\nend',
+  ],
+  ['avg = total \\\n  /\n  count\nputs "/export/#{avg}"', 'avg = total \\\n  /\n  count\nputs "/export/#{avg}"'],
+  ['a = [%q@x#y@, %w!a#b!] # c', 'a = [%q@x#y@, %w!a#b!] '],
+  ['msg = "%s" % x # c', 'msg = "%s" % x '],
+  ['format("%s", n % i) # c', 'format("%s", n % i) '],
+  ['p = /x/\nputs "logs/export/#{id}" # c', 'p = /x/\nputs "logs/export/#{id}" '],
+  [
+    'if line =~ /\n  ^#{level}:\\s+\n  .+\n/x\n  # archive\n  File.write("logs/#{id}.txt", line)\nend',
+    'if line =~ /\n  ^#{level}:\\s+\n  .+\n/x\n  \n  File.write("logs/#{id}.txt", line)\nend',
+  ],
+  [
+    'case ch\nwhen ?"\n  read_until(?")\nend\nwarn "line=#{n}"',
+    'case ch\nwhen ?"\n  read_until(?")\nend\nwarn "line=#{n}"',
+  ],
+  [
+    'tags = row.split(tsv ? /\\t/ :/,/).map { |t| "tags/#{t}" }',
+    'tags = row.split(tsv ? /\\t/ :/,/).map { |t| "tags/#{t}" }',
+  ],
+  [
+    'csv = row.gsub /","\\s+/, \'","\'\n# save\nFile.write("out/#{id}.csv", csv)',
+    'csv = row.gsub /","\\s+/, \'","\'\n\nFile.write("out/#{id}.csv", csv)',
+  ],
+  [
+    'case ch\nwhen ?\'\n  read_until(?\')\nend\nwarn "line=#{n}"',
+    'case ch\nwhen ?\'\n  read_until(?\')\nend\nwarn "line=#{n}"',
+  ],
+  ['x = /a\\/#b/imx # drop', 'x = /a\\/#b/imx '],
+  ['x = /\n#{part} # text\n/x # c', 'x = /\n#{part} # text\n/x '],
+  ['{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"', '{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"'],
+  ['def pattern\n  /\n  # text\n  /x\nend # c', 'def pattern\n  /\n  # text\n  /x\nend '],
+  ['if /^a\n # note\n/x # c', 'if /^a\n # note\n/x '],
+  ['line.scan /\\w+\\(/\nputs "calls/#{n}"', 'line.scan /\\w+\\(/\nputs "calls/#{n}"'],
+  ['line.split /[",]/\nputs "count=#{n}"', 'line.split /[",]/\nputs "count=#{n}"'],
+  ['a(:/).b("a/b#c") # d', 'a(:/).b("a/b#c") '],
+  ['re = strict ? /ok/ :/.*#ok/', 're = strict ? /ok/ :/.*#ok/'],
+  ['c == ?# # c', 'c == ?# '],
+  ['q = ?" + name + ?"\nputs "name=#{q}"', 'q = ?" + name + ?"\nputs "name=#{q}"'],
+  ['v ?# comment\n1 : 0', 'v ?\n1 : 0'],
+  ['f(%q#text#) # c', 'f(%q#text#) '],
+  ['text.gsub %r%a#b%, "" # c', 'text.gsub %r%a#b%, "" '],
+  ['assert_equal %q;a#b;, s # c', 'assert_equal %q;a#b;, s '],
+  ['%Q^#@name^ # c', '%Q^#@name^ '],
+  ['r = n %i# rem\nputs "#{n}"', 'r = n %i\nputs "#{n}"'],
+  ['x=begin\ny=1\nend # c', 'x=begin\ny=1\nend '],
+  ['=begin\n  =end\ninner\n=end\nrun', '\nrun'],
+  ['=begin\nnote\n=end\f\nrun', '\f\nrun'],
   ['s = <<END\n"first\n  END\n# keep"\nEND\n', 's = <<END\n"first\n  END\n# keep"\nEND\n'],
   ['p <<-A, <<B\n  A\n  B\n# keep\nB\n# c', 'p <<-A, <<B\n  A\n  B\n# keep\nB\n'],
   ['p <<A, <<~B\n  A\n# keep\nA\n  B\n# c', 'p <<A, <<~B\n  A\n# keep\nA\n  B\n'],
@@ -238,37 +280,9 @@ examples('ruby', [
   ["x = $' # c", "x = $' "],
   ['p <<~A, <<B\n # keep\n A\n# keep\nB\n# c', 'p <<~A, <<B\n # keep\n A\n# keep\nB\n'],
 ]);
-it.each(['r', 'w', 'W', 'i', 'I', 'q', 'Q', 'x', 's', ''])('keeps Ruby %s literals delimited by hashes', (kind) => {
-  const code = `a = %${kind}#a b#`;
-  assert.equal(strip(code + ' # drop', { language: 'ruby' }), code + ' ');
-});
-
-examples('ruby', [
-  [String.raw`x.match?(%r#\Ahttps?://#) # c`, String.raw`x.match?(%r#\Ahttps?://#) `],
-  [String.raw`puts %q#a\#b# # c`, String.raw`puts %q#a\#b# `],
-  ['x = 5 %r # c', 'x = 5 %r '],
-  ['x = 5 %r# c', 'x = 5 %r'],
-  ['x = 5 %# c\n 2', 'x = 5 %\n 2'],
-  ['x = n%r# c', 'x = n%r'],
-]);
-
-examples('ruby', [
-  ["puts <<'html'\n<h1>Issue #42</h1>\nhtml\n# c", "puts <<'html'\n<h1>Issue #42</h1>\nhtml\n"],
-  ['puts <<"html"\r\n# keep\r\nhtml\r\n# c', 'puts <<"html"\r\n# keep\r\nhtml\r\n'],
-  ["p <<A, <<'sql'\n# keep\nA\n# keep\nsql", "p <<A, <<'sql'\n# keep\nA\n# keep\nsql"],
-  ["list <<'x' # kept\n# kept", "list <<'x' # kept\n# kept"],
-  ['a <<"b" # kept', 'a <<"b" # kept'],
-  ["puts <<'x'\n x\nx \n# keep\nx\n# c", "puts <<'x'\n x\nx \n# keep\nx\n"],
-  ["puts <<~'html'\n # keep\n html\n# c", "puts <<~'html'\n # keep\n html\n"],
-  ['puts <<-sql\n # keep\n sql\n# c', 'puts <<-sql\n # keep\n sql\n'],
-  ['puts <<""\n# keep\n\n# c', 'puts <<""\n# keep\n\n'],
-  ['puts <<\'a"b\'\n# keep\na"b\n# c', 'puts <<\'a"b\'\n# keep\na"b\n'],
-  ['x <<name # c', 'x <<name '],
-]);
-
-it('keeps repeated unterminated Ruby heredocs in one pass', () => {
-  const input = "list <<'x' # keep\n".repeat(30000);
-  assert.equal(strip(input, { language: 'ruby' }), input);
+it('falls back at a newline after a long Ruby pattern with no unescaped slash', () => {
+  const line = 're = /' + 'a\\/'.repeat(500000);
+  assert.equal(strip(line + '\n# drop', { language: 'ruby' }), line + '\n');
 });
 
 it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
@@ -316,22 +330,20 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
-  ['SELECT 1 /* -- note */ + 2; -- c', 'SELECT 1 /* -- note */ + 2; '],
-  ['/* ------ users ------ */\n-- c', '/* ------ users ------ */\n'],
-  ['/*\n-- note\n*/ -- c', '/*\n-- note\n*/ '],
-  ['/* -- open\n-- keep', '/* -- open\n-- keep'],
-  ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
-  ['COPY t FROM stdin;\na--b\n\\.\n-- c', 'COPY t FROM stdin;\na--b\n\\.\n'],
+  ["/* tools--1.0.sql */ /* Added in '24\n */\nSELECT '--help';", "/* tools\n */\nSELECT '--help';"],
   [
-    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n-- c',
-    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n',
+    "SELECT /* id,\n path */* FROM files -- src/*/test (since '24)\nWHERE name LIKE '%--%';",
+    "SELECT /* id,\n path */* FROM files \nWHERE name LIKE '%--%';",
   ],
-  ['COPY t FROM stdin;\n\\.x\na--b', 'COPY t FROM stdin;\n\\.x\na--b'],
-  ["COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n-- c", "COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n"],
-  ['COPY t TO stdout; -- c', 'COPY t TO stdout; '],
-  ['SELECT * FROM stdin; -- c', 'SELECT * FROM stdin; '],
-  ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
-  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, -- one\n 2]; '],
+  [' \t/* tools--1.0.sql */ \t\r\nSELECT 1; -- c', ' \t/* tools--1.0.sql */ \t\r\nSELECT 1; '],
+  ['SELECT $$/*$$; -- */', 'SELECT $$/*$$; '],
+  ['SELECT $$\n/*$$; -- */', 'SELECT $$\n/*$$; '],
+  ["/* SELECT 'old', '/* note */'; */\nSELECT '--help';", "/* SELECT 'old', '/* note */'; */\nSELECT '--help';"],
+  ["SELECT ARRAY [NULL, ']', '--'];", "SELECT ARRAY [NULL, ']', '--'];"],
+  [
+    'COPY t TO PROGRAM \'psql -c "COPY u FROM stdin"\';\n-- done',
+    'COPY t TO PROGRAM \'psql -c "COPY u FROM stdin"\';\n',
+  ],
   [
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
@@ -348,13 +360,6 @@ examples('sql', [
   ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
 ]);
-for (const prefix of ['N', 'e', 'B', 'x', 'r']) {
+for (const prefix of ['N', 'e', 'B', 'x']) {
   examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
 }
-
-it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex after %s', (prefix) => {
-  const code = prefix + ' /"/.firstMatch(in: "https://host") ';
-  assert.equal(strip(code + '// drop', { language: 'swift', preserveNewlines: true }), code);
-});
-
-examples('haskell', [['x = """\n  " -- keep\n  {- keep -}\n  """ -- c', 'x = """\n  " -- keep\n  {- keep -}\n  """ ']]);

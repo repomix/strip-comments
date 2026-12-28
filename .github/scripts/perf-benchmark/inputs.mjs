@@ -10,6 +10,7 @@ export const cases = {
   C: { language: 'c' },
   Python: { language: 'python' },
   Ruby: { language: 'ruby' },
+  SQL: { language: 'sql' },
   Shell: { language: 'shell' },
   HTML: { language: 'html' },
   CSS: { language: 'css' },

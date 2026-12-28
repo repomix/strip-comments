@@ -22,7 +22,7 @@ function language(attributes: string) {
 function tagEnd(input: string, pos: number) {
   for (; pos < input.length; pos++) {
     const ch = input[pos];
-    if (ch === '>' && input[pos - 1] !== '=') return pos; // Svelte event handler arrows
+    if (ch === '>') return pos;
     if (ch === '"' || ch === "'") {
       pos = input.indexOf(ch, pos + 1);
       if (pos < 0) break;
@@ -33,26 +33,18 @@ function tagEnd(input: string, pos: number) {
 
 // A missing mode marks a tag to copy verbatim.
 function* sections(input: string): Generator<[value: string, mode?: StripOptions]> {
-  const start = /<!--|<(script|style|textarea)(?=[\s/>])/iy;
+  const start = /<!--|<(script|style)(?=[\s/>])/gi;
   const script = /<\/script\s*>/gi;
-  const textarea = /<\/textarea\s*>/gi;
   const style = /<\/style\s*>/gi;
   let last = 0;
-  for (let pos = input.indexOf('<'); pos >= 0; pos = input.indexOf('<', start.lastIndex)) {
-    start.lastIndex = pos;
-    const match = start.exec(input);
-    if (!match) {
-      start.lastIndex = pos + 1;
-      continue;
-    }
+  for (let match = start.exec(input); match; match = start.exec(input)) {
     if (!match[1]) {
       const end = input.indexOf('-->', start.lastIndex);
       if (end < 0) break; // Leave the rest to the HTML profile.
       start.lastIndex = end + 3;
       continue;
     }
-    const name = match[1].toLowerCase();
-    const close = name === 'script' ? script : name === 'style' ? style : textarea;
+    const close = match[1].toLowerCase() === 'script' ? script : style;
     const attrStart = start.lastIndex;
     const end = tagEnd(input, attrStart);
     if (end < 0) break;
@@ -61,11 +53,6 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
     if (input[end - 1] === '/' || close.lastIndex === -1) continue;
     close.lastIndex = end + 1;
     const tail = close.exec(input);
-    if (!tail && close === textarea) {
-      yield [input.slice(last, match.index), { language: 'html' }];
-      yield [input.slice(match.index)];
-      return;
-    }
     if (!tail) {
       close.lastIndex = -1;
       continue;
@@ -74,9 +61,7 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
     yield [input.slice(match.index, end + 1)];
     const value = input.slice(end + 1, tail.index);
     const lang = language(input.slice(attrStart, end));
-    if (close === textarea) {
-      yield [value];
-    } else if (close === script) {
+    if (close === script) {
       const ts = lang === 'ts' || lang === 'typescript';
       yield [value, { language: 'js-scanner', jsx: !ts, typescript: ts || lang === 'tsx' }];
     } else {
@@ -92,7 +77,7 @@ export function stripSfc(input: string, options: StripOptions) {
   let output = '';
   let removed = false;
   for (const [value, mode] of sections(input)) {
-    if (!value || !mode || (mode.language === 'html' && !value.includes('<!--')) || (options.first && removed)) {
+    if (!value || !mode || (options.first && removed)) {
       output += value;
       continue;
     }

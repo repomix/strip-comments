@@ -80,8 +80,9 @@ exports.python = {
 };
 
 exports.ruby = {
-  BLOCK_OPEN_REGEX: /^=begin/,
-  BLOCK_CLOSE_REGEX: /^=end/,
+  // Check the literal before looking back: most equals signs are assignments.
+  BLOCK_OPEN_REGEX: /^=begin(?<![^\n]=begin)/,
+  BLOCK_CLOSE_REGEX: /^=end(?<![^\n]=end)/,
   LINE_REGEX: /^#.*/,
 };
 

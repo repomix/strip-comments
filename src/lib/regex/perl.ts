@@ -13,7 +13,7 @@ const format = /format(?:[ \t]+[\w:]+)?[ \t]*=[ \t]*(?:#[^\r\n]*)?\r?\n/y;
 const formatEnd = /^\.[ \t]*\r?$/gm;
 const word = /[a-zA-Z_]\w*/y;
 const takesPattern =
-  /^(?:split|scalar|return|and|or|xor|not|if|elsif|unless|while|until|for|foreach|print|say|x|eq|ne|lt|le|gt|ge|cmp)$/;
+  /^(?:split|return|and|or|xor|not|if|elsif|unless|while|until|for|foreach|print|say|x|eq|ne|lt|le|gt|ge|cmp)$/;
 const spacedHash = /\s+#/y;
 const flags = /[a-z]+/y;
 // A slash after a number or variable is division or defined-or.

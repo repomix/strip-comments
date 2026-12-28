@@ -56,3 +56,7 @@ it('keeps executable Octave tests in column zero', () => {
   const tests = '%!test\n%! assert(true) % keep\n';
   assert.equal(strip(tests + 'x = 1; %! drop', { ...options, preserveNewlines: true }), tests + 'x = 1; ');
 });
+
+it('strips emphatic MATLAB comments', () => {
+  assert.equal(strip('%!!! 2009/09/25', options), '');
+});

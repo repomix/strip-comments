@@ -1,0 +1,10 @@
+-- Replace the previous snapshot.
+DELETE FROM logs_ID;
+COPY logs_ID (id, message) FROM stdin;
+1	first -- keep this
+2	[warning] /* literal */
+\.
+
+SELECT id, 'a--b' AS label FROM logs_ID; -- current rows
+UPDATE logs_ID SET message = 'can''t connect' WHERE id = 1;
+SELECT [a--b] FROM logs_ID /* -- note */; -- report

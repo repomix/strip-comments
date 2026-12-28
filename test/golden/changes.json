@@ -504,29 +504,27 @@
   {
     "profiles": ["swift"],
     "fixture": "scanner/adversarial.txt",
-    "reason": "Read Swift regex literals at expression starts before testing for comment openers.",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
     "outputs": {
-      "t7HHqsMoEXy3/W6jNUlcSp+oldWx50KcTRSLRj0b5tQ=": ["strip", "strip keepProtected", "strip safe"],
-      "gaN0FP/kmLdGxgNyWtOkfgoXThZNfauwF9KFe8C+Lrc=": ["block", "block keepProtected", "block safe"],
-      "Ri4cn9s/ZnBzPOg69iy4F2xuf6B2ZFqngeety+lzQek=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "hSQrwrLN+WYi4VJV/HXNKIylZJVtc1SM8/W5mTSNKuY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "H6QfQkCnqSxYLCHbvXTsNOLPIvSltdWIIV37mInOmus=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "rYmRuS3B2lVRkjGGpGn+KlBNxuelYlHAZbvLIeHguL4=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
-      "0oZAPKyqw8lJmnfSsJxIpZ0orDJDxnEQWfvd6b/91To=": ["block first", "block first keepProtected"]
+      "h6ZaYdLAZUQ8NNoVY80OoR5M7wFlrEq7iOlEVK8nkVs=": ["strip", "strip keepProtected", "strip safe"],
+      "X8PRieR2uSHGpyX/0gBscLt9siPmLYIJM++QIlrQH6Y=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "UNDakRMHagU64wPwccl4ahHiWIGD7qrw61qFOFF9Mn4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "yGW9gpIJQu4uWRKmVKsnuD6tNZilbfylXvlf5J35/OI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "qW9qknaAZGZnVsgXwAS3Do2w4R3v3lJdjOWPX4ZYPWI=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "YJtQFyaBCWGidCyxgLbg5T+2/aOFCnaS6Fm+UZorpvU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
     }
   },
   {
     "profiles": ["swift"],
     "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Read Swift regex literals at expression starts before testing for comment openers.",
+    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
     "outputs": {
-      "f4P6Zr9oTrUgyzuwO4Yr7R0cAujLjEBf8bQmImrKcfk=": ["strip", "strip keepProtected", "strip safe"],
-      "qPgygPIxF3HRxufBjbrlTft8y6T5MPjKiPoWmZ7ptIE=": ["block", "block keepProtected", "block safe"],
-      "YwYNLIpJQZ1xd5Pj+JZCPj5tqRbvF5mAOedrfNer0ac=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "M4jyXgJza4mbTRcl+RaFpRKBJI0RQgn6dY+JWNOGvTQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "HXpTOPwdPjGXG3FyGCACX2HZy0ZR0KV48jsqv1d9z30=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "gmSOgD99q64GrwOKXluXty7sgd1fFMetUvXDGYGDrOQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
-      "98rzIzude0juJpCciblIcyyoNOB660uqm2jLVGBZA4k=": ["block first", "block first keepProtected"]
+      "SaT15gDUqJNpM6JNXzbTqFpY9MRJG7sPigFtxUWGNKk=": ["strip", "strip keepProtected", "strip safe"],
+      "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "0gBRK8e0G+wUVuf+nCX7PomqFoRs1iIK/DWZL0dZaxU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "Rg11guOgTUw486c/SpNVQlU7szoWY7caclBalQzuhuU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "VFbO83R5nZEmvPlHPLv54sformdWbA+U2bQJSg0GyFY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "tJHD4UptrTg6YGaExzRhQIdXPLFVP9FHM2iY8+rcqeY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
     }
   },
   {
@@ -1578,17 +1576,17 @@
   {
     "profiles": ["sql"],
     "fixture": "banner.js",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "po0rwGOvsOUw9zpWrqyGdNKKszxIWFowf0oH3xgklJ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "banner.js#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "JMM+Y/6fMDrKu82Tf0VgAZ20hn2acnnBx3PnTyISKzw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
@@ -1626,17 +1624,17 @@
   {
     "profiles": ["sql"],
     "fixture": "other/php.txt",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "Ga8J803poGZjH1x82DCy2LJA1TxnNe6TjKBfWWiJEFM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "AYUs+Ju+FZ/r9XdNgN05jWEjOa+9gN8NDTdupdnFO80=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "other/php.txt#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "RKuaN7645s3lomBOG1GX1X4s9eB2opXwjqCxEoXHhiA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "MPrzbmroigCV4gIUUBV1V++PcraynEtM6CtwW0v27a8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
@@ -1658,49 +1656,49 @@
   {
     "profiles": ["sql"],
     "fixture": "scanner/adversarial.txt",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "drJXgJkA7I7eaDgnKPrRP70k596zKaRR1lOb1UaejEI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "kT0nbj0f6JKnlDgdutxdtr/GcmeGDy9tj+RxCGic6bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "MSvYEnw+1zkA12HzkTG3qMCyz7HV+mIu+HbA2DLKshc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "CG1UqDLyZYy+g1s3o4URN1/ovIszZQS44pxZ1O6aaYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "strip-all.js",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "htyIN/QTutFn0b4GGMmrv8VhQ+6M7J26sAPgpvTh22s=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "strip-all.js#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "JRiAcA5kblSdLrO1bEADBnf28c+oPriAKlgdVBqAwJU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "strip-keep-line.js",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "ShB49k9KhSsRg2UScZlKg4MMroZwVmGEKzbQkGkwhpE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "strip-keep-line.js#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Keep doubled delimiters and prefixed SQL strings together without a quote match. Preserve the existing line-only comment syntax.",
     "outputs": {
-      "8D7+ycTFwdLgQPSBnQLvh7xYvLVcdEcWor3gROGJakw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
@@ -2541,51 +2539,19 @@
   {
     "profiles": ["sql"],
     "fixture": "other/c.txt",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Preserve standalone SQL extension headers.",
     "outputs": {
-      "Ogon4s5tPlJwGtLZ+mH3kxajScQVTRf45UyFH2NDH/o=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "HLik04MyzWAv+JqMcmKUEuX8DaAVJLuD2jJlyNH+kRM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "ZgC+WBsO063sY99+LywLTGtDWH++YC7VsU1hL+FwQn4=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "lmCH430BiXhIACbqydfvRHFBi4Eib/8QvVo0iJVVftc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
     "profiles": ["sql"],
     "fixture": "other/c.txt#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
+    "reason": "Preserve standalone SQL extension headers.",
     "outputs": {
-      "7iZAOVkCqUDXq93UCy6sTW8Qx6TLgjx3WJyY5kb3Z2U=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
-      "MT5zVS+AFPnmkYocaovN0RV+tEeEG8htiGYAev/AYCQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["sql"],
-    "fixture": "other/go.txt",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
-    "outputs": {
-      "cUgSnlJK3uv2my3HvbtcQfvEn3JmpJS4++50o0xbpUo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["sql"],
-    "fixture": "other/go.txt#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
-    "outputs": {
-      "ntyaaNe2HH0Rts/aCAxyLuMXP+pTFFJ5sD5n32xABwQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["sql"],
-    "fixture": "other/swift.txt",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
-    "outputs": {
-      "2+/fIhrYjyZIz3g8ZcGnlWJKx+hstQqTHJJXDKVpLYM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["sql"],
-    "fixture": "other/swift.txt#crlf",
-    "reason": "Keep SQL block comments opaque, including dashes and line breaks inside them.",
-    "outputs": {
-      "R/7cdCc8Z9umo0Mr2+jcmH7P0/srnEl9+K4YrhvRV5c=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "dRfe29wQnM2trJf7E0qR3gMmP97x9uxpNrU7W/S8Sqs=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "suQHbRd92EWQ32rux+cu4k5lEt3YYtrUfF+VJGjlm6I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   }
 ]

@@ -12,8 +12,8 @@ it.skip('should distinguish a Ruby format operator from a percent literal after 
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
 
-it.skip('should keep hashes in multiline Ruby regexes', () => {
-  const input = 'x = /\n#pattern\n/x';
+it.skip('should handle a multiline Ruby regex after a bare method name', () => {
+  const input = 'puts /\n#pattern\n/x';
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
 it.skip('should strip a Ruby comment after a heredoc opener', () => {
@@ -93,4 +93,105 @@ it.skip('recognizes legacy Perl package separators', () => {
 it.skip('recognizes Groovy division after an intervening comment', () => {
   const next = "\ndef u = 'a/b // c'";
   assert.equal(strip('b /* x */ / 2' + next, { language: 'groovy' }), 'b  / 2' + next);
+});
+
+it.skip('keeps punctuation tokens separate across a removed comment', () => {
+  assert.equal(strip('x-/**/-1', { language: 'c' }), 'x- -1');
+  assert.equal(strip('0/**/.5em', { language: 'css' }), '0 .5em');
+});
+
+it.skip('avoids ending a Go expression at a newline inside a removed block', () => {
+  assert.equal(strip('x := a /*\n*/ + b', { language: 'go', preserveNewlines: true }), 'x := a  + b');
+});
+
+it.skip('reads Java Unicode escapes before identifying quoted strings', () => {
+  const s = String.raw`String s = \u0022// text\u0022;`;
+  assert.equal(strip(s, { language: 'java' }), s);
+});
+
+it.skip('recognizes raw strings with more than sixteen delimiters', () => {
+  const hashes = '#'.repeat(17);
+  const s = `r${hashes}"a " // text"${hashes}`;
+  assert.equal(strip(s, { language: 'rust' }), s);
+});
+
+it.skip('recognizes a regex on the same line as a Ruby method signature', () => {
+  const code = 'def f(x) /#{x}/ end';
+  assert.equal(strip(code, { language: 'ruby' }), code);
+});
+
+it.skip('ends an indented Sass comment before a later block', () => {
+  assert.equal(strip('/* heading\na\n  color: red\n/* next */', { language: 'sass' }), '\na\n  color: red\n');
+});
+
+it.skip('keeps Octave tests inside block comments', () => {
+  assert.equal(strip('%{\n%!assert (true)\n%}', { language: 'matlab' }), '\n%!assert (true)\n');
+});
+
+it.skip('keeps comments read back as data by Batch for /f', () => {
+  const s = '::: data\nfor /f %%a in (%~f0) do echo %%a';
+  assert.equal(strip(s, { language: 'batch' }), s);
+});
+
+it.skip('reads the Perl match after scalar as a pattern', () => {
+  const s = 'print scalar /#\\d+/;';
+  assert.equal(strip(s, { language: 'perl' }), s);
+});
+
+it.skip('recognizes a shell comment immediately after a pipe', () => {
+  assert.equal(strip('echo ok |# note\ncat', { language: 'shell' }), 'echo ok |\ncat');
+});
+
+it.skip('keeps textarea contents in single file components', () => {
+  const s = '<textarea><!-- text --></textarea>';
+  for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);
+});
+
+it.skip('keeps data after Ruby __END__', () => {
+  const s = '__END__\n# data';
+  assert.equal(strip(s, { language: 'ruby' }), s);
+});
+
+it.skip('keeps a quoted lowercase Ruby heredoc body', () => {
+  const s = "puts <<'html'\n# body\nhtml";
+  assert.equal(strip(s, { language: 'ruby' }), s);
+});
+
+it.skip('keeps PostgreSQL COPY rows and SQL Server bracketed identifiers', () => {
+  const s = 'SELECT [a--b];\nCOPY t FROM stdin;\na--b\n\\.';
+  assert.equal(strip(s, { language: 'sql' }), s);
+});
+
+it.skip('recognizes Swift regexes across lines', () => {
+  const s = 'let r = #/\nhttps?://example.com\n/#';
+  assert.equal(strip(s, { language: 'swift' }), s);
+});
+
+it.skip('keeps Haskell MultilineStrings', () => {
+  const s = 'x = """\n  " -- text\n  """';
+  assert.equal(strip(s, { language: 'haskell' }), s);
+});
+
+it.skip('closes Kotlin raw strings at the last three quotes', () => {
+  assert.equal(strip('"""say "hi"""" // c', { language: 'kotlin' }), '"""say "hi"""" ');
+});
+
+it.skip('recognizes Unicode PHP heredoc labels', () => {
+  const s = '<<<本文\n# text\n本文;';
+  assert.equal(strip(s, { language: 'php' }), s);
+});
+
+it.skip('keeps bare URLs in Sass and Less custom properties', () => {
+  const s = '--cdn:https://cdn.test';
+  for (const language of ['sass', 'less']) assert.equal(strip(s, { language }), s);
+});
+
+it.skip('ignores slashes inside interpolation when finding a Ruby regex flag', () => {
+  const input = 're = /\n  ^#{Regexp.escape(path.split("/").last)}$\n/x';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('recognizes a Ruby quote character across a line boundary', () => {
+  const input = 'when ?"\nputs "#{}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
 });
