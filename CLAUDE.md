@@ -45,6 +45,11 @@ The Babel comparison includes fixtures and installed dependencies. The pinned
 `scanner-corpus` alias supplies Lodash source files to keep the corpus above
 1,000 files as development tools change.
 
+The history page is `.github/scripts/perf-benchmark-history/index.html`, plain HTML
+without a build. The history workflow publishes it next to `data.js`. Serve both from
+one directory to view it. After editing its script, copy the hash that `npm test`
+reports into the content security policy.
+
 The API check runs under `node:test` so it can load a module path directly,
 for example `node test/compat/api.mts ./index.js`.
 
