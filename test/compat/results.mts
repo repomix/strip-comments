@@ -38,6 +38,7 @@ export const profiles = {
   vue: ['svelte'],
   toml: [],
   dockerfile: [],
+  makefile: [],
 };
 
 export const frozenLanguages = [
@@ -86,6 +87,7 @@ export const addedLanguages = [
   'svelte',
   'toml',
   'dockerfile',
+  'makefile',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

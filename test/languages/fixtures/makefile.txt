@@ -1,0 +1,4 @@
+# tool
+CC = cc# default
+all:
+	@echo '# text'

@@ -132,4 +132,6 @@ exports.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
 exports.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
+exports.makefile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+
 export = exports;

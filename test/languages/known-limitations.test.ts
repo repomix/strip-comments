@@ -58,3 +58,7 @@ it.skip('removes comments after mixed quotes in a Dockerfile delimiter', () => {
   const code = 'RUN <<E"OF"\n# data\nEOF\n';
   assert.equal(strip(code + '# c', { language: 'dockerfile' }), code);
 });
+
+it.skip('removes comments after semicolons in Makefile variable assignments', () => {
+  assert.equal(strip('x = a;b # c', { language: 'makefile' }), 'x = a;b ');
+});

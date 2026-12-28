@@ -1,6 +1,7 @@
 import type { StripOptions } from '../../..';
 
 import { scanDockerfile } from './dockerfile';
+import { scanMakefile } from './makefile';
 import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
 import { scanYaml } from './yaml';
@@ -50,6 +51,15 @@ register(languages.toml, ['#'], [], strings.toml);
 
 register(languages.dockerfile, ['#']);
 
+register(languages.makefile, ['#']);
+
+const scanners = new Map([
+  [languages.shell, scanShell],
+  [languages.yaml, scanYaml],
+  [languages.dockerfile, scanDockerfile],
+  [languages.makefile, scanMakefile],
+]);
+
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
 /** A triple-quoted string that is a statement of its own, not an argument or operand. */
@@ -97,15 +107,9 @@ function setup(lang: Language) {
     hashbang: known?.outside.includes('#'),
     sfc: lang === languages.vue,
     longBrackets: lang === languages.lua,
-    shortLine: lang === languages.shell || lang === languages.yaml,
-    scan:
-      lang === languages.dockerfile
-        ? scanDockerfile
-        : lang === languages.shell
-          ? scanShell
-          : lang === languages.yaml
-            ? scanYaml
-            : undefined,
+    scanLine: lang === languages.makefile || lang === languages.dockerfile ? /^#(!?).*/s : /^#.*/s,
+    multilineLine: lang === languages.makefile,
+    scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),

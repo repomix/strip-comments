@@ -35,6 +35,7 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
     } else if (child.type === 'line' && !keepRest) {
       firstSeen = true;
       if (keepProtected && child.protected) output += child.value;
+      else if (options.preserveNewlines && child.value?.includes('\n')) output += child.value.replace(/[^\n]/g, '');
     } else if (frame.breaksOnly) {
       const text = child.value || '';
       for (let i = 0; i < text.length; i++) {
