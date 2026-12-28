@@ -13,7 +13,7 @@ function stats(values) {
 }
 
 export function measure(candidate, baseline) {
-  const runs = Number(process.env.BENCH_RUNS ?? 20);
+  const runs = Number(process.env.BENCH_RUNS ?? 40);
   if (!Number.isInteger(runs) || runs < 1) throw new Error('Invalid BENCH_RUNS');
   const dirs = { pr: resolve(candidate) };
   if (baseline) dirs.main = resolve(baseline);

@@ -10,12 +10,12 @@ const { PR_NUMBER, COMMIT_SHA, WORKFLOW_RUN_URL, GH_REPO } = process.env;
 
 function render(old, state) {
   const sha = COMMIT_SHA.slice(0, 7);
-  const statuses = { pending: '⚡ Benchmark in progress...', success: complete, failure: '❌ Benchmark failed' };
+  const statuses = { pending: '⚡ Benchmark in progress...', success: complete };
   const lines = [
     marker,
     '## ⚡ Performance Benchmark',
     '',
-    `**Commit:** ${sha} · ${statuses[state]} · [Workflow run](${WORKFLOW_RUN_URL})`,
+    `**Commit:** ${sha} · ${statuses[state] ?? '❌ Benchmark incomplete'} · [Workflow run](${WORKFLOW_RUN_URL})`,
   ];
   if (state !== 'pending') {
     const results = {};

@@ -41,6 +41,8 @@ jobs:
   store:
     name: Store Results
     needs: benchmark
+    # Keep the other systems when a runner is not available.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
