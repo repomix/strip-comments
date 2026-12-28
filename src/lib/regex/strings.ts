@@ -15,6 +15,8 @@ interface Literal {
   close: string;
   /** Optional sticky assertion at the start of the closing delimiter. */
   closeAt?: RegExp;
+  /** A template heredoc ends on a line of its own outside interpolations. */
+  tag?: string;
   /** A heredoc closes at a label on a subsequent line. */
   heredoc?: 'word' | 'line' | 'indented';
   /** Paired delimiters in percent literals can nest. */
@@ -254,6 +256,35 @@ const sql: Strings = {
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
+// The last three quotes close the value. One or two more belong to its text.
+const toml: Strings = {
+  '"': [quoted('"""', { multiline, escapePrefix: backslash, closeAt: /"""(?!")/y }), quoted('"')],
+  "'": [quoted("'''", { multiline, closeAt: /'''(?!')/y }), quoted("'", {})],
+};
+
+const cmake: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  '[': [[/\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
+};
+
+const hcl: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
+  '<': [[/<<-?([^\s<]+)[ \t]*(?=\r?\n)/y, ([, tag]) => ({ close: '\n', tag, hole: '${', multiline })]],
+};
+
+const nix: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
+  "'": [
+    // Apostrophes cannot extend a path component as they can an identifier.
+    [/(?<=(?<!\/)\/[\w+.-]+)''/y, { close: "''", hole: '${', multiline }],
+    // Consume the rest of an identifier such as foldl' or call''.
+    [/(?<=[a-zA-Z_][\w-]*)'[\w'-]*/y, { close: '' }],
+    [/''/y, { close: "''", hole: '${', multiline }],
+  ],
+  // A bare URI may contain /* and apostrophes. Probe only at the colon.
+  ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -272,6 +303,10 @@ export const strings = {
   c,
   java,
   go,
+  toml,
+  cmake,
+  hcl,
+  nix,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
@@ -375,7 +410,14 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       // Recover at the next line without interrupting a valid multiline hole.
       if (!first.literal.multiline) return i;
       while (stack.length && !stack[stack.length - 1].literal.multiline) stack.pop();
-    } else if (hole && ch === hole[0] && input.startsWith(hole, i)) {
+    } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
+      i += 2;
+    } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {
+      i += 3;
+    } else if (
+      hole &&
+      ((ch === hole[0] && input.startsWith(hole, i)) || (strings === hcl && ch === '%' && input[i + 1] === '{'))
+    ) {
       if (hole === '{' && input[i + 1] === '{') i += 2;
       else {
         top.depth = 1;
@@ -390,7 +432,24 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
-      const { closeAt } = top.literal;
+      // In indented Nix strings two apostrophes can also introduce an escape.
+      if (strings === nix && ch === "'") {
+        const next = input[i + 2];
+        if (next === "'" || next === '$' || next === '\\') {
+          i += next === '\\' ? 4 : 3;
+          continue;
+        }
+      }
+      const { closeAt, tag } = top.literal;
+      if (tag) {
+        const lf = input.indexOf('\n', i + 1);
+        const end = lf < 0 ? input.length : lf;
+        if (input.slice(i + 1, end).trim() !== tag) {
+          i++;
+          continue;
+        }
+        i = end - 1;
+      }
       if (closeAt) {
         closeAt.lastIndex = i;
         if (!closeAt.test(input)) {

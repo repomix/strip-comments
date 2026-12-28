@@ -6,7 +6,9 @@ package/lib/Node.js
 package/lib/compile.js
 package/lib/languages.js
 package/lib/parse.js
+package/lib/regex/dockerfile.js
 package/lib/regex/emit.js
+package/lib/regex/makefile.js
 package/lib/regex/profile.js
 package/lib/regex/shell.js
 package/lib/regex/strings.js

@@ -40,6 +40,7 @@ export function emit(input: string, profile: Profile, options: StripOptions) {
       // Carry the left boundary across adjacent removed blocks.
       if (profile.separateWords && start > last) wordBefore = isWord(input.charCodeAt(start - 1));
       output += input.slice(last, start);
+      if (preserve && profile.multilineLine) output += breaks(input, start, end);
       last = kind === Kind.Open ? start : end;
     }
   }

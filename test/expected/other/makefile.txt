@@ -1,0 +1,4 @@
+
+CC = cc
+all:
+	@echo '# text'

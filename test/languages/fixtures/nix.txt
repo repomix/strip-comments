@@ -1,0 +1,7 @@
+# combine
+{ a = "# data"; } // {
+  script = ''
+    # shell
+    echo ''${HOME}
+  '';
+}/* tail */

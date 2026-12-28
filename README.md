@@ -59,9 +59,9 @@ The scanner inserts a space when removing a comment would join tokens. It keeps 
 
 The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are aliases for `javascript`. The spelling `typescript` is not accepted as a language name.
 
-`ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `elixir`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `rust`, `sass`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `ts`, `typscript`, `vue`, `xml`, `yaml`.
+`ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `elixir`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `rust`, `sass`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `ts`, `typscript`, `vue`, `xml`, `yaml`, `toml`, `dockerfile`, `makefile`, `cmake`, `hcl`, `nix`.
 
-In `shell`, `python`, `ruby`, `elixir`, `perl`, `php`, and `yaml`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
+In `shell`, `python`, `ruby`, `elixir`, `perl`, `php`, `toml`, `dockerfile`, `makefile`, `cmake`, `hcl`, `nix`, and `yaml`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 
 ## Contributing
 

@@ -1,0 +1,2 @@
+#[=[ comment ]=]message("# text")
+message([[# data]])# tail

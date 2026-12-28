@@ -1,0 +1,7 @@
+
+{ a = "# data"; } // {
+  script = ''
+    # shell
+    echo ''${HOME}
+  '';
+}

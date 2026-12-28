@@ -1,0 +1,4 @@
+# settings
+path = '\'# literal
+color = """#fff
+#eee"""""# basic

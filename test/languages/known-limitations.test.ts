@@ -53,3 +53,20 @@ it.skip('should strip HTML comments between empty attributes in Svelte markup', 
   const input = '<img alt=""><!-- note --><img alt="">';
   assert.equal(strip(input, { language: 'svelte' }), '<img alt=""><img alt="">');
 });
+
+it.skip('removes comments after mixed quotes in a Dockerfile delimiter', () => {
+  const code = 'RUN <<E"OF"\n# data\nEOF\n';
+  assert.equal(strip(code + '# c', { language: 'dockerfile' }), code);
+});
+
+it.skip('removes comments after semicolons in Makefile variable assignments', () => {
+  assert.equal(strip('x = a;b # c', { language: 'makefile' }), 'x = a;b ');
+});
+
+it.skip('strips comments inside HCL interpolation expressions', () => {
+  assert.equal(strip('"${a /* c */}"', { language: 'hcl' }), '"${a }"');
+});
+
+it.skip('strips comments inside Nix interpolation expressions', () => {
+  assert.equal(strip('"${a /* c */}"', { language: 'nix' }), '"${a }"');
+});

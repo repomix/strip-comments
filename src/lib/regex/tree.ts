@@ -8,6 +8,7 @@ import { Kind, QUOTED, tokenize } from './tokens';
 const { Node, Block } = nodes;
 // Remember the parsing profile without adding properties to the public CST.
 export const separateWords = new WeakSet<InstanceType<typeof Block>>();
+export const configBlocks = new WeakSet<InstanceType<typeof Block>>();
 const escaped = /\\./y;
 const newline = /\r*\n/y;
 
@@ -15,6 +16,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
   const tokens = tokenize(input, profile, options, true);
   const root = new Block({ type: 'root' });
   if (profile.separateWords) separateWords.add(root);
+  if (profile.configBlocks) configBlocks.add(root);
   const stack = [root];
   let block = root;
   let last = 0;
@@ -46,7 +48,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
     if (kind === Kind.Newline) block.push(new Node({ type: 'newline', value, match: match(newline, start) }));
     else if (kind === Kind.Line) {
       // A shell comment may end before a closing backtick on the same line.
-      const line = profile.scan ? /^#.*/s.exec(value) : match(profile.line, start);
+      const line = profile.scan ? profile.scanLine.exec(value) : match(profile.line, start);
       if (profile.scan && line) {
         line.index = start;
         line.input = input;
