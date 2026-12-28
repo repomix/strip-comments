@@ -42,7 +42,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
         last++;
       }
     }
-    if (options.line && input.includes('#')) {
+    if (options.line && profile.markers?.some((marker) => input.includes(marker))) {
       profile.scan(input, offset, (start, end) => {
         newlines(start);
         tokens.push(Kind.Line, start, end);

@@ -163,4 +163,6 @@ exports.groovy = { ...exports.javascript };
 
 exports.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
+exports.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
+
 export = exports;

@@ -48,6 +48,7 @@ export const profiles = {
   scala: [],
   groovy: [],
   r: [],
+  batch: [],
 };
 
 export const frozenLanguages = [
@@ -105,6 +106,7 @@ export const addedLanguages = [
   'scala',
   'groovy',
   'r',
+  'batch',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

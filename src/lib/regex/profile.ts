@@ -1,5 +1,5 @@
 import type { StripOptions } from '../../..';
-
+import { scanBatch } from './batch';
 import { scanDockerfile } from './dockerfile';
 import { scanMakefile } from './makefile';
 import { scanShell } from './shell';
@@ -44,8 +44,8 @@ register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
-register(languages.shell, ['#']);
-register(languages.yaml, ['#']);
+register(languages.shell, ['#'], [], undefined, { scanLine: /^#.*/s });
+register(languages.yaml, ['#'], [], undefined, { scanLine: /^#.*/s });
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
@@ -84,12 +84,14 @@ register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
 });
 
 register(languages.r, ['#'], [], strings.r, { opaqueComments: 'standard' });
+register(languages.batch, ['R', 'r', '::'], [], undefined, { hashbang: true, opaqueComments: 'standard' });
 
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],
   [languages.dockerfile, scanDockerfile],
   [languages.makefile, scanMakefile],
+  [languages.batch, scanBatch],
 ]);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
@@ -147,7 +149,7 @@ function setup(lang: Language) {
     opaqueComments: known?.opaqueComments,
     sfc: lang === languages.vue,
     longBrackets: known?.longBrackets,
-    scanLine: known?.scanLine ?? /^#.*/s,
+    scanLine: known?.scanLine,
     multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
