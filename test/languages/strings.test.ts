@@ -185,7 +185,27 @@ it('reads long PHP labels literally', () => {
 
 textNode('ruby', '#');
 examples('ruby', [
-  ['return /\nvalue\n/\nputs "a/b#{n}" # c', 'return /\nvalue\n/\nputs "a/b#{n}" '],
+  [
+    'if line =~ /\n  ^ERROR:\\s+\n  .+\n/x\n  # archive\n  File.write("logs/#{id}.txt", line)\nend',
+    'if line =~ /\n  ^ERROR:\\s+\n  .+\n/x\n  \n  File.write("logs/#{id}.txt", line)\nend',
+  ],
+  [
+    'case ch\nwhen ?"\n  read_until(?")\nend\nwarn "line=#{n}"',
+    'case ch\nwhen ?"\n  read_until(?")\nend\nwarn "line=#{n}"',
+  ],
+  [
+    'tags = row.split(tsv ? /\\t/ :/,/).map { |t| "tags/#{t}" }',
+    'tags = row.split(tsv ? /\\t/ :/,/).map { |t| "tags/#{t}" }',
+  ],
+  [
+    'csv = row.gsub /","\\s+/, \'","\'\n# save\nFile.write("out/#{id}.csv", csv)',
+    'csv = row.gsub /","\\s+/, \'","\'\n\nFile.write("out/#{id}.csv", csv)',
+  ],
+  [
+    'case ch\nwhen ?\'\n  read_until(?\')\nend\nwarn "line=#{n}"',
+    'case ch\nwhen ?\'\n  read_until(?\')\nend\nwarn "line=#{n}"',
+  ],
+  ['x = /a\\/#b/imx # drop', 'x = /a\\/#b/imx '],
   ['x = /\n#{part} # text\n/x # c', 'x = /\n#{part} # text\n/x '],
   ['{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"', '{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"'],
   ['def pattern\n  /\n  # text\n  /x\nend # c', 'def pattern\n  /\n  # text\n  /x\nend '],
@@ -234,6 +254,11 @@ examples('ruby', [
   ["x = $' # c", "x = $' "],
   ['p <<~A, <<B\n # keep\n A\n# keep\nB\n# c', 'p <<~A, <<B\n # keep\n A\n# keep\nB\n'],
 ]);
+it('falls back at a newline after a long Ruby pattern with no unescaped slash', () => {
+  const line = 're = /' + 'a\\/'.repeat(500000);
+  assert.equal(strip(line + '\n# drop', { language: 'ruby' }), line + '\n');
+});
+
 it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
   const tag = 'A'.repeat(70000);
   const input = '<<' + tag + '\n# keep\n' + tag + '\n';

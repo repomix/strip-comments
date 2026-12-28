@@ -34,7 +34,7 @@ interface Literal {
 }
 
 /** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
-type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)];
+type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal | null)];
 
 /** Rules by first character, tried in order. */
 export type Strings = Record<string, Rule[]>;
@@ -192,8 +192,22 @@ const percent = (kind: string, bracket: string): Literal => ({
 });
 
 const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: backslash, multiline, hole: '#{' });
+// Only extend a regex across lines for /x. Each probe stops at the next
+// unescaped slash, so successive probes cannot rescan the same gap.
+function extendedRegex({ input, index }: RegExpExecArray) {
+  for (let i = index + 1; i < input.length; i++) {
+    if (input[i] === '\\') i++;
+    else if (input[i] === '/') {
+      const flags = /[imounse]*x/y;
+      flags.lastIndex = i + 1;
+      return flags.test(input) ? rubyRegex(true) : null;
+    }
+  }
+  return null;
+}
+
 const ruby: Strings = {
-  '?': [[/(?<===[ \t]*)\?#|(?<=(?<![\w@$.:])when[ \t]+)\?["'](?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
+  '?': [[/(?<===[ \t]*)\?#|(?<=(?:[=([{,+*|&!~<>-]|(?<![\w@$.:])when\b)[ \t]*)\?["']/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
@@ -220,11 +234,11 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    [/(?<=[( \t]:)\/(?=[,)])/y, { close: '' }],
+    [/(?<=[([{,]\s*:)\/(?=[,)])/y, { close: '' }],
     // Allow a regex to cross lines only at a value boundary or on a line of its own.
-    [/(?<=(?:(?<![\\/])[=(,+]|=>)\s*|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, rubyRegex(true)],
+    [/(?<=(?:(?<![\\/])[=(,]|=>)\s*|\+[ \t]+|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, extendedRegex],
     // Inside a method, require an indented pattern after a standalone slash.
-    [/(?<=\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, rubyRegex(true)],
+    [/(?<=\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, extendedRegex],
     // A slash after a value divides. It opens a regex after an operator or a keyword,
     // and after names that can only be methods.
     [
@@ -417,7 +431,8 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
     regex.lastIndex = pos;
     if (typeof literal === 'function') {
       const match = regex.exec(input);
-      if (match) return { literal: literal(match), end: regex.lastIndex };
+      const value = match && literal(match);
+      if (value) return { literal: value, end: regex.lastIndex };
     } else if (regex.test(input)) return { literal, end: regex.lastIndex };
   }
   return null;

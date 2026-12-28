@@ -1064,9 +1064,9 @@
   {
     "profiles": ["ruby"],
     "fixture": "other/c.txt#crlf",
-    "reason": "Limit multiline Ruby regexes to literal contexts and recognize documentation markers in column zero.",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
     "outputs": {
-      "8iLlHYxay7h4AvPDAEXPp/cvnCNCUhPzk1JIfkVAsmo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "3Fkb+EkBDH9XUoIprroDJbNTWY9O4yHU5okqAttzFzE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
@@ -1144,9 +1144,9 @@
   {
     "profiles": ["ruby"],
     "fixture": "other/swift.txt#crlf",
-    "reason": "Limit multiline Ruby regexes to literal contexts and recognize documentation markers in column zero.",
+    "reason": "Recognize Ruby strings, percent literals, heredocs and regexes. Text nodes can omit match.",
     "outputs": {
-      "4PfkbJSSurx2xPzMnLgSmNeRgGfFs5wpbDZGQSsgXWw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "mOpRfGMuYjJ9QyKZ8vR3lOk6bS1zNogczk7+IdNeu7k=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
@@ -2534,22 +2534,6 @@
     "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["ruby"],
-    "fixture": "other/c.txt",
-    "reason": "Limit multiline Ruby regexes to literal contexts and recognize documentation markers in column zero.",
-    "outputs": {
-      "gDAmUm2aHxi6VJtRV2NHTXqFkiAr5A4Md2MVWDH2clw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["ruby"],
-    "fixture": "other/swift.txt",
-    "reason": "Limit multiline Ruby regexes to literal contexts and recognize documentation markers in column zero.",
-    "outputs": {
-      "2+/fIhrYjyZIz3g8ZcGnlWJKx+hstQqTHJJXDKVpLYM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {
