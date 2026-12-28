@@ -195,7 +195,7 @@ const percent = (kind: string, bracket: string): Literal => ({
   hole: /[qwis]/.test(kind) ? undefined : '#{',
 });
 
-const regex: Literal = { close: '/', escapePrefix: backslash, hole: '#{' };
+const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: backslash, multiline, hole: '#{' });
 const ruby: Strings = {
   // A character literal, except directly after a value or in a predicate name.
   '?': [[/(?<![\w)\]}"'`])\?#/y, { close: '' }]],
@@ -223,17 +223,19 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // A slash after a value divides. It opens a regex after an operator or a keyword,
-    // and after names that can only be methods.
+    // The operator symbol :/ and character ?/ are values themselves.
+    [/(?<=:)\/(?=[),\s])|(?<=\?)\//y, { close: '' }],
+    // Only definite expression starts can pair a slash with one on a later line.
     [
-      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=(?:\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)|\w[?!])[ \t]+)\/(?![\s=])/y,
-      regex,
+      /(?<=(?:^|[\n=(:,[{&|~]|\b(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
+      rubyRegex(true),
     ],
+    [/(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\w[?!][ \t]+)\/(?![\s=])/y, rubyRegex()],
     // `name /x/, y` passes a regex. It divides if the next slash is inside a string
     // or opens a regex, as in `name /2, "/x"`, or if a value follows that slash.
     [
       /(?<=(?<![\w@$])[A-Za-z_]\w*[ \t]+)\/(?![\s=]|[^/\n]*(?:=~[ \t]*|\(|[ \t([{,]["'][^"'/\n]*)\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue|end)\b))/y,
-      regex,
+      rubyRegex(),
     ],
   ],
   // Punctuation globals such as $' consist of just the two characters.

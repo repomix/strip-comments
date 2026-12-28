@@ -358,3 +358,18 @@ it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex aft
 });
 
 examples('haskell', [['x = """\n  " -- keep\n  {- keep -}\n  """ -- c', 'x = """\n  " -- keep\n  {- keep -}\n  """ ']]);
+
+examples('ruby', [
+  ['X = /\n#{A} (\\d+) # note\n/x # c', 'X = /\n#{A} (\\d+) # note\n/x '],
+  ['return / # keep\n/x # c', 'return / # keep\n/x '],
+  ['def pattern\n  /\n#{x}\n/x\nend # c', 'def pattern\n  /\n#{x}\n/x\nend '],
+  ['{name: /\n# note\n/x} # c', '{name: /\n# note\n/x} '],
+  ['x(:/).y("a/b") # c', 'x(:/).y("a/b") '],
+  ['f(:/)\n"#{x}/" # c', 'f(:/)\n"#{x}/" '],
+  ['chomp(?/)\n"#{x}/" # c', 'chomp(?/)\n"#{x}/" '],
+  ['X =\n /\n#{A} # note\n/x # c', 'X =\n /\n#{A} # note\n/x '],
+  ['ok && /\n# keep\n/x # c', 'ok && /\n# keep\n/x '],
+  ['n / 2 # c', 'n / 2 '],
+  ['f() / 2 # c', 'f() / 2 '],
+  ['a[0] / 2 # c', 'a[0] / 2 '],
+]);

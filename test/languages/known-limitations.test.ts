@@ -12,8 +12,8 @@ it.skip('should distinguish a Ruby format operator from a percent literal after 
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
 
-it.skip('should keep hashes in multiline Ruby regexes', () => {
-  const input = 'x = /\n#pattern\n/x';
+it.skip('should handle a multiline Ruby regex after a bare method name', () => {
+  const input = 'puts /\n#pattern\n/x';
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
 it.skip('should strip a Ruby comment after a heredoc opener', () => {
