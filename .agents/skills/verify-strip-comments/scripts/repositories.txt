@@ -1,0 +1,53 @@
+batch npocmaka/batch.scripts 7e784303a5672cfac29f2bc725bf545aa19622b5 *.bat *.cmd
+c curl/curl c2b9400db02290aeb4bcf0e3bcb1261ca50ec5ba *.c *.h
+cmake Kitware/CMake 17447c396d87ecdfcb0043a08d678295716ff493 *.cmake CMakeLists.txt
+cpp nlohmann/json f19ae72ba9be6d51f0c360915228bfd52077f114 *.cpp *.hpp
+csharp jellyfin/jellyfin 8d9b2e8f7a75476ef4a9830960d8a38991f7144a *.cs
+css WordPress/WordPress 9660ab2b29b3aea7a0ddce65299d5821d4dc2809 *.css
+dart felangel/bloc 57a02264a155b6146deffbce7c0f19a4d8b2bbb5 *.dart
+dockerfile microsoft/vscode-dev-containers 06b27a9a1d39dba6a7a8cca108cfb806c5c6e0d1 Dockerfile*
+elixir elixir-lang/elixir d223984d5b1e12d0ee5609725c619d5af569bf51 *.ex *.exs
+go gohugoio/hugo a6bbad4293536ad2ce1d22e36deef122e5a8ae11 *.go
+graphql apollographql/apollo-kotlin ce7030fd385fda06d9f74d9f914ffbc728d89668 *.graphql
+groovy apache/groovy 1cfd36f1ab995a66a1409c63a04a65b6fc760691 *.groovy *.gradle
+haskell jgm/pandoc 07c12f1c216867815669d748b970e73c44eb65d4 *.hs
+hcl gruntwork-io/terragrunt 0ff8ef30e24571a3ce286bcdcb7f68263aad4e60 *.tf *.hcl
+html sveltejs/svelte 3e8a773097f65885f6d8a9e7e006b4ac0663529c *.html
+java google/guava 8828ed0cfa6f7c2b396982d87648854f5e8fc7a1 *.java
+javascript facebook/react 599f5cd016e136d27f191af4312be13d20284397 *.js *.jsx
+kotlin Kotlin/kotlinx.coroutines c4b492a719ab8e944c183cb7f00d8ba494fc2715 *.kt
+less less/less.js 713331655e437401dfea6cd233893a69762734e1 *.less
+less NG-ZORRO/ng-zorro-antd 01d9ee4500cc3870b76c3530243947c072d6cc11 *.less
+lua neovim/neovim 4a0d5cfeaf7ad032847563e13b913cf6142b7306 *.lua
+makefile openwrt/openwrt d5e343e52dbe0634ffa5cfd7dcc4ae27a0592e1f Makefile *.mk
+matlab fieldtrip/fieldtrip 1dc3bf1d56f7641564e4dc2e9427fd2fd3140c80 *.m
+matlab spm/spm a8da490e0b665bb025650ceb514ed8786fa2c82b *.m
+matlab matpower/matpower a3a6d8241ef594244c93c14ea49e825c171c2e1b *.m
+nix nix-community/home-manager 3162f22b2dec3fb49ae04d8b03f50a3cc251f086 *.nix
+perl Perl/perl5 d454d01e9b68376046b8ca37a5c06ef320113a28 *.pl *.pm
+perl mojolicious/mojo 878b4a5e6949ed671c86123ffe4e85cf00b64763 *.pl *.pm
+php laravel/framework c3757b88030258f9e126183904065afc1f61c503 *.php
+powershell PowerShell/PowerShell 6460b241f9291c850a0df92000b3544191739748 *.ps1 *.psm1 *.psd1
+python pydantic/pydantic 9b7d695f1a77d838387f71b3051546bc5a7b918e *.py
+r tidyverse/ggplot2 58993d85fff07dcd5683647cf1575ab4b0ceb6f4 *.R
+ruby rails/rails 1e043fa536378ad17d273598ce997d092a8b0229 *.rb
+ruby ruby/rake 09a299d8f43047b7685a65e1862163a23581346a *.rb
+ruby rubocop/rubocop 9b32b1f8d8f85ad9409386d2e657cb7b94dc80bb *.rb
+ruby mastodon/mastodon aa681189f3ef03f319cdb8674c3bdb623f6da4f1 *.rb
+ruby discourse/discourse d5ac42c213bbf978c168ada17e29a22840c2d0cf *.rb
+rust tokio-rs/tokio 96a844a2f519b94690bba31e7f7d526339e3933f *.rs
+sass discourse/discourse d5ac42c213bbf978c168ada17e29a22840c2d0cf *.scss
+sass vuetifyjs/vuetify 91bdc61b688ef8e42fac35e5365bf60ac3839b90 *.sass
+scala typelevel/cats f5b36d257b2e863b144a755ac11332ba394bc1d2 *.scala
+shell bash-it/bash-it 2c7df2528bca3970b51532cb75ac223caaeae194 *.sh *.bash
+shell bats-core/bats-core 76427d91811320feb57b36edb6107ef6791af692 *.sh *.bash
+sql postgres/postgres 3ad2af9495aa1e3ef924a23e0b5cd947e884d85c *.sql
+sql citusdata/citus bcb8b96c033573d41bef56034bf23e31e80ef48f *.sql
+svelte sveltejs/svelte 3e8a773097f65885f6d8a9e7e006b4ac0663529c *.svelte
+swift swiftlang/swift-syntax 54fe234b7946bc74195d6143fa903ed28b0eba2c *.swift
+toml rust-lang/cargo 547f5f31a464845475af9b51faf3260e3c292762 *.toml
+typescript apollographql/apollo-client 6da69fa5053832fdc507536c07cc535510efb6bf *.ts *.tsx
+vue element-plus/element-plus d2d7112f80b2dc1c2c6b5fb142ae45a726cac07a *.vue
+xml apache/ant 8d349a21fbe48455f9982cdc534f64a801518a6d *.xml
+yaml kubernetes/kubernetes 61f9bbb9be2fa28a57aa2db9de7ccd7319a734e1 *.yaml *.yml
+zig zigtools/zls ceb8d3f6a070cfd7b596406f799fbb693c3c92ff *.zig

@@ -22,9 +22,13 @@ node test/support/differential.mts <dir>
 npm run test:api
 npm run test:golden
 npm run test:generated
+npm run test:regex
 npm run test:scanner
 # Replay the printed random seed or increase random inputs per seed
 SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
+
+# Compare all languages with the last published release
+npm run test:release
 
 # Compare first and warm scanner passes locally
 node test/support/bench.mts ./index.js
@@ -84,9 +88,11 @@ and `parseScanner`. The following files live in `src/lib/scanner/`.
   `stripScanner` sends ranges directly to `emit.ts`. `strip.parse` builds a CST in
   `cst.ts` that routes `compile.ts` back to the same emitter.
 
-After a rule change, run `npm test` and the four compatibility commands above.
-The compatibility checks compare the built API, golden outputs, generated cases and scanner results
-against 2.6.0. Replay scanner failures with the printed seed.
+For every rule change and before merge, follow [verify-strip-comments](.agents/skills/verify-strip-comments/SKILL.md).
+Run `npm test` and the compatibility commands above. Keep the historical 2.6.0
+checks and replay scanner failures with the printed seed. The release comparison
+also covers changed syntax and newer languages. Record reviewed differences in
+`test/compat/release-changes.json` with a reason per group.
 
 ### Adding Language Support
 
@@ -101,11 +107,17 @@ exports.newlang = {
 ```
 
 Then add its literals to `src/lib/regex/strings.ts` and register both in `src/lib/regex/profile.ts`.
+Add the corresponding forms to `test/support/release-inputs.mts`.
 
 `test/golden/hashes.json` is frozen at 2.6.0. List outputs that change on purpose in
 `test/golden/changes.json`, with a reason and a hash of the new output.
 
 ## Publishing
+
+After publishing a stable release, bump the exact `strip-comments-release` dev alias
+and lockfile with `npm install -D -E strip-comments-release@npm:@repomix/strip-comments@<version>`.
+Reset `test/compat/release-changes.json` to `{}` and run `npm run build && npm run test:release`
+on the released sources. Leave `strip-comments-baseline` at 2.6.0.
 
 The build job checks the tarball file list before uploading it. Run `.github/workflows/publish.yml` manually from the Actions tab. The npm `dist-tag` defaults to `latest`. Choose `next` for a beta or a separate tag such as `legacy` for a 2.x patch after 3.x becomes current. The workflow refuses prereleases on `latest`.
 
