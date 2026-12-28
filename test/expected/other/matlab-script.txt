@@ -1,0 +1,4 @@
+
+x = sprintf('%d', A');
+
+disp(x)

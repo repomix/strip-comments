@@ -178,6 +178,7 @@ export function unchanged(language: string, input: string) {
     return false;
   const opener = blockOpeners[language];
   if (opener && input.indexOf(opener) >= 0 && input.lastIndexOf('\\') > input.indexOf(opener)) return false;
+  if (language === 'matlab') return !/['"`\\%]|\.\.\.|^\uFEFF?#!/.test(input);
   if (language === 'lua') return !/['"`\\]|\[=*\[|--.*[\u2028\u2029]/.test(input);
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);

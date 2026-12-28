@@ -2161,5 +2161,187 @@
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "banner.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "banner.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "line.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "line.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "no-comment.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/AppleScript.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "olK36krnF/2+ybqiTf05dAwRts1So1fSPNqkwBEZwgs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "fH6Bpw6k+r9aoJOZthWmMiRVuhtCjFhZdZ+kn2N83ag=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/AppleScript.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "yaT3SNS2FdQ/uo5ppSVEDbQrbu+0nL6r98j8RgX2W3s=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "7O0pEJiipHxUzrOLzYlQLRKL8OT6HaKinq0MO+ujJG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "d4YClIcdE8SJYDsPGIDlqK2WEOyepfyM/uiQFi9cCik=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "PbHBtey664bRDvGfk/Gp2PhzlQBTza0AjezCCD8uPKI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "vhKg19iZglxJ2IbTsAAGhLYc5ENoWfAxFckcJD9o7YY=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "OwCNscH3hndEM043E72jKyXFvuiQNBCt3nMU+buQw/c=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/pascal.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "olK36krnF/2+ybqiTf05dAwRts1So1fSPNqkwBEZwgs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "fH6Bpw6k+r9aoJOZthWmMiRVuhtCjFhZdZ+kn2N83ag=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/pascal.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "yaT3SNS2FdQ/uo5ppSVEDbQrbu+0nL6r98j8RgX2W3s=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "7O0pEJiipHxUzrOLzYlQLRKL8OT6HaKinq0MO+ujJG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/php.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "AYUs+Ju+FZ/r9XdNgN05jWEjOa+9gN8NDTdupdnFO80=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "MPrzbmroigCV4gIUUBV1V++PcraynEtM6CtwW0v27a8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/python.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "UgIUaqVryByOV/sPYWElXoZIgRkJ+Gr/KrIWGLBZljk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "o4ibqnsAJbH1YvJTJTIdcyqqfn8DLjNd9SpKedo6Tjo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "kT0nbj0f6JKnlDgdutxdtr/GcmeGDy9tj+RxCGic6bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "CG1UqDLyZYy+g1s3o4URN1/ovIszZQS44pxZ1O6aaYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-all.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]
