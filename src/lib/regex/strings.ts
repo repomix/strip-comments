@@ -297,11 +297,19 @@ function copyBody({ input, index }: RegExpExecArray) {
   return copy >= 0 && /\bfrom\s+stdin\b/i.test(header.slice(copy)) ? sqlData : sqlEmpty;
 }
 
+const sqlBlock = sqlLiteral('*/');
+const blockBoundary = /\/\*|\*\//g;
+
+// Defer to the quote rules when a nested opener appears inside a quote.
+// Probe only to the next delimiter so repeated openers stay linear.
+function sqlComment({ input, index }: RegExpExecArray) {
+  blockBoundary.lastIndex = index + 2;
+  const next = blockBoundary.exec(input);
+  return next?.[0] === '/*' && /^[^'"]*['"][^'"]*$/.test(input.slice(index + 2, next.index)) ? sqlEmpty : sqlBlock;
+}
+
 const sql: Strings = {
-  // SQL only strips line comments. Keep block comments verbatim.
-  // If another opener comes first, defer to the normal quote rules.
-  // Stop the probe at either delimiter so repeated openers stay linear.
-  '/': [[/\/\*(?!(?:(?!\/\*|\*\/)[\s\S])*\/\*)/y, sqlLiteral('*/')]],
+  '/': [[/\/\*/y, sqlComment]],
   ';': [[/;/y, copyBody]],
   // An odd run of ] closes the identifier. Bound lookahead at the next
   // opener so repeated unterminated brackets stay linear.

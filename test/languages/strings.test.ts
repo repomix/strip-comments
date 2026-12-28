@@ -548,3 +548,8 @@ examples('ruby', [
 ]);
 
 examples('ruby', [['split /3\n"a/b#{x}" # drop', 'split /3\n"a/b#{x}" ']]);
+
+examples('sql', [
+  ["/*'/**/'*/DO '--'", "/*'/**/'*/DO '--'"],
+  ['/* -- /**/ SELECT 1; -- drop', '/* -- /**/ SELECT 1; '],
+]);
