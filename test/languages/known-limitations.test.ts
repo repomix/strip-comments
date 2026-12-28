@@ -94,3 +94,28 @@ it.skip('recognizes Groovy division after an intervening comment', () => {
   const next = "\ndef u = 'a/b // c'";
   assert.equal(strip('b /* x */ / 2' + next, { language: 'groovy' }), 'b  / 2' + next);
 });
+
+it.skip('keeps punctuation tokens separate across a removed comment', () => {
+  assert.equal(strip('x-/**/-1', { language: 'c' }), 'x- -1');
+  assert.equal(strip('0/**/.5em', { language: 'css' }), '0 .5em');
+});
+
+it.skip('avoids ending a Go expression at a newline inside a removed block', () => {
+  assert.equal(strip('x := a /*\n*/ + b', { language: 'go', preserveNewlines: true }), 'x := a  + b');
+});
+
+it.skip('reads Java Unicode escapes before identifying quoted strings', () => {
+  const s = String.raw`String s = \u0022// text\u0022;`;
+  assert.equal(strip(s, { language: 'java' }), s);
+});
+
+it.skip('recognizes raw strings with more than sixteen delimiters', () => {
+  const hashes = '#'.repeat(17);
+  const s = `r${hashes}"a " // text"${hashes}`;
+  assert.equal(strip(s, { language: 'rust' }), s);
+});
+
+it.skip('recognizes a regex on the same line as a Ruby method signature', () => {
+  const code = 'def f(x) /#{x}/ end';
+  assert.equal(strip(code, { language: 'ruby' }), code);
+});
