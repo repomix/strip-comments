@@ -244,6 +244,8 @@ const ruby: Strings = {
   '/': [
     // The operator symbol :/ is itself a value.
     [/(?<=(?<!\w):)\/(?=[),\s\]};.]|$)/y, { close: '' }],
+    // A command argument needs a gap before the slash but none after it.
+    [/(?<=(?<![\w@$.:])split[ \t]+)\/(?![\s=*])/y, rubyRegex()],
     // Only definite expression starts can pair a slash with one on a later line.
     [
       /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$.:])(?:when|if|elsif|unless|while|until|and|or|not|return))\s*)\/(?!\*)/y,

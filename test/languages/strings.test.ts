@@ -541,3 +541,10 @@ examples('ruby', [
 ]);
 
 examples('haskell', [['x=f"""" """" "--"', 'x=f"""" """" "--"']]);
+
+examples('ruby', [
+  ['split /a # b\n c/x # drop', 'split /a # b\n c/x '],
+  ['split /a # b', 'split /a # b'],
+]);
+
+examples('ruby', [['split /3\n"a/b#{x}" # drop', 'split /3\n"a/b#{x}" ']]);
