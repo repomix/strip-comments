@@ -43,8 +43,8 @@ it.each([
   'FIND "x" "%~0"',
   'findstr x %~dpnx0',
   'more %0',
-  'for /f "tokens=*" %%a in ("%~f0") do echo %%a',
-  'FOR /F %%a IN ("%~dpnx0") DO echo %%a',
+  'for /f "usebackq tokens=*" %%a in ("%~f0") do echo %%a',
+  'FOR /F "USEBACKQ" %%a IN ("%~dpnx0") DO echo %%a',
 ])('keeps data read by %s', (command) => {
   const code = '::: Usage\r\n@echo off\r\n' + command + '\r\nrem data';
   assert.equal(strip(code, options), code);
@@ -66,4 +66,9 @@ it('checks each physical line once even with Unicode separators', () => {
 it('strips comments when for /f only mentions the script in its body', () => {
   const loop = 'for /f %%a in (data) do echo %~f0';
   assert.equal(strip('rem drop\n' + loop, options), '\n' + loop);
+});
+
+it('reads quoted text literally without usebackq', () => {
+  const loop = 'for /f %%a in ("%~f0") do echo %%a';
+  assert.equal(strip('rem note\n' + loop, options), '\n' + loop);
 });

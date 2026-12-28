@@ -9,7 +9,9 @@ export function scanBatch(input: string, offset: number, line: (start: number, e
     for (const row of input.split(/[\r\n]/)) {
       if (!self.test(row)) continue;
       if (/\b(?:findstr|find|more)\b/i.test(row)) return;
-      if (/\bfor[ \t]+\/f\b/i.test(row) && /\bin[ \t]*\([ \t]*"?%(?:~(?:f|dpnx)?)?0"?[ \t]*\)/i.test(row)) return;
+      if (!/\bfor[ \t]+\/f\b/i.test(row)) continue;
+      const source = /\bin[ \t]*\([ \t]*("?)%(?:~(?:f|dpnx)?)?0\1[ \t]*\)/i.exec(row);
+      if (source && (!source[1] || /\busebackq\b/i.test(row.slice(0, source.index)))) return;
     }
   }
   let depth = 0;
