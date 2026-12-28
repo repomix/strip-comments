@@ -288,7 +288,10 @@ const nix: Strings = {
 const haskell: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
-  "'": [[/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }]],
+  "'": [
+    [/(?<=[\p{L}\p{N}_])'+/uy, { close: '' }],
+    [/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }],
+  ],
   '{': [
     [/\{-#/y, { close: '#-}', multiline }],
     [/\{-[ \t]*stack\b/y, { close: '-}', multiline }],

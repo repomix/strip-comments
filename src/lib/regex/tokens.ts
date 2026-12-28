@@ -1,7 +1,7 @@
 import type { StripOptions } from '../../..';
 import { Char } from '../scanner/chars';
 import { MASK, type Profile } from './profile';
-import { skipString } from './strings';
+import { strings as literals, skipString } from './strings';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 export const QUOTED = /(['"`])((?:\\\1|[^\x01])+?)(\1)/y;
@@ -77,6 +77,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   // Without an opening tag, treat the input as a code snippet.
   let pos = Math.max(offset, firstTag);
   let delimiter = '';
+  let lastQuasiquote: number | undefined;
   let atLineStart = true;
   const docstring = options.block ? profile.isDocstring : undefined;
   let brackets = 0;
@@ -160,6 +161,15 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
           if (next === -1) break;
           pos = next;
           continue;
+        }
+        // A compact list comprehension also starts with [x|. Bound the probe
+        // once so repeated openers without a closing |] remain linear.
+        if (c === Char.BracketOpen && strings === literals.haskell) {
+          lastQuasiquote ??= input.lastIndexOf('|]');
+          if (pos > lastQuasiquote) {
+            pos++;
+            continue;
+          }
         }
         const at = skipString(input, pos, strings, profile);
         if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
