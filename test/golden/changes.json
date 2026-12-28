@@ -504,27 +504,29 @@
   {
     "profiles": ["swift"],
     "fixture": "scanner/adversarial.txt",
-    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "reason": "Read Swift regex literals at expression starts before testing for comment openers.",
     "outputs": {
-      "h6ZaYdLAZUQ8NNoVY80OoR5M7wFlrEq7iOlEVK8nkVs=": ["strip", "strip keepProtected", "strip safe"],
-      "X8PRieR2uSHGpyX/0gBscLt9siPmLYIJM++QIlrQH6Y=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "UNDakRMHagU64wPwccl4ahHiWIGD7qrw61qFOFF9Mn4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "yGW9gpIJQu4uWRKmVKsnuD6tNZilbfylXvlf5J35/OI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "qW9qknaAZGZnVsgXwAS3Do2w4R3v3lJdjOWPX4ZYPWI=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "YJtQFyaBCWGidCyxgLbg5T+2/aOFCnaS6Fm+UZorpvU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "t7HHqsMoEXy3/W6jNUlcSp+oldWx50KcTRSLRj0b5tQ=": ["strip", "strip keepProtected", "strip safe"],
+      "gaN0FP/kmLdGxgNyWtOkfgoXThZNfauwF9KFe8C+Lrc=": ["block", "block keepProtected", "block safe"],
+      "Ri4cn9s/ZnBzPOg69iy4F2xuf6B2ZFqngeety+lzQek=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "hSQrwrLN+WYi4VJV/HXNKIylZJVtc1SM8/W5mTSNKuY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "H6QfQkCnqSxYLCHbvXTsNOLPIvSltdWIIV37mInOmus=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "rYmRuS3B2lVRkjGGpGn+KlBNxuelYlHAZbvLIeHguL4=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "0oZAPKyqw8lJmnfSsJxIpZ0orDJDxnEQWfvd6b/91To=": ["block first", "block first keepProtected"]
     }
   },
   {
     "profiles": ["swift"],
     "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
+    "reason": "Read Swift regex literals at expression starts before testing for comment openers.",
     "outputs": {
-      "SaT15gDUqJNpM6JNXzbTqFpY9MRJG7sPigFtxUWGNKk=": ["strip", "strip keepProtected", "strip safe"],
-      "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "0gBRK8e0G+wUVuf+nCX7PomqFoRs1iIK/DWZL0dZaxU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "Rg11guOgTUw486c/SpNVQlU7szoWY7caclBalQzuhuU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
-      "VFbO83R5nZEmvPlHPLv54sformdWbA+U2bQJSg0GyFY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "tJHD4UptrTg6YGaExzRhQIdXPLFVP9FHM2iY8+rcqeY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "f4P6Zr9oTrUgyzuwO4Yr7R0cAujLjEBf8bQmImrKcfk=": ["strip", "strip keepProtected", "strip safe"],
+      "qPgygPIxF3HRxufBjbrlTft8y6T5MPjKiPoWmZ7ptIE=": ["block", "block keepProtected", "block safe"],
+      "YwYNLIpJQZ1xd5Pj+JZCPj5tqRbvF5mAOedrfNer0ac=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "M4jyXgJza4mbTRcl+RaFpRKBJI0RQgn6dY+JWNOGvTQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "HXpTOPwdPjGXG3FyGCACX2HZy0ZR0KV48jsqv1d9z30=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "gmSOgD99q64GrwOKXluXty7sgd1fFMetUvXDGYGDrOQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "98rzIzude0juJpCciblIcyyoNOB660uqm2jLVGBZA4k=": ["block first", "block first keepProtected"]
     }
   },
   {

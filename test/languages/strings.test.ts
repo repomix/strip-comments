@@ -133,6 +133,12 @@ it('counts each newline once in deeply nested blocks', () => {
 
 for (const language of ['swift', 'csharp']) textNode(language, '//');
 examples('swift', [
+  ['let r = #/\n" // keep\n/# // c', 'let r = #/\n" // keep\n/# '],
+  ['/"/.firstMatch(in: "https://host") // c', '/"/.firstMatch(in: "https://host") '],
+  ['let q = n / d // c', 'let q = n / d '],
+  ['let q = a/b // c', 'let q = a/b '],
+  ['return // c', 'return '],
+  ['let x = /* c */ 1', 'let x =  1'],
   ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
   ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
   ['let url = #/https?://[^ ]+/# // c', 'let url = #/https?://[^ ]+/# '],
@@ -337,3 +343,8 @@ examples('sql', [
 for (const prefix of ['N', 'e', 'B', 'x']) {
   examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
 }
+
+it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex after %s', (prefix) => {
+  const code = prefix + ' /"/.firstMatch(in: "https://host") ';
+  assert.equal(strip(code + '// drop', { language: 'swift', preserveNewlines: true }), code);
+});
