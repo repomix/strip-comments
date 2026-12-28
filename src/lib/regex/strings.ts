@@ -101,7 +101,10 @@ const rust: Strings = {
 };
 
 const kotlin: Strings = {
-  '"': [quoted('"""', { multiline, hole: '${' }), quoted('"', { escapePrefix: backslash, hole: '${' })],
+  '"': [
+    quoted('"""', { multiline, closeAt: /(?!"""")/y, hole: '${' }),
+    quoted('"', { escapePrefix: backslash, hole: '${' }),
+  ],
   "'": [quoted("'")],
   '`': [quoted('`', {})],
 };
@@ -117,8 +120,9 @@ const dartQuotes = (quote: string): Rule[] => [
 const dart: Strings = { '"': dartQuotes('"'), "'": dartQuotes("'") };
 
 const swift: Strings = {
+  '/': [[/\/(?![\s/*])(?<=(?:^|[\n=(,:[]|\b(?:return|try|in))[ \t]*\/)/y, { close: '/', escapePrefix: backslash }]],
   // Open at the hashes. A slash after them may follow a raw string: #"a"#/* c */.
-  '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash })]],
+  '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash, multiline })]],
   '"': [
     [
       /(?<=(#{1,16}))("""|")/y,
@@ -150,7 +154,7 @@ const php: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
-  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
+  '<': [[/<<<[ \t]*(["']?)([\w\u0080-\uffff]+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
 };
 
 const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -251,15 +255,30 @@ const sass: Strings = {
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
+  // SQL only strips line comments. Keep block comments verbatim.
+  '/': [[/\/\*/y, { close: '*/', multiline }]],
+  // Probe at the semicolon so a COPY check crosses at most one quoted delimiter.
+  ';': [
+    [
+      /(?<=\bcopy\b([^;]*(?:';'[^;]*)?));/iy,
+      ([, header]) =>
+        /\bfrom\s+stdin\b/i.test(header)
+          ? { close: '\\.', closeAt: /(?<=\n)\\\.(?=\r?\n|$)/y, multiline }
+          : { close: '' },
+    ],
+  ],
+  '[': [[/\[(?:[^\]\r\n]|\]\])*\]?/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
+    // BigQuery raw regexes can contain brackets and both quote characters.
+    [/(?<=\br)'''/iy, { close: "'''", multiline, escapePrefix: backslash }],
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     // Oracle picks its own delimiter: q'[it's]'.
     [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
-    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
+    [/(?<!\w)'|(?<=(?<!\w)[NEBXR])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
 };
@@ -294,7 +313,7 @@ const nix: Strings = {
 };
 
 const haskell: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  '"': [quoted('"""', { escapePrefix: backslash, multiline }), quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
   "'": [
     [/(?<=[\p{L}\p{N}_])'+/uy, { close: '' }],
@@ -440,7 +459,7 @@ function skipHeredoc(input: string, pos: number, literal: Literal, strings: Stri
     const indent = heredoc === 'line' ? 0 : line.search(/[^ \t]/);
     if (indent === -1 || !line.startsWith(tag, indent)) continue;
     const tail = line.slice(indent + tag.length);
-    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^\w/.test(tail)) continue;
+    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^[\w\u0080-\uffff]/.test(tail)) continue;
     if (++pending === tags.length) return start + indent + tag.length;
   }
   return input.length;

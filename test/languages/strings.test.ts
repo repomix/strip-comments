@@ -113,6 +113,8 @@ examples('rust', [
   [`let c = '"'; let s = r#"a " // keep"#; // c`, `let c = '"'; let s = r#"a " // keep"#; `],
 ]);
 examples('kotlin', [
+  ['"""say "hi"""" // c', '"""say "hi"""" '],
+  ['"""say "hi"""" + "https://host" // c', '"""say "hi"""" + "https://host" '],
   ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
   ['"${m["//"]}" // c', '"${m["//"]}" '],
   ['"${x /* } " /* { */ */} // keep" // c', '"${x /* } " /* { */ */} // keep" '],
@@ -133,6 +135,12 @@ it('counts each newline once in deeply nested blocks', () => {
 
 for (const language of ['swift', 'csharp']) textNode(language, '//');
 examples('swift', [
+  ['let r = #/\n" // keep\n/# // c', 'let r = #/\n" // keep\n/# '],
+  ['/"/.firstMatch(in: "https://host") // c', '/"/.firstMatch(in: "https://host") '],
+  ['let q = n / d // c', 'let q = n / d '],
+  ['let q = a/b // c', 'let q = a/b '],
+  ['return // c', 'return '],
+  ['let x = /* c */ 1', 'let x =  1'],
   ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
   ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
   ['let url = #/https?://[^ ]+/# // c', 'let url = #/https?://[^ ]+/# '],
@@ -167,6 +175,8 @@ it('preserves line counts in deeply nested Swift blocks', () => {
 
 textNode('php', '//');
 examples('php', [
+  ['<<<本文\n// keep\n本文; // c', '<<<本文\n// keep\n本文; '],
+  ['<<<DOC\nDOCé\n// keep\nDOC; // c', '<<<DOC\nDOCé\n// keep\nDOC; '],
   ['$a; // c\n', '$a; \n'],
   ['$a; ?> // c', '$a; ?> '],
   ['# title <?php // c ?> // keep <?php # end', '# title <?php ?> // keep <?php '],
@@ -306,6 +316,22 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
+  ['SELECT 1 /* -- note */ + 2; -- c', 'SELECT 1 /* -- note */ + 2; '],
+  ['/* ------ users ------ */\n-- c', '/* ------ users ------ */\n'],
+  ['/*\n-- note\n*/ -- c', '/*\n-- note\n*/ '],
+  ['/* -- open\n-- keep', '/* -- open\n-- keep'],
+  ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
+  ['COPY t FROM stdin;\na--b\n\\.\n-- c', 'COPY t FROM stdin;\na--b\n\\.\n'],
+  [
+    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n-- c',
+    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n',
+  ],
+  ['COPY t FROM stdin;\n\\.x\na--b', 'COPY t FROM stdin;\n\\.x\na--b'],
+  ["COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n-- c", "COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n"],
+  ['COPY t TO stdout; -- c', 'COPY t TO stdout; '],
+  ['SELECT * FROM stdin; -- c', 'SELECT * FROM stdin; '],
+  ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
+  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, -- one\n 2]; '],
   [
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
@@ -322,6 +348,13 @@ examples('sql', [
   ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
 ]);
-for (const prefix of ['N', 'e', 'B', 'x']) {
+for (const prefix of ['N', 'e', 'B', 'x', 'r']) {
   examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
 }
+
+it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex after %s', (prefix) => {
+  const code = prefix + ' /"/.firstMatch(in: "https://host") ';
+  assert.equal(strip(code + '// drop', { language: 'swift', preserveNewlines: true }), code);
+});
+
+examples('haskell', [['x = """\n  " -- keep\n  {- keep -}\n  """ -- c', 'x = """\n  " -- keep\n  {- keep -}\n  """ ']]);

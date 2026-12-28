@@ -51,3 +51,8 @@ it('keeps percent signs in Octave block comments and return strings', () => {
   const code = "#{\n it's 50%\n#}\nreturn'%d'";
   assert.equal(strip(code, options), code);
 });
+
+it('keeps executable Octave tests in column zero', () => {
+  const tests = '%!test\n%! assert(true) % keep\n';
+  assert.equal(strip(tests + 'x = 1; %! drop', { ...options, preserveNewlines: true }), tests + 'x = 1; ');
+});
