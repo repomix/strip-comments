@@ -166,6 +166,12 @@ export const scanPerl: Scan = (input, offset, comment) => {
       prev = ')';
       continue;
     }
+    // In $$ref the second dollar starts the operand. Leave its name to the
+    // operand rule, including package names and braced references.
+    if (c === '$' && input[i + 1] === '$' && /[\w{$:]/.test(input[i + 2] ?? '')) {
+      i++;
+      continue;
+    }
     // Special variables include $#array, $/ and the post-match variable $'.
     if (c === '$' && /[!#$%&'()*+,\-./:;<=>?@[\\\]^`|~"]/.test(input[i + 1])) {
       i += 2;

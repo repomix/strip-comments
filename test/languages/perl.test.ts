@@ -170,3 +170,11 @@ it.each(['$?', '$&', '$!', '$/', '$@', '$|', '$$', '$^', '$=', '$+'])('divides t
   const code = `my $code = ${name} / 256;\nprint "/#exit"; `;
   assert.equal(strip(code + '# c', { ...options, preserveNewlines: true }), code);
 });
+
+it.each(['$$ref2', '$::ref2', '$-{x}', '$+{x}', '$-[0]', '$+[0]', '$#{x}', '$#$ref'])(
+  'keeps a pattern after division by a constant with %s',
+  (value) => {
+    const code = 'print ' + value + ' / 2 if /^#/;';
+    assert.equal(strip(code, options), code);
+  },
+);
