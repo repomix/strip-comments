@@ -273,7 +273,7 @@ const sql: Strings = {
   // Probe at the semicolon so a COPY check crosses at most one quoted delimiter.
   ';': [
     [
-      /(?<=\bcopy\b([^;]*(?:';'[^;]*)?));/iy,
+      /(?<=(?:^|[;\n])[ \t]*copy\b([^;]*(?:';'[^;]*)?));/iy,
       ([, header]) =>
         /\bfrom\s+stdin\b/i.test(header)
           ? { close: '\\.', closeAt: /(?<=\n)\\\.(?=\r?\n|$)/y, multiline }

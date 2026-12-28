@@ -462,3 +462,8 @@ it('handles long SQL brackets without overflowing the stack', () => {
   const code = "SELECT ARRAY['" + 'x'.repeat(10000000) + "'];";
   assert.equal(strip(code + '-- end', { language: 'sql' }), code);
 });
+
+examples('sql', [
+  ["SELECT 'COPY t FROM stdin';-- c", "SELECT 'COPY t FROM stdin';"],
+  ['SELECT 1; COPY t FROM stdin;\na--b\n\\.', 'SELECT 1; COPY t FROM stdin;\na--b\n\\.'],
+]);
