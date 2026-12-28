@@ -896,12 +896,21 @@
     }
   },
   {
-    "profiles": ["php"],
-    "fixture": "other/shebang.txt#crlf",
-    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
+    "profiles": ["perl", "php", "python", "ruby"],
+    "fixture": "other/shebang.txt",
+    "reason": "Keep the leading hashbang as text.",
     "outputs": {
-      "0XkD8cLGNkHwc6ib+QJ0D6l9cCYYEWbTOYv3P25cZzU=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "2JsiYlZM7KmOn9NCj+ynFbY/5BKhYqOEyKX+bvBZKxU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+      "054UwwDIsQTpoWKwoNESQa0k4mifsujaoLKKtLNjObY=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "k9lw8xFe38xZvwEPXm4c9lmyGDYQ/eg4Um4xen5tiQw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl", "python", "ruby"],
+    "fixture": "other/shebang.txt#crlf",
+    "reason": "Keep the leading hashbang as text.",
+    "outputs": {
+      "OuVvTeCVA9iTB4ATbz7L89pk881taH2SRsHmRKLgUEs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "tTjBmz1b4C16RdaudvDvL9ad0iXwFGDxdS6tjDz8lzQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   },
   {

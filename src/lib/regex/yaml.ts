@@ -66,12 +66,12 @@ function skipBody(input: string, line: number, parent: number) {
   return line;
 }
 
-export function scanYaml(input: string, comment: (start: number, end: number) => void) {
+export function scanYaml(input: string, offset: number, comment: (start: number, end: number) => void) {
   // A failed search rules out that closer for the rest of the input.
   const missing = new Set<string>();
   let flow = 0;
   let documentStart = true;
-  for (let line = 0; line < input.length; ) {
+  for (let line = offset; line < input.length; ) {
     let i = line;
     while (space(input[i])) i++;
     // In "- run: |" the key starts at "run". In "- |" the dash is the parent.

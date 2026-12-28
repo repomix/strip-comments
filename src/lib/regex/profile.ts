@@ -89,6 +89,7 @@ function setup(lang: Language) {
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
+    hashbang: known?.outside.includes('#'),
     sfc: lang === languages.vue,
     longBrackets: lang === languages.lua,
     scan: lang === languages.shell ? scanShell : lang === languages.yaml ? scanYaml : undefined,

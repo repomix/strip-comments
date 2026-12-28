@@ -75,12 +75,12 @@ interface Frame {
   first: number;
 }
 
-export function scanShell(input: string, comment: (start: number, end: number) => void) {
+export function scanShell(input: string, offset: number, comment: (start: number, end: number) => void) {
   const pending: Heredoc[] = [];
   const stack: Frame[] = [{ open: '', first: 0 }];
   let boundary = true;
   let lastTestClose: number | undefined;
-  for (let i = 0; i < input.length; i++) {
+  for (let i = offset; i < input.length; i++) {
     const frame = stack[stack.length - 1];
     const { open } = frame;
     // A hash immediately after a word is literal. Inside double quotes only

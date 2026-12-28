@@ -132,6 +132,7 @@ const blockOpeners: Record<string, string> = {
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
   if (addedLanguages.includes(language)) return false;
+  if (['perl', 'python', 'ruby'].includes(language) && /^\uFEFF?#!/.test(input)) return false;
   // These profiles now preserve a word boundary across removed blocks.
   if (
     ['c', 'cc', 'cpp', 'cxx', 'java', 'go', 'php', 'swift', 'csharp', 'css', 'sass', 'less'].includes(language) &&

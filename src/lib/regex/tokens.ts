@@ -27,6 +27,8 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
+  // Leave the interpreter directive as text and let the tokenizer handle its newline.
+  const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;
   // Dedicated line scanners feed the same emitter and CST as regex matches.
   if (profile.scan) {
     let last = 0;
@@ -40,7 +42,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       }
     }
     if (options.line && input.includes('#')) {
-      profile.scan(input, (start, end) => {
+      profile.scan(input, offset, (start, end) => {
         newlines(start);
         tokens.push(Kind.Line, start, end);
         last = end;
@@ -60,9 +62,9 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   let special = outer;
   let depth = 0;
   const { markup } = profile;
-  const firstTag = markup ? input.indexOf(markup.start) : -1;
+  const firstTag = markup ? input.indexOf(markup.start, offset) : -1;
   // Without an opening tag, treat the input as a code snippet.
-  let pos = Math.max(0, firstTag);
+  let pos = Math.max(offset, firstTag);
   let delimiter = '';
   let atLineStart = true;
   const docstring = options.block ? profile.isDocstring : undefined;
