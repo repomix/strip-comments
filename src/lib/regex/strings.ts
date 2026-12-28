@@ -207,6 +207,10 @@ const ruby: Strings = {
     ],
   ],
   '%': [
+    // With # as delimiter, even #{ closes the literal. Bare %# is
+    // ambiguous after a name (modulo followed by a comment).
+    [/(?<![\w)\]])(?<![\d)\]}"'][ \t]*)%[qQwWiIrxs]#/y, { close: '#', escapePrefix: backslash, multiline }],
+    [/(?<=(?:^|[=(:,[;\n])[ \t]*)%#/y, { close: '#', escapePrefix: backslash, multiline }],
     [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],

@@ -213,6 +213,20 @@ examples('ruby', [
   ["x = $' # c", "x = $' "],
   ['p <<~A, <<B\n # keep\n A\n# keep\nB\n# c', 'p <<~A, <<B\n # keep\n A\n# keep\nB\n'],
 ]);
+it.each(['r', 'w', 'W', 'i', 'I', 'q', 'Q', 'x', 's', ''])('keeps Ruby %s literals delimited by hashes', (kind) => {
+  const code = `a = %${kind}#a b#`;
+  assert.equal(strip(code + ' # drop', { language: 'ruby' }), code + ' ');
+});
+
+examples('ruby', [
+  [String.raw`x.match?(%r#\Ahttps?://#) # c`, String.raw`x.match?(%r#\Ahttps?://#) `],
+  [String.raw`puts %q#a\#b# # c`, String.raw`puts %q#a\#b# `],
+  ['x = 5 %r # c', 'x = 5 %r '],
+  ['x = 5 %r# c', 'x = 5 %r'],
+  ['x = 5 %# c\n 2', 'x = 5 %\n 2'],
+  ['x = n%r# c', 'x = n%r'],
+]);
+
 it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
   const tag = 'A'.repeat(70000);
   const input = '<<' + tag + '\n# keep\n' + tag + '\n';
