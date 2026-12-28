@@ -38,6 +38,14 @@ describe('Scala', () => {
     expect(strip('//! doc', { ...options, safe: true })).toBe('//! doc');
   });
 
+  it('keeps Scala CLI directives including comment markers in their arguments', () => {
+    const directives = '//> using scala 3.3\r\n  //> using repository "https://host/*"\r\n';
+    const src = directives + '// note\nval x = 1 //> tail';
+    expect(strip(src, options)).toBe(directives + '\nval x = 1 ');
+    expect(strip.first(src, options)).toBe(directives + '\nval x = 1 //> tail');
+    expect(strip.block(src, options)).toBe(src);
+  });
+
   it('handles long runs of closing quotes', () => {
     const text = '"""x' + '"'.repeat(100000);
     expect(strip(text + '// end', options)).toBe(text);

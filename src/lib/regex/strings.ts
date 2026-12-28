@@ -313,6 +313,8 @@ const zig: Strings = {
 };
 
 const scala: Strings = {
+  // Scala CLI reads these lines before compilation.
+  '/': [[/(?<=^\uFEFF?[ \t]*)\/\/>[^\r\n]*/my, { close: '' }]],
   '"': [
     // A trailing run of quotes closes at the last three.
     [/(?<=[\p{L}\p{N}_$`])"""/uy, { close: '"""', closeAt: /(?!"""")/y, multiline, hole: '${' }],
