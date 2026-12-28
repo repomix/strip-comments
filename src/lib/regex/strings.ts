@@ -255,6 +255,8 @@ const sass: Strings = {
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
+  // SQL only strips line comments. Keep block comments verbatim.
+  '/': [[/\/\*/y, { close: '*/', multiline }]],
   // Probe at the semicolon so a COPY check crosses at most one quoted delimiter.
   ';': [
     [
@@ -276,7 +278,7 @@ const sql: Strings = {
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     // Oracle picks its own delimiter: q'[it's]'.
     [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
-    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
+    [/(?<!\w)'|(?<=(?<!\w)[NEBXR])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
 };

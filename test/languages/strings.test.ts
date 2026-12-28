@@ -316,6 +316,10 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
+  ['SELECT 1 /* -- note */ + 2; -- c', 'SELECT 1 /* -- note */ + 2; '],
+  ['/* ------ users ------ */\n-- c', '/* ------ users ------ */\n'],
+  ['/*\n-- note\n*/ -- c', '/*\n-- note\n*/ '],
+  ['/* -- open\n-- keep', '/* -- open\n-- keep'],
   ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
   ['COPY t FROM stdin;\na--b\n\\.\n-- c', 'COPY t FROM stdin;\na--b\n\\.\n'],
   [
@@ -344,7 +348,7 @@ examples('sql', [
   ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
 ]);
-for (const prefix of ['N', 'e', 'B', 'x']) {
+for (const prefix of ['N', 'e', 'B', 'x', 'r']) {
   examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
 }
 

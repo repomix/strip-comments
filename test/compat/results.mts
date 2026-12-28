@@ -185,7 +185,7 @@ export function unchanged(language: string, input: string) {
   if (language === 'lua') return !/['"`\\]|\[=*\[|--.*[\u2028\u2029]/.test(input);
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
-  if (language === 'sql' && input.includes('[')) return false;
+  if (language === 'sql' && (input.includes('[') || input.includes('/*'))) return false;
   if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);
   if (
     language === 'swift' &&
