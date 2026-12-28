@@ -106,7 +106,10 @@ exports.css = {
 };
 exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
-const styleLine = /^(?:(?<!:)|(?=\/\/(?!\S)))\/\/(!?).*/;
+// Preserve bare URLs such as --cdn:https://host. A comment containing
+// /* after a property colon would otherwise swallow the next declaration.
+// Bound the lookahead at the next colon so probes cannot overlap.
+const styleLine = /^(?:(?<!:)|(?=\/\/(?!\S))|(?<!\bhttps?:|:[ \t]*[a-z][\w+.-]*:)(?=\/\/[^:;\r\n]*\/\*))\/\/(!?).*/i;
 exports.less = { ...exports.javascript, LINE_REGEX: styleLine };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;

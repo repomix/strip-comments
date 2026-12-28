@@ -518,3 +518,13 @@ it('keeps SQL quotes around nested block comments paired', () => {
   const input = '/* '.repeat(100000) + '-- keep';
   assert.equal(strip(input, { language: 'sql' }), input);
 });
+
+for (const language of ['sass', 'less']) {
+  examples(language, [
+    ['a{x://a/*\n1/**/}', 'a{x:\n1}'],
+    ['a{x://a/*\n1}', 'a{x:\n1}'],
+    ['.x{width://a/*b\n 1em; /* end */}', '.x{width:\n 1em; }'],
+    ['--cdn: custom://host; // c', '--cdn: custom://host; '],
+    ['a{b:url(//host/*.svg)} // c', 'a{b:url(//host/*.svg)} '],
+  ]);
+}
