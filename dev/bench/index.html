@@ -1,281 +1,775 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1, user-scalable=yes" />
-    <style>
-      html {
-        font-family: BlinkMacSystemFont,-apple-system,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Fira Sans","Droid Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
-        -webkit-font-smoothing: antialiased;
-        background-color: #fff;
-        font-size: 16px;
-      }
-      body {
-        color: #4a4a4a;
-        margin: 8px;
-        font-size: 1em;
-        font-weight: 400;
-      }
-      header {
-        margin-bottom: 8px;
-        display: flex;
-        flex-direction: column;
-      }
-      main {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-      a {
-        color: #3273dc;
-        cursor: pointer;
-        text-decoration: none;
-      }
-      a:hover {
-        color: #000;
-      }
-      button {
-        color: #fff;
-        background-color: #3298dc;
-        border-color: transparent;
-        cursor: pointer;
-        text-align: center;
-      }
-      button:hover {
-        background-color: #2793da;
-        flex: none;
-      }
-      .spacer {
-        flex: auto;
-      }
-      .small {
-        font-size: 0.75rem;
-      }
-      footer {
-        margin-top: 16px;
-        display: flex;
-        align-items: center;
-      }
-      .header-label {
-        margin-right: 4px;
-      }
-      .benchmark-set {
-        margin: 8px 0;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-      .benchmark-title {
-        font-size: 3rem;
-        font-weight: 600;
-        word-break: break-word;
-        text-align: center;
-      }
-      .benchmark-graphs {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-        align-items: center;
-        flex-wrap: wrap;
-        width: 100%;
-      }
-      .benchmark-chart {
-        max-width: 1000px;
-      }
-    </style>
-    <title>Benchmarks</title>
-  </head>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Commit messages are untrusted, so only the exact script below may run. After editing it, npm test prints the new hash. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zLUKeLzM2xYqjw20SgbFVEcbo1deJ96905hVZn7vCaI='; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="How fast strip-comments is on every commit, compared with a fixed release.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 10h8v9h12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>strip-comments performance</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f5f6f8, #0f1114);
+  --surface: light-dark(#ffffff, #17191d);
+  --foreground: light-dark(#16191d, #eceef0);
+  --muted: light-dark(#eceef1, #24272c);
+  --muted-foreground: light-dark(#5b626c, #9ba2ac);
+  --border: light-dark(#dfe2e7, #2b2f35);
+  --noise: light-dark(#f3f4f7, #1f2226);
+  --ring: light-dark(#257de0, #338ced);
+  --faster: light-dark(#006c10, #53c556);
+  --slower: light-dark(#b42527, #f58384);
+  --macos: light-dark(#257de0, #338ced);
+  --linux: light-dark(#f47230, #e76624);
+  --windows: light-dark(#00b894, #00a888);
+  --other: light-dark(#6a4ce2, #9887ef);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-  <body>
-    <header id="header">
-      <div class="header-item">
-        <strong class="header-label">Last Update:</strong>
-        <span id="last-update"></span>
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  background: var(--background);
+  color: var(--foreground);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+p, footer { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--muted-foreground); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+h1 { font-size: 20px; line-height: 1.4; letter-spacing: -0.02em; font-weight: 600; }
+h2 { font-size: 18px; letter-spacing: -0.015em; font-weight: 600; }
+h3 { font-size: 14px; font-weight: 600; }
+.muted { color: var(--muted-foreground); font-size: 13px; }
+.faster { color: var(--faster); }
+.slower { color: var(--slower); }
+.key { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--color); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header, .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+header { margin-bottom: 20px; }
+.bar { margin: 32px 0 16px; }
+.bar p { max-width: 80ch; }
+#controls, .group { display: flex; flex-wrap: wrap; gap: 8px; }
+.group { flex-wrap: nowrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--muted); }
+button { font: inherit; font-size: 13px; font-weight: 500; color: inherit; cursor: pointer; }
+.group button { display: flex; align-items: center; gap: 7px; padding: 6px 11px; border: 0; border-radius: 6px; background: none; color: var(--muted-foreground); }
+.group button[aria-pressed="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.group button[aria-pressed="false"] .key { opacity: .35; }
+#theme, #more { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+#theme { display: grid; place-items: center; width: 36px; height: 36px; }
+#theme svg { grid-area: 1 / 1; width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#more { margin: 12px 24px 16px; padding: 7px 14px; }
+
+#summary { display: grid; grid-template-columns: minmax(320px, 5fr) 7fr; }
+.verdict { padding: 24px; }
+.verdict h2 { margin: 6px 0 18px; font-size: 32px; line-height: 1.14; letter-spacing: -0.022em; text-wrap: balance; }
+.verdict ul { margin: 0 0 14px; padding: 0; list-style: none; }
+.verdict li + li { margin-top: 5px; }
+#systems { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.system { padding: 20px; border-left: 1px solid var(--border); box-shadow: inset 0 2px var(--color); }
+.system h3 { color: var(--muted-foreground); font-weight: 500; }
+.system strong { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.system svg { margin: 8px 0; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 8px; font-size: 13px; }
+dt { color: var(--muted-foreground); }
+dd { text-align: right; }
+
+#charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.case { padding: 16px 16px 8px; }
+.case table { width: 100%; margin: 6px 0 10px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.case th { font-weight: 400; text-align: left; color: var(--muted-foreground); }
+.case th .key { margin-right: 7px; }
+.case td { text-align: right; }
+.case td:last-child { width: 78px; color: var(--muted-foreground); }
+.case h3 .muted { font-weight: 400; }
+.case .none { color: var(--muted-foreground); }
+.value { font-weight: 600; }
+.plot { cursor: pointer; border-radius: 6px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+svg { display: block; overflow: visible; }
+svg text { font-size: 11px; fill: var(--muted-foreground); }
+
+#tooltip { position: absolute; z-index: 1; top: 0; left: 0; width: min(310px, calc(100vw - 16px)); padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / .18); font-size: 13px; pointer-events: none; }
+#tooltip b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+#tooltip div { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 0 8px; margin-top: 8px; }
+#tooltip div .muted { grid-column: 2 / 4; font-size: 12px; }
+
+#commits { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#commits th { padding: 12px 0; font-size: 13px; font-weight: 500; text-align: right; color: var(--muted-foreground); }
+#commits th:first-child { width: auto; padding-left: 24px; text-align: left; }
+#commits th { width: 88px; }
+#commits td { padding: 9px 0; border-top: 1px solid var(--border); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+#commits td:first-child { padding-left: 24px; text-align: left; }
+#commits :is(th, td):last-child { padding-right: 24px; width: 112px; }
+.commit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+.commit a { flex: 1 1 320px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.commit a:hover { text-decoration: underline; }
+.moves { flex-basis: 100%; font-size: 13px; }
+.move { display: inline-block; margin-right: 18px; }
+footer { max-width: 80ch; margin-top: 20px; }
+
+@media (max-width: 1000px) {
+  #summary { grid-template-columns: 1fr; }
+  #systems { border-top: 1px solid var(--border); }
+  .system:first-child { border-left: 0; }
+}
+@media (max-width: 600px) {
+  body { padding: 16px 16px 32px; }
+  .verdict { padding: 18px 16px; }
+  .verdict h2 { font-size: 27px; }
+  .system { padding: 16px; }
+  .commit a { flex-basis: 100%; }
+  #commits :is(th, td):first-child { padding-left: 16px; }
+  #commits th { width: 60px; }
+  #commits :is(th, td):last-child { width: 84px; padding-right: 16px; }
+  #more { margin-left: 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>strip-comments performance</h1>
+    <p class="muted"><span id="updated">Measured on GitHub runners after every push</span>. <a href="https://github.com/repomix/strip-comments">Repository</a></p>
+  </div>
+  <button id="theme" type="button">
+    <svg viewBox="0 0 24 24" data-icon="system" aria-hidden="true"><path d="M3 4h18v12H3zM8 21h8M12 16v5"/></svg>
+    <svg viewBox="0 0 24 24" data-icon="light" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    <svg viewBox="0 0 24 24" data-icon="dark" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+<main>
+  <p id="message" role="status">Loading results.</p>
+  <noscript><p>This page needs JavaScript to draw the results.</p></noscript>
+  <div id="page" hidden>
+    <section id="summary" class="card" aria-label="Summary">
+      <div id="verdict" class="verdict"></div>
+      <div id="systems"></div>
+    </section>
+    <section aria-labelledby="charts-title">
+      <div class="bar">
+        <div>
+          <h2 id="charts-title">Time by language</h2>
+          <p id="charts-note" class="muted"></p>
+        </div>
+        <div id="controls">
+          <div id="periods" class="group" role="group" aria-label="Period">
+            <button type="button" data-days="30">30d</button>
+            <button type="button" data-days="90">90d</button>
+            <button type="button" data-days="Infinity">All</button>
+          </div>
+          <div id="toggles" class="group" role="group" aria-label="Systems in the charts"></div>
+        </div>
       </div>
-      <div class="header-item">
-        <strong class="header-label">Repository:</strong>
-        <a id="repository-link" rel="noopener"></a>
+      <div id="charts"></div>
+    </section>
+    <section aria-labelledby="commits-title">
+      <div class="bar">
+        <div>
+          <h2 id="commits-title">Recent commits</h2>
+          <p class="muted">Average of all cases per system. A case is listed when it moved by 10% or more from the result before.</p>
+        </div>
       </div>
-    </header>
-    <main id="main"></main>
-    <footer>
-      <button id="dl-button">Download data as JSON</button>
-      <div class="spacer"></div>
-      <div class="small">Powered by <a rel="noopener" href="https://github.com/marketplace/actions/continuous-benchmark">github-action-benchmark</a></div>
-    </footer>
+      <div class="card">
+        <table id="commits"></table>
+        <button id="more" type="button">Show more</button>
+      </div>
+    </section>
+    <footer class="muted">Each result is the first strip in a fresh Node.js process, on a file of 2 to 3 MiB. Runners differ in speed, so every run also measures the reference release on the same runner, and the charts compare the two.</footer>
+  </div>
+</main>
+<div id="tooltip" hidden></div>
+<p id="spoken" class="sr-only" aria-live="polite"></p>
+<script>
+'use strict';
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.2/dist/Chart.min.js"></script>
-    <script src="data.js"></script>
-    <script id="main-script">
-      'use strict';
-      (function() {
-        // Colors from https://github.com/github/linguist/blob/master/lib/linguist/languages.yml
-        const toolColors = {
-          cargo: '#dea584',
-          go: '#00add8',
-          benchmarkjs: '#f1e05a',
-          benchmarkluau: '#000080',
-          pytest: '#3572a5',
-          googlecpp: '#f34b7d',
-          catch2: '#f34b7d',
-          julia: '#a270ba',
-          jmh: '#b07219',
-          benchmarkdotnet: '#178600',
-          customBiggerIsBetter: '#38ff38',
-          customSmallerIsBetter: '#ff3838',
-          _: '#333333'
-        };
+// The same code moves by up to 5% per result. A single result has to differ by
+// twice that to count as a change, and an average of all cases by 5%.
+const RESULT_NOISE = 10;
+const AVERAGE_NOISE = 5;
 
-        function init() {
-          function collectBenchesPerTestCase(entries) {
-            const map = new Map();
-            for (const entry of entries) {
-              const {commit, date, tool, benches} = entry;
-              for (const bench of benches) {
-                const result = { commit, date, tool, bench };
-                const arr = map.get(bench.name);
-                if (arr === undefined) {
-                  map.set(bench.name, [result]);
-                } else {
-                  arr.push(result);
-                }
-              }
-            }
-            return map;
-          }
+// Data. These functions do not touch the page, and test/bench-page tests them.
 
-          const data = window.BENCHMARK_DATA;
+/** Reads data.js without running it. */
+function parseData(text) {
+  const data = JSON.parse(text.slice(text.indexOf('{')).replace(/;\s*$/, ''));
+  return Object.values(data.entries).flat().flatMap(({ commit, date, benches }) => {
+    const entry = {
+      sha: commit.id.slice(0, 7),
+      title: commit.message.split('\n')[0],
+      url: /^https:\/\/github\.com\//.test(commit.url) ? commit.url : null,
+      date,
+      reference: null,
+      systems: new Map(),
+    };
+    for (const { name, unit, value, extra = '' } of benches) {
+      const [, label, system] = /^(.+) \(([^()]+)\)$/.exec(name) ?? [];
+      const reference = /^% of (.+)$/.exec(unit)?.[1];
+      if (!label || !reference || !(value > 0)) continue;
+      entry.reference ??= reference;
+      if (reference !== entry.reference) continue;
+      const [, before, now] = /^([\d.]+) ms with .+, ([\d.]+) ms now$/m.exec(extra) ?? [];
+      const cpu = /^Node \S+, (.+)$/m.exec(extra)?.[1];
+      if (!entry.systems.has(system)) entry.systems.set(system, new Map());
+      entry.systems.get(system).set(label, { value, before: Number(before), now: Number(now), cpu });
+    }
+    return entry.reference ? [entry] : [];
+  });
+}
 
-          // Render header
-          document.getElementById('last-update').textContent = new Date(data.lastUpdate).toString();
-          const repoLink = document.getElementById('repository-link');
-          repoLink.href = data.repoUrl;
-          repoLink.textContent = data.repoUrl;
+const resultOf = (entry, system, name) => entry.systems.get(system)?.get(name);
+const systemsOf = (entries) => [...new Set(entries.flatMap((entry) => [...entry.systems.keys()]))].sort();
+/** Every case, in the order of the newest results. */
+const casesOf = (entries) => [
+  ...new Set(entries.toReversed().flatMap((entry) => [...entry.systems.values()].flatMap((cases) => [...cases.keys()]))),
+];
 
-          // Render footer
-          document.getElementById('dl-button').onclick = () => {
-            const dataUrl = 'data:,' + JSON.stringify(data, null, 2);
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = 'benchmark_data.json';
-            a.click();
-          };
+/** Results are comparable only while the reference release stays the same. */
+function splitByReference(entries) {
+  const parts = [];
+  for (const entry of entries) {
+    if (parts.at(-1)?.[0].reference !== entry.reference) parts.push([]);
+    parts.at(-1).push(entry);
+  }
+  return parts;
+}
 
-          // Prepare data points for charts
-          return Object.keys(data.entries).map(name => ({
-            name,
-            dataSet: collectBenchesPerTestCase(data.entries[name]),
-          }));
-        }
+/**
+ * Geometric mean of the cases for each entry, null without results. It always
+ * covers the cases of the newest result. A missing one counts with its nearest
+ * result, so that adding or skipping a case does not look like a change.
+ */
+function averages(entries, system) {
+  const newest = entries.findLast((entry) => entry.systems.has(system));
+  if (!newest) return entries.map(() => null);
+  const columns = [...newest.systems.get(system).keys()].map((name) => {
+    const values = entries.map((entry) => resultOf(entry, system, name)?.value);
+    for (let i = 1; i < values.length; i++) values[i] ??= values[i - 1];
+    for (let i = values.length - 2; i >= 0; i--) values[i] ??= values[i + 1];
+    return values;
+  });
+  return entries.map((entry, i) =>
+    entry.systems.has(system)
+      ? Math.exp(columns.reduce((sum, values) => sum + Math.log(values[i]), 0) / columns.length)
+      : null,
+  );
+}
 
-        function renderAllChars(dataSets) {
+const directionOf = (value, noise) => (value - 100 >= noise ? 'slower' : 100 - value >= noise ? 'faster' : null);
 
-          function renderGraph(parent, name, dataset) {
-            const canvas = document.createElement('canvas');
-            canvas.className = 'benchmark-chart';
-            parent.appendChild(canvas);
+/** The entry from which a case has been off by at least half of its latest change. */
+function sinceEntry(entries, system, name) {
+  let since = null;
+  let half = 0;
+  for (const entry of entries.toReversed()) {
+    const value = resultOf(entry, system, name)?.value;
+    if (value === undefined) continue;
+    if (!since) half = (value - 100) / 2;
+    else if ((value - 100) / half < 1) break;
+    since = entry;
+  }
+  return since;
+}
 
-            const color = toolColors[dataset.length > 0 ? dataset[0].tool : '_'];
-            const data = {
-              labels: dataset.map(d => d.commit.id.slice(0, 7)),
-              datasets: [
-                {
-                  label: name,
-                  data: dataset.map(d => d.bench.value),
-                  borderColor: color,
-                  backgroundColor: color + '60', // Add alpha for #rrggbbaa
-                }
-              ],
-            };
-            const options = {
-              scales: {
-                xAxes: [
-                  {
-                    scaleLabel: {
-                      display: true,
-                      labelString: 'commit',
-                    },
-                  }
-                ],
-                yAxes: [
-                  {
-                    scaleLabel: {
-                      display: true,
-                      labelString: dataset.length > 0 ? dataset[0].bench.unit : '',
-                    },
-                    ticks: {
-                      beginAtZero: true,
-                    }
-                  }
-                ],
-              },
-              tooltips: {
-                callbacks: {
-                  afterTitle: items => {
-                    const {index} = items[0];
-                    const data = dataset[index];
-                    return '\n' + data.commit.message + '\n\n' + data.commit.timestamp + ' committed by @' + data.commit.committer.username + '\n';
-                  },
-                  label: item => {
-                    let label = item.value;
-                    const { range, unit } = dataset[item.index].bench;
-                    label += ' ' + unit;
-                    if (range) {
-                      label += ' (' + range + ')';
-                    }
-                    return label;
-                  },
-                  afterLabel: item => {
-                    const { extra } = dataset[item.index].bench;
-                    return extra ? '\n' + extra : '';
-                  }
-                }
-              },
-              onClick: (_mouseEvent, activeElems) => {
-                if (activeElems.length === 0) {
-                  return;
-                }
-                // XXX: Undocumented. How can we know the index?
-                const index = activeElems[0]._index;
-                const url = dataset[index].commit.url;
-                window.open(url, '_blank');
-              },
-            };
+/** The newest results against the current reference release. */
+function summarize(all) {
+  const entries = splitByReference(all).at(-1);
+  const changes = new Map();
+  const systems = systemsOf(all).map((name) => {
+    const index = entries.findLastIndex((entry) => entry.systems.has(name));
+    if (index === -1) return { name, average: null, entry: null, count: 0, slower: 0, faster: 0 };
+    const cases = entries[index].systems.get(name);
+    const counts = { slower: 0, faster: 0 };
+    for (const [label, { value }] of cases) {
+      const direction = directionOf(value, RESULT_NOISE);
+      if (!direction) continue;
+      counts[direction]++;
+      const id = `${label} ${direction}`;
+      if (!changes.has(id)) changes.set(id, { name: label, direction, results: [] });
+      const since = sinceEntry(entries, name, label);
+      changes.get(id).results.push({ system: name, value, since, always: since === entries[0] });
+    }
+    return { name, average: averages(entries, name)[index], entry: entries[index], count: cases.size, ...counts };
+  });
+  const size = (change) => Math.max(...change.results.map(({ value }) => Math.abs(value - 100)));
+  const sorted = [...changes.values()].sort(
+    (a, b) => (b.direction === 'slower') - (a.direction === 'slower') || size(b) - size(a),
+  );
+  return { reference: entries[0].reference, systems, changes: sorted };
+}
 
-            new Chart(canvas, {
-              type: 'line',
-              data,
-              options,
-            });
-          }
+const lessOrMore = (value) => `${Math.abs(Math.round(value - 100))}% ${value < 100 ? 'less' : 'more'} time`;
 
-          function renderBenchSet(name, benchSet, main) {
-            const setElem = document.createElement('div');
-            setElem.className = 'benchmark-set';
-            main.appendChild(setElem);
+function headline({ reference, systems, changes }) {
+  const measured = systems.filter(({ average }) => average !== null);
+  const clear = measured.filter(({ average }) => directionOf(average, AVERAGE_NOISE));
+  const directions = new Set(clear.map(({ average }) => directionOf(average, AVERAGE_NOISE)));
+  if (directions.size === 2) {
+    const on = (direction) =>
+      clear.filter(({ average }) => directionOf(average, AVERAGE_NOISE) === direction).map(({ name }) => name).join(' and ');
+    return `Faster than ${reference} on ${on('faster')}, slower on ${on('slower')}.`;
+  }
+  if (clear.length) {
+    const mean = clear.reduce((sum, { average }) => sum + average, 0) / clear.length;
+    const where = clear.length < systems.length ? ` on ${clear.map(({ name }) => name).join(' and ')}` : '';
+    return `Takes ${lessOrMore(mean)} than ${reference}${where}.`;
+  }
+  const same = `About as fast as ${reference}`;
+  if (!changes.length) return `${same}.`;
+  const { direction } = changes[0];
+  const names = [...new Set(changes.filter((change) => change.direction === direction).map(({ name }) => name))];
+  const subject = names.length > 2 ? `${names.length} cases are` : `${names.join(' and ')} ${names.length > 1 ? 'are' : 'is'}`;
+  return `${same} overall, ${direction === 'slower' ? 'but' : 'and'} ${subject} ${direction}.`;
+}
 
-            const nameElem = document.createElement('h1');
-            nameElem.className = 'benchmark-title';
-            nameElem.textContent = name;
-            setElem.appendChild(nameElem);
+/** Cases that moved clearly between a result and the one before it on the same system. */
+function movesOf(entries, index) {
+  const entry = entries[index];
+  const moves = new Map();
+  for (const [system, cases] of entry.systems) {
+    for (const [name, { value }] of cases) {
+      const before = entries.slice(0, index).findLast((other) => resultOf(other, system, name));
+      if (before?.reference !== entry.reference) continue;
+      const change = Math.round((value / resultOf(before, system, name).value - 1) * 1000) / 10;
+      if (Math.abs(change) >= RESULT_NOISE) moves.set(name, [...(moves.get(name) ?? []), { system, change }]);
+    }
+  }
+  return moves;
+}
 
-            const graphsElem = document.createElement('div');
-            graphsElem.className = 'benchmark-graphs';
-            setElem.appendChild(graphsElem);
+/** The newest results and the days before them, so a quiet month does not empty the page. */
+const inPeriod = (entries, days) => entries.filter(({ date }) => date >= entries.at(-1).date - days * 864e5);
 
-            for (const [benchName, benches] of benchSet.entries()) {
-              renderGraph(graphsElem, benchName, benches)
-            }
-          }
+/**
+ * Running median over five neighbours, fewer at the ends. Unlike a mean it keeps
+ * a step at its commit, and the line still ends at the newest result.
+ */
+function smooth(points) {
+  return points.map(([x], i) => {
+    const reach = Math.min(2, i, points.length - 1 - i);
+    const near = points.slice(i - reach, i + reach + 1).map(([, y]) => y).sort((a, b) => a - b);
+    return [x, near[reach]];
+  });
+}
 
-          const main = document.getElementById('main');
-          for (const {name, dataSet} of dataSets) {
-            renderBenchSet(name, dataSet, main);
-          }
-        }
+/** One scale for all charts. A rare spike is cut off, but never the newest results. */
+function scaleOf(entries, systems) {
+  const valuesOf = (list) =>
+    list.flatMap((entry) => systems.flatMap((system) => [...(entry.systems.get(system)?.values() ?? [])].map(({ value }) => value)));
+  const values = valuesOf(entries).sort((a, b) => a - b);
+  const cut = Math.floor(values.length / 100);
+  const shown = [...values.slice(cut, values.length - cut), ...valuesOf(entries.slice(-1))];
+  const low = Math.min(85, ...shown.map((value) => value - 3));
+  const high = Math.max(115, ...shown.map((value) => value + 3));
+  const step = [10, 20, 25, 50, 100].find((size) => (high - low) / size <= 5) ?? Math.ceil((high - low) / 500) * 100;
+  const ticks = [100];
+  for (let tick = 100 - step; tick >= low; tick -= step) ticks.unshift(tick);
+  for (let tick = 100 + step; tick <= high; tick += step) ticks.push(tick);
+  return { low, high, ticks };
+}
 
-        renderAllChars(init()); // Start
-      })();
-    </script>
-  </body>
+// Page. Data reaches it only as text nodes and attributes, never as HTML.
+
+const byId = (id) => document.getElementById(id);
+const format = (options) => {
+  const formatter = new Intl.DateTimeFormat('en-GB', options);
+  return (date) => formatter.format(date);
+};
+const dayAndMonth = format({ day: 'numeric', month: 'short' });
+const formatDay = (date) => dayAndMonth(date).replace(' ', '\u00a0');
+const formatDate = format({ day: 'numeric', month: 'short', year: 'numeric' });
+const formatTime = format({ dateStyle: 'medium', timeStyle: 'short' });
+const formatPercent = (value) => `${value.toFixed(1)}%`;
+const formatChange = (change) => `${change > 0 ? '+' : '−'}${Math.abs(Math.round(change))}%`;
+const formatMs = (value) => (Number.isFinite(value) ? `${value < 100 ? value.toFixed(1) : Math.round(value)} ms` : '');
+const colorOf = (system) =>
+  `var(--${['macos', 'linux', 'windows'].includes(system.toLowerCase()) ? system.toLowerCase() : 'other'})`;
+
+function fill(node, attributes, children) {
+  for (const [name, value] of Object.entries(attributes)) if (value != null) node.setAttribute(name, value);
+  node.append(...children.flat().filter((child) => child != null));
+  return node;
+}
+const el = (tag, attributes = {}, ...children) => fill(document.createElement(tag), attributes, children);
+const svg = (tag, attributes = {}, ...children) =>
+  fill(document.createElementNS('http://www.w3.org/2000/svg', tag), attributes, children);
+function key(system) {
+  const node = el('span', { class: 'key', 'aria-hidden': 'true' });
+  node.style.setProperty('--color', colorOf(system));
+  return node;
+}
+const commitLink = (entry, text) => (entry.url ? el('a', { href: entry.url, title: entry.title }, text) : text);
+/** A value in the colour of its direction, plain when it is within the noise. */
+function percent(value, noise) {
+  const direction = directionOf(value, noise);
+  const arrow = direction && el('span', { 'aria-label': direction }, direction === 'slower' ? '↑ ' : '↓ ');
+  return el('span', { class: `value ${direction ?? ''}` }, arrow, formatPercent(value));
+}
+
+/** Draws one line and its dots per system. Returns the drawing and the x of every entry. */
+function draw({ entries, systems, valuesOf, scale, width, height, axis }) {
+  const area = axis ? { left: 38, right: width - 6, top: 6, bottom: height - 20 } : { left: 5, right: width - 5, top: 2, bottom: height - 2 };
+  const last = entries.length - 1;
+  const x = (i) => (last ? area.left + 5 + ((area.right - area.left - 10) * i) / last : (area.left + area.right) / 2);
+  const y = (value) => area.bottom - ((value - scale.low) / (scale.high - scale.low)) * (area.bottom - area.top);
+  const node = svg('svg', { width, height, 'aria-hidden': 'true' });
+  const line = (d, attributes) => node.append(svg('path', { d, fill: 'none', ...attributes }));
+
+  node.append(
+    svg('rect', { x: area.left, y: y(110), width: area.right - area.left, height: y(90) - y(110), fill: 'var(--noise)' }),
+  );
+  for (const tick of axis ? scale.ticks : [100]) {
+    const main = tick === 100;
+    line(`M${area.left} ${y(tick)}H${area.right}`, { stroke: main ? 'var(--muted-foreground)' : 'var(--border)' });
+    if (axis) {
+      const style = main ? 'fill: var(--foreground); font-weight: 600' : null;
+      node.append(svg('text', { x: area.left - 6, y: y(tick) + 4, 'text-anchor': 'end', style }, `${tick}%`));
+    }
+  }
+
+  let start = 0;
+  for (const part of splitByReference(entries)) {
+    if (start) {
+      const at = (x(start - 1) + x(start)) / 2;
+      const left = at > (area.left + area.right) / 2;
+      line(`M${at} ${area.top}V${area.bottom}`, { stroke: 'var(--muted-foreground)', 'stroke-dasharray': '3 3' });
+      if (axis) {
+        const text = `now vs ${part[0].reference}`;
+        node.append(svg('text', { x: at + (left ? -5 : 5), y: area.top + 8, 'text-anchor': left ? 'end' : 'start' }, text));
+      }
+    }
+    for (const system of systems) {
+      const points = valuesOf(system)
+        .slice(start, start + part.length)
+        .flatMap((value, i) => (value == null ? [] : [[x(start + i), value]]));
+      const dots = points.filter(([, value]) => value >= scale.low && value <= scale.high);
+      const stroke = colorOf(system);
+      const crowded = entries.length > 120;
+      const inside = (value) => y(Math.min(scale.high, Math.max(scale.low, value)));
+      line(dots.map(([at, value]) => `M${at} ${y(value)}h0`).join(''), {
+        stroke, 'stroke-width': crowded ? 2.5 : 4, 'stroke-linecap': 'round', opacity: crowded ? 0.3 : 0.4,
+      });
+      // Results outside the scale become a triangle at the edge.
+      for (const [at, value] of points) {
+        if (value > scale.high) line(`M${at - 4} ${area.top + 6}h8l-4 -6z`, { style: `fill: ${stroke}` });
+        if (value < scale.low) line(`M${at - 4} ${area.bottom - 6}h8l-4 6z`, { style: `fill: ${stroke}` });
+      }
+      line(smooth(points).map(([at, value], i) => `${i ? 'L' : 'M'}${at} ${inside(value)}`).join(''), {
+        stroke, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      });
+      if (start + part.length === entries.length && points.length) {
+        const [at, value] = points.at(-1);
+        node.append(svg('circle', { cx: at, cy: inside(value), r: 4, fill: stroke, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+      }
+    }
+    start += part.length;
+  }
+
+  if (axis) {
+    const years = new Set([entries[0], entries[last]].map(({ date }) => new Date(date).getFullYear()));
+    const day = years.size > 1 ? formatDate : formatDay;
+    const label = (at, anchor, entry) =>
+      node.append(svg('text', { x: at, y: height - 4, 'text-anchor': anchor }, day(entry.date)));
+    if (!last) label(x(0), 'middle', entries[0]);
+    else {
+      label(area.left, 'start', entries[0]);
+      label(area.right, 'end', entries[last]);
+    }
+  }
+  return { node, area, x };
+}
+
+/** The line that marks the same commit in every chart. */
+let cursors = [];
+function point(index) {
+  for (const move of cursors) move(index);
+}
+function hideTooltip() {
+  byId('tooltip').hidden = true;
+  point(null);
+}
+
+function showTooltip(entry, name, systems, plot, x) {
+  const rows = systems.flatMap((system) => {
+    const result = resultOf(entry, system, name);
+    if (!result) return [];
+    const times = Number.isFinite(result.now) ? `${formatMs(result.now)}, ${entry.reference} took ${formatMs(result.before)}` : null;
+    return [
+      el('div', {}, key(system), system, el('span', { class: 'value' }, formatPercent(result.value)),
+        el('span', { class: 'muted' }, times, times && el('br'), result.cpu ?? 'CPU not recorded')),
+    ];
+  });
+  const tooltip = byId('tooltip');
+  const when = el('p', { class: 'muted' }, `${entry.sha}, ${formatTime(entry.date)}`);
+  tooltip.replaceChildren(el('b', {}, entry.title), when, ...(rows.length ? rows : [el('p', { class: 'muted' }, 'No result for this case')]));
+  tooltip.hidden = false;
+  // Beside the chart line, above the chart if there is room, never outside the window.
+  const box = plot.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = tooltip;
+  const left = Math.max(8, Math.min(box.left + x - width / 2, document.documentElement.clientWidth - width - 8));
+  const top = box.top - height - 6 >= 0 ? box.top - height - 6 : box.bottom + 6;
+  tooltip.style.transform = `translate(${left + scrollX}px, ${top + scrollY}px)`;
+  return `${entry.title}, ${formatDate(entry.date)}. ${systems
+    .flatMap((system) => (resultOf(entry, system, name) ? `${system} ${resultOf(entry, system, name).value}%` : []))
+    .join(', ')}`;
+}
+
+function drawCase(card, name, entries, systems, scale) {
+  const plot = el('div', {
+    class: 'plot',
+    tabindex: 0,
+    role: 'application',
+    'aria-label': `${name}, ${entries.length} commits. Arrow keys move between commits, Enter opens one.`,
+  });
+  card.append(plot);
+  const valuesOf = (system) => entries.map((entry) => resultOf(entry, system, name)?.value);
+  const { node, area, x } = draw({ entries, systems, valuesOf, scale, width: plot.clientWidth, height: 150, axis: true });
+  const cursor = svg('path', { stroke: 'var(--foreground)', visibility: 'hidden' });
+  node.append(cursor);
+  plot.append(node);
+  cursors.push((index) => {
+    cursor.setAttribute('visibility', index === null ? 'hidden' : 'visible');
+    if (index !== null) cursor.setAttribute('d', `M${x(index)} ${area.top}V${area.bottom}`);
+  });
+
+  let at = null;
+  let touched = null;
+  const show = (index) => {
+    at = index;
+    point(index);
+    return showTooltip(entries[index], name, systems, plot, x(index));
+  };
+  const hide = () => {
+    at = null;
+    touched = null;
+    hideTooltip();
+  };
+  const nearest = (event) => {
+    const share = (event.clientX - plot.getBoundingClientRect().left - x(0)) / (x(entries.length - 1) - x(0) || 1);
+    return Math.max(0, Math.min(entries.length - 1, Math.round(share * (entries.length - 1))));
+  };
+  const open = (index) => entries[index].url && window.open(entries[index].url, '_blank', 'noopener');
+
+  plot.addEventListener('pointermove', (event) => show(nearest(event)));
+  plot.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && hide());
+  plot.addEventListener('click', (event) => {
+    const index = nearest(event);
+    // Touch has no hover, so the first tap shows the commit and a second one opens it.
+    if (event.pointerType === 'mouse' || touched === index) return open(index);
+    touched = index;
+    show(index);
+  });
+  plot.addEventListener('focus', () => {
+    if (plot.matches(':focus-visible')) byId('spoken').textContent = show(entries.length - 1);
+  });
+  plot.addEventListener('blur', hide);
+  plot.addEventListener('keydown', (event) => {
+    const last = entries.length - 1;
+    const step = event.shiftKey ? 10 : 1;
+    const from = at ?? last;
+    const target = { ArrowLeft: Math.max(0, from - step), ArrowRight: Math.min(last, from + step), Home: 0, End: last }[event.key];
+    if (target !== undefined) {
+      event.preventDefault();
+      byId('spoken').textContent = show(target);
+    } else if (event.key === 'Enter' && at !== null) open(at);
+    else if (event.key === 'Escape') hide();
+  });
+}
+
+function renderCharts(all, view) {
+  const entries = inPeriod(all, view.days);
+  const reference = all.at(-1).reference;
+  const systems = systemsOf(all).filter((system) => !view.hidden.has(system));
+  const scale = scaleOf(entries, systems);
+  const newest = new Map(systems.map((system) => [system, all.findLast((entry) => entry.systems.has(system))]));
+  const outside = entries.some((entry) =>
+    systems.some((system) => [...(entry.systems.get(system)?.values() ?? [])].some(({ value }) => value < scale.low || value > scale.high)),
+  );
+  cursors = [];
+  hideTooltip();
+  byId('charts-note').textContent =
+    `100% is the time of ${reference}, lower is faster. Dots are single results, lines their running median. In the shaded band a result is within the noise.${outside ? ' A triangle is a result outside the scale.' : ''}`;
+  byId('charts').replaceChildren();
+  for (const name of casesOf(entries)) {
+    const rows = systems.map((system) => {
+      const entry = newest.get(system);
+      const result = entry.reference === reference ? resultOf(entry, system, name) : null;
+      const cells = result
+        ? [el('td', {}, percent(result.value, RESULT_NOISE)), el('td', {}, formatMs(result.now))]
+        : [el('td', { colspan: 2, class: 'none' }, 'no current result')];
+      return el('tr', {}, el('th', { scope: 'row' }, key(system), system), cells);
+    });
+    const label = name === 'require' ? [name, ' ', el('span', { class: 'muted' }, 'loading the package')] : name;
+    const card = el('article', { class: 'card case' }, el('h3', {}, label), el('table', {}, rows));
+    byId('charts').append(card);
+    drawCase(card, name, entries, systems, scale);
+  }
+}
+
+function renderSummary(all) {
+  const summary = summarize(all);
+  const current = splitByReference(all).at(-1);
+  const items = summary.changes.slice(0, 5).map(({ name, direction, results }) => {
+    const { since, always } = results.toSorted((a, b) => Math.abs(b.value - 100) - Math.abs(a.value - 100))[0];
+    const amounts = results.map(({ system, value }) => `${formatChange(value - 100)} on ${system}`).join(', ');
+    const from = always ? 'in every result' : ['since ', commitLink(since, formatDay(since.date))];
+    return el('li', {}, el('span', { class: `value ${direction}` }, `${direction === 'slower' ? '↑' : '↓'} ${name}`),
+      ` ${amounts}, `, from);
+  });
+  const more = summary.changes.length - items.length;
+  if (more > 0) items.push(el('li', { class: 'muted' }, `and ${more} more below`));
+  byId('verdict').replaceChildren(
+    el('p', { class: 'muted' }, 'Newest result on main'),
+    el('h2', {}, headline(summary)),
+    items.length ? el('ul', {}, items) : el('p', {}, `No case is 10% or more away from ${summary.reference}.`),
+    el('p', { class: 'muted' }, 'The same code can move by 5% between runs, so a single result counts from 10% and the average of all cases from 5%.'),
+  );
+
+  const lines = new Map(summary.systems.map(({ name }) => [name, averages(current, name)]));
+  const values = [...lines.values()].flat().filter((value) => value !== null);
+  const scale = { low: Math.min(88, ...values) - 1, high: Math.max(112, ...values) + 1 };
+  const cards = summary.systems.map(({ name }) => el('div', { class: 'system' }, el('h3', {}, name)));
+  byId('systems').replaceChildren(...cards);
+  for (const [i, { name, average, entry, count, slower, faster }] of summary.systems.entries()) {
+    const card = cards[i];
+    card.style.setProperty('--color', colorOf(name));
+    if (!entry) {
+      card.append(el('p', { class: 'muted' }, `No result against ${summary.reference} yet`));
+      continue;
+    }
+    card.append(el('strong', {}, percent(average, AVERAGE_NOISE)), el('p', { class: 'muted' }, `of the time of ${summary.reference}`));
+    if (current.length > 1) {
+      const width = card.clientWidth - 2 * Number.parseFloat(getComputedStyle(card).paddingLeft);
+      const valuesOf = (system) => lines.get(system);
+      card.append(draw({ entries: current, systems: [name], valuesOf, scale, width, height: 56 }).node);
+    }
+    const rows = { 'Slower cases': `${slower} of ${count}`, 'Faster cases': `${faster} of ${count}`, 'Newest result': formatDay(entry.date) };
+    card.append(el('dl', {}, Object.entries(rows).flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])));
+  }
+}
+
+function renderCommits(all, view) {
+  const systems = systemsOf(all);
+  const rows = splitByReference(all).flatMap((part) => {
+    const columns = systems.map((system) => averages(part, system));
+    return part.map((entry, i) => ({ entry, values: columns.map((values) => values[i]) }));
+  });
+  const head = el('tr', {}, ['Commit', ...systems].map((label) => el('th', { scope: 'col' }, label)));
+  const body = rows.map(({ entry, values }, i) => ({ entry, values, i })).slice(-view.rows).reverse().map(({ entry, values, i }) => {
+    const moves = [...movesOf(all, i)].map(([name, results]) =>
+      el('span', { class: 'move' }, name, results.map(({ system, change }, n) => [
+        n ? ', ' : ' ',
+        el('span', { class: change > 0 ? 'slower' : 'faster' }, formatChange(change)),
+        ` on ${system}`,
+      ]).flat()),
+    );
+    const changed = i > 0 && all[i - 1].reference !== entry.reference;
+    return el('tr', {},
+      el('td', {}, el('div', { class: 'commit' }, commitLink(entry, entry.title),
+        el('span', { class: 'muted' }, `${entry.sha}, ${formatDate(entry.date)}`),
+        changed ? el('span', { class: 'moves muted' }, `Compared with ${entry.reference} from here on`) : null,
+        moves.length ? el('span', { class: 'moves' }, moves) : null)),
+      values.map((value) => el('td', {}, value === null ? el('span', { class: 'muted' }, 'none') : percent(value, AVERAGE_NOISE))));
+  });
+  byId('commits').replaceChildren(el('thead', {}, head), el('tbody', {}, body));
+  byId('more').hidden = view.rows >= all.length;
+}
+
+function setUpTheme() {
+  const root = document.documentElement;
+  const storageKey = 'strip-comments-bench-theme';
+  const next = { system: 'light', light: 'dark', dark: 'system' };
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    for (const icon of byId('theme').children) icon.style.display = icon.dataset.icon === theme ? '' : 'none';
+    byId('theme').setAttribute('aria-label', `Theme: ${theme}. Switch to ${next[theme]}.`);
+    byId('theme').title = `Theme: ${theme}`;
+  };
+  let stored = null;
+  try {
+    stored = localStorage.getItem(storageKey);
+  } catch {} // Storage can be blocked. The system setting still works.
+  apply(stored in next ? stored : 'system');
+  byId('theme').addEventListener('click', () => {
+    apply(next[root.dataset.theme]);
+    try {
+      localStorage.setItem(storageKey, root.dataset.theme);
+    } catch {}
+  });
+}
+
+async function start() {
+  setUpTheme();
+  let all;
+  try {
+    // Pages caches for ten minutes. Asking again shows a new result right away.
+    const response = await fetch('data.js', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`the server answered ${response.status}`);
+    all = parseData(await response.text());
+  } catch (error) {
+    byId('message').textContent = `Could not read data.js: ${error.message}.`;
+    return;
+  }
+  if (!all.length) {
+    byId('message').textContent = 'There are no results yet.';
+    return;
+  }
+  byId('message').hidden = true;
+  byId('page').hidden = false;
+  byId('updated').textContent = `Last result ${formatTime(all.at(-1).date)}`;
+
+  const view = { days: 90, hidden: new Set(), rows: 10 };
+  const periods = [...byId('periods').children];
+  const press = () => {
+    for (const button of periods) button.setAttribute('aria-pressed', Number(button.dataset.days) === view.days);
+    for (const button of byId('toggles').children) button.setAttribute('aria-pressed', !view.hidden.has(button.dataset.system));
+    renderCharts(all, view);
+  };
+  // With less than 30 days of results every period shows the same.
+  byId('periods').hidden = inPeriod(all, 30).length === all.length;
+  for (const button of periods) {
+    button.addEventListener('click', () => {
+      view.days = Number(button.dataset.days);
+      press();
+    });
+  }
+  const systems = systemsOf(all);
+  for (const system of systems) {
+    const button = el('button', { type: 'button', 'data-system': system }, key(system), system);
+    button.addEventListener('click', () => {
+      if (!view.hidden.delete(system)) view.hidden.add(system);
+      // Hiding the last one brings the others back, because empty charts help nobody.
+      if (view.hidden.size === systems.length) view.hidden = new Set([system]);
+      press();
+    });
+    byId('toggles').append(button);
+  }
+  byId('more').addEventListener('click', () => {
+    view.rows += 20;
+    renderCommits(all, view);
+  });
+
+  renderSummary(all);
+  renderCommits(all, view);
+  press();
+  let width = innerWidth;
+  window.addEventListener('resize', () => {
+    // Phones also fire this when the address bar moves.
+    if (width === innerWidth) return;
+    width = innerWidth;
+    renderSummary(all);
+    renderCharts(all, view);
+  });
+}
+
+if (typeof document !== 'undefined') start();
+</script>
+</body>
 </html>
