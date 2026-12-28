@@ -342,7 +342,23 @@ const groovy: Strings = {
   ],
 };
 
+const rQuote = { escapePrefix: backslash, multiline };
+const rawR: Rule = [
+  /(?<=[Rr])(["'])(-*)([([{])/y,
+  ([, quote, dashes, bracket]) => ({
+    close: ')]}'['([{'.indexOf(bracket)] + dashes + quote,
+    multiline,
+  }),
+];
+const r: Strings = {
+  '"': [rawR, quoted('"', rQuote)],
+  "'": [rawR, quoted("'", rQuote)],
+  '`': [quoted('`', rQuote)],
+  '%': [quoted('%', {})], // User-defined operators such as %#%.
+};
+
 export const strings = {
+  r,
   elixir,
   lua,
   sql,

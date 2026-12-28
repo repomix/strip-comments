@@ -47,6 +47,7 @@ export const profiles = {
   zig: [],
   scala: [],
   groovy: [],
+  r: [],
 };
 
 export const frozenLanguages = [
@@ -103,6 +104,7 @@ export const addedLanguages = [
   'zig',
   'scala',
   'groovy',
+  'r',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

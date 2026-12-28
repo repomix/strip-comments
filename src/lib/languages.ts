@@ -161,4 +161,6 @@ exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_B
 
 exports.groovy = { ...exports.javascript };
 
+exports.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+
 export = exports;

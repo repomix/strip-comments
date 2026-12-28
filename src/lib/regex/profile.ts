@@ -83,6 +83,8 @@ register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
   opaqueComments: 'standard',
 });
 
+register(languages.r, ['#'], [], strings.r, { opaqueComments: 'standard' });
+
 const scanners = new Map([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],
