@@ -37,19 +37,12 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
   const script = /<\/script\s*>/gi;
   const textarea = /<\/textarea\s*>/gi;
   const style = /<\/style\s*>/gi;
-  const hasTextarea = input.includes('<textarea');
   let tagUntil = -1;
   let last = 0;
   for (let pos = input.indexOf('<'); pos >= 0; pos = input.indexOf('<', start.lastIndex)) {
     start.lastIndex = pos;
     const match = start.exec(input);
     if (!match) {
-      // A textarea string in a quoted attribute belongs to the surrounding
-      // tag. Inspect each opening tag at most once, leaving script/style alone.
-      if (hasTextarea && pos > tagUntil && /[a-z]/i.test(input[pos + 1])) {
-        tagUntil = tagEnd(input, pos + 1);
-        if (tagUntil < 0) tagUntil = input.length;
-      }
       start.lastIndex = pos + 1;
       continue;
     }
@@ -60,7 +53,19 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
       continue;
     }
     const name = match[1].toLowerCase();
-    if (name === 'textarea' && (match[1] !== name || pos < tagUntil)) continue;
+    if (name === 'textarea') {
+      if (match[1] !== name) continue;
+      // Only inspect preceding markup when a textarea is actually found.
+      // A quoted attribute may span several apparent tags.
+      tagUntil = Math.max(last - 1, tagUntil);
+      while (tagUntil < pos) {
+        const tag = input.indexOf('<', tagUntil + 1);
+        if (tag === pos) break;
+        tagUntil = /[a-z]/i.test(input[tag + 1]) ? tagEnd(input, tag + 1) : tag;
+        if (tagUntil < 0) tagUntil = input.length;
+      }
+      if (pos < tagUntil) continue;
+    }
     const close = name === 'script' ? script : name === 'style' ? style : textarea;
     const attrStart = start.lastIndex;
     const end = tagEnd(input, attrStart);

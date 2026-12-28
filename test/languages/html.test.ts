@@ -101,3 +101,8 @@ it.each(['vue', 'svelte'])('keeps textarea markup inside %s attribute values', (
     assert.equal(strip(input + real + '<!-- drop -->', { language }), input + real);
   }
 });
+
+it('checks a quoted tag with multiple textarea references only once', () => {
+  const input = '<a b="' + '<textarea></textarea>'.repeat(10000) + '<!---->"/>';
+  assert.equal(strip(input + '<!-- drop -->', { language: 'vue' }), input);
+});
