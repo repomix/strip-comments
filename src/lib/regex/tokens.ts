@@ -174,8 +174,15 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
         }
         // Only look back into unconsumed text, never an escaped question mark.
         const rubyHash = ruby && c === Char.Hash;
-        const start = rubyHash && pos > from && input[pos - 1] === '?' ? pos - 1 : pos;
-        const at = rubyHash && start === pos ? -1 : skipString(input, start, strings, profile);
+        const start =
+          ruby &&
+          pos > from &&
+          input[pos - 1] === '?' &&
+          (rubyHash || c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)
+            ? pos - 1
+            : pos;
+        const character = start < pos ? skipString(input, start, strings, profile) : -1;
+        const at = character !== -1 || rubyHash ? character : skipString(input, pos, strings, profile);
         if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
           if (tree) tokens.push(Kind.Text, pos, at);
           pos = at;

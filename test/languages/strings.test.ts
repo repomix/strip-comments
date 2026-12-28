@@ -405,3 +405,15 @@ examples('ruby', [
   ['class << self # c', 'class << self '],
   ['list <<item # c', 'list <<item '],
 ]);
+
+examples('ruby', [
+  ['x = ?" # c', 'x = ?" '],
+  ["x = ?' # c", "x = ?' "],
+  ['x = ?` # c', 'x = ?` '],
+  ['a ?"b" : "c"\nx = "#{y}" # c', 'a ?"b" : "c"\nx = "#{y}" '],
+  ["a ?'b' : 'c'\nx = '#y' # c", "a ?'b' : 'c'\nx = '#y' "],
+  ['a[0] ?`b` : `c`\nx = `#y` # c', 'a[0] ?`b` : `c`\nx = `#y` '],
+  ['puts ?" # c', 'puts ?" '],
+  ['return ?" # c', 'return ?" '],
+  ['ok?"# keep" # c', 'ok?"# keep" '],
+]);

@@ -198,7 +198,11 @@ const percent = (kind: string, bracket: string): Literal => ({
 const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: backslash, multiline, hole: '#{' });
 const ruby: Strings = {
   // A character literal, except directly after a value or in a predicate name.
-  '?': [[/(?<![\w)\]}"'`])\?#/y, { close: '' }]],
+  '?': [
+    [/(?<![\w)\]}"'`])\?#/y, { close: '' }],
+    // In a ternary such as a ?"b" : "c", the quote starts a string.
+    [/(?<=(?:^|[\n=(,[{|&!~<>:]|\b(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`]/y, { close: '' }],
+  ],
   // As with Perl __DATA__, leave the entire remaining input opaque.
   _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
