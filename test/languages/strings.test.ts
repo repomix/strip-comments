@@ -307,6 +307,15 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 textNode('sql', '--');
 examples('sql', [
   ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
+  ['COPY t FROM stdin;\na--b\n\\.\n-- c', 'COPY t FROM stdin;\na--b\n\\.\n'],
+  [
+    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n-- c',
+    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n',
+  ],
+  ['COPY t FROM stdin;\n\\.x\na--b', 'COPY t FROM stdin;\n\\.x\na--b'],
+  ["COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n-- c", "COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n"],
+  ['COPY t TO stdout; -- c', 'COPY t TO stdout; '],
+  ['SELECT * FROM stdin; -- c', 'SELECT * FROM stdin; '],
   ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
   ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, -- one\n 2]; '],
   [

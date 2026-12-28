@@ -251,6 +251,16 @@ const sass: Strings = {
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
+  // Probe at the semicolon so a COPY check crosses at most one quoted delimiter.
+  ';': [
+    [
+      /(?<=\bcopy\b([^;]*(?:';'[^;]*)?));/iy,
+      ([, header]) =>
+        /\bfrom\s+stdin\b/i.test(header)
+          ? { close: '\\.', closeAt: /(?<=\n)\\\.(?=\r?\n|$)/y, multiline }
+          : { close: '' },
+    ],
+  ],
   '[': [[/\[(?:[^\]\r\n]|\]\])*\]?/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
