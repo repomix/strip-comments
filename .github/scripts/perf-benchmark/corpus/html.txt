@@ -1,0 +1,18 @@
+<!-- navigation -->
+<section id="item_ID"><a href="#top">Top</a></section>
+<script>const label_ID = "<!-- text -->";</script>
+
+<article data-key="item_ID">
+  <header><h2>Search results</h2></header>
+  <ul>
+    <li><a href="/docs?a=b&amp;c=d">Documentation</a></li>
+    <li><img src="/logo.svg" alt="Logo" /></li>
+  </ul>
+</article>
+
+<form method="post">
+  <!-- Keep this field visible even when the server returns no results.
+       The previous query is populated by the client. -->
+  <input name="query" placeholder="Search" required>
+  <button>Submit</button>
+</form>

@@ -1,0 +1,13 @@
+type Keys_ID<T> = { [P in keyof T as `get${Capitalize<string & P>}`]: () => T[P] };
+interface Result_ID<T> {
+  readonly data: T[];
+  next?: string; // opaque cursor
+}
+
+export function lookup_ID<T extends Record<string, unknown>>(dict: T, key: keyof T): T[keyof T] {
+  const value = <T[keyof T]>dict[key]; // assertion
+  return value;
+}
+
+const ids_ID = rows.filter((row): row is User => !!row?.name)
+  .map(({ id }) => String(id) /* decimal */);

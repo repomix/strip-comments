@@ -1,0 +1,103 @@
+name: Performance Benchmark
+
+on: pull_request
+
+concurrency:
+  group: perf-benchmark-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GH_REPO: ${{ github.repository }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+  WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  post-pending:
+    name: Post Pending Comment
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/perf-benchmark
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          package-manager-cache: false
+      - run: node .github/scripts/perf-benchmark/bench-comment.mjs pending
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  benchmark:
+    name: Benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub often has no free macOS runner for this organization.
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: pr/.tool-versions
+          cache: npm
+          cache-dependency-path: |
+            pr/package-lock.json
+            main/package-lock.json
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: pr
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: main
+      - run: node pr/.github/scripts/perf-benchmark/bench-run.mjs pr main
+        env:
+          RESULT_FILE: ${{ matrix.os }}.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-result-${{ matrix.os }}
+          path: ${{ runner.temp }}/${{ matrix.os }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  comment:
+    name: Comment Results
+    needs: [benchmark, post-pending]
+    if: "!cancelled() && github.event.pull_request.head.repo.full_name == github.repository"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/perf-benchmark
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: results
+          pattern: bench-result-*
+          merge-multiple: true
+      - run: node .github/scripts/perf-benchmark/bench-comment.mjs ${{ needs.benchmark.result }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

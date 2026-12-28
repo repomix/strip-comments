@@ -1,0 +1,20 @@
+/* Link icon */
+.item_ID::after {
+  content: "/* more */";
+  background: url("/icons/link.svg"); /* fallback */
+}
+
+@media screen and (min-width: 48rem) {
+  .grid_ID > :is(section, article):not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: calc(var(--spacing, 1rem) * 2);
+  }
+}
+
+/* Show the current page when keyboard focus moves into the sidebar.
+   Use a separate rule for links to external sites. */
+nav_ID a[href^="https://"]:focus {
+  color: #046;
+  border-bottom: 1px solid currentColor;
+}

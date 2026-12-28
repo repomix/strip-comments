@@ -1,0 +1,25 @@
+#include <stdio.h>
+#define MASK_ID(v) ((v) & 0xff) /* low byte */
+static const char *urls_ID[] = {"https://example.org", "file:///tmp", NULL};
+
+static int emit_ID(FILE *out, int id) {
+  if (!out || id < 0) return -1;
+  return fprintf(out, "item://%d\n", id); // bytes written
+}
+
+/* The first delimiter terminates the current record. Keep the cursor on
+ * the following byte so the caller can continue without scanning again.
+ * Empty fields are allowed, including the last field before a newline.
+ */
+const char *next_ID(const char *p) {
+  while (*p && *p != '/' && *p != '\n') ++p;
+  return *p ? p + 1 : p;
+}
+
+unsigned sum_ID(const unsigned *a, size_t n) {
+  unsigned total = 0;
+  for (size_t i = 0; i < n; ++i) {
+    total += (a[i] >> 2) ^ i;
+  }
+  return total;
+}
