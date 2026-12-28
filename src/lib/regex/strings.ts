@@ -280,7 +280,9 @@ const sql: Strings = {
           : { close: '' },
     ],
   ],
-  '[': [[/\[(?:[^\]\r\n]|\]\])*\]?/y, { close: '' }]],
+  // An odd run of ] closes the identifier. Bound lookahead at the next
+  // opener so repeated unterminated brackets stay linear.
+  '[': [[/(?<![\w\][)"'])\[(?![\s"'[])(?=[^\r\n[]*(?<!\])\](?:\]\])*(?!\]))/y, { close: ']', doubled: true }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.

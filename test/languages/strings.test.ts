@@ -331,7 +331,7 @@ examples('sql', [
   ['COPY t TO stdout; -- c', 'COPY t TO stdout; '],
   ['SELECT * FROM stdin; -- c', 'SELECT * FROM stdin; '],
   ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
-  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, -- one\n 2]; '],
+  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, \n 2]; '],
   [
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
@@ -450,3 +450,15 @@ examples('ruby', [
   ['Base64.encode64 %Q(user-#{id})', 'Base64.encode64 %Q(user-#{id})'],
   ['encode64 %Q@user-#{id}@', 'encode64 %Q@user-#{id}@'],
 ]);
+
+examples('sql', [
+  ["SELECT ARRAY['[a-z]', '--help'];", "SELECT ARRAY['[a-z]', '--help'];"],
+  ["['a]', '--b']", "['a]', '--b']"],
+]);
+
+it('handles long SQL brackets without overflowing the stack', () => {
+  const identifier = '[a' + ']'.repeat(10000001);
+  assert.equal(strip(identifier + '-- end', { language: 'sql' }), identifier);
+  const code = "SELECT ARRAY['" + 'x'.repeat(10000000) + "'];";
+  assert.equal(strip(code + '-- end', { language: 'sql' }), code);
+});
