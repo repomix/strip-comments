@@ -311,7 +311,7 @@ const nix: Strings = {
 };
 
 const haskell: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  '"': [quoted('"""', { escapePrefix: backslash, multiline }), quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
   "'": [
     [/(?<=[\p{L}\p{N}_])'+/uy, { close: '' }],

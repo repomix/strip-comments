@@ -350,3 +350,5 @@ it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex aft
   const code = prefix + ' /"/.firstMatch(in: "https://host") ';
   assert.equal(strip(code + '// drop', { language: 'swift', preserveNewlines: true }), code);
 });
+
+examples('haskell', [['x = """\n  " -- keep\n  {- keep -}\n  """ -- c', 'x = """\n  " -- keep\n  {- keep -}\n  """ ']]);
