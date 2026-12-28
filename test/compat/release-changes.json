@@ -1,265 +1,125 @@
 {
   "intended improvements": {
-    "batch / arguments": {
-      "reason": "Keep comments when FOR /F reads the script as data, including quoted paths with usebackq.",
-      "count": 9,
-      "sha256": "1829e3a6b97769909dd117479ef5bbf9baedb57e685cd7a901b5ffa49927dd5e",
+    "matlab / comments": {
+      "reason": "Keep Octave test lines starting with %! in column zero. Indented lines and %!! emphasis remain ordinary comments.",
+      "count": 4,
+      "sha256": "bf0a4f57eb96fc19023a69bba3248d2142050e356a947a3b2c6b6e098f05c108",
       "examples": [
-        {"input": ":: note\nfor /f %%v in (%0) do echo %%v", "release": "\nfor /f %%v in (%0) do echo %%v", "head": ":: note\nfor /f %%v in (%0) do echo %%v"}
-      ]
-    },
-    "haskell / quotes": {
-      "reason": "Protect multiline strings and keep the rest of an unterminated triple-quoted string.",
-      "count": 136,
-      "sha256": "966ad74314f9915266ddef325b5360e5da5e42883053611edf5615db40cc2345",
-      "examples": [
-        {"input": "\"\"\"\ny = \"a -- b\" -- drop", "release": "\"\"\"\ny = \"a ", "head": "\"\"\"\ny = \"a -- b\" -- drop"}
-      ]
-    },
-    "perl / quotes": {
-      "reason": "Read punctuation variables such as $$ as one token so a following # can start a comment.",
-      "count": 200,
-      "sha256": "ea5a93ac915c20309381c593e09345d82f80add7c473611fcf562b3da25ce993",
-      "examples": [
-        {"input": "$$#xs", "release": "$$#xs", "head": "$$"}
-      ]
-    },
-    "perl / quoted": {
-      "reason": "Treat $$ after an identifier ending in a quote operator name as a variable before testing #.",
-      "count": 330,
-      "sha256": "2017ba9e726555fbbe3245714854dc08d9f6e555e7194dfe489f65268b25e6d9",
-      "examples": [
-        {"input": "xq$$#xs$", "release": "xq$$#xs$", "head": "xq$$"}
-      ]
-    },
-    "perl / replacement": {
-      "reason": "Recognize $$ outside substitutions when the preceding s, tr or y is part of a longer name.",
-      "count": 165,
-      "sha256": "90cda3dcfa41da6e03fa5cce085f0d181f6efb6cadcc3c2d316b4b4eaaecca4c",
-      "examples": [
-        {"input": "xs$$#xs$x$", "release": "xs$$#xs$x$", "head": "xs$$"}
-      ]
-    },
-    "php / heredoc": {
-      "reason": "Allow non-ASCII heredoc labels and resume comment scanning after the matching terminator.",
-      "count": 1428,
-      "sha256": "88dd67b3309ea8ab5224ef9558228dcfc890c6b4aadb2c197c5fa811c2ffc511",
-      "examples": [
-        {"input": "<<<文字\n#x\n文字", "release": "<<<文字\n\n文字", "head": "<<<文字\n#x\n文字"},
-        {"input": "<<<文字\n'\n文字\ny = \"a # b\" # drop", "release": "<<<文字\n'\n文字\ny = \"a # b\" # drop", "head": "<<<文字\n'\n文字\ny = \"a # b\" "}
+        {"input": "%!test\ny = \"%\"; % drop", "release": "\ny = \"%\"; ", "head": "%!test\ny = \"%\"; "}
       ]
     },
     "ruby / quotes": {
-      "reason": "Protect character literals and punctuation globals. Only a line-leading =begin starts documentation.",
-      "count": 1663,
-      "sha256": "2033ed060e95c107d4a185695e91b4096a91ab04ede572ab0960c006f0b7ec2d",
+      "reason": "Keep ?# after == as a character literal. Ignore =begin inside a line.",
+      "count": 872,
+      "sha256": "d6e1bd3e13b5a00f45d590dac294cf83764788cd3092ae674c917511899a47a1",
       "examples": [
-        {"input": "?#x", "release": "?", "head": "?#x"},
-        {"input": "?\" # x", "release": "?\" # x", "head": "?\" "}
-      ]
-    },
-    "ruby / regex": {
-      "reason": "Let a regex at an expression start span lines and protect interpolation and quotes inside it.",
-      "count": 1078,
-      "sha256": "0f3fed84d95e143cccd80d1e27cb98f71504932f5ea293a20ddf087139fdb625",
-      "examples": [
-        {"input": "if/#x/", "release": "if/", "head": "if/#x/"},
-        {"input": "if/'/\ny = \"a # b\" # drop", "release": "if/'/\ny = \"a # b\" # drop", "head": "if/'/\ny = \"a # b\" "}
-      ]
-    },
-    "ruby / percent": {
-      "reason": "Accept a hash delimiter at expression starts and ignore embedded =begin markers.",
-      "count": 9164,
-      "sha256": "5e327136a420686a9ce09e0468b35658c45d024fc768efd1a63a20f390d1726e",
-      "examples": [
-        {"input": "%#\"#", "release": "%", "head": "%#\"#"}
-      ]
-    },
-    "ruby / typedPercent": {
-      "reason": "Handle punctuation delimiters, including # and backslash, while preserving the original paired forms after names.",
-      "count": 271197,
-      "sha256": "c13c33fb463a9460a9f5e21965d8183695fd328567a205a24cb3aa0529c63c2c",
-      "examples": [
-        {"input": "%q#\"#", "release": "%q", "head": "%q#\"#"},
-        {"input": "%q%'%\ny = \"a # b\" # drop", "release": "%q%'%\ny = \"a # b\" # drop", "head": "%q%'%\ny = \"a # b\" "},
-        {"input": "%q\\x\\\"#\\, y\ny = \"a # b\" # drop", "release": "%q\\x\\\"\ny = \"a # b\" ", "head": "%q\\x\\\"#\\, y\ny = \"a "}
-      ]
-    },
-    "ruby / heredoc": {
-      "reason": "Recognize quoted, lowercase and non-ASCII heredoc labels and protect their bodies.",
-      "count": 8504,
-      "sha256": "77358f4b21b5fb483be93244e5a1a3ad21569e12315dfd46a531220af12f1a35",
-      "examples": [
-        {"input": "<<文字\n#x\n文字", "release": "<<文字\n\n文字", "head": "<<文字\n#x\n文字"},
-        {"input": "<<文字\n'\n文字\ny = \"a # b\" # drop", "release": "<<文字\n'\n文字\ny = \"a # b\" # drop", "head": "<<文字\n'\n文字\ny = \"a # b\" "}
+        {"input": "?a =begin\n b", "release": "?a \n", "head": "?a =begin\n b"}
       ]
     },
     "ruby / operator": {
-      "reason": "Consider the left operand before reading /, % and << as regex, percent literal or heredoc openers.",
-      "count": 2468,
-      "sha256": "e36c478d3d7406612e5855be45a0fdcc24c7325be56f7f7d297a5121ced0cbbe",
+      "reason": "Keep :/ in argument lists, read %x with a punctuation delimiter at a value boundary and ignore inline =begin.",
+      "count": 770,
+      "sha256": "5d1e6dee4668dd6454bca25f2db09b7dff36055479c59253d81021b83152ce15",
       "examples": [
-        {"input": "%#x", "release": "%", "head": "%#x"},
-        {"input": "if/ 2, \"a/b\"\ny = \"a # b\" # drop", "release": "if/ 2, \"a/b\"\ny = \"a # b\" ", "head": "if/ 2, \"a/b\"\ny = \"a "}
+        {"input": "%a =begin\n b", "release": "%a \n", "head": "%a =begin\n b"}
+      ]
+    },
+    "ruby / regex": {
+      "reason": "Allow /x patterns at expression starts to span lines without losing interpolation. Ignore inline =begin.",
+      "count": 395,
+      "sha256": "78d67e56f825fdd54fbe607171325b62ff4925d59f3a2871350d2871352a8d99",
+      "examples": [
+        {"input": "x/a =begin\n b/", "release": "x/a \n", "head": "x/a =begin\n b/"}
+      ]
+    },
+    "ruby / percent": {
+      "reason": "An inline =begin in a percent expression cannot start embedded documentation.",
+      "count": 6870,
+      "sha256": "296fb7e250521b70e1ba5f7edbf14b25f33ca1452f3f0d015b59c602603e7860",
+      "examples": [
+        {"input": "%$a =begin\n b$", "release": "%$a \n", "head": "%$a =begin\n b$"}
+      ]
+    },
+    "ruby / typedPercent": {
+      "reason": "Recognize typed percent literals with punctuation delimiters at value starts and in specific bare calls. Ignore inline =begin.",
+      "count": 120462,
+      "sha256": "9152dca3766abd1054b195c5c9411283cacee33901a8ec40c1e0017ca46f7cca",
+      "examples": [
+        {"input": "%q#\"#", "release": "%q", "head": "%q#\"#"}
+      ]
+    },
+    "ruby / heredoc": {
+      "reason": "Only a line-leading =begin can start documentation, even when a heredoc-like opener was read as an operator.",
+      "count": 2140,
+      "sha256": "aa365cf3f7da1bce587d1e6e257c78213938b3a58010d4f9318ce5837a35aa5d",
+      "examples": [
+        {"input": "x<<T\na =begin\n b\nT", "release": "x<<T\na \n\n", "head": "x<<T\na =begin\n b\nT"}
       ]
     },
     "ruby / comments": {
       "reason": "Require =begin and =end at the start of a line with a valid boundary so embedded text cannot change the scan.",
-      "count": 3444,
-      "sha256": "f6c3d6bd8700be9442a6abcd21459d8e1a5bf23c3411913ad20c375ed1fd352c",
+      "count": 3420,
+      "sha256": "903c21a812c942c54ea79ad8e41ef7744ad4233d7aa5c48a9be8e1b9ee09de67",
       "examples": [
-        {"input": "=begin\n\"\n=end)\ny = \"a # b\" # drop", "release": "\n\n)\ny = \"a # b\" ", "head": "\n\n\n"},
         {"input": " =begin\n\"\n=end", "release": " \n\n", "head": " =begin\n\"\n=end"}
       ]
     },
-    "sass / indentation": {
-      "reason": "Preserve declarations and comments after an unclosed block in indented Sass. A later block terminator can still hide a declaration in both builds.",
-      "count": 2,
-      "sha256": "0e5d723aae765ae9ec3744d5063e4e614bd39599b530ab430fb6d675015ee76c",
-      "examples": [
-        {"input": "/* start\n.x\n\twidth: 1em\n// end", "release": "\n\n\n", "head": "/* start\n.x\n\twidth: 1em\n// end"}
-      ]
-    },
-    "sass / url": {
-      "reason": "Keep the rest of a file after an unterminated Sass block, including one inside an unrecognized URL-like call.",
-      "count": 30,
-      "sha256": "07cbf0cfe3400ec5486de209e8fb6b479e3dc1c67003bf988476c901a3d97aec",
-      "examples": [
-        {"input": "xurl(a /* b)", "release": "xurl(a ", "head": "xurl(a /* b)"}
-      ]
-    },
-    "sql / bracket": {
-      "reason": "Keep -- inside bracketed identifiers while leaving array elements to the normal string rules.",
-      "count": 476,
-      "sha256": "37be6a102ddebe55dc67cd3e5667e35fb196e160f690a18706fbbb953b7b9a2f",
-      "examples": [
-        {"input": "[--x]", "release": "[", "head": "[--x]"}
-      ]
-    },
     "sql / comments": {
-      "reason": "Treat block comments as opaque so -- and quotes inside them do not affect subsequent SQL.",
-      "count": 1344,
-      "sha256": "09596dd08078761142d1c38b5b3c609791c03b944526094672bf2ad7759f6812",
+      "reason": "Keep -- and the closing */ inside a simple one-line block comment on a line of its own.",
+      "count": 8,
+      "sha256": "bda992568c90ff2024ae7d09613d632813669ad125e736a67fddd4bae18f28c2",
       "examples": [
-        {"input": "/*--x*/", "release": "/*", "head": "/*--x*/"},
-        {"input": "/*'*/\ny = \"a -- b\" -- drop", "release": "/*'*/\ny = \"a -- b\" -- drop", "head": "/*'*/\ny = \"a -- b\" "}
-      ]
-    },
-    "sql / copy": {
-      "reason": "Preserve COPY FROM STDIN payloads through the backslash-dot terminator.",
-      "count": 242,
-      "sha256": "f532c128b8004b7523d16d196907c93261071b2288c8c5c7e38720a73a0e9802",
-      "examples": [
-        {"input": "COPY t FROM STDIN;\n--x\n\\.", "release": "COPY t FROM STDIN;\n\n\\.", "head": "COPY t FROM STDIN;\n--x\n\\."},
-        {"input": "COPY t FROM STDIN;\n'\n\\.\ny = \"a -- b\" -- drop", "release": "COPY t FROM STDIN;\n'\n\\.\ny = \"a -- b\" -- drop", "head": "COPY t FROM STDIN;\n'\n\\.\ny = \"a -- b\" "}
-      ]
-    },
-    "sql / quotes": {
-      "reason": "Recognize BigQuery raw strings, including triple quotes, and resume scanning after the string.",
-      "count": 2816,
-      "sha256": "db1b5541bc24c9635dc9daa7fc412b27d02a78106209705cc28eb7e4a77fa1bb",
-      "examples": [
-        {"input": "R'--x'", "release": "R'", "head": "R'--x'"},
-        {"input": "R'x'\ny = \"a -- b\" -- drop", "release": "R'x'\ny = \"a -- b\" -- drop", "head": "R'x'\ny = \"a -- b\" "}
-      ]
-    },
-    "svelte / sections": {
-      "reason": "Keep comment-like text inside paired textarea elements in Svelte markup.",
-      "count": 986,
-      "sha256": "06666401201f1758c0552944ea2c763a3df7a384e16eabf279db7d749cfd04c0",
-      "examples": [
-        {"input": "<textarea><!--x</textarea>", "release": "<textarea>", "head": "<textarea><!--x</textarea>"}
-      ]
-    },
-    "swift / regex": {
-      "reason": "Recognize bare regexes at expression starts and allow extended delimiters to span lines.",
-      "count": 810,
-      "sha256": "455d7c952cad5ce199bfdd3821cafaa9e16a16a5b951d576577542ad125775fc",
-      "examples": [
-        {"input": "/x\\\"///", "release": "/x\\\"", "head": "/x\\\"/"}
-      ]
-    },
-    "vue / sections": {
-      "reason": "Keep comment-like text inside paired textarea elements in Vue markup.",
-      "count": 986,
-      "sha256": "06666401201f1758c0552944ea2c763a3df7a384e16eabf279db7d749cfd04c0",
-      "examples": [
-        {"input": "<textarea><!--x</textarea>", "release": "<textarea>", "head": "<textarea><!--x</textarea>"}
+        {"input": "/*--x*/", "release": "/*", "head": "/*--x*/"}
       ]
     }
   },
   "known tradeoffs": {
-    "haskell / adjacent quotes": {
-      "reason": "With MultilineStrings on, a triple-quoted literal and a space string precede a real -- comment. With it off, adjacent arguments are separate strings and stripping -- loses code. The profile cannot see the extension flag.",
-      "count": 273,
-      "sha256": "3f1ae477fd1d9e949f1f2ea861e8ae1c36f9153401ca2f083847823b252b9f94",
+    "ruby / percent arguments": {
+      "reason": "A quote in a replacement can prevent recognition of the second percent literal. The following interpolation is cut.",
+      "count": 6,
+      "sha256": "5ee2d9057e43b4aaa5b5fea40eded4b4b1330486d973bbc5720c777e53110abd",
       "examples": [
-        {"input": "x=f\"\"\"a\" \"\"\"\" \"--\"", "release": "x=f\"\"\"a\" \"\"\"\" \"--\"", "head": "x=f\"\"\"a\" \"\"\"\" \""},
-        {"input": "\"\"\"\"\"\"\"\ny = \"a -- b\" -- drop", "release": "\"\"\"\"\"\"\"\ny = \"a ", "head": "\"\"\"\"\"\"\"\ny = \"a -- b\" -- drop"}
+        {"input": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v.#{x}\"", "release": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v.#{x}\"", "head": "s.gsub(%r%a+/b%, %q%x=\"/y%)\nputs \"v."}
       ]
     },
-    "less / comments": {
-      "reason": "Protect bare URLs after a colon. Unspaced // comments in this position can remain.",
-      "count": 45,
-      "sha256": "d94af727f1b151a973c8b4b380b38a87aa5e2130710adfc00d1a369cafd5049d",
+    "ruby / character replacement": {
+      "reason": "After a multiline /x argument, the hash character literal ?# is read as a comment and the call is truncated.",
+      "count": 2,
+      "sha256": "8d2cf670868d1aa0665accdb8af358954a955894f36921f5dfbad85cccab2bbb",
       "examples": [
-        {"input": "://\"", "release": ":", "head": "://\""}
+        {"input": "s.gsub(/\na\n/x, ?#)", "release": "s.gsub(/\na\n/x, ?#)", "head": "s.gsub(/\na\n/x, ?"}
       ]
     },
-    "less / declarations": {
-      "reason": "A declaration beginning with // and a word can resemble a URL. Keep the ambiguous comment and preserve the value.",
+    "ruby / pattern before path": {
+      "reason": "A closing slash can start a new pattern when a later path segment looks like regex flags. The path loses its interpolation.",
+      "count": 6,
+      "sha256": "ebf496b6fd01864127eed7e82fa93084f31a7907d45dde590ee649bce252f3c6",
+      "examples": [
+        {"input": "f(/a\nb: /)\nputs \"a/x/#{x}\"", "release": "f(/a\nb: /)\nputs \"a/x/#{x}\"", "head": "f(/a\nb: /)\nputs \"a/x/"}
+      ]
+    },
+    "ruby / ternary separator": {
+      "reason": "After an escaped comma character, the regex in the other branch looks like a :/ symbol. Interpolation later on the line is cut.",
+      "count": 2,
+      "sha256": "9b9b26bd836af1bf583a6a9bafa58e55b72d7a53375e8caae92aa281cbf421b5",
+      "examples": [
+        {"input": "s.split(x ? ?\\, :/,/).map { |v| \"a/#{v}\" }", "release": "s.split(x ? ?\\, :/,/).map { |v| \"a/#{v}\" }", "head": "s.split(x ? ?\\, :/,/).map { |v| \"a/"}
+      ]
+    },
+    "ruby / continued format": {
+      "reason": "After a line continuation, a format operator next to a short variable name can open a percent literal and cut a later string.",
+      "count": 3,
+      "sha256": "7b564724163533879470ad27170f1f3cfabfb8628c32023d643d81b3be521dc5",
+      "examples": [
+        {"input": "k = \"%s\" \\\n  %s.strip\nputs \"v.#{x}\"", "release": "k = \"%s\" \\\n  %s.strip\nputs \"v.#{x}\"", "head": "k = \"%s\" \\\n  %s.strip\nputs \"v."}
+      ]
+    },
+    "ruby / consecutive patterns": {
+      "reason": "A quote in a multiline /x pattern and a quote in a later substitution can shift the string boundary and cut interpolation.",
       "count": 4,
-      "sha256": "68b0badd5011b8970b222a2dfceafc3e650f086c0bec41af5cfca88725b62fe6",
+      "sha256": "0d17e78b1eeb3054c74b437c13595892cbd8c7773cb3f0603c0aeb7edd161c62",
       "examples": [
-        {"input": ".x{width://x\n 1em; }", "release": ".x{width:\n 1em; }", "head": ".x{width://x\n 1em; }"}
-      ]
-    },
-    "ruby / infix <<": {
-      "reason": "A quoted append can also start a heredoc. Keeping an unterminated body can leave later comments intact.",
-      "count": 46,
-      "sha256": "560606126d991b4b7d2f81b8be18fd09cc6e7123b697b1e1ba28d7fb78fdc2b1",
-      "examples": [
-        {"input": "x <<\"txt\"\n\"a/b#{x}\" # drop", "release": "x <<\"txt\"\n\"a/b#{x}\" ", "head": "x <<\"txt\"\n\"a/b#{x}\" # drop"}
-      ]
-    },
-    "sass / comments": {
-      "reason": "Protect bare URLs after a colon. Unspaced // comments in this position can remain.",
-      "count": 45,
-      "sha256": "3d26e4fd33f2f1d81ad69caa10d0f216f11b1c83870522add082ee37cc4cab59",
-      "examples": [
-        {"input": "://\"", "release": ":", "head": "://\""}
-      ]
-    },
-    "sass / declarations": {
-      "reason": "A declaration beginning with // and a word can resemble a URL. Keep the ambiguous comment and preserve the value.",
-      "count": 4,
-      "sha256": "68b0badd5011b8970b222a2dfceafc3e650f086c0bec41af5cfca88725b62fe6",
-      "examples": [
-        {"input": ".x{width://x\n 1em; }", "release": ".x{width:\n 1em; }", "head": ".x{width://x\n 1em; }"}
-      ]
-    },
-    "sql / dollar": {
-      "reason": "Block openers inside dollar-quoted data can hide later line comments. The profile cannot determine the embedded language.",
-      "count": 336,
-      "sha256": "a69dcfbcc3f3b02a7b887fa7ed54a1c71aa328fca753a94799e8f54b5d103882",
-      "examples": [
-        {"input": "$$a /* b$$\ny = \"a -- b\" -- drop", "release": "$$a /* b$$\ny = \"a -- b\" ", "head": "$$a /* b$$\ny = \"a -- b\" -- drop"}
-      ]
-    },
-    "sql / oracle": {
-      "reason": "An unrecognized Oracle quote prefix can expose an unterminated block opener and leave later comments intact.",
-      "count": 160,
-      "sha256": "d5ee8d7b248bc65e1fe5983ef182a9cd207f4bb072ab99769ba21b15bc7eea45",
-      "examples": [
-        {"input": "xq'\\a /* b\\'\ny = \"a -- b\" -- drop", "release": "xq'\\a /* b\\'\ny = \"a -- b\" ", "head": "xq'\\a /* b\\'\ny = \"a -- b\" -- drop"}
-      ]
-    },
-    "swift / operator": {
-      "reason": "A bare slash at expression start can be an unterminated regex. Keep the ambiguous tail up to the line end.",
-      "count": 240,
-      "sha256": "9a577b81d41179cc2de05d9e9ae7159689b35aa07eb38f9e139fddfa0eee64be",
-      "examples": [
-        {"input": "/x\\\"//", "release": "/x\\\"", "head": "/x\\\"//"}
+        {"input": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v.#{x}\"", "release": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v.#{x}\"", "head": "r = /\na=\"?b\n/x\ns.sub /[\"\\\\]/, \"\"\nputs \"v."}
       ]
     }
   }

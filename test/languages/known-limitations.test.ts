@@ -195,3 +195,33 @@ it.skip('recognizes a Ruby quote character across a line boundary', () => {
   const input = 'when ?"\nputs "#{}"';
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
+
+it.skip('pairs Ruby percent literals when only the replacement contains a quote', () => {
+  const input = 'html.gsub(%r%a+/b%, %q%src="/c%)\nputs "updated=#{id}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('keeps a Ruby hash character after a multiline pattern', () => {
+  const input = 'phone.gsub(/\n  \\d\n/x, ?#)';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('distinguishes a Ruby regex closer from a path segment that looks like flags', () => {
+  const input = 'header.match?(/a\ntitle: /)\nputs "docs/ex/#{slug}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('reads a Ruby regex after an escaped comma in a ternary', () => {
+  const input = 'row.split(csv ? ?\\, :/,\\s*/).map { |t| "tags/#{t}" }';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('reads a Ruby format operator after a line continuation', () => {
+  const input = 'key = "%s" \\\n  %s.strip\nputs "cache.#{key}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('pairs quotes in consecutive Ruby patterns when the first spans lines', () => {
+  const input = 'r = /\na="?b\n/x\nvalue.gsub /["\\\\]/, ""\nputs "name=#{name}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});

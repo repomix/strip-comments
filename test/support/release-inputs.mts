@@ -323,6 +323,7 @@ function* expressions(language: string) {
       }
     }
     if (ruby) {
+      yield* rubyStatements();
       for (const op of ['/', '%', '<<', '+', '*']) {
         for (const [open, close] of [
           ['[', ']'],
@@ -393,6 +394,13 @@ function* expressions(language: string) {
     }
   }
   if (language === 'matlab') {
+    for (const indent of ['', ' ']) {
+      for (const prefix of ['%', '%!', '%!!', '%!!!']) {
+        for (const body of ['test', 'assert (x)', ' x = 1;', ' note']) {
+          yield { group: 'comments', input: indent + prefix + body + '\ny = "%"; % drop' };
+        }
+      }
+    }
     // Octave reads test and demo directives even inside block comments.
     for (const marker of ['%', '#']) {
       for (const body of ['%!test\n%! x = 1;', '%!demo\n%! disp(1)', '% note', '# note']) {
@@ -437,6 +445,67 @@ function* expressions(language: string) {
           yield { group: 'embedded', input: '<a b=' + q + content + q + '/>' };
         }
       }
+    }
+  }
+}
+
+function* rubyStatements() {
+  for (const gap of ['', ' ']) {
+    for (const char of ['#', ',', '/']) {
+      yield { group: 'quotes', input: 'v ==' + gap + '?' + char + ' # drop' };
+    }
+    for (const op of ['/', '%', '+']) {
+      yield { group: 'operator', input: 'f(' + gap + ':' + op + ').g("a/b#c") # drop' };
+    }
+  }
+  for (const call of ['s.sub', 's.gsub', 'assert_equal', 'assert_match', 'refute_match', 'f']) {
+    for (const literal of ['%r%a#b%', '%q;a#b;', '%q!a#b!']) {
+      yield { group: 'typedPercent', input: call + ' ' + literal + ', x # drop' };
+    }
+  }
+
+  // A recognized opener can change how the next literal or operator is read.
+  // Follow each pair with interpolation to expose shifted quote boundaries.
+  const next = '\nputs "v.#{x}"';
+  for (const quote of quotes) {
+    for (const delim of ['%', ';', '@']) {
+      for (const replacement of ['q', 'Q']) {
+        for (const pattern of ['a/b', 'a+/b']) {
+          const pair = '%r' + delim + pattern + delim + ', %' + replacement + delim + 'x=' + quote + '/y' + delim;
+          yield { group: 'percent arguments', input: 's.gsub(' + pair + ')' + next };
+        }
+      }
+    }
+    for (const flags of ['x', 'mx', '']) {
+      for (const method of ['sub', 'gsub']) {
+        const pattern = 'r = /\na=' + quote + '?b\n/' + flags;
+        yield { group: 'consecutive patterns', input: pattern + '\ns.' + method + ' /[' + quote + '\\\\]/, ""' + next };
+      }
+    }
+  }
+  for (const flags of ['x', 'mx', '']) {
+    for (const char of ['#', '/', ',']) {
+      yield { group: 'character replacement', input: 's.gsub(/\na\n/' + flags + ', ?' + char + ')' };
+    }
+  }
+  for (const end of [': ', ' = ', ', ', ' ']) {
+    for (const dir of ['ex', 'x', 'lib']) {
+      yield { group: 'pattern before path', input: 'f(/a\nb' + end + '/)\nputs "a/' + dir + '/#{x}"' };
+    }
+  }
+  for (const char of [',', '\\,', '\\;']) {
+    for (const space of ['', ' ']) {
+      for (const pattern of [',', ',\\s*']) {
+        yield {
+          group: 'ternary separator',
+          input: 's.split(x ? ?' + char + ' :' + space + '/' + pattern + '/).map { |v| "a/#{v}" }',
+        };
+      }
+    }
+  }
+  for (const name of ['s', 'x', 'q', 'n']) {
+    for (const gap of ['', ' ']) {
+      yield { group: 'continued format', input: 'k = "%s" \\\n  %' + gap + name + '.strip' + next };
     }
   }
 }
