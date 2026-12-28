@@ -115,7 +115,7 @@ exports.swift = {
 };
 exports.ts = exports.javascript;
 exports.typscript = exports.javascript;
-exports.xml = exports.html;
+exports.xml = { ...exports.html };
 
 exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };

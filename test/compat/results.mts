@@ -19,7 +19,8 @@ export const profiles = {
   applescript: ['pascal', 'ocaml'],
   javascript: ['js', 'ts', 'typscript'],
   haskell: [],
-  html: ['xml'],
+  html: [],
+  xml: [],
   lua: [],
   matlab: [],
   perl: [],
@@ -160,6 +161,7 @@ const blockOpeners: Record<string, string> = {
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
+  if (language === 'xml' && input.includes('<![CDATA[')) return false;
   if (language === 'haskell' || addedLanguages.includes(language)) return false;
   if (['perl', 'python', 'ruby'].includes(language) && /^\uFEFF?#!/.test(input)) return false;
   // These profiles now preserve a word boundary across removed blocks.

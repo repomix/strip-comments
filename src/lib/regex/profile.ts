@@ -36,6 +36,7 @@ register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
   opaqueComments: 'legacy',
 });
 register(languages.html, ['<!--'], ['-->']);
+register(languages.xml, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--', opaqueComments: 'legacy' });
 register(languages.matlab, ['%'], ['%}', '%{']);
@@ -149,6 +150,7 @@ function setup(lang: Language) {
     strings: known?.strings,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
+    rawText: lang === languages.xml ? { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y } : undefined,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
