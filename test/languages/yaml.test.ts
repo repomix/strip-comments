@@ -110,3 +110,35 @@ it('scans repeated template openers with quoted closers in linear time', () => {
   const input = 'x: {{ "}}" # c\n'.repeat(30000);
   assert.equal(strip(input, options), 'x: {{ "}}" \n'.repeat(30000));
 });
+
+it.each([
+  "key: {{ 'say \"hi # there' }}",
+  "key: {{ 'a }} # b' }}",
+  "msg: {{ 'use }} then # stop' }}\nname: x",
+  "a: {{/* don't # x */}} b",
+  "a: {{ x }}'s",
+  'a: {{ printf "it\'s # x" }}',
+  "a: {{ 'it''s # x' }}",
+  "a: {{ 'it\\'s # x' }}",
+  'a: {{ salt[\'x\']("y # z") }}',
+  "a: {{ ' }}",
+  "a: {{ don't }}",
+  'a: {{ "}}" }}',
+])('reads apostrophes in %s', (code) => {
+  assert.equal(strip(code + ' # strip', options), code + ' ');
+});
+
+it.each(['{# comment #}', '{# comment\nmore text\n#}'])('keeps script text after %s', (comment) => {
+  const input = `script: |\n  echo start\n${comment}\n  # body line\n  echo end\n`;
+  assert.equal(strip(input + '# remove', options), input);
+});
+
+it.each(['|', '  |'])('keeps unindented root scalar text after a more indented line in %s', (header) => {
+  const input = header + '\ntext\n  details\n# keep';
+  assert.equal(strip(input, options), input);
+});
+
+it('does not restart a failed template string search at escaped apostrophes', () => {
+  const code = "{{ '" + "\\'".repeat(50000) + ' }} ';
+  assert.equal(strip(code + '# remove', options), code);
+});

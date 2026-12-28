@@ -132,3 +132,8 @@ it('folds an odd trailing backslash only in unquoted heredocs', () => {
     }
   }
 });
+
+it.each(['echo [[ <<E', 'cat <<E [['])('keeps heredocs when [[ is an argument in %s', (command) => {
+  const code = command + '\n# text\nE\n';
+  assert.equal(strip(code + '# remove', options), code);
+});

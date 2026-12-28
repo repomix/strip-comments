@@ -79,6 +79,7 @@ export function scanShell(input: string, comment: (start: number, end: number) =
   const pending: Heredoc[] = [];
   const stack: Frame[] = [{ open: '', first: 0 }];
   let boundary = true;
+  let lastTestClose: number | undefined;
   for (let i = 0; i < input.length; i++) {
     const frame = stack[stack.length - 1];
     const { open } = frame;
@@ -142,7 +143,9 @@ export function scanShell(input: string, comment: (start: number, end: number) =
       comment(i, end);
       i = end - 1;
     } else if (c === '[' && next === '[' && boundary && /\s/.test(input[i + 2])) {
-      stack.push({ first: pending.length, open: '[[' });
+      // An argument like echo [[ must not hide a following heredoc.
+      lastTestClose ??= input.lastIndexOf(']]');
+      if (i < lastTestClose) stack.push({ first: pending.length, open: '[[' });
       i++;
       boundary = false;
     } else if (open === '[[') {
