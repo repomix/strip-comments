@@ -178,7 +178,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
           ruby &&
           pos > from &&
           input[pos - 1] === '?' &&
-          (rubyHash || c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)
+          (rubyHash || c === Char.Slash || c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)
             ? pos - 1
             : pos;
         const character = start < pos ? skipString(input, start, strings, profile) : -1;

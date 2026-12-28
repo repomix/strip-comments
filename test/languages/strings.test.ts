@@ -437,3 +437,11 @@ it('retains the rest of indented Sass after an unclosed comment', () => {
   assert.equal(strip(code, { language: 'sass', safe: true }), code);
   assert.equal(strip('/* '.repeat(50000), { language: 'sass' }), '/* '.repeat(50000));
 });
+
+examples('ruby', [
+  ['x = ?/ # drop', 'x = ?/ '],
+  ['re = @strict ?/^#/ : /#/', 're = @strict ?/^#/ : /#/'],
+  ['ops = [:+, :-, :*, :/]\nputs "4/2=#{4/2}"', 'ops = [:+, :-, :*, :/]\nputs "4/2=#{4/2}"'],
+  ['half = @split / 2\nputs "id/#{half}"', 'half = @split / 2\nputs "id/#{half}"'],
+  ['{tag:/ #tag/}', '{tag:/ #tag/}'],
+]);

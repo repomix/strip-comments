@@ -201,7 +201,7 @@ const ruby: Strings = {
   '?': [
     [/(?<![\w)\]}"'`])\?#/y, { close: '' }],
     // In a ternary such as a ?"b" : "c", the quote starts a string.
-    [/(?<=(?:^|[\n=(,[{|&!~<>:]|\b(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`]/y, { close: '' }],
+    [/(?<=(?:^|[\n=(,[{|&!~<>:]|\b(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`/]/y, { close: '' }],
   ],
   // As with Perl __DATA__, leave the entire remaining input opaque.
   _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
@@ -233,11 +233,11 @@ const ruby: Strings = {
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // The operator symbol :/ and character ?/ are values themselves.
-    [/(?<=:)\/(?=[),\s])|(?<=\?)\//y, { close: '' }],
+    // The operator symbol :/ is itself a value.
+    [/(?<=(?<!\w):)\/(?=[),\s\]};.]|$)/y, { close: '' }],
     // Only definite expression starts can pair a slash with one on a later line.
     [
-      /(?<=(?:^|[\n=(:,[{&|~]|\b(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
+      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$])(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
       rubyRegex(true),
     ],
     [/(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\w[?!][ \t]+)\/(?![\s=])/y, rubyRegex()],
