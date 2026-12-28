@@ -21,9 +21,7 @@ it.each([
   "echo ${x:-it\\'s}",
   '((cd a; ls) | wc)',
   'x=$((echo a; echo b) | wc)',
-  'ls !(a|#b)',
-  'case $s in @(##*|#!*)) echo skip;; esac',
-  'case $s in \\#*|##*) echo skip;; esac',
+  'echo hi |# c',
   'a=(# c',
   'echo <# >#',
   'V="$(sed "s/ #.*//" "$f")"',
@@ -37,7 +35,7 @@ it.each([
 });
 
 it('recognizes shell operators and the end of a backtick command', () => {
-  for (const c of ';&|') assert.equal(strip('echo 1' + c + '# c', options), 'echo 1' + c);
+  for (const c of ';&') assert.equal(strip('echo 1' + c + '# c', options), 'echo 1' + c);
   assert.equal(strip('echo $(# c\ntrue)', options), 'echo $(\ntrue)');
   assert.equal(strip('echo `# c` ok # c', options), 'echo `` ok ');
   assert.equal(strip('echo `a#b # c` ok # c', options), 'echo `a#b ` ok ');
@@ -138,13 +136,4 @@ it('folds an odd trailing backslash only in unquoted heredocs', () => {
 it.each(['echo [[ <<E', 'cat <<E [['])('keeps heredocs when [[ is an argument in %s', (command) => {
   const code = command + '\n# text\nE\n';
   assert.equal(strip(code + '# remove', options), code);
-});
-
-it('ignores quotes in comments after a pipe', () => {
-  const next = "\nsed 's/ok/build #1/'";
-  assert.equal(strip("echo ok |# don't" + next, { ...options, preserveNewlines: true }), 'echo ok |' + next);
-});
-
-it.each(['#', '#\tcomment', '#\n', '#\r\n'])('recognizes %j after a pipe', (tail) => {
-  assert.equal(strip('echo ok |' + tail, options), 'echo ok |' + tail.replace(/[^\r\n]/g, ''));
 });

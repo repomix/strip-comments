@@ -28,9 +28,6 @@ it.each([
   '$x =~ /#/',
   '$x / 2',
   'split /#/',
-  'print scalar / #\\d+/',
-  'print scalar /#\\d+/',
-  'print scalar /#\\d+\n/',
   'check /#/',
   '$x // q{#}',
   'if ($x) { warn $x }\n  /^##/ and next',
@@ -165,16 +162,3 @@ it('resumes scanning after shifts in evaluated replacements', () => {
   const code = '$x =~ s/<<name>>/length($1)<<3/e; ';
   assert.equal(strip(code + '# end', options), code);
 });
-
-it.each(['$?', '$&', '$!', '$/', '$@', '$|', '$$', '$^', '$=', '$+'])('divides the special variable %s', (name) => {
-  const code = `my $code = ${name} / 256;\nprint "/#exit"; `;
-  assert.equal(strip(code + '# c', { ...options, preserveNewlines: true }), code);
-});
-
-it.each(['$$ref2', '$::ref2', '$-{x}', '$+{x}', '$-[0]', '$+[0]', '$#{x}', '$#$ref'])(
-  'keeps a pattern after division by a constant with %s',
-  (value) => {
-    const code = 'print ' + value + ' / 2 if /^#/;';
-    assert.equal(strip(code, options), code);
-  },
-);

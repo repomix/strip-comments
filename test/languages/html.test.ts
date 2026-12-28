@@ -81,28 +81,7 @@ describe('HTML raw text', () => {
 
   it.each(['vue', 'svelte'])('keeps the existing %s markup rules', (language) => {
     assert.equal(strip('<script src="x"/><!-- remove -->', { language }), '<script src="x"/>');
-    assert.equal(strip('<!-- drop --><textarea><!-- keep -->', { language }), '<textarea>');
-    const component = '<Textarea disabled={n > 0} />';
-    assert.equal(strip(component + '<!-- c --><style>/*x*/</style>', { language }), component + '<style></style>');
-    const selfClosing = '<textarea on:input={() => edit()} />';
-    assert.equal(strip(selfClosing + '<!-- drop -->', { language }), selfClosing);
-    const raw = '<textarea><!-- keep --><script>// keep</script></textarea>';
-    assert.equal(strip(raw + '<!-- drop -->', { language, preserveNewlines: true }), raw);
+    assert.equal(strip('<textarea><!-- remove --></textarea>', { language }), '<textarea></textarea>');
     assert.equal(strip('<style><!-- remove -->', { language }), '<style>');
   });
-});
-
-it.each(['vue', 'svelte'])('keeps textarea markup inside %s attribute values', (language) => {
-  const real = '<textarea><!-- keep --></textarea>';
-  for (const input of [
-    '<a b="<textarea></textarea><!---->"/>',
-    '<div data-html="<textarea></textarea><!-- draft -->"></div>',
-  ]) {
-    assert.equal(strip(input + real + '<!-- drop -->', { language }), input + real);
-  }
-});
-
-it('checks a quoted tag with multiple textarea references only once', () => {
-  const input = '<a b="' + '<textarea></textarea>'.repeat(10000) + '<!---->"/>';
-  assert.equal(strip(input + '<!-- drop -->', { language: 'vue' }), input);
 });

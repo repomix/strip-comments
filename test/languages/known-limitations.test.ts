@@ -127,3 +127,22 @@ it.skip('ends an indented Sass comment before a later block', () => {
 it.skip('keeps Octave tests inside block comments', () => {
   assert.equal(strip('%{\n%!assert (true)\n%}', { language: 'matlab' }), '\n%!assert (true)\n');
 });
+
+it.skip('keeps comments read back as data by Batch for /f', () => {
+  const s = '::: data\nfor /f %%a in (%~f0) do echo %%a';
+  assert.equal(strip(s, { language: 'batch' }), s);
+});
+
+it.skip('reads the Perl match after scalar as a pattern', () => {
+  const s = 'print scalar /#\\d+/;';
+  assert.equal(strip(s, { language: 'perl' }), s);
+});
+
+it.skip('recognizes a shell comment immediately after a pipe', () => {
+  assert.equal(strip('echo ok |# note\ncat', { language: 'shell' }), 'echo ok |\ncat');
+});
+
+it.skip('keeps textarea contents in single file components', () => {
+  const s = '<textarea><!-- text --></textarea>';
+  for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);
+});

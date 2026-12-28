@@ -13,7 +13,7 @@ const format = /format(?:[ \t]+[\w:]+)?[ \t]*=[ \t]*(?:#[^\r\n]*)?\r?\n/y;
 const formatEnd = /^\.[ \t]*\r?$/gm;
 const word = /[a-zA-Z_]\w*/y;
 const takesPattern =
-  /^(?:split|scalar|return|and|or|xor|not|if|elsif|unless|while|until|for|foreach|print|say|x|eq|ne|lt|le|gt|ge|cmp)$/;
+  /^(?:split|return|and|or|xor|not|if|elsif|unless|while|until|for|foreach|print|say|x|eq|ne|lt|le|gt|ge|cmp)$/;
 const spacedHash = /\s+#/y;
 const flags = /[a-z]+/y;
 // A slash after a number or variable is division or defined-or.
@@ -166,14 +166,8 @@ export const scanPerl: Scan = (input, offset, comment) => {
       prev = ')';
       continue;
     }
-    // In $$ref the second dollar starts the operand. Leave its name to the
-    // operand rule, including package names and braced references.
-    if (c === '$' && input[i + 1] === '$' && /[\w{$:]/.test(input[i + 2] ?? '')) {
-      i++;
-      continue;
-    }
     // Special variables include $#array, $/ and the post-match variable $'.
-    if (c === '$' && /[!#$%&'()*+,\-./:;<=>?@[\\\]^`|~"]/.test(input[i + 1])) {
+    if (c === '$' && /[#'`"/]/.test(input[i + 1])) {
       i += 2;
     } else if (c === '<' && input[i + 1] === '<') {
       // A numeric shift after a value must not enqueue a heredoc body.

@@ -174,7 +174,7 @@ export function scanShell(input: string, offset: number, comment: (start: number
     } else {
       if (c === '\n' && pending.length > frame.first) i = bodies(input, i, pending.splice(frame.first));
       // Adjacent hashes in regexes and extended globs are pattern text.
-      boundary = ' \t\r\n;&'.includes(c) || (c === '|' && next === '#' && ' \t\r\n'.includes(input[i + 2] ?? ''));
+      boundary = ' \t\r\n;&'.includes(c);
     }
   }
 }
