@@ -43,3 +43,13 @@ it('scans almost matching closers in linear time', () => {
   const code = '[==[' + ']=]#'.repeat(30000) + ']==]';
   assert.equal(strip(code + '# c', options), code);
 });
+
+it('keeps POSIX character classes in unquoted arguments separate from bracket arguments', () => {
+  const code = 'string(REGEX MATCH ^[[:alpha:]_]+ a "${x}")\nset(B "[[:digit:]] # foo")';
+  assert.equal(strip(code + '# remove', options), code);
+});
+
+it.each(['', 'message(', 'message( ', 'message("x"'])('opens a bracket argument after %s', (prefix) => {
+  const code = prefix + '[[# keep]]';
+  assert.equal(strip(code + '# remove', options), code);
+});

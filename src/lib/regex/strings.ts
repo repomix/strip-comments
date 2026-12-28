@@ -264,7 +264,7 @@ const toml: Strings = {
 
 const cmake: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
-  '[': [[/\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
+  '[': [[/(?<![^\s("])\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
 const hcl: Strings = {
