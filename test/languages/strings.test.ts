@@ -528,3 +528,14 @@ for (const language of ['sass', 'less']) {
     ['a{b:url(//host/*.svg)} // c', 'a{b:url(//host/*.svg)} '],
   ]);
 }
+
+examples('ruby', [
+  ['@if ?"#":0', '@if ?"#":0'],
+  ['@if ?/#/:0', '@if ?/#/:0'],
+  ['a.if/1\n"/#"', 'a.if/1\n"/#"'],
+  ['obj.return/1\n"/#"', 'obj.return/1\n"/#"'],
+  ['obj.split/1\n"/#"', 'obj.split/1\n"/#"'],
+  ['split/1\n"/#"', 'split/1\n"/#"'],
+  ['split / 1\n"/#"', 'split / 1\n"/#"'],
+  ['a.split /x#y/', 'a.split /x#y/'],
+]);

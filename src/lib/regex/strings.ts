@@ -246,7 +246,7 @@ const ruby: Strings = {
     [/(?<=(?<!\w):)\/(?=[),\s\]};.]|$)/y, { close: '' }],
     // Only definite expression starts can pair a slash with one on a later line.
     [
-      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$.:])(?:when|if|elsif|unless|while|until|and|or|not|return|split))\s*)\/(?!\*)/y,
+      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$.:])(?:when|if|elsif|unless|while|until|and|or|not|return))\s*)\/(?!\*)/y,
       rubyRegex(true),
     ],
     [/(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\w[?!][ \t]+)\/(?![\s=])/y, rubyRegex()],
