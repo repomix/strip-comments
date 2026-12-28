@@ -34,11 +34,11 @@ describe('Elixir', () => {
 
   it('handles shebangs and protected comments like Python', () => {
     const input = '#!/usr/bin/env elixir\n#! note\n# last';
-    expect(strip.first(input, options)).toBe('\n#! note\n# last');
+    expect(strip.first(input, options)).toBe('#!/usr/bin/env elixir\n\n# last');
     expect(strip.block(input, options)).toBe(input);
-    expect(strip.line(input, { ...options, safe: true })).toBe('\n\n');
-    expect(strip(input, { ...options, keepProtected: true })).toBe('\n\n');
-    expect(strip.parse(input, { ...options, line: true }).nodes.filter((n) => n.type === 'line')).toHaveLength(3);
+    expect(strip.line(input, { ...options, safe: true })).toBe('#!/usr/bin/env elixir\n\n');
+    expect(strip(input, { ...options, keepProtected: true })).toBe('#!/usr/bin/env elixir\n\n');
+    expect(strip.parse(input, { ...options, line: true }).nodes.filter((n) => n.type === 'line')).toHaveLength(2);
   });
 
   it('handles deep interpolation without recursion', () => {

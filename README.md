@@ -61,6 +61,8 @@ The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are alia
 
 `ada`, `apl`, `applescript`, `c`, `cc`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `elixir`, `go`, `hashbang`, `haskell`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `matlab`, `ocaml`, `pascal`, `perl`, `php`, `python`, `ruby`, `rust`, `sass`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `ts`, `typscript`, `vue`, `xml`, `yaml`.
 
+In `shell`, `python`, `ruby`, `elixir`, `perl`, `php`, and `yaml`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
+
 ## Contributing
 
 Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We use the version in `.tool-versions`, currently Node.js 26. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
