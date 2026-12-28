@@ -14,6 +14,7 @@ export const scanMatlab: Scan = (input, offset, comment) => {
     const match = rows.exec(input);
     if (!match) break;
     const row = match[1];
+    if (row.startsWith('%!')) continue; // Octave runs these as tests.
     const text = row.trim();
     if ((text === '%{' || text === '#{') && (!depth || input[open] === text[0])) {
       if (!depth++) open = start + row.indexOf(text);
