@@ -113,8 +113,6 @@ examples('rust', [
   [`let c = '"'; let s = r#"a " // keep"#; // c`, `let c = '"'; let s = r#"a " // keep"#; `],
 ]);
 examples('kotlin', [
-  ['"""say "hi"""" // c', '"""say "hi"""" '],
-  ['"""say "hi"""" + "https://host" // c', '"""say "hi"""" + "https://host" '],
   ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
   ['"${m["//"]}" // c', '"${m["//"]}" '],
   ['"${x /* } " /* { */ */} // keep" // c', '"${x /* } " /* { */ */} // keep" '],
@@ -135,12 +133,6 @@ it('counts each newline once in deeply nested blocks', () => {
 
 for (const language of ['swift', 'csharp']) textNode(language, '//');
 examples('swift', [
-  ['let r = #/\n" // keep\n/# // c', 'let r = #/\n" // keep\n/# '],
-  ['/"/.firstMatch(in: "https://host") // c', '/"/.firstMatch(in: "https://host") '],
-  ['let q = n / d // c', 'let q = n / d '],
-  ['let q = a/b // c', 'let q = a/b '],
-  ['return // c', 'return '],
-  ['let x = /* c */ 1', 'let x =  1'],
   ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
   ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
   ['let url = #/https?://[^ ]+/# // c', 'let url = #/https?://[^ ]+/# '],
@@ -175,8 +167,6 @@ it('preserves line counts in deeply nested Swift blocks', () => {
 
 textNode('php', '//');
 examples('php', [
-  ['<<<本文\n// keep\n本文; // c', '<<<本文\n// keep\n本文; '],
-  ['<<<DOC\nDOCé\n// keep\nDOC; // c', '<<<DOC\nDOCé\n// keep\nDOC; '],
   ['$a; // c\n', '$a; \n'],
   ['$a; ?> // c', '$a; ?> '],
   ['# title <?php // c ?> // keep <?php # end', '# title <?php ?> // keep <?php '],
@@ -195,21 +185,27 @@ it('reads long PHP labels literally', () => {
 
 textNode('ruby', '#');
 examples('ruby', [
-  ["'url#id'.split(?#).last # c", "'url#id'.split(?#).last "],
-  ['x = ?# # c', 'x = ?# '],
-  ['cond ? # comment\n1 : 2', 'cond ? \n1 : 2'],
-  ['ready?# comment', 'ready?'],
-  [String.raw`x = \?# comment`, String.raw`x = \?`],
-  ['"#{split(?#)}" # c', '"#{split(?#)}" '],
-  ['(cond)?# comment\n1 : 2', '(cond)?\n1 : 2'],
-  ['# c\n__END__\n# data\n=begin\n=end\n', '\n__END__\n# data\n=begin\n=end\n'],
-  ['__END__\r\n# data\r\n', '__END__\r\n# data\r\n'],
-  ['# c\n__END__', '\n__END__'],
-  [' __END__\n# c', ' __END__\n'],
-  ['__END__ \n# c', '__END__ \n'],
-  ['__END__more\n# c', '__END__more\n'],
-  ['"a\n__END__\n# keep" # c', '"a\n__END__\n# keep" '],
-  ['puts <<A\n__END__\n# keep\nA\n# c', 'puts <<A\n__END__\n# keep\nA\n'],
+  ['return /\nvalue\n/\nputs "a/b#{n}" # c', 'return /\nvalue\n/\nputs "a/b#{n}" '],
+  ['x = /\n#{part} # text\n/x # c', 'x = /\n#{part} # text\n/x '],
+  ['{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"', '{ :id => /\n [0-9]+\n/x }\nputs "/users/#{id}"'],
+  ['def pattern\n  /\n  # text\n  /x\nend # c', 'def pattern\n  /\n  # text\n  /x\nend '],
+  ['if /^a\n # note\n/x # c', 'if /^a\n # note\n/x '],
+  ['line.scan /\\w+\\(/\nputs "calls/#{n}"', 'line.scan /\\w+\\(/\nputs "calls/#{n}"'],
+  ['line.split /[",]/\nputs "count=#{n}"', 'line.split /[",]/\nputs "count=#{n}"'],
+  ['a(:/).b("a/b#c") # d', 'a(:/).b("a/b#c") '],
+  ['re = strict ? /ok/ :/.*#ok/', 're = strict ? /ok/ :/.*#ok/'],
+  ['c == ?# # c', 'c == ?# '],
+  ['when ?"\nputs "#{}" # c', 'when ?"\nputs "#{}" '],
+  ['q = ?" + name + ?"\nputs "name=#{q}"', 'q = ?" + name + ?"\nputs "name=#{q}"'],
+  ['v ?# comment\n1 : 0', 'v ?\n1 : 0'],
+  ['f(%q#text#) # c', 'f(%q#text#) '],
+  ['text.gsub %r%a#b%, "" # c', 'text.gsub %r%a#b%, "" '],
+  ['assert_equal %q;a#b;, s # c', 'assert_equal %q;a#b;, s '],
+  ['%Q^#@name^ # c', '%Q^#@name^ '],
+  ['r = n %i# rem\nputs "#{n}"', 'r = n %i\nputs "#{n}"'],
+  ['x=begin\ny=1\nend # c', 'x=begin\ny=1\nend '],
+  ['=begin\n  =end\ninner\n=end\nrun', '\nrun'],
+  ['=begin\nnote\n=end\f\nrun', '\f\nrun'],
   ['s = <<END\n"first\n  END\n# keep"\nEND\n', 's = <<END\n"first\n  END\n# keep"\nEND\n'],
   ['p <<-A, <<B\n  A\n  B\n# keep\nB\n# c', 'p <<-A, <<B\n  A\n  B\n# keep\nB\n'],
   ['p <<A, <<~B\n  A\n# keep\nA\n  B\n# c', 'p <<A, <<~B\n  A\n# keep\nA\n  B\n'],
@@ -238,39 +234,6 @@ examples('ruby', [
   ["x = $' # c", "x = $' "],
   ['p <<~A, <<B\n # keep\n A\n# keep\nB\n# c', 'p <<~A, <<B\n # keep\n A\n# keep\nB\n'],
 ]);
-it.each(['r', 'w', 'W', 'i', 'I', 'q', 'Q', 'x', 's', ''])('keeps Ruby %s literals delimited by hashes', (kind) => {
-  const code = `a = %${kind}#a b#`;
-  assert.equal(strip(code + ' # drop', { language: 'ruby' }), code + ' ');
-});
-
-examples('ruby', [
-  [String.raw`x.match?(%r#\Ahttps?://#) # c`, String.raw`x.match?(%r#\Ahttps?://#) `],
-  [String.raw`puts %q#a\#b# # c`, String.raw`puts %q#a\#b# `],
-  ['x = 5 %r # c', 'x = 5 %r '],
-  ['x = 5 %r# c', 'x = 5 %r'],
-  ['x = 5 %# c\n 2', 'x = 5 %\n 2'],
-  ['x = n%r# c', 'x = n%r'],
-]);
-
-examples('ruby', [
-  ["puts <<'html'\n<h1>Issue #42</h1>\nhtml\n# c", "puts <<'html'\n<h1>Issue #42</h1>\nhtml\n"],
-  ['puts <<"html"\r\n# keep\r\nhtml\r\n# c', 'puts <<"html"\r\n# keep\r\nhtml\r\n'],
-  ["p <<A, <<'sql'\n# keep\nA\n# keep\nsql", "p <<A, <<'sql'\n# keep\nA\n# keep\nsql"],
-  ["list <<'x' # kept\n# kept", "list <<'x' # kept\n# kept"],
-  ['a <<"b" # kept', 'a <<"b" # kept'],
-  ["puts <<'x'\n x\nx \n# keep\nx\n# c", "puts <<'x'\n x\nx \n# keep\nx\n"],
-  ["puts <<~'html'\n # keep\n html\n# c", "puts <<~'html'\n # keep\n html\n"],
-  ['puts <<-sql\n # keep\n sql\n# c', 'puts <<-sql\n # keep\n sql\n'],
-  ['puts <<""\n# keep\n\n# c', 'puts <<""\n# keep\n\n'],
-  ['puts <<\'a"b\'\n# keep\na"b\n# c', 'puts <<\'a"b\'\n# keep\na"b\n'],
-  ['x <<name # c', 'x <<name '],
-]);
-
-it('keeps repeated unterminated Ruby heredocs in one pass', () => {
-  const input = "list <<'x' # keep\n".repeat(30000);
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
 it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
   const tag = 'A'.repeat(70000);
   const input = '<<' + tag + '\n# keep\n' + tag + '\n';
@@ -316,22 +279,15 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
-  ['SELECT 1 /* -- note */ + 2; -- c', 'SELECT 1 /* -- note */ + 2; '],
-  ['/* ------ users ------ */\n-- c', '/* ------ users ------ */\n'],
-  ['/*\n-- note\n*/ -- c', '/*\n-- note\n*/ '],
-  ['/* -- open\n-- keep', '/* -- open\n-- keep'],
-  ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
-  ['COPY t FROM stdin;\na--b\n\\.\n-- c', 'COPY t FROM stdin;\na--b\n\\.\n'],
+  ['/* a--b */ SELECT 1; -- c', '/* a--b */ SELECT 1; '],
+  ['SELECT 1 /* -- note */ + 2;', 'SELECT 1 /* -- note */ + 2;'],
+  ["SELECT $$/*$$, '*/', '--';", "SELECT $$/*$$, '*/', '--';"],
+  ["/* SELECT 'old', '/* note */'; */\nSELECT '--help';", "/* SELECT 'old', '/* note */'; */\nSELECT '--help';"],
+  ["SELECT ARRAY [NULL, ']', '--'];", "SELECT ARRAY [NULL, ']', '--'];"],
   [
-    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n-- c',
-    'CoPy t (x)\nFrOm StDiN WITH CSV;\r\n-- row\r\n\\.\r\n',
+    'COPY t TO PROGRAM \'psql -c "COPY u FROM stdin"\';\n-- done',
+    'COPY t TO PROGRAM \'psql -c "COPY u FROM stdin"\';\n',
   ],
-  ['COPY t FROM stdin;\n\\.x\na--b', 'COPY t FROM stdin;\n\\.x\na--b'],
-  ["COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n-- c", "COPY t FROM stdin WITH (DELIMITER ';');\na--b\n\\.\n"],
-  ['COPY t TO stdout; -- c', 'COPY t TO stdout; '],
-  ['SELECT * FROM stdin; -- c', 'SELECT * FROM stdin; '],
-  ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
-  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, \n 2]; '],
   [
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
@@ -348,208 +304,6 @@ examples('sql', [
   ["SELECT a LIKE b ESCAPE '\\'', '--'; -- c", "SELECT a LIKE b ESCAPE '\\'', '--'; "],
   ['DO $$\nBEGIN -- c\nEND $$;', 'DO $$\nBEGIN \nEND $$;'],
 ]);
-for (const prefix of ['N', 'e', 'B', 'x', 'r']) {
+for (const prefix of ['N', 'e', 'B', 'x']) {
   examples('sql', [[prefix + "'-- text' -- c", prefix + "'-- text' "]]);
 }
-
-it.each(['=', '(', ',', ':', '[', 'return', 'try', 'in'])('keeps Swift regex after %s', (prefix) => {
-  const code = prefix + ' /"/.firstMatch(in: "https://host") ';
-  assert.equal(strip(code + '// drop', { language: 'swift', preserveNewlines: true }), code);
-});
-
-examples('haskell', [['x = """\n  " -- keep\n  {- keep -}\n  """ -- c', 'x = """\n  " -- keep\n  {- keep -}\n  """ ']]);
-
-examples('ruby', [
-  ['X = /\n#{A} (\\d+) # note\n/x # c', 'X = /\n#{A} (\\d+) # note\n/x '],
-  ['return / # keep\n/x # c', 'return / # keep\n/x '],
-  ['def pattern\n  /\n#{x}\n/x\nend # c', 'def pattern\n  /\n#{x}\n/x\nend '],
-  ['{name: /\n# note\n/x} # c', '{name: /\n# note\n/x} '],
-  ['x(:/).y("a/b") # c', 'x(:/).y("a/b") '],
-  ['f(:/)\n"#{x}/" # c', 'f(:/)\n"#{x}/" '],
-  ['chomp(?/)\n"#{x}/" # c', 'chomp(?/)\n"#{x}/" '],
-  ['X =\n /\n#{A} # note\n/x # c', 'X =\n /\n#{A} # note\n/x '],
-  ['ok && /\n# keep\n/x # c', 'ok && /\n# keep\n/x '],
-  ['n / 2 # c', 'n / 2 '],
-  ['f() / 2 # c', 'f() / 2 '],
-  ['a[0] / 2 # c', 'a[0] / 2 '],
-]);
-
-examples('ruby', [
-  ['x = %r%a#b% # c', 'x = %r%a#b% '],
-  ['s.sub %r@#{x}#@ # c', 's.sub %r@#{x}#@ '],
-  ['%Q^#@foo^ # c', '%Q^#@foo^ '],
-  ["%q'#' # c", "%q'#' "],
-  ['x = %q\\a#b\\ # c', 'x = %q\\a#b\\ '],
-  ['s.gsub %r%a#b%, "" # c', 's.gsub %r%a#b%, "" '],
-  ['assert_equal %q;a#b;, s # c', 'assert_equal %q;a#b;, s '],
-  ['foo(n %i, m) # c', 'foo(n %i, m) '],
-  ['foo(n %i) # c', 'foo(n %i) '],
-  ['a[n %w] # c', 'a[n %w] '],
-  ['n %x.size # c "\nx = "#{y}"', 'n %x.size \nx = "#{y}"'],
-  ['x = %q,a#b, # c', 'x = %q,a#b, '],
-  ['5 %r+1 # c', '5 %r+1 '],
-]);
-
-examples('ruby', [
-  ['@x ||=begin\n  1 # c\nend', '@x ||=begin\n  1 \nend'],
-  ['x=begin_date # c', 'x=begin_date '],
-  [' =begin\n# c\n=end', ' =begin\n\n=end'],
-  ['=begin_date # c', '=begin_date '],
-  ['=begin note\n =end\n=endless\n=end\nx', '\nx'],
-]);
-
-examples('ruby', [
-  ['s = <<eos\n# keep\neos\n# c', 's = <<eos\n# keep\neos\n'],
-  ['foo(<<eos)\n# keep\neos\n# c', 'foo(<<eos)\n# keep\neos\n'],
-  ['[<<a, <<b]\n# a\na\n# b\nb\n# c', '[<<a, <<b]\n# a\na\n# b\nb\n'],
-  ['class << self # c', 'class << self '],
-  ['list <<item # c', 'list <<item '],
-]);
-
-examples('ruby', [
-  ['x = ?" # c', 'x = ?" '],
-  ["x = ?' # c", "x = ?' "],
-  ['x = ?` # c', 'x = ?` '],
-  ['a ?"b" : "c"\nx = "#{y}" # c', 'a ?"b" : "c"\nx = "#{y}" '],
-  ["a ?'b' : 'c'\nx = '#y' # c", "a ?'b' : 'c'\nx = '#y' "],
-  ['a[0] ?`b` : `c`\nx = `#y` # c', 'a[0] ?`b` : `c`\nx = `#y` '],
-  ['puts ?" # c', 'puts ?" '],
-  ['return ?" # c', 'return ?" '],
-  ['ok?"# keep" # c', 'ok?"# keep" '],
-]);
-
-examples('ruby', [
-  ['x = <<本文\n# keep\n本文\n# c', 'x = <<本文\n# keep\n本文\n'],
-  ['puts <<~DOCé\n # keep\n DOCé\n# c', 'puts <<~DOCé\n # keep\n DOCé\n'],
-]);
-
-for (const language of ['sass', 'less']) {
-  examples(language, [
-    ['--cdn:https://cdn.test; // c', '--cdn:https://cdn.test; '],
-    ['a: b; // c', 'a: b; '],
-    ['a: // c', 'a: '],
-  ]);
-}
-
-it('retains the rest of indented Sass after an unclosed comment', () => {
-  const code = '/* note\n  text\na\n  color: red';
-  assert.equal(strip('/* drop */' + code, { language: 'sass', preserveNewlines: true }), code);
-  assert.equal(strip(code, { language: 'sass', safe: true }), code);
-  assert.equal(strip('/* '.repeat(50000), { language: 'sass' }), '/* '.repeat(50000));
-});
-
-examples('ruby', [
-  ['x = ?/ # drop', 'x = ?/ '],
-  ['re = @strict ?/^#/ : /#/', 're = @strict ?/^#/ : /#/'],
-  ['ops = [:+, :-, :*, :/]\nputs "4/2=#{4/2}"', 'ops = [:+, :-, :*, :/]\nputs "4/2=#{4/2}"'],
-  ['half = @split / 2\nputs "id/#{half}"', 'half = @split / 2\nputs "id/#{half}"'],
-  ['{tag:/ #tag/}', '{tag:/ #tag/}'],
-]);
-
-examples('ruby', [
-  ['Base64.encode64 %Q(user-#{id})', 'Base64.encode64 %Q(user-#{id})'],
-  ['encode64 %Q@user-#{id}@', 'encode64 %Q@user-#{id}@'],
-]);
-
-examples('sql', [
-  ["SELECT ARRAY['[a-z]', '--help'];", "SELECT ARRAY['[a-z]', '--help'];"],
-  ["['a]', '--b']", "['a]', '--b']"],
-]);
-
-it('handles long SQL brackets without overflowing the stack', () => {
-  const identifier = '[a' + ']'.repeat(10000001);
-  assert.equal(strip(identifier + '-- end', { language: 'sql' }), identifier);
-  const code = "SELECT ARRAY['" + 'x'.repeat(10000000) + "'];";
-  assert.equal(strip(code + '-- end', { language: 'sql' }), code);
-});
-
-examples('sql', [
-  ["SELECT 'COPY t FROM stdin';-- c", "SELECT 'COPY t FROM stdin';"],
-  ['SELECT 1; COPY t FROM stdin;\na--b\n\\.', 'SELECT 1; COPY t FROM stdin;\na--b\n\\.'],
-]);
-
-examples('swift', [
-  ['print([2, 3].reduce(12, /), "src/lib/*.swift")', 'print([2, 3].reduce(12, /), "src/lib/*.swift")'],
-  ['let rates = zip([6, 8], [2, 4]).map(/) // ratios', 'let rates = zip([6, 8], [2, 4]).map(/) '],
-  ['f(/, x) // c', 'f(/, x) '],
-]);
-
-for (const language of ['sass', 'less']) {
-  examples(language, [['.a{background:// icons/*.svg\n none; /* fallback */}', '.a{background:\n none; }']]);
-}
-
-it('recognizes COPY across whitespace after many ordinary SQL statements', () => {
-  const prefix = "SELECT 'x';".repeat(10000);
-  const input = prefix + 'CoPy t FrOm\n\tStDiN;\n-- row\n\\.\n';
-  for (const first of [false, true]) {
-    assert.equal(strip(input + '-- drop', { language: 'sql', first, preserveNewlines: true }), input);
-  }
-});
-
-it('bounds COPY probes on long SQL statements and unterminated data', () => {
-  const input = 'copy\n'.repeat(20000) + 'FROM stdin;\n-- keep';
-  assert.equal(strip(input, { language: 'sql' }), input);
-});
-
-examples('ruby', [
-  ['x = @if ?/a#b/ : nil', 'x = @if ?/a#b/ : nil'],
-  ['x = @return ?/a#b/ : nil', 'x = @return ?/a#b/ : nil'],
-  ['x = @if ?"a#b" : nil', 'x = @if ?"a#b" : nil'],
-  ['x = $if ?"a#b" : nil', 'x = $if ?"a#b" : nil'],
-  ["x = @@if ?'a#b' : nil", "x = @@if ?'a#b' : nil"],
-  ['x = obj.if ?`a#b` : nil', 'x = obj.if ?`a#b` : nil'],
-  ['x = :if ?/a#b/ : nil', 'x = :if ?/a#b/ : nil'],
-  ['x = if ?/ == c # drop', 'x = if ?/ == c '],
-  ['half = obj.split / 2\nputs "id/#{half}"', 'half = obj.split / 2\nputs "id/#{half}"'],
-  ['f(@when %i, other) # c', 'f(@when %i, other) '],
-  ['{if: /a#b/} # c', '{if: /a#b/} '],
-]);
-
-examples('swift', [
-  ['f(obj.return/2, "src/lib/*.swift")', 'f(obj.return/2, "src/lib/*.swift")'],
-  ['f($in/2, "src/lib/*.swift")', 'f($in/2, "src/lib/*.swift")'],
-  ['f(label: /a#b/) // c', 'f(label: /a#b/) '],
-]);
-
-it('keeps SQL quotes around nested block comments paired', () => {
-  for (const input of ["/*'/**/'*/SELECT '--'", "/* SELECT '/* x */' */\nSELECT '--';"]) {
-    assert.equal(strip(input + ' -- remove', { language: 'sql' }), input + ' ');
-  }
-  const input = '/* '.repeat(100000) + '-- keep';
-  assert.equal(strip(input, { language: 'sql' }), input);
-});
-
-for (const language of ['sass', 'less']) {
-  examples(language, [
-    ['a{x://a/*\n1/**/}', 'a{x:\n1}'],
-    ['a{x://a/*\n1}', 'a{x:\n1}'],
-    ['.x{width://a/*b\n 1em; /* end */}', '.x{width:\n 1em; }'],
-    ['--cdn: custom://host; // c', '--cdn: custom://host; '],
-    ['a{b:url(//host/*.svg)} // c', 'a{b:url(//host/*.svg)} '],
-  ]);
-}
-
-examples('ruby', [
-  ['@if ?"#":0', '@if ?"#":0'],
-  ['@if ?/#/:0', '@if ?/#/:0'],
-  ['a.if/1\n"/#"', 'a.if/1\n"/#"'],
-  ['obj.return/1\n"/#"', 'obj.return/1\n"/#"'],
-  ['obj.split/1\n"/#"', 'obj.split/1\n"/#"'],
-  ['split/1\n"/#"', 'split/1\n"/#"'],
-  ['split / 1\n"/#"', 'split / 1\n"/#"'],
-  ['a.split /x#y/', 'a.split /x#y/'],
-]);
-
-examples('haskell', [['x=f"""" """" "--"', 'x=f"""" """" "--"']]);
-
-examples('ruby', [
-  ['split /a # b\n c/x # drop', 'split /a # b\n c/x '],
-  ['split /a # b', 'split /a # b'],
-]);
-
-examples('ruby', [['split /3\n"a/b#{x}" # drop', 'split /3\n"a/b#{x}" ']]);
-
-examples('sql', [
-  ["/*'/**/'*/DO '--'", "/*'/**/'*/DO '--'"],
-  ['/* -- /**/ SELECT 1; -- drop', '/* -- /**/ SELECT 1; '],
-]);

@@ -80,8 +80,8 @@ exports.python = {
 };
 
 exports.ruby = {
-  BLOCK_OPEN_REGEX: /^(?<![^\n])=begin(?=[ \t]|\r?\n|$)/,
-  BLOCK_CLOSE_REGEX: /^(?<![^\n])=end(?=[ \t]|\r?\n|$)/,
+  BLOCK_OPEN_REGEX: /^(?<![^\n])=begin/,
+  BLOCK_CLOSE_REGEX: /^(?<![^\n])=end/,
   LINE_REGEX: /^#.*/,
 };
 
@@ -106,14 +106,10 @@ exports.css = {
 };
 exports.java = { ...exports.javascript };
 exports.js = exports.javascript;
-// Preserve bare URLs such as --cdn:https://host. A comment containing
-// /* after a property colon would otherwise swallow the next declaration.
-// Bound the lookahead at the next colon so probes cannot overlap.
-const styleLine = /^(?:(?<!:)|(?=\/\/(?!\S))|(?<!\bhttps?:|:[ \t]*[a-z][\w+.-]*:)(?=\/\/[^:;\r\n]*\/\*))\/\/(!?).*/i;
-exports.less = { ...exports.javascript, LINE_REGEX: styleLine };
+exports.less = { ...exports.javascript };
 exports.pascal = exports.applescript;
 exports.ocaml = exports.applescript;
-exports.sass = { ...exports.javascript, LINE_REGEX: styleLine };
+exports.sass = { ...exports.javascript };
 exports.sql = { ...exports.ada };
 exports.swift = {
   ...exports.javascript,

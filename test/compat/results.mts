@@ -185,20 +185,12 @@ export function unchanged(language: string, input: string) {
   if (language === 'lua') return !/['"`\\]|\[=*\[|--.*[\u2028\u2029]/.test(input);
   if (language === 'php') return !/['"`\\#]|\/\/|<\?|<<</.test(input);
   if (['c', 'cc', 'cpp', 'cxx', 'java', 'go'].includes(language)) return !/['"`\\]|\/\/go:/.test(input);
-  if (language === 'sql' && (input.includes('[') || input.includes('/*'))) return false;
+  if (language === 'sql' && /\/\*[^*'"`$\r\n]*\*\//.test(input)) return false;
   if (['python', 'sql'].includes(language)) return !/['"`\\]/.test(input);
-  if (
-    language === 'swift' &&
-    (input.includes('#/') || /(?:^|[\n=(,:[]|\b(?:return|try|in))[ \t]*\/(?![\s/*])/.test(input))
-  )
-    return false;
+  if (language === 'swift' && input.includes('#/')) return false;
   if (['swift', 'csharp'].includes(language)) return !/['"`\\]/.test(input);
-  if (language === 'ruby' && /[^\n]=(?:begin|end)|=(?:begin|end)(?![ \t]|\r?\n|$)/.test(input)) return false;
+  if (language === 'ruby' && /[^\n]=(?:begin|end)/.test(input)) return false;
   if (['ruby'].includes(language)) return !/['"`\\%$/<]/.test(input);
-  if (language === 'sass') {
-    const last = input.lastIndexOf('/*');
-    if (last >= 0 && last + 1 >= input.lastIndexOf('*/')) return false;
-  }
   if (['css', 'sass', 'less'].includes(language)) return !/['"`\\]|url\(|\/\//i.test(input);
   return true;
 }

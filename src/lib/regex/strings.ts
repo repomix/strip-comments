@@ -101,10 +101,7 @@ const rust: Strings = {
 };
 
 const kotlin: Strings = {
-  '"': [
-    quoted('"""', { multiline, closeAt: /(?!"""")/y, hole: '${' }),
-    quoted('"', { escapePrefix: backslash, hole: '${' }),
-  ],
+  '"': [quoted('"""', { multiline, hole: '${' }), quoted('"', { escapePrefix: backslash, hole: '${' })],
   "'": [quoted("'")],
   '`': [quoted('`', {})],
 };
@@ -120,14 +117,8 @@ const dartQuotes = (quote: string): Rule[] => [
 const dart: Strings = { '"': dartQuotes('"'), "'": dartQuotes("'") };
 
 const swift: Strings = {
-  '/': [
-    [
-      /\/(?![\s/*),])(?<=(?:^|[\n=(,:[]|(?<![\w@$.:])(?:return|try|in))[ \t]*\/)/y,
-      { close: '/', escapePrefix: backslash },
-    ],
-  ],
   // Open at the hashes. A slash after them may follow a raw string: #"a"#/* c */.
-  '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash, multiline })]],
+  '#': [[/(#{1,16})\//y, ([, hashes]) => ({ close: `/${hashes}`, escapePrefix: backslash })]],
   '"': [
     [
       /(?<=(#{1,16}))("""|")/y,
@@ -159,7 +150,7 @@ const php: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
-  '<': [[/<<<[ \t]*(["']?)([\w\u0080-\uffff]+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
+  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
 };
 
 const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -195,63 +186,51 @@ const elixir: Strings = {
 const percent = (kind: string, bracket: string): Literal => ({
   close: PAIRS[bracket] || bracket,
   nest: PAIRS[bracket] && bracket,
-  escapePrefix: bracket === backslash ? undefined : backslash,
+  escapePrefix: backslash,
   multiline,
   hole: /[qwis]/.test(kind) ? undefined : '#{',
 });
 
 const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: backslash, multiline, hole: '#{' });
 const ruby: Strings = {
-  // A character literal, except directly after a value or in a predicate name.
-  '?': [
-    [/(?<![\w)\]}"'`])\?#/y, { close: '' }],
-    // In a ternary such as a ?"b" : "c", the quote starts a string.
-    [
-      /(?<=(?:^|[\n=(,[{|&!~<>:]|(?<![\w@$.:])(?:when|return|and|or|not|if|unless|then|puts))[ \t]*)\?["'`/]/y,
-      { close: '' },
-    ],
-  ],
-  // As with Perl __DATA__, leave the entire remaining input opaque.
-  _: [[/(?<![^\n])__END__(?=\r?\n|$)[\s\S]*/y, { close: '' }]],
+  '?': [[/(?<===[ \t]*)\?#|(?<=(?<![\w@$.:])when[ \t]+)\?["'](?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
   '<': [
-    [/(?<=(?:^|[=(:,[;{\n])[ \t]*)<<([\w\u0080-\uffff]+)/y, ([, close]) => ({ close, heredoc: 'line' })],
-    // A quoted label can also be an append. Keep the rest if it never closes.
+    // `x <<name` appends. Only <<~name, <<-name and <<NAME open a heredoc.
     [
-      /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-]([\w\u0080-\uffff]+)|([A-Z_\u0080-\uffff][\w\u0080-\uffff]*))/y,
-      ([, modifier, , quotedTag, indented, plain]) => ({
-        close: quotedTag ?? indented ?? plain,
-        heredoc: modifier || indented ? 'indented' : 'line',
+      /(?<![\w)\]])<<(?:[~-](?:(["'`])([^"'\r\n`]+)\1|(\w+))|(["'`]?)([A-Z_]\w*)\4)/y,
+      ([, , quotedTag, indented, , plain]) => ({
+        close: quotedTag || indented || plain,
+        heredoc: plain ? 'line' : 'indented',
       }),
     ],
   ],
   '%': [
-    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
-    // With # as delimiter, even #{ closes the literal. Bare %# is
-    // ambiguous after a name (modulo followed by a comment).
-    [/(?<![\w)\]])(?<![\d)\]}"'][ \t]*)%[qQwWiIrxs]#/y, { close: '#', escapePrefix: backslash, multiline }],
-    [/(?<=(?:^|[=(:,[;\n])[ \t]*)%#/y, { close: '#', escapePrefix: backslash, multiline }],
-    // After a name, avoid reading modulo expressions like foo(n %i, m) as literals.
+    // RDoc uses %r% both at expression starts and as a command argument.
     [
-      /(?:(?<![\w)\]}"'`][ \t]*)|(?<=(?<![\w@$.:])(?:when|return|and|or|not|if|unless|then|puts|assert_equal)[ \t]+))%([qQwWiIrxs])([^a-zA-Z0-9\s])/y,
-      ([, kind, bracket]) => percent(kind, bracket),
+      /(?<=[=(,~][ \t]*|(?:\.g?sub|(?<![\w@$.:])(?:assert_equal|assert_match|refute_match))[ \t]+)%r%/y,
+      percent('r', '%'),
     ],
-    [/(?<=(?<!\w)[a-zA-Z_]\w*[ \t]+)%([qQwWiIrxs])([%@^~"'$])/y, ([, kind, bracket]) => percent(kind, bracket)],
+    [/(?<=(?:^|\n)[ \t]*)%Q\^/y, percent('Q', '^')],
+    [/(?<=\([ \t]*)%q#/y, percent('q', '#')],
+    [/(?<=(?<![\w@$.:])assert_equal[ \t]+)%q;/y, percent('q', ';')],
+    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    // The operator symbol :/ is itself a value.
-    [/(?<=(?<!\w):)\/(?=[),\s\]};.]|$)/y, { close: '' }],
-    // A command argument needs a gap before the slash but none after it.
-    [/(?<=(?<![\w@$.:])split[ \t]+)\/(?![\s=*])/y, rubyRegex()],
-    // Only definite expression starts can pair a slash with one on a later line.
+    [/(?<=[( \t]:)\/(?=[,)])/y, { close: '' }],
+    // Allow a regex to cross lines only at a value boundary or on a line of its own.
+    [/(?<=(?:(?<![\\/])[=(,+]|=>)\s*|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, rubyRegex(true)],
+    // Inside a method, require an indented pattern after a standalone slash.
+    [/(?<=\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, rubyRegex(true)],
+    // A slash after a value divides. It opens a regex after an operator or a keyword,
+    // and after names that can only be methods.
     [
-      /(?<=(?:^|[\n=(:,[{&|~]|(?<![\w@$.:])(?:when|if|elsif|unless|while|until|and|or|not|return))\s*)\/(?!\*)/y,
-      rubyRegex(true),
+      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=(?:\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)|\w[?!])[ \t]+)\/(?![\s=])/y,
+      rubyRegex(),
     ],
-    [/(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=\w[?!][ \t]+)\/(?![\s=])/y, rubyRegex()],
     // `name /x/, y` passes a regex. It divides if the next slash is inside a string
     // or opens a regex, as in `name /2, "/x"`, or if a value follows that slash.
     [
@@ -277,58 +256,20 @@ const sass: Strings = {
 // Backticks hold inline JavaScript, where a regex may contain `/*`.
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
-// Use a consistent property layout for SQL delimiters in the string loop.
-const sqlLiteral = (close: string, doubled = false, multiline = true, closeAt?: RegExp): Literal => ({
-  close,
-  doubled,
-  multiline,
-  closeAt,
-});
-const sqlEmpty = sqlLiteral('');
-const sqlData = sqlLiteral('\\.', false, true, /(?<=\n)\\\.(?=\r?\n|$)/y);
-
-// Bound each probe at the preceding semicolon, allowing a quoted ';'
-// delimiter in a COPY header. Check COPY and FROM separately for linear time.
-function copyBody({ input, index }: RegExpExecArray) {
-  let start = input.lastIndexOf(';', index - 1);
-  if (start > 0 && input[start - 1] === "'" && input[start + 1] === "'") start = input.lastIndexOf(';', start - 1);
-  const header = input.slice(start + 1, index);
-  const copy = header.search(/(?<=(?:^|\n)[ \t]*)copy\b/i);
-  return copy >= 0 && /\bfrom\s+stdin\b/i.test(header.slice(copy)) ? sqlData : sqlEmpty;
-}
-
-const sqlBlock = sqlLiteral('*/');
-const blockBoundary = /\/\*|\*\//g;
-
-// Defer to the quote rules when a nested opener appears inside a quote.
-// Probe only to the next delimiter so repeated openers stay linear.
-function sqlComment({ input, index }: RegExpExecArray) {
-  blockBoundary.lastIndex = index + 2;
-  const next = blockBoundary.exec(input);
-  return next?.[0] === '/*' && /^[^'"]*['"][^'"]*$/.test(input.slice(index + 2, next.index)) ? sqlEmpty : sqlBlock;
-}
-
 const sql: Strings = {
-  '/': [[/\/\*/y, sqlComment]],
-  ';': [[/;/y, copyBody]],
-  // An odd run of ] closes the identifier. Bound lookahead at the next
-  // opener so repeated unterminated brackets stay linear.
-  '[': [[/(?<![\w\][)"'])\[(?![\s"'[])(?=[^\r\n[]*(?<!\])\](?:\]\])*(?!\]))/y, sqlLiteral(']', true, false)]],
+  // Protect -- in simple headers without crossing a quote, nested opener or line break.
+  '/': [[/\/\*[^*'"`$\r\n]*\*\//y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
-    // Consume simple strings in one match. Escapes and doubled quotes fall through.
-    [/(?<!\w)'[^'\\]*'(?!')/y, sqlEmpty],
-    // BigQuery raw regexes can contain brackets and both quote characters.
-    [/(?<=\br)'''/iy, { close: "'''", multiline, escapePrefix: backslash }],
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     // Oracle picks its own delimiter: q'[it's]'.
     [/(?<=(?<!\w)N?Q)'(\S)/iy, ([, bracket]) => ({ close: `${PAIRS[bracket] || bracket}'`, multiline })],
-    [/(?<!\w)'|(?<=(?<!\w)[NEBXR])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
+    [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
-  '`': [[/`/y, sqlLiteral('`', true)]],
+  '`': [quoted('`', { doubled: true, multiline })],
 };
 
 // The last three quotes close the value. One or two more belong to its text.
@@ -361,10 +302,7 @@ const nix: Strings = {
 };
 
 const haskell: Strings = {
-  '"': [
-    [/"""(?!")/y, { close: '"""', escapePrefix: backslash, multiline }],
-    quoted('"', { escapePrefix: backslash, multiline }),
-  ],
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
   "'": [
     [/(?<=[\p{L}\p{N}_])'+/uy, { close: '' }],
@@ -510,7 +448,7 @@ function skipHeredoc(input: string, pos: number, literal: Literal, strings: Stri
     const indent = heredoc === 'line' ? 0 : line.search(/[^ \t]/);
     if (indent === -1 || !line.startsWith(tag, indent)) continue;
     const tail = line.slice(indent + tag.length);
-    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^[\w\u0080-\uffff]/.test(tail)) continue;
+    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^\w/.test(tail)) continue;
     if (++pending === tags.length) return start + indent + tag.length;
   }
   return input.length;

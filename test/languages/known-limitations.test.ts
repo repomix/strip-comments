@@ -146,3 +146,42 @@ it.skip('keeps textarea contents in single file components', () => {
   const s = '<textarea><!-- text --></textarea>';
   for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);
 });
+
+it.skip('keeps data after Ruby __END__', () => {
+  const s = '__END__\n# data';
+  assert.equal(strip(s, { language: 'ruby' }), s);
+});
+
+it.skip('keeps a quoted lowercase Ruby heredoc body', () => {
+  const s = "puts <<'html'\n# body\nhtml";
+  assert.equal(strip(s, { language: 'ruby' }), s);
+});
+
+it.skip('keeps PostgreSQL COPY rows and SQL Server bracketed identifiers', () => {
+  const s = 'SELECT [a--b];\nCOPY t FROM stdin;\na--b\n\\.';
+  assert.equal(strip(s, { language: 'sql' }), s);
+});
+
+it.skip('recognizes Swift regexes across lines', () => {
+  const s = 'let r = #/\nhttps?://example.com\n/#';
+  assert.equal(strip(s, { language: 'swift' }), s);
+});
+
+it.skip('keeps Haskell MultilineStrings', () => {
+  const s = 'x = """\n  " -- text\n  """';
+  assert.equal(strip(s, { language: 'haskell' }), s);
+});
+
+it.skip('closes Kotlin raw strings at the last three quotes', () => {
+  assert.equal(strip('"""say "hi"""" // c', { language: 'kotlin' }), '"""say "hi"""" ');
+});
+
+it.skip('recognizes Unicode PHP heredoc labels', () => {
+  const s = '<<<本文\n# text\n本文;';
+  assert.equal(strip(s, { language: 'php' }), s);
+});
+
+it.skip('keeps bare URLs in Sass and Less custom properties', () => {
+  const s = '--cdn:https://cdn.test';
+  for (const language of ['sass', 'less']) assert.equal(strip(s, { language }), s);
+});

@@ -25,9 +25,7 @@ export const isWord = (c: number) =>
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
   const opaque = profile.opaqueComments;
-  const ruby = profile.ruby;
-  const plain = tree ? profile.plainTree : profile.plain;
-  const outer = plain && !profile.probe?.test(input) ? plain : tree ? profile.textTree : profile.text;
+  const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.
@@ -173,17 +171,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
             continue;
           }
         }
-        // Only look back into unconsumed text, never an escaped question mark.
-        const rubyHash = ruby && c === Char.Hash;
-        const start =
-          ruby &&
-          pos > from &&
-          input[pos - 1] === '?' &&
-          (rubyHash || c === Char.Slash || c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)
-            ? pos - 1
-            : pos;
-        const character = start < pos ? skipString(input, start, strings, profile) : -1;
-        const at = character !== -1 || rubyHash ? character : skipString(input, pos, strings, profile);
+        const at = skipString(input, pos, strings, profile);
         if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
           if (tree) tokens.push(Kind.Text, pos, at);
           pos = at;
@@ -268,13 +256,6 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     }
     if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
-  }
-  // Indented Sass allows an open comment without a closing delimiter.
-  // Drop just the unmatched opener. Leave newlines in the parse tree.
-  if (depth && strings === literals.sass) {
-    let i = tokens.length - 3;
-    while (i >= 0 && tokens[i] !== Kind.Open) i -= 3;
-    if (i >= 0) tokens.splice(i, 3);
   }
   return tokens;
 }
