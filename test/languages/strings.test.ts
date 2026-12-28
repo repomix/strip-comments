@@ -389,3 +389,11 @@ examples('ruby', [
   ['x = %q,a#b, # c', 'x = %q,a#b, '],
   ['5 %r+1 # c', '5 %r+1 '],
 ]);
+
+examples('ruby', [
+  ['@x ||=begin\n  1 # c\nend', '@x ||=begin\n  1 \nend'],
+  ['x=begin_date # c', 'x=begin_date '],
+  [' =begin\n# c\n=end', ' =begin\n\n=end'],
+  ['=begin_date # c', '=begin_date '],
+  ['=begin note\n =end\n=endless\n=end\nx', '\nx'],
+]);

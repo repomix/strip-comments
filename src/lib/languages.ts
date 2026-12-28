@@ -80,8 +80,8 @@ exports.python = {
 };
 
 exports.ruby = {
-  BLOCK_OPEN_REGEX: /^=begin/,
-  BLOCK_CLOSE_REGEX: /^=end/,
+  BLOCK_OPEN_REGEX: /^(?<![^\n])=begin(?=[ \t]|\r?\n|$)/,
+  BLOCK_CLOSE_REGEX: /^(?<![^\n])=end(?=[ \t]|\r?\n|$)/,
   LINE_REGEX: /^#.*/,
 };
 
