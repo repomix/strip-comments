@@ -34,3 +34,20 @@ it('keeps percent signs in strings', () => {
     }),
   );
 });
+
+it('leaves the rest of a line with ambiguous Octave escapes intact', () => {
+  const code = String.raw`error ("foo: \"%s\" is bad", name);`;
+  assert.equal(strip(code + '\n% drop', options), code + '\n');
+});
+
+it.each(["cellfun(@(x)'%s', c)", "@()'%d'", "case'a%b'", "disp'100%'"])('starts a string in %s', (code) => {
+  assert.equal(strip(code + ' % drop', options), code + ' ');
+});
+it('keeps shell commands after a separator', () => {
+  const code = "if x, !echo 50% it's\nend";
+  assert.equal(strip(code, options), code);
+});
+it('keeps percent signs in Octave block comments and return strings', () => {
+  const code = "#{\n it's 50%\n#}\nreturn'%d'";
+  assert.equal(strip(code, options), code);
+});
