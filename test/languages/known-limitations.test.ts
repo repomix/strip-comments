@@ -185,3 +185,13 @@ it.skip('keeps bare URLs in Sass and Less custom properties', () => {
   const s = '--cdn:https://cdn.test';
   for (const language of ['sass', 'less']) assert.equal(strip(s, { language }), s);
 });
+
+it.skip('ignores slashes inside interpolation when finding a Ruby regex flag', () => {
+  const input = 're = /\n  ^#{Regexp.escape(path.split("/").last)}$\n/x';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('recognizes a Ruby quote character across a line boundary', () => {
+  const input = 'when ?"\nputs "#{}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});

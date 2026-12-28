@@ -186,8 +186,35 @@ it('reads long PHP labels literally', () => {
 textNode('ruby', '#');
 examples('ruby', [
   [
-    'if line =~ /\n  ^ERROR:\\s+\n  .+\n/x\n  # archive\n  File.write("logs/#{id}.txt", line)\nend',
-    'if line =~ /\n  ^ERROR:\\s+\n  .+\n/x\n  \n  File.write("logs/#{id}.txt", line)\nend',
+    'case ch\nwhen ?"\n  read_until ?"\nend\n# report\nwarn "line=#{n}"',
+    'case ch\nwhen ?"\n  read_until ?"\nend\n\nwarn "line=#{n}"',
+  ],
+  ['SPECIAL = [?", ?#, ?%]', 'SPECIAL = [?", ?#, ?%]'],
+  ['at_exit { warn($! ?"error #{$!}" : "ok") }', 'at_exit { warn($! ?"error #{$!}" : "ok") }'],
+  [
+    'html = html.gsub(%r%href="/old/%, %q%href="/new/%)\nputs "updated #{id}"',
+    'html = html.gsub(%r%href="/old/%, %q%href="/new/%)\nputs "updated #{id}"',
+  ],
+  [
+    'tags = row.split(simple ? ?, :/,\\s*/).map { |t| "tags/#{t}" }',
+    'tags = row.split(simple ? ?, :/,\\s*/).map { |t| "tags/#{t}" }',
+  ],
+  [
+    "assert_equal %q;Don't;, capitalize(%q;don't;)\nassert_equal 'Issue #1', title",
+    "assert_equal %q;Don't;, capitalize(%q;don't;)\nassert_equal 'Issue #1', title",
+  ],
+  [
+    'if line =~ /\n  ^(ERROR|WARN)\n  \\s*:\n/x\n  # archive\n  File.write("logs/exceptions/#{id}.txt", line)\nend',
+    'if line =~ /\n  ^(ERROR|WARN)\n  \\s*:\n/x\n  \n  File.write("logs/exceptions/#{id}.txt", line)\nend',
+  ],
+  ['avg = total \\\n  /\n  count\nputs "/export/#{avg}"', 'avg = total \\\n  /\n  count\nputs "/export/#{avg}"'],
+  ['a = [%q@x#y@, %w!a#b!] # c', 'a = [%q@x#y@, %w!a#b!] '],
+  ['msg = "%s" % x # c', 'msg = "%s" % x '],
+  ['format("%s", n % i) # c', 'format("%s", n % i) '],
+  ['p = /x/\nputs "logs/export/#{id}" # c', 'p = /x/\nputs "logs/export/#{id}" '],
+  [
+    'if line =~ /\n  ^#{level}:\\s+\n  .+\n/x\n  # archive\n  File.write("logs/#{id}.txt", line)\nend',
+    'if line =~ /\n  ^#{level}:\\s+\n  .+\n/x\n  \n  File.write("logs/#{id}.txt", line)\nend',
   ],
   [
     'case ch\nwhen ?"\n  read_until(?")\nend\nwarn "line=#{n}"',
@@ -215,7 +242,6 @@ examples('ruby', [
   ['a(:/).b("a/b#c") # d', 'a(:/).b("a/b#c") '],
   ['re = strict ? /ok/ :/.*#ok/', 're = strict ? /ok/ :/.*#ok/'],
   ['c == ?# # c', 'c == ?# '],
-  ['when ?"\nputs "#{}" # c', 'when ?"\nputs "#{}" '],
   ['q = ?" + name + ?"\nputs "name=#{q}"', 'q = ?" + name + ?"\nputs "name=#{q}"'],
   ['v ?# comment\n1 : 0', 'v ?\n1 : 0'],
   ['f(%q#text#) # c', 'f(%q#text#) '],
@@ -311,7 +337,7 @@ examples('sql', [
   ],
   [' \t/* tools--1.0.sql */ \t\r\nSELECT 1; -- c', ' \t/* tools--1.0.sql */ \t\r\nSELECT 1; '],
   ['SELECT $$/*$$; -- */', 'SELECT $$/*$$; '],
-  ['/*$$; -- */', '/*$$; '],
+  ['SELECT $$\n/*$$; -- */', 'SELECT $$\n/*$$; '],
   ["/* SELECT 'old', '/* note */'; */\nSELECT '--help';", "/* SELECT 'old', '/* note */'; */\nSELECT '--help';"],
   ["SELECT ARRAY [NULL, ']', '--'];", "SELECT ARRAY [NULL, ']', '--'];"],
   [

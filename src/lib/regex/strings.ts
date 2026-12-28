@@ -195,10 +195,12 @@ const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: b
 // Only extend a regex across lines for /x. Each probe stops at the next
 // unescaped slash, so successive probes cannot rescan the same gap.
 function extendedRegex({ input, index }: RegExpExecArray) {
+  const flags = /[imounse]*x[imounsex]*(?!\w)/y;
+  flags.lastIndex = index + 1;
+  if (flags.test(input)) return null;
   for (let i = index + 1; i < input.length; i++) {
     if (input[i] === '\\') i++;
     else if (input[i] === '/') {
-      const flags = /[imounse]*x/y;
       flags.lastIndex = i + 1;
       return flags.test(input) ? rubyRegex(true) : null;
     }
@@ -207,7 +209,7 @@ function extendedRegex({ input, index }: RegExpExecArray) {
 }
 
 const ruby: Strings = {
-  '?': [[/(?<===[ \t]*)\?#|(?<=(?:[=([{,+*|&!~<>-]|(?<![\w@$.:])when\b)[ \t]*)\?["']/y, { close: '' }]],
+  '?': [[/(?<===[ \t]*)\?#/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
@@ -222,23 +224,27 @@ const ruby: Strings = {
     ],
   ],
   '%': [
-    // RDoc uses %r% both at expression starts and as a command argument.
+    // A quote before the first hash can change how the next line is read.
+    // Stop the probe at the next percent sign so adjacent probes stay linear.
     [
-      /(?<=[=(,~][ \t]*|(?:\.g?sub|(?<![\w@$.:])(?:assert_equal|assert_match|refute_match))[ \t]+)%r%/y,
+      /(?<=(?:^|[\n=(,~[{])[ \t]*)%([qQwWiIrxs])([^a-zA-Z0-9\s])(?:(?<=#)|(?![^#%'"`\r\n]*['"`]))/y,
+      ([, kind, bracket]) => percent(kind, bracket),
+    ],
+    // RDoc and Rails also pass percent literals without parentheses.
+    [
+      /(?<=(?:\.g?sub|(?<![\w@$.:])(?:assert_equal|assert_match|refute_match))[ \t]+)%r%(?=[^%'"`\r\n]*#)/y,
       percent('r', '%'),
     ],
-    [/(?<=(?:^|\n)[ \t]*)%Q\^/y, percent('Q', '^')],
-    [/(?<=\([ \t]*)%q#/y, percent('q', '#')],
-    [/(?<=(?<![\w@$.:])assert_equal[ \t]+)%q;/y, percent('q', ';')],
+    [/(?<=(?<![\w@$.:])assert_equal[ \t]+)%q;(?=[^%'"`\r\n]*#)/y, percent('q', ';')],
     [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [
-    [/(?<=[([{,]\s*:)\/(?=[,)])/y, { close: '' }],
+    [/(?<=(?<!\?)[([{,]\s*:)\/(?=[,)])/y, { close: '' }],
     // Allow a regex to cross lines only at a value boundary or on a line of its own.
-    [/(?<=(?:(?<![\\/])[=(,]|=>)\s*|\+[ \t]+|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, extendedRegex],
+    [/(?<=(?:(?<![\\/])[=(,]|=>|=~)\s*|\+[ \t]+|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, extendedRegex],
     // Inside a method, require an indented pattern after a standalone slash.
-    [/(?<=\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, extendedRegex],
+    [/(?<=(?<!\\\r?)\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, extendedRegex],
     // A slash after a value divides. It opens a regex after an operator or a keyword,
     // and after names that can only be methods.
     [
