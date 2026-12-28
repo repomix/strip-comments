@@ -91,3 +91,13 @@ describe('HTML raw text', () => {
     assert.equal(strip('<style><!-- remove -->', { language }), '<style>');
   });
 });
+
+it.each(['vue', 'svelte'])('keeps textarea markup inside %s attribute values', (language) => {
+  const real = '<textarea><!-- keep --></textarea>';
+  for (const input of [
+    '<a b="<textarea></textarea><!---->"/>',
+    '<div data-html="<textarea></textarea><!-- draft -->"></div>',
+  ]) {
+    assert.equal(strip(input + real + '<!-- drop -->', { language }), input + real);
+  }
+});

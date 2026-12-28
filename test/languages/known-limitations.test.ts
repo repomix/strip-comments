@@ -124,11 +124,6 @@ it.skip('ends an indented Sass comment before a later block', () => {
   assert.equal(strip('/* heading\na\n  color: red\n/* next */', { language: 'sass' }), '\na\n  color: red\n');
 });
 
-it.skip('keeps textarea tags inside component attributes', () => {
-  const input = '<div data-html="<textarea></textarea><!-- draft -->"></div>';
-  assert.equal(strip(input, { language: 'vue' }), input);
-});
-
 it.skip('keeps Octave tests inside block comments', () => {
   assert.equal(strip('%{\n%!assert (true)\n%}', { language: 'matlab' }), '\n%!assert (true)\n');
 });
