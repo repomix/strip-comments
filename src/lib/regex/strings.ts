@@ -154,7 +154,7 @@ const php: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
-  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
+  '<': [[/<<<[ \t]*(["']?)([\w\u0080-\uffff]+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
 };
 
 const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -457,7 +457,7 @@ function skipHeredoc(input: string, pos: number, literal: Literal, strings: Stri
     const indent = heredoc === 'line' ? 0 : line.search(/[^ \t]/);
     if (indent === -1 || !line.startsWith(tag, indent)) continue;
     const tail = line.slice(indent + tag.length);
-    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^\w/.test(tail)) continue;
+    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^[\w\u0080-\uffff]/.test(tail)) continue;
     if (++pending === tags.length) return start + indent + tag.length;
   }
   return input.length;

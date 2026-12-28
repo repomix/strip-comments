@@ -175,6 +175,8 @@ it('preserves line counts in deeply nested Swift blocks', () => {
 
 textNode('php', '//');
 examples('php', [
+  ['<<<本文\n// keep\n本文; // c', '<<<本文\n// keep\n本文; '],
+  ['<<<DOC\nDOCé\n// keep\nDOC; // c', '<<<DOC\nDOCé\n// keep\nDOC; '],
   ['$a; // c\n', '$a; \n'],
   ['$a; ?> // c', '$a; ?> '],
   ['# title <?php // c ?> // keep <?php # end', '# title <?php ?> // keep <?php '],
