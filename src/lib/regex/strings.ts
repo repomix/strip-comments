@@ -220,6 +220,7 @@ const ruby: Strings = {
     ],
   ],
   '%': [
+    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
     // With # as delimiter, even #{ closes the literal. Bare %# is
     // ambiguous after a name (modulo followed by a comment).
     [/(?<![\w)\]])(?<![\d)\]}"'][ \t]*)%[qQwWiIrxs]#/y, { close: '#', escapePrefix: backslash, multiline }],
@@ -229,7 +230,7 @@ const ruby: Strings = {
       /(?:(?<![\w)\]}"'`][ \t]*)|(?<=\b(?:when|return|and|or|not|if|unless|then|puts|assert_equal)[ \t]+))%([qQwWiIrxs])([^a-zA-Z0-9\s])/y,
       ([, kind, bracket]) => percent(kind, bracket),
     ],
-    [/(?<=[a-zA-Z_][ \t]+)%([qQwWiIrxs])([([{<|!/%@^~"'$])/y, ([, kind, bracket]) => percent(kind, bracket)],
+    [/(?<=(?<!\w)[a-zA-Z_]\w*[ \t]+)%([qQwWiIrxs])([%@^~"'$])/y, ([, kind, bracket]) => percent(kind, bracket)],
     [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
   ],
   '/': [

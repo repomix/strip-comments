@@ -445,3 +445,8 @@ examples('ruby', [
   ['half = @split / 2\nputs "id/#{half}"', 'half = @split / 2\nputs "id/#{half}"'],
   ['{tag:/ #tag/}', '{tag:/ #tag/}'],
 ]);
+
+examples('ruby', [
+  ['Base64.encode64 %Q(user-#{id})', 'Base64.encode64 %Q(user-#{id})'],
+  ['encode64 %Q@user-#{id}@', 'encode64 %Q@user-#{id}@'],
+]);
