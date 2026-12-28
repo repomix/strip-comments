@@ -3,6 +3,7 @@ import { scanBatch } from './batch';
 import { scanDockerfile } from './dockerfile';
 import { scanMakefile } from './makefile';
 import { scanMatlab } from './matlab';
+import { scanPowershell } from './powershell';
 import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
 import { scanYaml } from './yaml';
@@ -86,6 +87,7 @@ register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
 
 register(languages.r, ['#'], [], strings.r, { opaqueComments: 'standard' });
 register(languages.batch, ['R', 'r', '::'], [], undefined, { hashbang: true, opaqueComments: 'standard' });
+register(languages.powershell, ['#'], [], undefined, { opaqueComments: 'standard' });
 
 export type Scan = (
   input: string,
@@ -97,6 +99,7 @@ const scanners = new Map<Language, Scan>([
   [languages.yaml, scanYaml],
   [languages.dockerfile, scanDockerfile],
   [languages.makefile, scanMakefile],
+  [languages.powershell, scanPowershell],
   [languages.matlab, scanMatlab],
   [languages.batch, scanBatch],
 ]);

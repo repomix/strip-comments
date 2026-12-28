@@ -1,0 +1,4 @@
+#Requires -Version 5
+
+Write-Host 'a # b'
+

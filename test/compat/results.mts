@@ -49,6 +49,7 @@ export const profiles = {
   groovy: [],
   r: [],
   batch: [],
+  powershell: [],
 };
 
 export const frozenLanguages = [
@@ -107,6 +108,7 @@ export const addedLanguages = [
   'groovy',
   'r',
   'batch',
+  'powershell',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

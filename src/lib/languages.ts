@@ -165,4 +165,9 @@ exports.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
 exports.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
 
+exports.powershell = {
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  BLOCK_OPEN_REGEX: /^<#(?=(!?))/,
+  BLOCK_CLOSE_REGEX: /^#>/,
+};
 export = exports;
