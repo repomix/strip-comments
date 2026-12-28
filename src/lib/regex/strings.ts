@@ -101,7 +101,10 @@ const rust: Strings = {
 };
 
 const kotlin: Strings = {
-  '"': [quoted('"""', { multiline, hole: '${' }), quoted('"', { escapePrefix: backslash, hole: '${' })],
+  '"': [
+    quoted('"""', { multiline, closeAt: /(?!"""")/y, hole: '${' }),
+    quoted('"', { escapePrefix: backslash, hole: '${' }),
+  ],
   "'": [quoted("'")],
   '`': [quoted('`', {})],
 };

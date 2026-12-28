@@ -113,6 +113,8 @@ examples('rust', [
   [`let c = '"'; let s = r#"a " // keep"#; // c`, `let c = '"'; let s = r#"a " // keep"#; `],
 ]);
 examples('kotlin', [
+  ['"""say "hi"""" // c', '"""say "hi"""" '],
+  ['"""say "hi"""" + "https://host" // c', '"""say "hi"""" + "https://host" '],
   ['"""\n" // keep\n""" // c', '"""\n" // keep\n""" '],
   ['"${m["//"]}" // c', '"${m["//"]}" '],
   ['"${x /* } " /* { */ */} // keep" // c', '"${x /* } " /* { */ */} // keep" '],
