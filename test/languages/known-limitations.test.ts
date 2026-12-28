@@ -119,3 +119,21 @@ it.skip('recognizes a regex on the same line as a Ruby method signature', () => 
   const code = 'def f(x) /#{x}/ end';
   assert.equal(strip(code, { language: 'ruby' }), code);
 });
+
+it.skip('ends an indented Sass comment before a later block', () => {
+  assert.equal(strip('/* heading\na\n  color: red\n/* next */', { language: 'sass' }), '\na\n  color: red\n');
+});
+
+it.skip('keeps textarea tags inside component attributes', () => {
+  const input = '<div data-html="<textarea></textarea><!-- draft -->"></div>';
+  assert.equal(strip(input, { language: 'vue' }), input);
+});
+
+it.skip('keeps nested SQL comments opaque', () => {
+  const input = "/* SELECT '/* x */' */\nSELECT '--';";
+  assert.equal(strip(input, { language: 'sql' }), input);
+});
+
+it.skip('keeps Octave tests inside block comments', () => {
+  assert.equal(strip('%{\n%!assert (true)\n%}', { language: 'matlab' }), '\n%!assert (true)\n');
+});
