@@ -251,10 +251,13 @@ const sass: Strings = {
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
+  '[': [[/\[(?:[^\]\r\n]|\]\])*\]?/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
   "'": [
+    // BigQuery raw regexes can contain brackets and both quote characters.
+    [/(?<=\br)'''/iy, { close: "'''", multiline, escapePrefix: backslash }],
     // Standard SQL writes ESCAPE '\'. MySQL doubles the backslash.
     [/'\\'(?!')(?<=\bescape\s*N?'\\')/iy, { close: '' }],
     // Oracle picks its own delimiter: q'[it's]'.

@@ -306,6 +306,9 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 textNode('sql', '--');
 examples('sql', [
+  ["SELECT r'''['\"]--arg'''; -- c", "SELECT r'''['\"]--arg'''; "],
+  ['SELECT [a--b], [a]]--b]; -- c', 'SELECT [a--b], [a]]--b]; '],
+  ['SELECT ARRAY[1, -- one\n 2]; -- c', 'SELECT ARRAY[1, -- one\n 2]; '],
   [
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; -- c\n",
     "COMMENT ON TABLE t IS $$the user's table$$;\nSELECT '-- not a comment' AS x; \n",
