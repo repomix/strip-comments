@@ -272,6 +272,19 @@ const hcl: Strings = {
   '<': [[/<<-?([^\s<]+)[ \t]*(?=\r?\n)/y, ([, tag]) => ({ close: '\n', tag, hole: '${', multiline })]],
 };
 
+const nix: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
+  "'": [
+    // Apostrophes cannot extend a path component as they can an identifier.
+    [/(?<=(?<!\/)\/[\w+.-]+)''/y, { close: "''", hole: '${', multiline }],
+    // Consume the rest of an identifier such as foldl' or call''.
+    [/(?<=[a-zA-Z_][\w-]*)'[\w'-]*/y, { close: '' }],
+    [/''/y, { close: "''", hole: '${', multiline }],
+  ],
+  // A bare URI may contain /* and apostrophes. Probe only at the colon.
+  ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -293,6 +306,7 @@ export const strings = {
   toml,
   cmake,
   hcl,
+  nix,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
@@ -396,6 +410,8 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       // Recover at the next line without interrupting a valid multiline hole.
       if (!first.literal.multiline) return i;
       while (stack.length && !stack[stack.length - 1].literal.multiline) stack.pop();
+    } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
+      i += 2;
     } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {
       i += 3;
     } else if (
@@ -416,6 +432,14 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
+      // In indented Nix strings two apostrophes can also introduce an escape.
+      if (strings === nix && ch === "'") {
+        const next = input[i + 2];
+        if (next === "'" || next === '$' || next === '\\') {
+          i += next === '\\' ? 4 : 3;
+          continue;
+        }
+      }
       const { closeAt, tag } = top.literal;
       if (tag) {
         const lf = input.indexOf('\n', i + 1);

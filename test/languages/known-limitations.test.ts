@@ -66,3 +66,7 @@ it.skip('removes comments after semicolons in Makefile variable assignments', ()
 it.skip('strips comments inside HCL interpolation expressions', () => {
   assert.equal(strip('"${a /* c */}"', { language: 'hcl' }), '"${a }"');
 });
+
+it.skip('strips comments inside Nix interpolation expressions', () => {
+  assert.equal(strip('"${a /* c */}"', { language: 'nix' }), '"${a }"');
+});

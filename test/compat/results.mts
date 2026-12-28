@@ -41,6 +41,7 @@ export const profiles = {
   makefile: [],
   cmake: [],
   hcl: [],
+  nix: [],
 };
 
 export const frozenLanguages = [
@@ -92,6 +93,7 @@ export const addedLanguages = [
   'makefile',
   'cmake',
   'hcl',
+  'nix',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 

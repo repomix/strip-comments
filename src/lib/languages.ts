@@ -146,4 +146,10 @@ exports.hcl = {
   LINE_REGEX: /^(?:#|\/\/)(!?)[^\r\n]*/,
 };
 
+exports.nix = {
+  BLOCK_OPEN_REGEX: /^\/\*(!?)/,
+  BLOCK_CLOSE_REGEX: /^\*\//,
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+};
+
 export = exports;

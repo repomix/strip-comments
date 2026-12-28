@@ -46,12 +46,12 @@ for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
 }
 
 register(languages.elixir, ['#'], [], strings.elixir);
-
 register(languages.toml, ['#'], [], strings.toml);
-
 register(languages.dockerfile, ['#']);
-
 register(languages.makefile, ['#']);
+register(languages.cmake, ['#'], [']'], strings.cmake);
+register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl);
+register(languages.nix, ['#', '/*'], ['*/'], strings.nix);
 
 const scanners = new Map([
   [languages.shell, scanShell],
@@ -59,10 +59,6 @@ const scanners = new Map([
   [languages.dockerfile, scanDockerfile],
   [languages.makefile, scanMakefile],
 ]);
-
-register(languages.cmake, ['#'], [']'], strings.cmake);
-
-register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
 
@@ -111,7 +107,7 @@ function setup(lang: Language) {
     hashbang: known?.outside.includes('#'),
     sfc: lang === languages.vue,
     longBrackets: lang === languages.lua ? '--' : lang === languages.cmake ? '#' : '',
-    configBlocks: lang === languages.cmake || lang === languages.hcl,
+    configBlocks: lang === languages.cmake || lang === languages.hcl || lang === languages.nix,
     scanLine: lang === languages.makefile || lang === languages.dockerfile ? /^#(!?).*/s : /^#.*/s,
     multilineLine: lang === languages.makefile,
     scan: scanners.get(lang),
