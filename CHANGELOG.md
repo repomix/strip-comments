@@ -30,6 +30,27 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.0] - 2026-12-28
+
+**Added**
+
+- `powershell`, `batch`, `r`, `scala`, `groovy`, `zig` and `graphql`.
+- `dockerfile`, `makefile`, `cmake`, `hcl` (Terraform), `nix` and `toml`.
+
+**Changed**
+
+- A leading `#!` line stays in Shell, Python, Ruby, Elixir, Perl, PHP and YAML, also after a byte order mark. `strip.first` skips it, and `strip.parse` returns it as text.
+
+**Fixed**
+
+- Perl: quote operators with any delimiter, patterns, divisions, heredocs, `format` blocks and POD are told apart from comments.
+- MATLAB: a transpose (`a'`) no longer opens a string, and `%{` starts a block comment only on its own line.
+- Haskell: pragmas, operators such as `-->`, names with primes and nested comments are read correctly.
+- XML: text in CDATA sections stays.
+- HTML: text in `<script>`, `<style>`, `<textarea>`, `<title>` and `<xmp>` stays, including anything that looks like an HTML comment.
+
+Checked on files from public repositories against independent parsers. Fewer Batch and PowerShell files could be read by the parsers, so these two are less certain than the others. Forms that are known to go wrong are listed in the tests as known limitations.
+
 ## [2.8.1] - 2026-12-28
 
 **Fixed**
@@ -203,6 +224,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.0]: https://github.com/repomix/strip-comments/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/repomix/strip-comments/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/repomix/strip-comments/compare/v2.7.2...v2.8.0
 [2.7.2]: https://github.com/repomix/strip-comments/compare/v2.7.1...v2.7.2
