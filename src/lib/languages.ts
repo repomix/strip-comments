@@ -56,12 +56,14 @@ exports.lua = {
 exports.matlab = {
   BLOCK_OPEN_REGEX: /^%{/,
   BLOCK_CLOSE_REGEX: /^%}/,
-  LINE_REGEX: /^%.*/,
+  LINE_REGEX: /^(?:%|(?<=\.\.\.))(!?)[^\r\n]*/,
   NESTED_BLOCK_COMMENTS: true,
 };
 
 exports.perl = {
-  LINE_REGEX: /^#.*/,
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  BLOCK_OPEN_REGEX: /^=[a-zA-Z]\w*/,
+  BLOCK_CLOSE_REGEX: /^(?:=cut\b[^\r\n]*|$)/,
 };
 
 exports.php = {
@@ -161,4 +163,13 @@ exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_B
 
 exports.groovy = { ...exports.javascript };
 
+exports.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+
+exports.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
+
+exports.powershell = {
+  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  BLOCK_OPEN_REGEX: /^<#(?=(!?))/,
+  BLOCK_CLOSE_REGEX: /^#>/,
+};
 export = exports;

@@ -1,0 +1,5 @@
+
+print q{#}, $#items;
+
+__DATA__
+# data

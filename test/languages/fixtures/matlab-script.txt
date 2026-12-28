@@ -1,0 +1,6 @@
+% heading
+x = sprintf('%d', A');
+%{
+note
+%}
+disp(x)

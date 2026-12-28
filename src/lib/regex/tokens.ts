@@ -42,10 +42,20 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
         last++;
       }
     }
-    if (options.line && input.includes('#')) {
-      profile.scan(input, offset, (start, end) => {
-        newlines(start);
-        tokens.push(Kind.Line, start, end);
+    if ((options.line || (options.block && open)) && profile.markers?.some((marker) => input.includes(marker))) {
+      profile.scan(input, offset, (start, end, openEnd, closeStart) => {
+        if (openEnd !== undefined && closeStart !== undefined) {
+          if (!options.block) return;
+          newlines(start);
+          tokens.push(Kind.Open, start, openEnd);
+          last = openEnd;
+          newlines(closeStart);
+          tokens.push(Kind.Close, closeStart, end);
+        } else {
+          if (!options.line) return;
+          newlines(start);
+          tokens.push(Kind.Line, start, end);
+        }
         last = end;
       });
     }

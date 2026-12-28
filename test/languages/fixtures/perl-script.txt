@@ -1,0 +1,7 @@
+=pod
+Title
+=cut
+print q{#}, $#items;
+# end
+__DATA__
+# data

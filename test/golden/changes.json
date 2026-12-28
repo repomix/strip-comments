@@ -896,7 +896,7 @@
     }
   },
   {
-    "profiles": ["perl", "php", "python", "ruby"],
+    "profiles": ["php", "python", "ruby"],
     "fixture": "other/shebang.txt",
     "reason": "Keep the leading hashbang as text.",
     "outputs": {
@@ -905,7 +905,7 @@
     }
   },
   {
-    "profiles": ["perl", "python", "ruby"],
+    "profiles": ["python", "ruby"],
     "fixture": "other/shebang.txt#crlf",
     "reason": "Keep the leading hashbang as text.",
     "outputs": {
@@ -2158,6 +2158,380 @@
     "profiles": ["haskell"],
     "fixture": "strip-keep-line.js#crlf",
     "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "banner.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "banner.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "line.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "line.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "no-comment.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/AppleScript.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "olK36krnF/2+ybqiTf05dAwRts1So1fSPNqkwBEZwgs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "fH6Bpw6k+r9aoJOZthWmMiRVuhtCjFhZdZ+kn2N83ag=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/AppleScript.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "yaT3SNS2FdQ/uo5ppSVEDbQrbu+0nL6r98j8RgX2W3s=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "7O0pEJiipHxUzrOLzYlQLRKL8OT6HaKinq0MO+ujJG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "d4YClIcdE8SJYDsPGIDlqK2WEOyepfyM/uiQFi9cCik=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "PbHBtey664bRDvGfk/Gp2PhzlQBTza0AjezCCD8uPKI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "vhKg19iZglxJ2IbTsAAGhLYc5ENoWfAxFckcJD9o7YY=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "OwCNscH3hndEM043E72jKyXFvuiQNBCt3nMU+buQw/c=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/pascal.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "olK36krnF/2+ybqiTf05dAwRts1So1fSPNqkwBEZwgs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "fH6Bpw6k+r9aoJOZthWmMiRVuhtCjFhZdZ+kn2N83ag=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/pascal.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "yaT3SNS2FdQ/uo5ppSVEDbQrbu+0nL6r98j8RgX2W3s=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "7O0pEJiipHxUzrOLzYlQLRKL8OT6HaKinq0MO+ujJG4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/php.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "AYUs+Ju+FZ/r9XdNgN05jWEjOa+9gN8NDTdupdnFO80=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "MPrzbmroigCV4gIUUBV1V++PcraynEtM6CtwW0v27a8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/python.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "UgIUaqVryByOV/sPYWElXoZIgRkJ+Gr/KrIWGLBZljk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "o4ibqnsAJbH1YvJTJTIdcyqqfn8DLjNd9SpKedo6Tjo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "kT0nbj0f6JKnlDgdutxdtr/GcmeGDy9tj+RxCGic6bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "CG1UqDLyZYy+g1s3o4URN1/ovIszZQS44pxZ1O6aaYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-all.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Recognize MATLAB transposes, strings, standalone block delimiters and continuation comments.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "banner.js",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "line.js",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "UszekES4y6OQDi+cAXA/JLj+IpDN7OYprobUxheG1JY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "line.js#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "logWI8XUhmvfX6+Ts2UwUMbSFjj6lyjoCYOZodZppKg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "no-comment.js",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/perl.txt",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "Wk+k/B8/edzy58/z3irfZdgin8EFzUA9S2UTD1KK5Ag=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/perl.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "rH4LlC9bX0lGTJB2XSOFf6E5E0WinP5XCPFAM87JGOc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/php.txt",
+    "reason": "Interpret slashes after operands and bare names with Perl rules in this non-Perl fixture.",
+    "outputs": {
+      "pnG1C6CGsrOhspttvzKwIq8DUmJpO8lJWZdjXlgIQv4=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "oWq5DVVeDCrqy5La1cv3+3gHt46eeW+iVWeZyP+4xq8=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "+kPSjUvR74oFP9I3qjrhs4MTzsUffuqMdnm2lHJ+mUo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Interpret slashes after operands and bare names with Perl rules in this non-Perl fixture.",
+    "outputs": {
+      "00XcNEHOoH4fbX6ISZhEWRYRS7foY6MrjCqrzKiN9pg=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "O2aR7vhPVoEld1VSn0dpUxnS/FNX/kUR+eP10aVlEcw=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "kMLlgGiKmW49e5qAf8N1E8widjoajG1uqp/KSZ1UmbU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/python.txt",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "+0BphQsdacIMIBHTgIN0DD63FWDVdXzJuAOBPwwcS48=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "GYwPEto3NR5Zjxwjagg+kyo9iwfVZ5iia309NW4qQiA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/ruby.txt",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "3AES6NSy3Ywhlc1Zx55ixjpP6+5BVZepeURH9BJy2E0=": ["strip", "strip keepProtected", "strip safe"],
+      "10GzZGLvZXYgx4PA9/xmakWbEKKCtgTyaL/lGfWzUMU=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "TYiiwHxc6a0m6ojlaBp4HdbgeUCdUA3tp+Ng+JqEXso=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "s8hSKmDJtLY4CD14SpElSsZdq5zY21tGdiMa3Cjw0zU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "utrbL+ERwnYNR49s4UzPBcObxloH+E7nS+ucquM7Jz4=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "IGcvWK47ILy19l/V+aVd2qPKCyTCX7NGepyVLmeytOs=": ["strip", "strip keepProtected", "strip safe"],
+      "nzIpX9VgJj6BMKe6nUwujkqFCNO+Y66UwFYM8zd4We8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "vxmCHhOArhp17bShmLO7ASHzZwMjtdmMQSo9P8IqRMI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "SwHREJ9+Jcgeq8Q1gkNmSFFXibFBGF9tOnix7Fa3pyU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "cpPHuo34T93jZc1SuINWa5bH4q7RdPExUE6AoWTDhug=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/shebang.txt",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "054UwwDIsQTpoWKwoNESQa0k4mifsujaoLKKtLNjObY=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "k9lw8xFe38xZvwEPXm4c9lmyGDYQ/eg4Um4xen5tiQw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/shebang.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "OuVvTeCVA9iTB4ATbz7L89pk881taH2SRsHmRKLgUEs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "tTjBmz1b4C16RdaudvDvL9ad0iXwFGDxdS6tjDz8lzQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "BpEVxO9fYym495k6Gchk0Rq8JMQcOBvrwqe8j9Ew3A0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "dfm7g+k9dy2xT2QnObNiyz4oP+l0Dd3FfkdQrZp+ex8=": ["strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "299lq/LdBLQ8BWEzmlGNLbwHj52eahYLnW/1fd16aJs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
+      "wzZ/5Hdz27Tyhsf3q1MpHQqsJpXhS5pTjRqbDMT+QT0=": ["strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "strip-all.js",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }

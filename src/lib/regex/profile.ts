@@ -1,7 +1,10 @@
 import type { StripOptions } from '../../..';
-
+import { scanBatch } from './batch';
 import { scanDockerfile } from './dockerfile';
 import { scanMakefile } from './makefile';
+import { scanMatlab } from './matlab';
+import { scanPerl } from './perl';
+import { scanPowershell } from './powershell';
 import { scanShell } from './shell';
 import { type Strings, strings } from './strings';
 import { scanYaml } from './yaml';
@@ -39,13 +42,13 @@ register(languages.html, ['<!--'], ['-->']);
 register(languages.xml, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--', opaqueComments: 'legacy' });
-register(languages.matlab, ['%'], ['%}', '%{']);
-register(languages.perl, ['#']);
+register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
+register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
 register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
-register(languages.shell, ['#']);
-register(languages.yaml, ['#']);
+register(languages.shell, ['#'], [], undefined, { scanLine: /^#.*/s });
+register(languages.yaml, ['#'], [], undefined, { scanLine: /^#.*/s });
 register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
@@ -83,11 +86,24 @@ register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
   opaqueComments: 'standard',
 });
 
-const scanners = new Map([
+register(languages.r, ['#'], [], strings.r, { opaqueComments: 'standard' });
+register(languages.batch, ['R', 'r', '::'], [], undefined, { hashbang: true, opaqueComments: 'standard' });
+register(languages.powershell, ['#'], [], undefined, { opaqueComments: 'standard' });
+
+export type Scan = (
+  input: string,
+  offset: number,
+  comment: (start: number, end: number, openEnd?: number, closeStart?: number) => void,
+) => void;
+const scanners = new Map<Language, Scan>([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],
   [languages.dockerfile, scanDockerfile],
   [languages.makefile, scanMakefile],
+  [languages.perl, scanPerl],
+  [languages.powershell, scanPowershell],
+  [languages.matlab, scanMatlab],
+  [languages.batch, scanBatch],
 ]);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
@@ -145,7 +161,7 @@ function setup(lang: Language) {
     opaqueComments: known?.opaqueComments,
     sfc: lang === languages.vue,
     longBrackets: known?.longBrackets,
-    scanLine: known?.scanLine ?? /^#.*/s,
+    scanLine: known?.scanLine,
     multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),

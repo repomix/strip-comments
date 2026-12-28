@@ -75,3 +75,17 @@ it.skip('keeps unquoted text in Scala XML literals', () => {
   const src = 'val site = <url>https://example.com</url>';
   assert.equal(strip(src, { language: 'scala' }), src);
 });
+
+it.skip('should resume Perl comments after a spaced quote operator with an intervening comment', () => {
+  assert.equal(strip('q # note\n{#}; # end', { language: 'perl' }), 'q \n{#}; ');
+});
+
+it.skip('keeps a comma-delimited Perl quote', () => {
+  const input = 'print q,a # b,;';
+  assert.equal(strip(input, { language: 'perl' }), input);
+});
+
+it.skip('recognizes legacy Perl package separators', () => {
+  const input = "Foo'Bar; print 'a # b'";
+  assert.equal(strip(input, { language: 'perl' }), input);
+});
