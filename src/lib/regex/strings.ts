@@ -197,12 +197,12 @@ const ruby: Strings = {
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
   '<': [
-    // `x <<name` appends. Only <<~name, <<-name and <<NAME open a heredoc.
+    // A quoted label can also be an append. Keep the rest if it never closes.
     [
-      /(?<![\w)\]])<<(?:[~-](?:(["'`])([^"'\r\n`]+)\1|(\w+))|(["'`]?)([A-Z_]\w*)\4)/y,
-      ([, , quotedTag, indented, , plain]) => ({
-        close: quotedTag || indented || plain,
-        heredoc: plain ? 'line' : 'indented',
+      /(?<![\w)\]])<<(?:([~-]?)(["'`])([^\r\n]*?)\2|[~-](\w+)|([A-Z_]\w*))/y,
+      ([, modifier, , quotedTag, indented, plain]) => ({
+        close: quotedTag ?? indented ?? plain,
+        heredoc: modifier || indented ? 'indented' : 'line',
       }),
     ],
   ],

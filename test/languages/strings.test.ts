@@ -227,6 +227,25 @@ examples('ruby', [
   ['x = n%r# c', 'x = n%r'],
 ]);
 
+examples('ruby', [
+  ["puts <<'html'\n<h1>Issue #42</h1>\nhtml\n# c", "puts <<'html'\n<h1>Issue #42</h1>\nhtml\n"],
+  ['puts <<"html"\r\n# keep\r\nhtml\r\n# c', 'puts <<"html"\r\n# keep\r\nhtml\r\n'],
+  ["p <<A, <<'sql'\n# keep\nA\n# keep\nsql", "p <<A, <<'sql'\n# keep\nA\n# keep\nsql"],
+  ["list <<'x' # kept\n# kept", "list <<'x' # kept\n# kept"],
+  ['a <<"b" # kept', 'a <<"b" # kept'],
+  ["puts <<'x'\n x\nx \n# keep\nx\n# c", "puts <<'x'\n x\nx \n# keep\nx\n"],
+  ["puts <<~'html'\n # keep\n html\n# c", "puts <<~'html'\n # keep\n html\n"],
+  ['puts <<-sql\n # keep\n sql\n# c', 'puts <<-sql\n # keep\n sql\n'],
+  ['puts <<""\n# keep\n\n# c', 'puts <<""\n# keep\n\n'],
+  ['puts <<\'a"b\'\n# keep\na"b\n# c', 'puts <<\'a"b\'\n# keep\na"b\n'],
+  ['x <<name # c', 'x <<name '],
+]);
+
+it('keeps repeated unterminated Ruby heredocs in one pass', () => {
+  const input = "list <<'x' # keep\n".repeat(30000);
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
 it('handles many Ruby heredocs on one line and long labels without compiling a pattern', () => {
   const tag = 'A'.repeat(70000);
   const input = '<<' + tag + '\n# keep\n' + tag + '\n';
