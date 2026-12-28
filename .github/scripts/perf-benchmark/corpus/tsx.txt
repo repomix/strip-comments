@@ -1,0 +1,13 @@
+const Row_ID = <T,>({value}: Props<T>) => (
+  <Box<T> title="a//b" data-id={value /* id */}>
+    {/* label */}<span>{String(value)}</span>
+  </Box>
+); // row
+
+function List_ID({items, ...props}: ListProps) {
+  return <section {...props}>
+    {items.length > 0 ? items.map(item => (
+      <a key={item.id} href={`/items/${item.id}`}>{item.title}</a>
+    )) : <>No items // retry <Icon /></>}
+  </section>;
+}

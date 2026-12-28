@@ -1,0 +1,22 @@
+/** Collect active pages and normalize paths. Ignore duplicate keys and
+ * keep the newest timestamp so the client can resume after a refresh.
+ */
+function pages_ID(items, limit = 20) {
+  const index = new Map();
+  for (const { path, updated, active } of items) {
+    if (!active || !/^https?:\/\//i.test(path)) continue;
+    const key = path.replace(/[?#].*$/, '');
+    if ((index.get(key) ?? 0) < updated) index.set(key, updated);
+  }
+  return [...index.keys()].slice(0, limit / 2); // first half
+}
+
+const links_ID = entries.map(({ name, url }) =>
+  `<a href="${url || `/docs/${name}`}">${name}</a>`
+);
+
+class Store_ID {
+  #items = [];
+  add(item) { this.#items.push(item /* validated */); }
+  get size() { return this.#items.length; }
+}

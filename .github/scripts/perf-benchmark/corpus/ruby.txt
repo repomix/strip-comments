@@ -1,0 +1,21 @@
+# Format a display label
+def label_ID(item)
+  name = item.name || "#unknown" # fallback
+  "#{name} (#{item.id})"
+end
+
+=begin
+Group events by their original timestamp. Retain empty groups so
+consumers can distinguish missing hours from a period with no traffic.
+=end
+class Events_ID
+  attr_reader :items
+  def initialize(items)
+    @items = items.select { |item| item[:active] }
+  end
+  def groups
+    items.group_by(&:hour).transform_values(&:size)
+  end
+end
+
+paths_ID = lines.map(&:strip).reject { |s| s =~ /^#/ }

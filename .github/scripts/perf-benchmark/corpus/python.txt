@@ -1,0 +1,20 @@
+class Report_ID:
+    """Summarize successful jobs grouped by project.
+    Keep the original order when two projects have equal totals.
+    """
+    def __init__(self, jobs):
+        self.jobs = [j for j in jobs if j.active]  # skip archived jobs
+
+    def totals(self):
+        return {j.name: sum(j.times) for j in self.jobs}
+
+def label_ID(item):
+    name = item.get("name", "#unknown")  # fallback
+    return f"{name} #{item.id}"
+
+# Match literal fragments in URLs
+pattern_ID = re.compile(r"^https?://([^/#]+)(?:/.*)?$")
+query_ID = """
+    SELECT name, '#id'
+    FROM records WHERE id > 0
+"""

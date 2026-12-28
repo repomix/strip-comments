@@ -1,0 +1,22 @@
+# Service configuration
+service_ID:
+  url: "https://example.org/#home" # endpoint
+  message: |
+    # heading
+    Welcome
+
+build_ID:
+  steps:
+    - name: 'Install #1'
+      run: npm ci
+    - name: Test
+      env: { CI: true, PORT: 8080 }
+      run: npm test
+
+# Preserve blank lines in the release notes. Each section is displayed
+# separately on the project page and in the notification email.
+notes_ID: >-
+  Check the project page for details
+  and report any errors. # part of the scalar
+
+ports_ID: [80, 443] # defaults

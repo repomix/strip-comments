@@ -1,0 +1,41 @@
+import { execFileSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { cases } from './inputs.mjs';
+
+function stats(values) {
+  const sorted = values.toSorted((a, b) => a - b);
+  const quantile = (p) => {
+    const index = (sorted.length - 1) * p;
+    const low = Math.floor(index);
+    return sorted[low] + (sorted[Math.ceil(index)] - sorted[low]) * (index - low);
+  };
+  return { median: quantile(0.5), iqr: quantile(0.75) - quantile(0.25) };
+}
+
+export function measure(candidate, baseline) {
+  const runs = Number(process.env.BENCH_RUNS ?? 20);
+  if (!Number.isInteger(runs) || runs < 1) throw new Error('Invalid BENCH_RUNS');
+  const dirs = { pr: resolve(candidate) };
+  if (baseline) dirs.main = resolve(baseline);
+  const names = Object.keys(cases);
+  const samples = Object.fromEntries(['require', ...names].map((name) => [name, { pr: [], main: [] }]));
+  for (let i = 0; i < runs; i++) {
+    console.error(`Run ${i + 1}/${runs}`);
+    const sides = Object.keys(dirs);
+    if (i % 2) sides.reverse();
+    for (const name of names) {
+      for (const side of sides) {
+        const args = [join(import.meta.dirname, 'sample.mjs'), dirs[side], name, side];
+        const { load, elapsed } = JSON.parse(execFileSync(process.execPath, args, { timeout: 30000 }));
+        samples.require[side].push(load);
+        if (elapsed !== null) samples[name][side].push(elapsed);
+      }
+    }
+    names.push(names.shift());
+  }
+  const rows = Object.entries(samples).map(([name, { pr, main }]) => {
+    if (main.length && main.length !== pr.length) throw new Error(`Inconsistent support for ${name}`);
+    return { name, pr: stats(pr), main: main.length ? stats(main) : null };
+  });
+  return { runs, rows };
+}

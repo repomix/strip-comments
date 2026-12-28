@@ -28,6 +28,8 @@ SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
 
 # Compare first and warm scanner passes locally
 node test/support/bench.mts ./index.js
+# CI compares built packages on fixed inputs and tracks main under dev/bench on gh-pages.
+RUNNER_TEMP="$(mktemp -d)" node .github/scripts/perf-benchmark/bench-run.mjs . "$MAIN_BUILD_DIR"
 
 # Run tests with V8 coverage
 npm run cover
