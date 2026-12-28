@@ -1,4 +1,7 @@
 const space = (c: string) => c === ' ' || c === '\t';
+// An unmatched apostrophe is literal. Escaped apostrophes cannot restart
+// a failed search, so each run is scanned at most twice.
+const actionString = /(?<![\\\w])'(?:[^'\\\r\n]|\\[^\r\n])*'/y;
 const templateComment = /\{\{-?\s*\/\*/y;
 const header = /[|>](?:[+-]?[1-9]?|[1-9][+-])(?=[ \t]*(?:#|\r?\n|$))/y;
 
@@ -28,7 +31,10 @@ function actionEnd(input: string, i: number, close: string) {
       if (c === quote) quote = '';
       else if (c === '\\' && quote !== '`') i++;
     } else if (c === '"' || c === '`' || (c === "'" && close === '%}')) quote = c;
-    else if (c === close[0] && input[i + 1] === '}') return i;
+    else if (c === "'") {
+      actionString.lastIndex = i;
+      if (actionString.test(input)) i = actionString.lastIndex - 1;
+    } else if (c === close[0] && input[i + 1] === '}') return i;
   }
   return -1;
 }
@@ -36,16 +42,22 @@ function actionEnd(input: string, i: number, close: string) {
 // Templates can change the apparent indentation. Keep everything deeper
 // than the parent, even with an explicit indentation indicator.
 function skipBody(input: string, line: number, parent: number) {
+  let root = parent < 0;
   while (line < input.length) {
     let i = line;
     while (input[i] === ' ') i++;
     // Template control lines can be flush left even inside an indented script.
-    const action = input.startsWith('{{', i) || input.startsWith('{%', i);
+    const action = input[i] === '{' && '{%#'.includes(input[i + 1]);
+    if (action && input[i + 1] === '#') {
+      i = input.indexOf('#}', i + 2);
+      if (i < 0) return input.length;
+    }
     if (!action && input[i] !== '\r' && input[i] !== '\n') {
       if (i === line && /^(---|\.\.\.)(?:\s|$)/.test(input.slice(i, i + 4))) break;
       if (i - line <= parent) break;
       // Root scalars may start at column zero.
-      if (parent < 0 && i > line) parent = 0;
+      if (root && i > line) parent = 0;
+      root = false;
     }
     const end = input.indexOf('\n', i);
     if (end < 0) return input.length;
@@ -58,12 +70,16 @@ export function scanYaml(input: string, comment: (start: number, end: number) =>
   // A failed search rules out that closer for the rest of the input.
   const missing = new Set<string>();
   let flow = 0;
+  let documentStart = true;
   for (let line = 0; line < input.length; ) {
     let i = line;
     while (space(input[i])) i++;
     // In "- run: |" the key starts at "run". In "- |" the dash is the parent.
     let key = i - line;
-    let parent = key ? 0 : -1;
+    let parent = key && !documentStart ? 0 : -1;
+    if (input[i] !== '#' && input[i] !== '\n' && input[i] !== '\r') {
+      documentStart = !key && input.startsWith('---', i);
+    }
     let block = false;
     let value = true;
     let afterAction = false;
