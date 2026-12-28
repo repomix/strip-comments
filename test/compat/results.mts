@@ -19,7 +19,8 @@ export const profiles = {
   applescript: ['pascal', 'ocaml'],
   javascript: ['js', 'ts', 'typscript'],
   haskell: [],
-  html: ['xml'],
+  html: [],
+  xml: [],
   lua: [],
   matlab: [],
   perl: [],
@@ -42,6 +43,10 @@ export const profiles = {
   cmake: [],
   hcl: [],
   nix: [],
+  graphql: [],
+  zig: [],
+  scala: [],
+  groovy: [],
 };
 
 export const frozenLanguages = [
@@ -94,6 +99,10 @@ export const addedLanguages = [
   'cmake',
   'hcl',
   'nix',
+  'graphql',
+  'zig',
+  'scala',
+  'groovy',
 ];
 export const languages = [...frozenLanguages, ...addedLanguages];
 
@@ -152,7 +161,9 @@ const blockOpeners: Record<string, string> = {
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
-  if (addedLanguages.includes(language)) return false;
+  if (language === 'html' && /<(?:script|style)(?=[\s/>])/i.test(input)) return false;
+  if (language === 'xml' && input.includes('<![CDATA[')) return false;
+  if (language === 'haskell' || addedLanguages.includes(language)) return false;
   if (['perl', 'python', 'ruby'].includes(language) && /^\uFEFF?#!/.test(input)) return false;
   // These profiles now preserve a word boundary across removed blocks.
   if (

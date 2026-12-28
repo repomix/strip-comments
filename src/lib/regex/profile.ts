@@ -9,22 +9,36 @@ import { scanYaml } from './yaml';
 import languages = require('../languages');
 
 type Language = (typeof languages)[string];
-type Markers = { outside: string[]; inside: string[]; strings?: Strings };
+interface Rules {
+  hashbang?: boolean;
+  escapeOutside?: boolean;
+  // Both modes skip disabled comments. Legacy keeps preserveNewlines precedence.
+  opaqueComments?: 'legacy' | 'standard';
+  longBrackets?: string;
+  scanLine?: RegExp;
+  multilineLine?: boolean;
+}
+type Markers = Rules & { outside: string[]; inside: string[]; strings?: Strings };
 
 // Prefixes to probe for line and block comments outside a block, and for
 // closing or nested delimiters inside one. Aliases share a language object.
 const markers = new Map<Language, Markers>();
-function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings) {
-  markers.set(language, { outside, inside, strings });
+function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings, rules: Rules = {}) {
+  markers.set(language, { outside, inside, strings, hashbang: outside.includes('#'), ...rules });
 }
 register(languages.sql, ['--'], [], strings.sql);
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
 register(languages.applescript, ['(*'], ['*)', '(*']);
-register(languages.haskell, ['--', '{-'], ['-}']);
+register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
+  hashbang: true,
+  escapeOutside: false,
+  opaqueComments: 'legacy',
+});
 register(languages.html, ['<!--'], ['-->']);
+register(languages.xml, ['<!--'], ['-->']);
 register(languages.javascript, ['//', '/*'], ['*/']);
-register(languages.lua, ['--'], [']'], strings.lua);
+register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--', opaqueComments: 'legacy' });
 register(languages.matlab, ['%'], ['%}', '%{']);
 register(languages.perl, ['#']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
@@ -47,11 +61,27 @@ for (const name of ['rust', 'kotlin', 'dart', 'swift'] as const) {
 
 register(languages.elixir, ['#'], [], strings.elixir);
 register(languages.toml, ['#'], [], strings.toml);
-register(languages.dockerfile, ['#']);
-register(languages.makefile, ['#']);
-register(languages.cmake, ['#'], [']'], strings.cmake);
-register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl);
-register(languages.nix, ['#', '/*'], ['*/'], strings.nix);
+register(languages.dockerfile, ['#'], [], undefined, { scanLine: /^#(!?).*/s });
+register(languages.makefile, ['#'], [], undefined, { scanLine: /^#(!?).*/s, multilineLine: true });
+register(languages.cmake, ['#'], [']'], strings.cmake, { longBrackets: '#', opaqueComments: 'standard' });
+register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl, { opaqueComments: 'standard' });
+register(languages.nix, ['#', '/*'], ['*/'], strings.nix, { opaqueComments: 'standard' });
+
+register(languages.graphql, ['#'], [], strings.graphql);
+
+register(languages.zig, ['//'], [], strings.zig, { hashbang: true, escapeOutside: false });
+
+register(languages.scala, ['//', '/*'], ['*/', '/*'], strings.scala, {
+  hashbang: true,
+  escapeOutside: false,
+  opaqueComments: 'standard',
+});
+
+register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
+  hashbang: true,
+  escapeOutside: false,
+  opaqueComments: 'standard',
+});
 
 const scanners = new Map([
   [languages.shell, scanShell],
@@ -93,6 +123,12 @@ function sticky(regex?: RegExp) {
   return regex && new RegExp(regex.source.replace(/^\^/, ''), 'y');
 }
 
+const xmlText = { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y };
+const htmlText = {
+  open: /<(?:script|style)(?=[\s/>])/i,
+  section: /<(script|style)(?=[\s/>])[^>]*(?:>[\s\S]*?(?:<\/\1\s*>|$)|$)/iy,
+};
+
 function setup(lang: Language) {
   const known = markers.get(lang);
   const outside = known ? known.outside : legacyMarkers(lang);
@@ -104,12 +140,13 @@ function setup(lang: Language) {
   const brackets = lang === languages.python ? '()[]{}' : '';
   const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
-    hashbang: known?.outside.includes('#'),
+    hashbang: known?.hashbang,
+    escapeOutside: known?.escapeOutside ?? true,
+    opaqueComments: known?.opaqueComments,
     sfc: lang === languages.vue,
-    longBrackets: lang === languages.lua ? '--' : lang === languages.cmake ? '#' : '',
-    configBlocks: lang === languages.cmake || lang === languages.hcl || lang === languages.nix,
-    scanLine: lang === languages.makefile || lang === languages.dockerfile ? /^#(!?).*/s : /^#.*/s,
-    multilineLine: lang === languages.makefile,
+    longBrackets: known?.longBrackets,
+    scanLine: known?.scanLine ?? /^#.*/s,
+    multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
@@ -119,6 +156,7 @@ function setup(lang: Language) {
     strings: known?.strings,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
+    rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,

@@ -27,7 +27,8 @@ exports.csharp = {
 exports.haskell = {
   BLOCK_OPEN_REGEX: /^\{-/,
   BLOCK_CLOSE_REGEX: /^-\}/,
-  LINE_REGEX: /^--.*/,
+  LINE_REGEX: /^--[^\r\n]*/,
+  NESTED_BLOCK_COMMENTS: true,
 };
 
 exports.html = {
@@ -114,7 +115,7 @@ exports.swift = {
 };
 exports.ts = exports.javascript;
 exports.typscript = exports.javascript;
-exports.xml = exports.html;
+exports.xml = { ...exports.html };
 
 exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
 exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
@@ -151,5 +152,13 @@ exports.nix = {
   BLOCK_CLOSE_REGEX: /^\*\//,
   LINE_REGEX: /^#(!?)[^\r\n]*/,
 };
+
+exports.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
+
+exports.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
+
+exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
+
+exports.groovy = { ...exports.javascript };
 
 export = exports;

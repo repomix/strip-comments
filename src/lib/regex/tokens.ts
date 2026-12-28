@@ -24,7 +24,7 @@ export const isWord = (c: number) =>
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
-  const opaque = longBrackets || profile.configBlocks;
+  const opaque = profile.opaqueComments;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
@@ -62,7 +62,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const outerEnd = end;
   let special = outer;
   let depth = 0;
-  const { markup } = profile;
+  const { markup, rawText: raw } = profile;
   const firstTag = markup ? input.indexOf(markup.start, offset) : -1;
   // Without an opening tag, treat the input as a code snippet.
   let pos = Math.max(offset, firstTag);
@@ -119,8 +119,16 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       continue;
     }
 
+    if (raw && !depth && (c === Char.LessThan || c === Char.Backslash)) {
+      raw.section.lastIndex = c === Char.Backslash ? pos + 1 : pos;
+      if (raw.section.test(input)) {
+        pos = raw.section.lastIndex;
+        continue;
+      }
+    }
+
     // Backslash escapes use the same line terminator exclusions as /\\./.
-    if (c === Char.Backslash && (depth === 0 || triple)) {
+    if (c === Char.Backslash && profile.escapeOutside && (depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
       if (docstring && depth === 0 && (n === Char.LineFeed || n === Char.CarriageReturn)) continued = true;
       if (
@@ -163,6 +171,12 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       } else if (pos === 0 || !isWord(input.charCodeAt(pos - 1))) {
         QUOTED.lastIndex = pos;
         if (QUOTED.test(input)) {
+          // A quote in character data can pair with one inside a raw section.
+          const start = raw ? input.slice(pos, QUOTED.lastIndex).search(raw.open) : -1;
+          if (start >= 0) {
+            pos += start;
+            continue;
+          }
           if (tree) tokens.push(Kind.Text, pos, QUOTED.lastIndex);
           pos = QUOTED.lastIndex;
           atLineStart = false;

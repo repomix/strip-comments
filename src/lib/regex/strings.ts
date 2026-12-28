@@ -285,6 +285,63 @@ const nix: Strings = {
   ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
 };
 
+const haskell: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  // A prime in foldl' or a promoted constructor is not a character literal.
+  "'": [[/'(?:\\(?:[a-zA-Z0-9]+|\^.|.)|[^\\'\r\n])'/uy, { close: '' }]],
+  '{': [
+    [/\{-#/y, { close: '#-}', multiline }],
+    [/\{-[ \t]*stack\b/y, { close: '-}', multiline }],
+  ],
+  '[': [[/\[(?:[A-Z][\w']*\.)*[a-z_][\w']*\||\[\|\|?/y, { close: '|]', multiline }]],
+  // Consume a whole run once, even when a long sequence of dashes ends in an operator.
+  '-': [
+    [/--[ \t]*stack[ \t]+(?:--|script|runhaskell)/y, { close: '\n' }],
+    [/(?<=[!#$%&*+./<=>?@\\^|~:\p{S}])--+|--+(?=[!#$%&*+./<=>?@\\^|~:\p{S}])/uy, { close: '' }],
+  ],
+};
+
+const graphql: Strings = {
+  // Only a backslash immediately before three quotes escapes a block delimiter.
+  '"': [quoted('"""', { multiline, closeAt: /(?<!\\)/y }), quoted('"')],
+};
+
+const zig: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  "'": [quoted("'")],
+  '\\': [[/\\\\[^\r\n]*/y, { close: '' }]],
+};
+
+const scala: Strings = {
+  // Scala CLI reads these lines before compilation.
+  '/': [[/(?<=^\uFEFF?[ \t]*)\/\/>[^\r\n]*/my, { close: '' }]],
+  '"': [
+    // A trailing run of quotes closes at the last three.
+    [/(?<=[\p{L}\p{N}_$`])"""/uy, { close: '"""', closeAt: /(?!"""")/y, multiline, hole: '${' }],
+    quoted('"""', { closeAt: /(?!"""")/y, multiline }),
+    [/(?<=[\p{L}\p{N}_$`])"/uy, { close: '"', escapePrefix: backslash, multiline, hole: '${' }],
+    quoted('"'),
+  ],
+  "'": [[/'(?=\\|.')/uy, { close: "'", escapePrefix: backslash }]],
+  '`': [quoted('`', {})],
+};
+
+const groovy: Strings = {
+  "'": [quoted("'''", { escapePrefix: backslash, multiline }), quoted("'")],
+  '"': [
+    quoted('"""', { escapePrefix: backslash, multiline, hole: '${' }),
+    quoted('"', { escapePrefix: backslash, hole: '${' }),
+  ],
+  $: [[/\$\//y, { close: '/$', multiline, hole: '${' }]],
+  // A slash after a value divides. Slashy strings escape only the closing slash.
+  '/': [
+    [
+      /(?<![^*]\/)(?:(?<![\p{L}\p{N}_$)\]}"'][ \t]*)|(?<=\b(?:return|case|throw|assert|in)[ \t]+))\/(?![/*])/uy,
+      { close: '/', closeAt: /(?<!\\)/y, multiline, hole: '${' },
+    ],
+  ],
+};
+
 export const strings = {
   elixir,
   lua,
@@ -307,6 +364,11 @@ export const strings = {
   cmake,
   hcl,
   nix,
+  haskell,
+  graphql,
+  zig,
+  scala,
+  groovy,
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
@@ -410,6 +472,10 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       // Recover at the next line without interrupting a valid multiline hole.
       if (!first.literal.multiline) return i;
       while (stack.length && !stack[stack.length - 1].literal.multiline) stack.pop();
+    } else if (close === '/$' && ch === '$' && (input[i + 1] === '$' || input[i + 1] === '/')) {
+      i += 2;
+    } else if (strings === scala && hole && ch === '$' && (input[i + 1] === '$' || input[i + 1] === '"')) {
+      i += 2;
     } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
       i += 2;
     } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {
@@ -425,6 +491,14 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       }
     } else if (escapePrefix && ch === '\\' && input.startsWith(escapePrefix, i)) {
       i += escapePrefix.length;
+      // An invalid escape may make Groovy lex three quotes as two adjacent
+      // literals followed by other code. Keep the ambiguous suffix intact.
+      if (strings === groovy && close.length === 3 && !/[btnfrs"'\\$0-7u\r\n]/.test(input[i])) return input.length;
+      if (strings === haskell && /\s/.test(input[i])) {
+        while (i < input.length && /\s/.test(input[i])) i++;
+        if (input[i] === '\\') i++;
+        continue;
+      }
       if (top.literal.escapeWhitespace && input[i] === 'z') {
         i++;
         while (i < input.length && /[ \t\n\r\v\f]/.test(input[i])) i++;

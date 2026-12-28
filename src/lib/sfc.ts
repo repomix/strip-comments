@@ -5,6 +5,11 @@ import { profile } from './regex/profile';
 import { buildTree } from './regex/tree';
 import { parseScanner, stripScanner } from './scanner';
 
+// sections() already separates script and style. Keep the original markup rules
+// even for self-closing tags or tags without a matching end.
+const html = profile({ language: 'html' });
+const markup = html && { ...html, rawText: undefined };
+
 // Read whole attributes so neither data-lang nor text inside a value sets the language.
 function language(attributes: string) {
   const attribute = /([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
@@ -76,7 +81,7 @@ export function stripSfc(input: string, options: StripOptions) {
       output += value;
       continue;
     }
-    const regex = profile(mode);
+    const regex = mode.language === 'html' ? markup : profile(mode);
     const result = regex ? emit(value, regex, options) : stripScanner(value, { ...options, ...mode });
     removed = result !== value;
     output += result;
@@ -92,7 +97,7 @@ export function parseSfc(input: string, options: StripOptions) {
     if (!value) continue;
     if (!mode) root.push(new Node({ type: 'text', value }));
     else {
-      const regex = profile(mode);
+      const regex = mode.language === 'html' ? markup : profile(mode);
       const tree = regex ? buildTree(value, regex, options) : parseScanner(value, { ...options, ...mode });
       for (const node of tree.nodes) root.push(node);
     }

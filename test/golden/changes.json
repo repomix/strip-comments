@@ -1905,5 +1905,261 @@
     "outputs": {
       "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "banner.js",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "vyMrw1Wg/BjW2E4hcvhOcEM732MfUUegOb8xAITK64w=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "banner.js#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "3iwuCpKlIc/pOBd0lgv2XUIiuCYmTX2pwZpE9rrP7ok=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/dashes.html",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "mEEyNb9viSIY7DJTX36Zd0JyKSJgKqv2Q8BRrc2BtLk=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "r4FvrfHfLSphdsDKfdTy3K8eM7oLAHSBYT01djhEIpc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/dashes.html#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "Dc4rc9l+z1UZK4lOuQF6JDBpCUqg24o4s7UlH2fIG48=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "xhZLv+PsTEd+7cRJrPKlT/J7Rsl5kSzaypvA/if1Ays=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/index.html",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "RCwzUqVOLuGRaHVr3ypW6GX1LAQ5cjRIsJboAV5PRCs=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "Mcahld0+1xO3A90mToPAaXdsdyawEqF9OA/TC+fkdEc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/index.html#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "6fHEKD2tDwbpKCYoyEdB2TkfanTFPKGS72ngAONNU4s=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "chIccppJyW9o84lnrrnk9Dyy6Kx7YWQwVF2OtWlsT/s=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/multiline.html",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "h2HUbuwFk2cxLqQORyR/V0RLsUyiXnrD9V/az6T1egQ=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "6BYb4XkKzifbwV7+VN78K0lCICiwJ2zQoTGdVR13EtA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "sG74TtWxNsd1BE98FtmiapqDQW0zSRg66+sqFls7aBk=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "dIXWGmhDqYby5Gezwxl7ptT47/4zxjmD5ZH//Hk8Q0I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/quoted.html",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "Wosa0W3mYYc6beQB+swHTQ9H95qu+LT/l8mAZeNN7Ak=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "tYr9uaLuyadOOTdDZXFMPtNKiLMIsosxp7ImQhvX9ZQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "html/quoted.html#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "MqmIrTlhJQFNuu7hpkm0z+dnlBk2QDd+kAluYtOUfIc=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "lTJR3Skyns+fEvTOZMBEUipMkXnCbmpMI6J8NtiX0eQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "line.js",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "jG+k+tFYtfh2MpJn/NG6CLWvAcmJ9Thne+JcytgcSSs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "line.js#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "TgUeq/vOnxiI/UdtBbwDuqUzcewHf402nJ1YEAe/qSA=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "no-comment.js",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "qCkMRV1u2WyAYSm+YTF4ucznMcoiGWuMYBUYRMuyYKY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "GMPkeW2J5yh/4dyls09zSTsAq2qYVGCtZWq7JbfOZY4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/ada.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "c9vVhoX3a8d9H0wDfhR9N+rbVTH51VFeYCKb8Sj1gT0=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "jjSPqVB5SirKuR5JPCJcSP9LI7UVpefjCbDnEyPSC/I=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "p6Z5g+qcFAWssdu5mHYsDALu3wlhAcSbTxhmWj86ddU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/ada.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "Hi5nnD+88FH7iAA6q9g6ZelXc3Vssng/bCNN0SCAjdE=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "Iazioj6yGU6Z+DzYHJXaEy6oQjnHYanRSgCFFRQPXRA=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "V/xbTJ2+o7pTz+CbRxw0B2u6OwlpsPQvbR7D+N8/42U=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/c.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "7bJvEqdZMSKbz4r0JJ6M448WBor9B4YRLB8rWtbmVW4=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "ezh1UWSLej+3VzLEt5Xv/DN0hpMQTi/RuUPsljVG22U=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "7+HjKv+29Q7cIXAjnlePMZnKEQ/0JMZaSjZCdIVlDHg=": ["strip", "line", "first", "strip preserveNewlines", "line preserveNewlines", "first preserveNewlines", "strip keepProtected", "line keepProtected", "first keepProtected", "strip safe", "line safe", "first safe", "strip first", "line first", "first first", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
+      "18/WGSaR204VgoMjf74iwvSAkU1fzBrXM9C532kvIMQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/lua.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "p7K6vLryPUfXMsG9yVT4jX/tm407/YZnsAlbel1F+xc=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "TjcII/DrIyy5T4zeOdzma/KTkz9Y4QswlGGzcvXUZao=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "YAz9AYk/M5uUJaJkaydM4kFcg002ZYNQUWUjqkeDEgo=": ["strip", "line", "strip preserveNewlines", "line preserveNewlines", "strip keepProtected", "line keepProtected", "strip safe", "line safe", "strip preserveNewlines keepProtected", "line preserveNewlines keepProtected"],
+      "plrbrO9lrli9xGdJeFNPKb5Alk9Q8u92Gt+VJnU5iKs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/php.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "AYUs+Ju+FZ/r9XdNgN05jWEjOa+9gN8NDTdupdnFO80=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "MPrzbmroigCV4gIUUBV1V++PcraynEtM6CtwW0v27a8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/python.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "8e5E3ECUQuHB8hPZR8fGGhWmAdB/h92u/kw3/jvFgTo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "ElLMMOMiHjkKa/xy8jjw2zVQs4QOTxIj3GpUwdO4kYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "kT0nbj0f6JKnlDgdutxdtr/GcmeGDy9tj+RxCGic6bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "CG1UqDLyZYy+g1s3o4URN1/ovIszZQS44pxZ1O6aaYo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "strip-all.js",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "wOd04N3oolFRdB5zm6nuAiWIwN+Jv0lQ4UBwovu1KQ8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "zquz0Tta7onHhZ7QTZfXvW2zXaFEM//9v7Wg759NGVg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "ebYysNMj8EwdopeV3Tl5P0Fg352kaJ/MSiRBDdIjvAo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Recognize Haskell literals, pragmas, operators and nested comments, including when only one comment kind is removed.",
+    "outputs": {
+      "CzkeHVu1w2vuAAg80yqG/KLtgZiUWYeQDFdABsjgDiY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
   }
 ]

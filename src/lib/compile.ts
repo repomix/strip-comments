@@ -1,7 +1,7 @@
 import type { StripOptions } from '../..';
 import type { Block } from './Node';
 import { isWord } from './regex/tokens';
-import { configBlocks, separateWords } from './regex/tree';
+import { respectBlockOptions, separateWords } from './regex/tree';
 
 type Tree = InstanceType<typeof Block> & { compileScanner?: (options: StripOptions) => string };
 
@@ -10,6 +10,7 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
   if (typeof cst.compileScanner === 'function') return cst.compileScanner(options);
   const keepProtected = options.safe === true || options.keepProtected === true;
   let firstSeen = false;
+  const respectOptions = respectBlockOptions.has(cst);
   const separate = separateWords.has(cst);
   let previous = '';
   let gap = false;
@@ -28,11 +29,10 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
     const keepRest = options.first && firstSeen;
     if (child.type === 'block') {
       // Legacy profiles give preserveNewlines precedence over protected and first.
-      const config = configBlocks.has(cst);
       const protectedBlock = keepProtected && child.protected;
       const breaksOnly =
-        frame.breaksOnly || (!keepRest && options.preserveNewlines === true && !(config && protectedBlock));
-      if (config && breaksOnly) firstSeen = true;
+        frame.breaksOnly || (!keepRest && options.preserveNewlines === true && !(respectOptions && protectedBlock));
+      if (respectOptions && breaksOnly) firstSeen = true;
       if (separate && !keepRest && (breaksOnly || !protectedBlock)) gap = true;
       if (breaksOnly || keepRest || protectedBlock) {
         stack.push({ node: child, index: 0, breaksOnly });

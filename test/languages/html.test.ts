@@ -46,3 +46,38 @@ describe('HTML comments', () => {
     assert.strictEqual(actual, output);
   });
 });
+
+describe('HTML raw text', () => {
+  const options = { language: 'html' };
+
+  it.each([
+    '<style><!-- p { } --></style>',
+    '<ScRiPt type="text/javascript"><!--\nrun();\n//--></sCrIpT >',
+    '<style media="(width > 10px)"><!-- p {} --></style>',
+    '<script>"</style>"; <!-- data --></script>',
+  ])('keeps %s and resumes after the closing tag', (body) => {
+    const src = body + '<!-- remove -->';
+    assert.equal(strip(src, options), body);
+    assert.equal(strip.first(src, options), body);
+    assert.equal(strip(src, { ...options, preserveNewlines: true }), body);
+    assert.equal(strip.parse(src, { ...options, block: true }).nodes.filter((n) => n.type === 'block').length, 1);
+  });
+
+  it('checks tag boundaries and ignores tags in comments', () => {
+    assert.equal(
+      strip('<!-- <script> --><stylesheet><!-- remove --></stylesheet>', options),
+      '<stylesheet></stylesheet>',
+    );
+    assert.equal(strip('<script><!-- remove --></script>', { language: 'xml' }), '<script></script>');
+  });
+
+  it('keeps unclosed raw text without retrying every tag', () => {
+    const text = '<script>'.repeat(50000) + '<!-- data -->';
+    assert.equal(strip(text, options), text);
+  });
+
+  it.each(['vue', 'svelte'])('keeps the existing %s markup rules', (language) => {
+    assert.equal(strip('<script src="x"/><!-- remove -->', { language }), '<script src="x"/>');
+    assert.equal(strip('<style><!-- remove -->', { language }), '<style>');
+  });
+});
