@@ -38,6 +38,7 @@ it('recognizes shell operators and the end of a backtick command', () => {
   for (const c of ';&') assert.equal(strip('echo 1' + c + '# c', options), 'echo 1' + c);
   assert.equal(strip('echo $(# c\ntrue)', options), 'echo $(\ntrue)');
   assert.equal(strip('echo `# c` ok # c', options), 'echo `` ok ');
+  assert.equal(strip('echo `a#b # c` ok # c', options), 'echo `a#b ` ok ');
 });
 
 it('ignores shifts and commented heredocs', () => {

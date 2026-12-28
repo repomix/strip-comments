@@ -5,6 +5,10 @@ interface Heredoc {
 }
 
 const patternQuote = /'[^'}]*'/y;
+const word = /[\w./=,:@%+-]+/y;
+const quotedText = /[^"`$\\]+/y;
+const lineEnd = /[\r\n]/g;
+const backtickEnd = /[\r\n`]/g;
 const separators = ' \t\r\n;&|()<>';
 
 // Apply quote removal to the entire delimiter word, including mixed forms like E"OF"-1.
@@ -76,10 +80,19 @@ export function scanShell(input: string, comment: (start: number, end: number) =
   const stack: Frame[] = [{ open: '', first: 0 }];
   let boundary = true;
   for (let i = 0; i < input.length; i++) {
-    const c = input[i];
-    const next = input[i + 1];
     const frame = stack[stack.length - 1];
     const { open } = frame;
+    // A hash immediately after a word is literal. Inside double quotes only
+    // escapes, substitutions and the closing quote need inspection.
+    const plain = open === '"' ? quotedText : word;
+    plain.lastIndex = i;
+    if (plain.test(input)) {
+      i = plain.lastIndex;
+      boundary = false;
+      if (i === input.length) break;
+    }
+    const c = input[i];
+    const next = input[i + 1];
     if (c === '\\') {
       if (next === '\r' && input[i + 2] === '\n') i++;
       else if (next !== '\n') boundary = false;
@@ -123,11 +136,9 @@ export function scanShell(input: string, comment: (start: number, end: number) =
         boundary = false;
       }
     } else if (c === '#' && boundary) {
-      let end = i + 1;
-      while (end < input.length && input[end] !== '\n' && input[end] !== '\r') {
-        if (open === '`' && input[end] === '`') break;
-        end++;
-      }
+      const stop = open === '`' ? backtickEnd : lineEnd;
+      stop.lastIndex = i + 1;
+      const end = stop.test(input) ? stop.lastIndex - 1 : input.length;
       comment(i, end);
       i = end - 1;
     } else if (c === '[' && next === '[' && boundary && /\s/.test(input[i + 2])) {
