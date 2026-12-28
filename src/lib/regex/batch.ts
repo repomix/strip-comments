@@ -1,6 +1,11 @@
 // Labels inside compound commands can change cmd.exe's control flow.
 // Leave those, redirection, and continued commands alone.
 export function scanBatch(input: string, offset: number, line: (start: number, end: number) => void) {
+  // A script can read back its own labels or REM lines as help or data.
+  // Check before reporting any ranges, since the reader can come last.
+  if (/^\uFEFF?[ \t]*(?::[ \t]*<<|@?rem[ \t]+=|::\[Bat To Exe Converter\])/i.test(input)) return;
+  if (/(?:^|[\r\n])(?=[^\r\n]*\b(?:findstr|find|more)\b)[^\r\n]*%(?:~(?:f|dpnx)?)?0/i.test(input)) return;
+
   let depth = 0;
   let continued = false;
   const rows = /([^\r\n]*)(?:\r\n?|\n|$)/g;

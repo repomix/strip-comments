@@ -35,3 +35,28 @@ it('scans long continued commands in linear time', () => {
 it('leaves echo arguments alone', () => {
   fc.assert(fc.property(fc.string(), (s) => strip('echo REM :: ' + s, options) === 'echo REM :: ' + s));
 });
+
+it.each([
+  'findstr /b ::: "%~f0"',
+  'findstr "^::" "%~f0"',
+  'more +8 "%~f0"',
+  'FIND "x" "%~0"',
+  'findstr x %~dpnx0',
+  'more %0',
+])('keeps data read by %s', (command) => {
+  const code = '::: Usage\r\n@echo off\r\n' + command + '\r\nrem data';
+  assert.equal(strip(code, options), code);
+});
+
+it.each([':<<"::CMDLITERAL"', ': <<END', '@rem = """', '::[Bat To Exe Converter]'])(
+  'leaves hybrid scripts starting with %s intact',
+  (header) => {
+    const code = header + '\n::CMDLITERAL\nREM data';
+    assert.equal(strip(code, options), code);
+  },
+);
+
+it('checks each physical line once even with Unicode separators', () => {
+  const code = 'echo ' + '\u2028'.repeat(40000);
+  assert.equal(strip(code + '\nREM drop', options), code + '\n');
+});
