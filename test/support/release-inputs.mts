@@ -194,6 +194,8 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
       ['{{', '}}'],
       ['{%', '%}'],
       ['{#', '#}'],
+      ['<%', '%>'],
+      ['<%=', '%>'],
     ],
   }),
   elixir: rules(

@@ -113,6 +113,12 @@ export function scanYaml(input: string, offset: number, comment: (start: number,
           i = end + 1;
           afterAction = true;
         }
+      } else if (c === '<' && input[i + 1] === '%' && !missing.has('%>')) {
+        // ERB ends at the first %>, even inside a Ruby string.
+        const end = input.indexOf('%>', i + 2);
+        if (end < 0) missing.add('%>');
+        else i = end + 1;
+        value = false;
       } else if (value && (c === '"' || c === "'")) {
         i = quoted(input, i, singleLine);
         value = false;

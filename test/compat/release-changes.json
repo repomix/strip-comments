@@ -1,1 +1,12 @@
-{}
+{
+  "intended improvements": {
+    "yaml / template": {
+      "reason": "Keep hashes inside ERB tags through the first %> so YAML comments cannot cut off Ruby interpolation.",
+      "count": 1020,
+      "sha256": "cef84a7dbffc5a727b66d5c9339466f3ef2ada0595bdea720a49523b2b30d337",
+      "examples": [
+        {"input": "<%a # b%>", "release": "<%a ", "head": "<%a # b%>"}
+      ]
+    }
+  }
+}
