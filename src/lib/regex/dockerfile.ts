@@ -1,3 +1,5 @@
+import { jinjaBlock } from './templates';
+
 // BuildKit checks whole words, optionally prefixed by a file descriptor.
 // A shift inside a word or a here-string (<<<) does not open a body.
 const opener = /(?:^|[ \t])\d*<<(-?)([^< \t]*)(?=[ \t]|$)/g;
@@ -34,6 +36,14 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
     if (text.startsWith('#')) {
       comment(pos + line.length - text.length, end);
       continue;
+    }
+    if (text.startsWith('{#') && !pending.length && !line.includes('<<')) {
+      jinjaBlock.lastIndex = pos;
+      if (jinjaBlock.test(input)) {
+        const lf = input.indexOf('\n', jinjaBlock.lastIndex);
+        start = lf === -1 ? input.length : lf + 1;
+        continue;
+      }
     }
     if (!text) continue;
     opener.lastIndex = 0;

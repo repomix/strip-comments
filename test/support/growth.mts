@@ -53,15 +53,19 @@ export function checkGrowth(strip: typeof import('../../index.js')) {
   // A regex can scale well on repeated small tokens but exhaust the stack
   // on a single long token. Exercise both complete and missing delimiters.
   const body = 'a'.repeat(10 * 1024 * 1024);
-  for (const [language, open, close, marker] of [
+  for (const [language, open, close, marker, unterminated] of [
     ['sql', '[', ']', '--'],
+    ['sql', '{#', '--#}', '--'],
+    ['hcl', '{# ', '#}', '#', '{\n'],
+    ['hcl', '{{/*', '*/}}', '//', '{{'],
     ['lua', '[=[', ']=]', '--'],
     ['cpp', 'R"(', ')"', '//'],
     ['ruby', '%q{', '}', '#'],
   ]) {
     for (const end of [close, '']) {
       const text = open + body + end;
-      if (!strip(text + '\n' + marker + ' note', { language }).startsWith(text))
+      const result = strip(text + '\n' + marker + ' note', { language });
+      if (!result.startsWith(!end && unterminated ? unterminated : text))
         throw new Error('Changed long literal in ' + language + ' starting with ' + open);
     }
   }

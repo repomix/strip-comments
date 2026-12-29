@@ -1,1 +1,136 @@
-{}
+{
+  "intended improvements": {
+    "sql / template": {
+      "reason": "Keep closed dbt comments with an unquoted double dash at line start or after a Jinja tag.",
+      "count": 140,
+      "sha256": "b2b26bfe3d201ae7da1cfaef0db84464758b1911c8a9e58254c2cca3d57de243",
+      "examples": [
+        {
+          "input": "{#--x#}",
+          "release": "{#",
+          "head": "{#--x#}"
+        }
+      ]
+    },
+    "python / template": {
+      "reason": "Keep standalone Jinja comments immediately before a template directive without opening a Python dictionary.",
+      "count": 100,
+      "sha256": "677e85926305213323460e83598186b8b31bad571fc80623c0a125a2a21d8085",
+      "examples": [
+        {
+          "input": "{# \"#}\n{% if x %}",
+          "release": "{\n{% if x %}",
+          "head": "{# \"#}\n{% if x %}"
+        }
+      ]
+    },
+    "ruby / template": {
+      "reason": "Keep closed Handlebars if and each tags in Ruby templates, including after quoted pod names.",
+      "count": 40,
+      "sha256": "e4a42ba04d11714631fa7ad1cb2679ad7b42dfc3567874237fd19bad6865b41b",
+      "examples": [
+        {
+          "input": "{{#if 2}}",
+          "release": "{{",
+          "head": "{{#if 2}}"
+        }
+      ]
+    },
+    "shell / template": {
+      "reason": "Keep the hash in ERB command substitutions when no later line can close a shell substitution.",
+      "count": 1700,
+      "sha256": "e151e8f496cf272bada2af74b5239df5d9109680098d7527b5b2fb6dfdc8aaf8",
+      "examples": [
+        {
+          "input": "<%= \"$(#{\"})\" %>",
+          "release": "<%= \"$(",
+          "head": "<%= \"$(#{\"})\" %>"
+        }
+      ]
+    },
+    "toml / template": {
+      "reason": "Keep standalone Jinja comments and complete ERB comments in TOML templates.",
+      "count": 1874,
+      "sha256": "d43ee97569d5ffab6a78df8fd831ae10f52a47d8c28a5b4c709c35cf3ce26e40",
+      "examples": [
+        {
+          "input": "<%#\"%>",
+          "release": "<%",
+          "head": "<%#\"%>"
+        }
+      ]
+    },
+    "dockerfile / template": {
+      "reason": "Keep hash lines inside closed Jinja comments in Dockerfile templates.",
+      "count": 10,
+      "sha256": "a00b55d5d015cc270ed15a14608257cd6b1232100621eb9aead8a80bb833ae0d",
+      "examples": [
+        {
+          "input": "{#\n$x # x\n#}",
+          "release": "{#\n$x # x\n",
+          "head": "{#\n$x # x\n#}"
+        }
+      ]
+    },
+    "makefile / template": {
+      "reason": "Keep complete Jinja comments at the start of logical Makefile lines outside recipes and definitions.",
+      "count": 110,
+      "sha256": "a1704cbac1c48263e45f6dbe83b8d32a4e59b6e1e76dfb2d73bd0d0cfa87d79b",
+      "examples": [
+        {
+          "input": "{#\"#}",
+          "release": "{",
+          "head": "{#\"#}"
+        }
+      ]
+    },
+    "hcl / template": {
+      "reason": "Keep closed Jinja tags, Go template comments and ERB path interpolation in quoted HCL values.",
+      "count": 6094,
+      "sha256": "28f4ec01cd8add50533aa853bd7030bd261c0bc4827e4980807bd18afe11e4b8",
+      "examples": [
+        {
+          "input": "{%#x%}",
+          "release": "{%",
+          "head": "{%#x%}"
+        }
+      ]
+    },
+    "graphql / template": {
+      "reason": "Keep Mustache section openers and ERB output tags so interpolation hashes survive.",
+      "count": 850,
+      "sha256": "372de48f3b9b687c47935f1c97c4b947fd14950c2dfaed96cd47bd751c868143",
+      "examples": [
+        {
+          "input": "{{#x}}",
+          "release": "{{",
+          "head": "{{#x}}"
+        }
+      ]
+    },
+    "scala / xml": {
+      "reason": "Keep complete HTTP and HTTPS URLs in literal XML url elements.",
+      "count": 190,
+      "sha256": "2830489b199af9c04b6fda63b0c38fe342cd449803dc0da4cacadcd4e2dca991",
+      "examples": [
+        {
+          "input": "<url>https://2</url>",
+          "release": "<url>https:",
+          "head": "<url>https://2</url>"
+        }
+      ]
+    },
+    "powershell / template": {
+      "reason": "Keep standalone Jinja comments immediately before a template directive in PowerShell.",
+      "count": 110,
+      "sha256": "54ee16483964e2b41b890857c83b4de02ec0c00ab32a4c0416820c73ae356296",
+      "examples": [
+        {
+          "input": "{# \"#}\n{% if x %}",
+          "release": "{\n{% if x %}",
+          "head": "{# \"#}\n{% if x %}"
+        }
+      ]
+    }
+  }
+}
