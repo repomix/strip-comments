@@ -142,6 +142,7 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
     {
       template: [
         ['{{#if ', '}}'],
+        ['{{#unless ', '}}'],
         ['{{~#each ', '}}'],
       ],
       quotes: [...backtick, line('?'), line('$'), line('__END__\n')],
@@ -175,7 +176,7 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   sql: rules(
     [...dash, ...blocks],
     {
-      template: [jinja, ['{#--', '--#}']],
+      template: [jinja, ['{#--', '--#}'], ["{# don't -- ", '#}']],
       quotes: [...backtick, ...prefixed(['N', 'E', 'B', 'X', 'R'], ["'"]), ["r'''", "'''"], ["ESCAPE '", "'"]],
       bracket: [['[', ']']],
       oracle: prefixed(["q'", "NQ'"], punctuation, "'"),
@@ -229,10 +230,14 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
     heredoc: heredocs(['<<', '<<-'], ['T']),
   }),
   nix: rules([...hash, ...blocks], { quotes: ['"', "''"], uri: [line('https://')] }),
-  graphql: rules(hash, { template: [['{{#', '}}'], erb], quotes: ['"', '"""'] }),
+  graphql: rules(hash, { template: [['{{#', '}}'], ['{{~#if ', '}}'], erb], quotes: ['"', '"""'] }),
   zig: rules([line('//')], { quotes: [...quotes, line('\\\\')] }),
   scala: rules(slash, {
-    xml: [['<url>https://', '</url>']],
+    xml: [
+      ['<url>https://', '</url>'],
+      ['<connection>scm:git:git://', '</connection>'],
+      ['<description>See https://', '</description>'],
+    ],
     quotes: [...backtick, '"""', ...prefixed(['s', 'raw', 'f'], ['"', '"""'])],
     directive: [line('//>')],
   }),
@@ -318,6 +323,22 @@ export function* inputs({ name, rules: { comments, groups, interpolation, extra 
 // delimiter, or stand on its own as an operator. Exercise whole expressions
 // as well as the lexical boundaries above.
 function* expressions(language: string) {
+  if (language === 'shell') yield { group: 'ERB or redirection', input: '<%= "$(#{x})" %>\ntrue) #data" # tail' };
+  if (language === 'hcl') {
+    yield { group: 'ERB or comment', input: 'begin = "<%=" # %> closes <%=\nurl = "https://example.com"\n' };
+    yield { group: 'ERB or comment', input: 'x = "<%= "#{foo}" %>" /*\ny = "#" # tail' };
+    yield { group: 'ERB or comment', input: 'x = "<%= "#{foo}" %>" "\ny = "#" # tail' };
+  }
+  if (language === 'sql') {
+    yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#'--#} --'$$; -- tail" };
+    yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#\n'--\n#}\n--'\n$$; -- tail" };
+  }
+  if (language === 'ruby') {
+    yield { group: 'section or nested hash', input: '{{#if x}} "\n}=>"#"}' };
+    yield { group: 'multiline section', input: '{{#if a\nb}}{{/if}}{{#if a\nb}}{{/if}}' };
+    yield { group: 'section end after a stray quote', input: '"{{#if "}}{{/if}}" # drop\nx = "# literal" # remove' };
+    yield { group: 'template', input: "pod 'a'{{#if v}}, 'b'{{/if}} # drop" };
+  }
   if (language === 'ruby' || language === 'perl') {
     const ruby = language === 'ruby';
     const path = ruby ? '"a/b#{x}"' : '"a/b # x"';

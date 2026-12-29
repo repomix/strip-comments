@@ -1,9 +1,9 @@
 {
   "intended improvements": {
     "sql / template": {
-      "reason": "Keep closed dbt comments with an unquoted double dash at line start or after a Jinja tag.",
-      "count": 140,
-      "sha256": "b2b26bfe3d201ae7da1cfaef0db84464758b1911c8a9e58254c2cca3d57de243",
+      "reason": "Keep double dashes inside closed dbt comments at line start or after another Jinja tag, including after quotes.",
+      "count": 268,
+      "sha256": "d0040f96892e75647d87a6c42cece9ff3987814fec4fc31308cec4aff16454d0",
       "examples": [
         {
           "input": "{#--x#}",
@@ -13,19 +13,19 @@
       ]
     },
     "ruby / template": {
-      "reason": "Keep closed Handlebars if and each tags in Ruby templates, including after quoted pod names.",
-      "count": 40,
-      "sha256": "e4a42ba04d11714631fa7ad1cb2679ad7b42dfc3567874237fd19bad6865b41b",
+      "reason": "Keep closed Handlebars sections, including inline conditions and their closing tags, so Ruby still strips comments after the section.",
+      "count": 8701,
+      "sha256": "d9c1d39408e75f909183e3782cc68d8cc84e93436be771efcc2f86ca0f47c84a",
       "examples": [
         {
-          "input": "{{#if 2}}",
+          "input": "{{#if \"}}",
           "release": "{{",
-          "head": "{{#if 2}}"
+          "head": "{{#if \"}}"
         }
       ]
     },
     "shell / template": {
-      "reason": "Keep the hash in ERB command substitutions when no later line can close a shell substitution.",
+      "reason": "Keep a Ruby interpolation hash inside an ERB command substitution up to the first same-line closing delimiter.",
       "count": 1700,
       "sha256": "e151e8f496cf272bada2af74b5239df5d9109680098d7527b5b2fb6dfdc8aaf8",
       "examples": [
@@ -73,9 +73,9 @@
       ]
     },
     "hcl / template": {
-      "reason": "Keep closed Jinja tags, Go template comments and ERB path interpolation in quoted HCL values.",
-      "count": 6094,
-      "sha256": "28f4ec01cd8add50533aa853bd7030bd261c0bc4827e4980807bd18afe11e4b8",
+      "reason": "Keep closed Jinja tags, Go template comments and ERB output inside double-quoted HCL values.",
+      "count": 7420,
+      "sha256": "2f61f35398939510810a479862c0c1ec28476d94a0b59e51af2284b22e46870e",
       "examples": [
         {
           "input": "{%#x%}",
@@ -85,9 +85,9 @@
       ]
     },
     "graphql / template": {
-      "reason": "Keep Mustache section openers and ERB output tags so interpolation hashes survive.",
-      "count": 850,
-      "sha256": "372de48f3b9b687c47935f1c97c4b947fd14950c2dfaed96cd47bd751c868143",
+      "reason": "Keep Mustache sections with arguments or whitespace control and ERB output tags containing interpolation hashes.",
+      "count": 2890,
+      "sha256": "6f990358b6897ec74eb1667865ae8bca6a3e5b63ea3d34f9a5df6bba597ca0d7",
       "examples": [
         {
           "input": "{{#x}}",
@@ -97,14 +97,88 @@
       ]
     },
     "scala / xml": {
-      "reason": "Keep complete HTTP and HTTPS URLs in literal XML url elements.",
-      "count": 190,
-      "sha256": "2830489b199af9c04b6fda63b0c38fe342cd449803dc0da4cacadcd4e2dca991",
+      "reason": "Keep URLs and SCM addresses in the text of matching XML elements on one line.",
+      "count": 5610,
+      "sha256": "bdf76714eb2f1ffd47c1a4a2f31a2d01d0a36d08ec50a2ed1d6ce07bd3d85b4e",
       "examples": [
         {
-          "input": "<url>https://2</url>",
+          "input": "<url>https://\"</url>",
           "release": "<url>https:",
-          "head": "<url>https://2</url>"
+          "head": "<url>https://\"</url>"
+        }
+      ]
+    }
+  },
+  "known tradeoffs": {
+    "sql / dbt or dollar quoting": {
+      "reason": "A dbt-shaped comment in a dollar-quoted SQL body can change the quote state and expose literal dashes as a line comment.",
+      "count": 2,
+      "sha256": "64fba4e88b4e00caba2873125c85eeffd5f47300255cfb8b1d125a657dd816ef",
+      "examples": [
+        {
+          "input": "SELECT $$\n{#'--#} --'$$; -- tail",
+          "release": "SELECT $$\n{#'--#} --'$$; ",
+          "head": "SELECT $$\n{#'--#} "
+        }
+      ]
+    },
+    "ruby / section or nested hash": {
+      "reason": "A comment in a nested Ruby hash can resemble a section tag. A following quote can then expose a hash inside a string.",
+      "count": 1,
+      "sha256": "0333acfda756d0b6f52ad86a93d9261b5f1a827b471658b8207ad3275637fe24",
+      "examples": [
+        {
+          "input": "{{#if x}} \"\n}=>\"#\"}",
+          "release": "{{\n}=>\"#\"}",
+          "head": "{{#if x}} \"\n}=>\""
+        }
+      ]
+    },
+    "ruby / section end after a stray quote": {
+      "reason": "In a malformed string with an unmatched quote, treating a closing section as text instead of a regex can expose a hash on the next line.",
+      "count": 1,
+      "sha256": "62929f47f926707e63bfa84029dd62cc8cc740eaf92c32a24a39355cb4a824cc",
+      "examples": [
+        {
+          "input": "\"{{#if \"}}{{/if}}\" # drop\nx = \"# literal\" # remove",
+          "release": "\"{{#if \"}}{{/if}}\" # drop\nx = \"# literal\" ",
+          "head": "\"{{#if \"}}{{/if}}\" # drop\nx = \""
+        }
+      ]
+    },
+    "shell / ERB or redirection": {
+      "reason": "A redirect from a file named %= and a multiline command substitution can resemble ERB. The next hash in shell string data can then start a comment.",
+      "count": 1,
+      "sha256": "f97cc34bf82407f987a7ecb0d19441f1c0ce1dd44454042b4ef54be84e9fbebb",
+      "examples": [
+        {
+          "input": "<%= \"$(#{x})\" %>\ntrue) #data\" # tail",
+          "release": "<%= \"$(\ntrue) #data\" ",
+          "head": "<%= \"$(#{x})\" %>\ntrue) "
+        }
+      ]
+    },
+    "hcl / ERB or comment": {
+      "reason": "An HCL string followed by a hash comment can resemble ERB. Reading the tag can expose a quote or block opener in that comment and lose the next value.",
+      "count": 3,
+      "sha256": "a87ff8937777a3f49d3dafe5e4f8b109ba35a9c8de6a72bb35c633c9b63f0b46",
+      "examples": [
+        {
+          "input": "x = \"<%= \"#{foo}\" %>\" \"\ny = \"#\" # tail",
+          "release": "x = \"<%= \"\ny = \"#\" ",
+          "head": "x = \"<%= \"#{foo}\" %>\" \"\ny = \""
+        }
+      ]
+    },
+    "ruby / multiline section": {
+      "reason": "A closing section no longer opens a regex, so a second unterminated section on the same line can lose its hash and arguments.",
+      "count": 1,
+      "sha256": "fa596b81526fcc5809b260bbf948f9038e0ca6cd4b2f44eaff4beb900e6349ce",
+      "examples": [
+        {
+          "input": "{{#if a\nb}}{{/if}}{{#if a\nb}}{{/if}}",
+          "release": "{{\nb}}{{/if}}{{#if a\nb}}{{/if}}",
+          "head": "{{\nb}}{{/if}}{{\nb}}{{/if}}"
         }
       ]
     }

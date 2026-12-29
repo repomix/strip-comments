@@ -48,6 +48,7 @@ export function checkGrowth(strip: typeof import('../../index.js')) {
     if (options.language === 'vue' || options.language === 'svelte') for (const open of sectionOpeners) units.add(open);
     for (const unit of units) check(options, unit, rules.comments[0][0]);
   }
+  check({ language: 'scala' }, 'path:/', '//');
   console.log(checked + ' repeated and unterminated opener checks');
 
   // A regex can scale well on repeated small tokens but exhaust the stack

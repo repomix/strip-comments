@@ -81,7 +81,6 @@ export function scanShell(input: string, offset: number, comment: (start: number
   const stack: Frame[] = [{ open: '', first: 0 }];
   let boundary = true;
   let lastTestClose: number | undefined;
-  let lastParenLine: number | undefined;
   for (let i = offset; i < input.length; i++) {
     const frame = stack[stack.length - 1];
     const { open } = frame;
@@ -166,11 +165,8 @@ export function scanShell(input: string, offset: number, comment: (start: number
       stack.pop();
       boundary = false;
     } else if (c === '<' && next === '%' && input[i + 2] === '=') {
-      // <%= can redirect stdin. A shell $(# comment needs a closing
-      // parenthesis on a later line, unlike Ruby interpolation in ERB.
-      lastParenLine ??= input.lastIndexOf('\n', input.lastIndexOf(')'));
       erbCommand.lastIndex = i;
-      if (i > lastParenLine && erbCommand.test(input)) i = erbCommand.lastIndex - 1;
+      if (erbCommand.test(input)) i = erbCommand.lastIndex - 1;
       boundary = false;
     } else if (c === '<' && next === '<') {
       if (input[i + 2] === '<') i += 2;
