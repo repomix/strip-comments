@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798526732199,
+  "lastUpdate": 1798528075960,
   "repoUrl": "https://github.com/repomix/strip-comments",
   "entries": {
     "Strip Comments Performance": [
@@ -1464,6 +1464,174 @@ window.BENCHMARK_DATA = {
             "value": 96.4,
             "unit": "% of 2.9.0",
             "extra": "36.57 ms with 2.9.0, 35.26 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "committer": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "distinct": true,
+          "id": "dee25c70233fcf16528e3407292757eb91093374",
+          "message": "chore(release): 2.9.2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T16:05:00+09:00",
+          "tree_id": "c3b0466b5bef2b62a03869e00fe14dccfaf08916",
+          "url": "https://github.com/repomix/strip-comments/commit/dee25c70233fcf16528e3407292757eb91093374"
+        },
+        "date": 1798528075542,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "require (Linux)",
+            "value": 98.9,
+            "unit": "% of 2.9.0",
+            "extra": "14.13 ms with 2.9.0, 13.97 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "JavaScript (Linux)",
+            "value": 99.4,
+            "unit": "% of 2.9.0",
+            "extra": "45.77 ms with 2.9.0, 45.49 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "TypeScript (Linux)",
+            "value": 100.9,
+            "unit": "% of 2.9.0",
+            "extra": "52.05 ms with 2.9.0, 52.54 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "TSX (Linux)",
+            "value": 100,
+            "unit": "% of 2.9.0",
+            "extra": "52.36 ms with 2.9.0, 52.34 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "C (Linux)",
+            "value": 103,
+            "unit": "% of 2.9.0",
+            "extra": "21.71 ms with 2.9.0, 22.36 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "Python (Linux)",
+            "value": 100.8,
+            "unit": "% of 2.9.0",
+            "extra": "40.58 ms with 2.9.0, 40.91 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "Ruby (Linux)",
+            "value": 108.1,
+            "unit": "% of 2.9.0",
+            "extra": "25.05 ms with 2.9.0, 27.08 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "SQL (Linux)",
+            "value": 104.9,
+            "unit": "% of 2.9.0",
+            "extra": "18.24 ms with 2.9.0, 19.13 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "Shell (Linux)",
+            "value": 101,
+            "unit": "% of 2.9.0",
+            "extra": "36.69 ms with 2.9.0, 37.07 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "HTML (Linux)",
+            "value": 100.7,
+            "unit": "% of 2.9.0",
+            "extra": "22.78 ms with 2.9.0, 22.95 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "CSS (Linux)",
+            "value": 101.1,
+            "unit": "% of 2.9.0",
+            "extra": "23.19 ms with 2.9.0, 23.44 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "YAML (Linux)",
+            "value": 102.4,
+            "unit": "% of 2.9.0",
+            "extra": "23.40 ms with 2.9.0, 23.98 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6973P-C x4"
+          },
+          {
+            "name": "require (Windows)",
+            "value": 93,
+            "unit": "% of 2.9.0",
+            "extra": "23.07 ms with 2.9.0, 21.45 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "JavaScript (Windows)",
+            "value": 98.8,
+            "unit": "% of 2.9.0",
+            "extra": "71.15 ms with 2.9.0, 70.27 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "TypeScript (Windows)",
+            "value": 98.6,
+            "unit": "% of 2.9.0",
+            "extra": "85.30 ms with 2.9.0, 84.14 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "TSX (Windows)",
+            "value": 98.7,
+            "unit": "% of 2.9.0",
+            "extra": "86.15 ms with 2.9.0, 85.02 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "C (Windows)",
+            "value": 99.4,
+            "unit": "% of 2.9.0",
+            "extra": "33.76 ms with 2.9.0, 33.57 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Python (Windows)",
+            "value": 100.6,
+            "unit": "% of 2.9.0",
+            "extra": "59.27 ms with 2.9.0, 59.63 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Ruby (Windows)",
+            "value": 107.2,
+            "unit": "% of 2.9.0",
+            "extra": "38.86 ms with 2.9.0, 41.67 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "SQL (Windows)",
+            "value": 104.9,
+            "unit": "% of 2.9.0",
+            "extra": "27.21 ms with 2.9.0, 28.53 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Shell (Windows)",
+            "value": 102.7,
+            "unit": "% of 2.9.0",
+            "extra": "49.98 ms with 2.9.0, 51.34 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "HTML (Windows)",
+            "value": 95.9,
+            "unit": "% of 2.9.0",
+            "extra": "30.23 ms with 2.9.0, 29.00 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "CSS (Windows)",
+            "value": 98.2,
+            "unit": "% of 2.9.0",
+            "extra": "36.90 ms with 2.9.0, 36.22 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "YAML (Windows)",
+            "value": 98.9,
+            "unit": "% of 2.9.0",
+            "extra": "34.02 ms with 2.9.0, 33.65 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
           }
         ]
       }
