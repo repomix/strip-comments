@@ -43,8 +43,25 @@ it.each([
   'key: {{ default " # value" .Values.key }}',
   '{% if x == " # value" %}',
   '{{- /* # {{ var }}\n# keep */}}',
+  'name: <%= "Category #{i}" %>',
+  '<%= "- #{path}/app\\n" %>',
+  `<%\n  std_opts = "--format #{ENV['X']}"\n%>`,
+  'key: <% unclosed',
 ])('only strips a trailing comment from %s', (code) => {
   assert.equal(strip(code + ' # c', options), code + ' ');
+});
+
+it('ends ERB at the first %> even inside a Ruby string', () => {
+  assert.equal(strip('key: <%= " %> # c" %>', options), 'key: <%= " %> ');
+});
+
+it('ignores ERB openers inside YAML comments', () => {
+  assert.equal(strip('a: 1 # <%\nb: 2 # %>', options), 'a: 1 \nb: 2 ');
+});
+
+it('keeps block scalar text when an ERB tag precedes a dash', () => {
+  const input = '<% if x %>- run: |\n    # keep\n<% end %>';
+  assert.equal(strip(input, options), input);
 });
 
 it('scans long scalars and repeated headers in linear time', () => {
