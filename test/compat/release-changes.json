@@ -12,18 +12,6 @@
         }
       ]
     },
-    "python / template": {
-      "reason": "Keep standalone Jinja comments immediately before a template directive without opening a Python dictionary.",
-      "count": 100,
-      "sha256": "677e85926305213323460e83598186b8b31bad571fc80623c0a125a2a21d8085",
-      "examples": [
-        {
-          "input": "{# \"#}\n{% if x %}",
-          "release": "{\n{% if x %}",
-          "head": "{# \"#}\n{% if x %}"
-        }
-      ]
-    },
     "ruby / template": {
       "reason": "Keep closed Handlebars if and each tags in Ruby templates, including after quoted pod names.",
       "count": 40,
@@ -117,18 +105,6 @@
           "input": "<url>https://2</url>",
           "release": "<url>https:",
           "head": "<url>https://2</url>"
-        }
-      ]
-    },
-    "powershell / template": {
-      "reason": "Keep standalone Jinja comments immediately before a template directive in PowerShell.",
-      "count": 110,
-      "sha256": "54ee16483964e2b41b890857c83b4de02ec0c00ab32a4c0416820c73ae356296",
-      "examples": [
-        {
-          "input": "{# \"#}\n{% if x %}",
-          "release": "{\n{% if x %}",
-          "head": "{# \"#}\n{% if x %}"
         }
       ]
     }

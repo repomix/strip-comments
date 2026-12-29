@@ -34,14 +34,6 @@ it.each([
   assert.equal(strip(tag + comment + ' remove', options), tag + comment[0]);
 });
 
-it.each(['powershell', 'python'])('%s distinguishes Jinja from a block starting with a comment', (language) => {
-  const tag = language === 'python' ? "{#- set kws = keywords|replace(' ','_') " : '{# TODO ';
-  const next = '\r\n{% if enabled %}';
-  assert.equal(strip(tag + '#} # remove' + next, { language }), tag + '#} ' + next);
-  assert.equal(strip(tag + next, { language }), '{' + next);
-  assert.equal(strip('{# note #}\n}', { language }), '{\n}');
-});
-
 it('keeps the rest of a Podfile line after a Handlebars condition', () => {
   const line = dependency + "}}, '{{this.version}}'{{/if}}{{/each}}";
   assert.equal(strip(line + ' # remove', { language: 'ruby' }), line + ' ');

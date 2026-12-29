@@ -1,5 +1,4 @@
 import type { Scan } from './profile';
-import { skipJinjaBeforeControl } from './templates';
 
 const endLine = /[\r\n]/g;
 const here = /@(["'])[ \t]*\r?\n/y;
@@ -62,14 +61,6 @@ export const scanPowershell: Scan = (input, offset, comment) => {
         }
         i = end + 3;
         boundary = false;
-        continue;
-      }
-    }
-    if (c === '{' && input[i] === '#') {
-      const end = skipJinjaBeforeControl(input, i - 1);
-      if (end !== -1) {
-        i = end;
-        boundary = true;
         continue;
       }
     }

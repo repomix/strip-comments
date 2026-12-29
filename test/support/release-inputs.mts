@@ -43,7 +43,6 @@ const js = { quotes: backtick, regex: ['/'], jsx: tags('p') };
 
 const jinja: Pair = ['{#', '#}'];
 const erb: Pair = ['<%=', '%>'];
-const jinjaWithControl: Pair = ['{# ', '#}\n{% if x %}'];
 
 // Group by lexical construct, so a PR can explain each change separately.
 function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra: string[] = []) {
@@ -121,7 +120,6 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   python: rules(
     hash,
     {
-      template: [jinjaWithControl],
       quotes: [...quotes, ...triples],
       prefixed: prefixed(['r', 'b', 'u', 'br', 'rb', 'f', 't', 'fr', 'rf', 'tr', 'rt'], [...quotes, ...triples]),
     },
@@ -252,7 +250,6 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   powershell: rules(
     [...hash, ['<#', '#>']],
     {
-      template: [jinjaWithControl],
       quotes: [...quotes, ['“', '”'], ['‘', '’'], ['@"\n', '\n"@'], ["@'\n", "\n'@"], ['$(', ')'], ['${', '}']],
     },
     '$(x)',

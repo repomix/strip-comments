@@ -2,7 +2,6 @@ import type { StripOptions } from '../../..';
 import { Char } from '../scanner/chars';
 import { MASK, type Profile } from './profile';
 import { strings as literals, skipString } from './strings';
-import { skipJinjaBeforeControl } from './templates';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 export const QUOTED = /(['"`])((?:\\\1|[^\x01])+?)(\1)/y;
@@ -88,15 +87,6 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     while (pos < end && special[input.charCodeAt(pos) & MASK] === 0) pos++;
     if (pos >= end) break;
     const c = input.charCodeAt(pos);
-    if (c === Char.BraceOpen && strings === literals.python && !depth && input[pos + 1] === '#') {
-      const at = skipJinjaBeforeControl(input, pos);
-      if (at !== -1) {
-        if (tree) tokens.push(Kind.Text, pos, at);
-        pos = at;
-        atLineStart = false;
-        continue;
-      }
-    }
     // Brackets in strings and comments never reach this branch.
     if (docstring && depth === 0) {
       if (c === Char.ParenOpen || c === Char.BracketOpen || c === Char.BraceOpen) {
