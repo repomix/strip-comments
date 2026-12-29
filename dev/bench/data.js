@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798528844203,
+  "lastUpdate": 1798548450785,
   "repoUrl": "https://github.com/repomix/strip-comments",
   "entries": {
     "Strip Comments Performance": [
@@ -1800,6 +1800,174 @@ window.BENCHMARK_DATA = {
             "value": 99.3,
             "unit": "% of 2.9.0",
             "extra": "27.92 ms with 2.9.0, 27.74 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor                 x4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8c2f028d436ae26fc603b6bda490662d3cf706ee",
+          "message": "fix: keep template tags and Scala XML URLs whole (#81)\n\n* fix: preserve closed template tags and Scala XML URLs\n\nKeep template markers and their contents intact when host syntax would\nsplit a tag. Bound closer searches, leave ambiguous host forms alone\nand cover complete and unfinished tags in the release comparison.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* refactor: drop the Python and PowerShell Jinja lookahead\n\nLeave hash comments in dictionaries and script blocks to the host rules. Three template lines do not warrant an extra check in the shared tokenizer.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix: preserve inline template sections and Scala XML addresses\n\nRead closed ERB tags in quoted HCL values and shell commands. Share\nsection openers across Ruby and GraphQL, and allow quoted text in dbt\ncomments containing double dashes.\n\nCheck the enclosing Scala XML element for each URL. Guard the lookbehind\nagainst repeated single slashes and exercise the ambiguous host readings\nin the release comparison.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* fix: scan Dockerfile heredocs after Jinja comments\n\nResume at the end of the last adjacent tag so a heredoc on the closing\nline protects its body. Only remove hash comments at the start of a\nphysical line, and check that adjacent tags take linear time.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* test: cover adjacent and unfinished template tags\n\nCheck the boundaries between template tags and host expressions, recipes\nand definitions. Require Scala XML addresses to stay within a single\nelement with matching names.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n---------\n\nCo-authored-by: OpenAI Codex <codex@openai.com>",
+          "timestamp": "2026-12-29T21:44:33+09:00",
+          "tree_id": "ca99903b829c09e0eeb5a4b1dd2fb82515e76d71",
+          "url": "https://github.com/repomix/strip-comments/commit/8c2f028d436ae26fc603b6bda490662d3cf706ee"
+        },
+        "date": 1798548450276,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "require (Linux)",
+            "value": 99.4,
+            "unit": "% of 2.9.0",
+            "extra": "17.38 ms with 2.9.0, 17.27 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "JavaScript (Linux)",
+            "value": 100.8,
+            "unit": "% of 2.9.0",
+            "extra": "56.81 ms with 2.9.0, 57.25 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "TypeScript (Linux)",
+            "value": 99.8,
+            "unit": "% of 2.9.0",
+            "extra": "66.16 ms with 2.9.0, 66.00 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "TSX (Linux)",
+            "value": 98.3,
+            "unit": "% of 2.9.0",
+            "extra": "67.22 ms with 2.9.0, 66.06 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "C (Linux)",
+            "value": 100.8,
+            "unit": "% of 2.9.0",
+            "extra": "27.04 ms with 2.9.0, 27.26 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "Python (Linux)",
+            "value": 99.9,
+            "unit": "% of 2.9.0",
+            "extra": "50.41 ms with 2.9.0, 50.37 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "Ruby (Linux)",
+            "value": 112.2,
+            "unit": "% of 2.9.0",
+            "extra": "30.94 ms with 2.9.0, 34.73 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "SQL (Linux)",
+            "value": 106.9,
+            "unit": "% of 2.9.0",
+            "extra": "21.65 ms with 2.9.0, 23.15 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "Shell (Linux)",
+            "value": 102,
+            "unit": "% of 2.9.0",
+            "extra": "42.25 ms with 2.9.0, 43.11 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "HTML (Linux)",
+            "value": 99,
+            "unit": "% of 2.9.0",
+            "extra": "25.35 ms with 2.9.0, 25.08 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "CSS (Linux)",
+            "value": 99,
+            "unit": "% of 2.9.0",
+            "extra": "28.08 ms with 2.9.0, 27.81 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "YAML (Linux)",
+            "value": 96.3,
+            "unit": "% of 2.9.0",
+            "extra": "28.66 ms with 2.9.0, 27.59 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V74 80-Core Processor x4"
+          },
+          {
+            "name": "require (Windows)",
+            "value": 96.4,
+            "unit": "% of 2.9.0",
+            "extra": "23.90 ms with 2.9.0, 23.03 ms now\nMean of the middle 80% of 440 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "JavaScript (Windows)",
+            "value": 97.6,
+            "unit": "% of 2.9.0",
+            "extra": "82.88 ms with 2.9.0, 80.86 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "TypeScript (Windows)",
+            "value": 99.7,
+            "unit": "% of 2.9.0",
+            "extra": "97.54 ms with 2.9.0, 97.24 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "TSX (Windows)",
+            "value": 98.9,
+            "unit": "% of 2.9.0",
+            "extra": "99.17 ms with 2.9.0, 98.09 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "C (Windows)",
+            "value": 104,
+            "unit": "% of 2.9.0",
+            "extra": "35.65 ms with 2.9.0, 37.07 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Python (Windows)",
+            "value": 99.9,
+            "unit": "% of 2.9.0",
+            "extra": "67.69 ms with 2.9.0, 67.62 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Ruby (Windows)",
+            "value": 113.9,
+            "unit": "% of 2.9.0",
+            "extra": "41.80 ms with 2.9.0, 47.60 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "SQL (Windows)",
+            "value": 105,
+            "unit": "% of 2.9.0",
+            "extra": "30.87 ms with 2.9.0, 32.41 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Shell (Windows)",
+            "value": 102.8,
+            "unit": "% of 2.9.0",
+            "extra": "58.21 ms with 2.9.0, 59.87 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "HTML (Windows)",
+            "value": 100.3,
+            "unit": "% of 2.9.0",
+            "extra": "35.31 ms with 2.9.0, 35.42 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "CSS (Windows)",
+            "value": 96.1,
+            "unit": "% of 2.9.0",
+            "extra": "39.41 ms with 2.9.0, 37.89 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "YAML (Windows)",
+            "value": 103.9,
+            "unit": "% of 2.9.0",
+            "extra": "36.76 ms with 2.9.0, 38.21 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
           }
         ]
       }
