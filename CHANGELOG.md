@@ -30,6 +30,23 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.3] - 2026-12-29
+
+**Fixed**
+
+- Scala: URLs in XML text are kept. `<url>https://github.com/x</url>`, common in sbt builds, was cut off at `//`.
+- SQL: dbt comments such as `{#-- note --#}` stay whole.
+- TOML, HCL, Terraform, Makefile, Dockerfile: Jinja comments such as `{# note #}` stay whole.
+- HCL, Terraform: `{% ... %}`, `{{/* ... */}}` and ERB tags inside quoted values stay as they are.
+- Ruby, GraphQL: `{{#name ...}}` stays as it is, for example `{{#if version}}` in a Podfile template.
+- GraphQL, shell, TOML: ERB tags that contain `#` stay as they are.
+
+A comparison with 2.9.2 on 488,612 files from public projects restored text in 355 files. In 616 more Scala files with URLs in XML, 467 were cut before. None of the files loses more text.
+
+HCL is about 8% slower and Ruby about 3%.
+
+Python and PowerShell still cut `{# note #}`, because both use `{#` in ordinary code.
+
 ## [2.9.2] - 2026-12-29
 
 **Fixed**
@@ -248,6 +265,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.3]: https://github.com/repomix/strip-comments/compare/v2.9.2...v2.9.3
 [2.9.2]: https://github.com/repomix/strip-comments/compare/v2.9.1...v2.9.2
 [2.9.1]: https://github.com/repomix/strip-comments/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/repomix/strip-comments/compare/v2.8.1...v2.9.0
