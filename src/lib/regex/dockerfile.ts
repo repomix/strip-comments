@@ -34,14 +34,16 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
     }
     directives = false;
     if (text.startsWith('#')) {
-      comment(pos + line.length - text.length, end);
+      if (pos === 0 || input[pos - 1] === '\n') comment(pos + line.length - text.length, end);
       continue;
     }
     if (text.startsWith('{#') && !pending.length && !line.includes('<<')) {
       jinjaBlock.lastIndex = pos;
       if (jinjaBlock.test(input)) {
-        const lf = input.indexOf('\n', jinjaBlock.lastIndex);
-        start = lf === -1 ? input.length : lf + 1;
+        // Consume adjacent tags together to avoid rescanning the same line.
+        do {
+          start = jinjaBlock.lastIndex;
+        } while (jinjaBlock.test(input));
         continue;
       }
     }
