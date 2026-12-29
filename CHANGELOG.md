@@ -30,6 +30,16 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.2] - 2026-12-29
+
+**Fixed**
+
+- YAML: ERB tags (`<% ... %>`) stay as they are. `name: <%= "Category #{i}" %>`, common in Rails projects, was cut off at `#`.
+
+A comparison with 2.9.1 on 59,562 YAML files from public projects changed 31 files. All of them contain ERB, and none loses more text.
+
+ERB in a quoted scalar with the same quotes, such as `"<%= "a #{b}" %>"`, is still cut. Plain YAML with `<%` in one value and `%> #` in a later quoted value can lose text. None of the compared files has that.
+
 ## [2.9.1] - 2026-12-29
 
 **Fixed**
@@ -238,6 +248,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.2]: https://github.com/repomix/strip-comments/compare/v2.9.1...v2.9.2
 [2.9.1]: https://github.com/repomix/strip-comments/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/repomix/strip-comments/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/repomix/strip-comments/compare/v2.8.0...v2.8.1
