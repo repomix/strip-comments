@@ -71,11 +71,6 @@ it.skip('strips comments inside Nix interpolation expressions', () => {
   assert.equal(strip('"${a /* c */}"', { language: 'nix' }), '"${a }"');
 });
 
-it.skip('keeps unquoted text in Scala XML literals', () => {
-  const src = 'val site = <url>https://example.com</url>';
-  assert.equal(strip(src, { language: 'scala' }), src);
-});
-
 it.skip('should resume Perl comments after a spaced quote operator with an intervening comment', () => {
   assert.equal(strip('q # note\n{#}; # end', { language: 'perl' }), 'q \n{#}; ');
 });

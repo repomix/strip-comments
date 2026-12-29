@@ -16,6 +16,7 @@ package/lib/regex/powershell.js
 package/lib/regex/profile.js
 package/lib/regex/shell.js
 package/lib/regex/strings.js
+package/lib/regex/templates.js
 package/lib/regex/tokens.js
 package/lib/regex/tree.js
 package/lib/regex/yaml.js

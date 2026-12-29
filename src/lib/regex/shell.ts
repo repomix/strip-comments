@@ -4,6 +4,7 @@ interface Heredoc {
   quoted: boolean;
 }
 
+const erbCommand = /<%=[ \t]*"[^"\\%$\r\n]*\$\(#\{(?:(?!<%=)[^\r\n])*?%>/y;
 const patternQuote = /'[^'}]*'/y;
 const word = /[\w./=,:@%+-]+/y;
 const quotedText = /[^"`$\\]+/y;
@@ -162,6 +163,10 @@ export function scanShell(input: string, offset: number, comment: (start: number
       boundary = false;
     } else if (c === ')' && (open === '(' || open === '$(')) {
       stack.pop();
+      boundary = false;
+    } else if (c === '<' && next === '%' && input[i + 2] === '=') {
+      erbCommand.lastIndex = i;
+      if (erbCommand.test(input)) i = erbCommand.lastIndex - 1;
       boundary = false;
     } else if (c === '<' && next === '<') {
       if (input[i + 2] === '<') i += 2;

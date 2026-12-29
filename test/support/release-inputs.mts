@@ -41,6 +41,9 @@ const heredocTags = ['T', '"T"', "'T'", '`T`', 'tag', '文字'];
 const operator = [line('/'), line('%'), line('<<')];
 const js = { quotes: backtick, regex: ['/'], jsx: tags('p') };
 
+const jinja: Pair = ['{#', '#}'];
+const erb: Pair = ['<%=', '%>'];
+
 // Group by lexical construct, so a PR can explain each change separately.
 function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra: string[] = []) {
   return { comments, groups: { ...literals, comments } as Groups, interpolation, extra };
@@ -137,6 +140,11 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   ruby: rules(
     [...hash, ['=begin\n', '\n=end']],
     {
+      template: [
+        ['{{#if ', '}}'],
+        ['{{#unless ', '}}'],
+        ['{{~#each ', '}}'],
+      ],
       quotes: [...backtick, line('?'), line('$'), line('__END__\n')],
       regex: ['/', ['/', '/x']],
       percent: prefixed(['%'], punctuation),
@@ -168,6 +176,7 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   sql: rules(
     [...dash, ...blocks],
     {
+      template: [jinja, ['{#--', '--#}'], ["{# don't -- ", '#}']],
       quotes: [...backtick, ...prefixed(['N', 'E', 'B', 'X', 'R'], ["'"]), ["r'''", "'''"], ["ESCAPE '", "'"]],
       bracket: [['[', ']']],
       oracle: prefixed(["q'", "NQ'"], punctuation, "'"),
@@ -179,6 +188,7 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   ),
   shebang: rules([line('#!')], { quotes: backtick }),
   shell: rules(hash, {
+    template: [erb, ['<%= "$(#{', '})" %>']],
     quotes: [...backtick, ...prefixed(['$'], quotes)],
     expansion: [
       ['$(', ')'],
@@ -206,15 +216,28 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
     },
     '#{x}',
   ),
-  toml: rules(hash, { quotes: [...quotes, ...triples] }),
-  dockerfile: rules(hash, { quotes, heredoc: heredocs(['<<', '<<-']) }, '$x', ['RUN']),
-  makefile: rules(hash, { quotes, expansion: [['$(', ')'], ['${', '}'], ['define x\n', '\nendef'], line('\t')] }),
+  toml: rules(hash, { template: [jinja, ['<%#', '%>']], quotes: [...quotes, ...triples] }),
+  dockerfile: rules(hash, { template: [jinja], quotes, heredoc: heredocs(['<<', '<<-']) }, '$x', ['RUN']),
+  makefile: rules(hash, {
+    template: [jinja],
+    quotes,
+    expansion: [['$(', ')'], ['${', '}'], ['define x\n', '\nendef'], line('\t')],
+  }),
   cmake: rules([...hash, ...long('#')], { quotes: ['"'], long: long('') }),
-  hcl: rules([...hash, ...slash], { quotes: ['"'], heredoc: heredocs(['<<', '<<-'], ['T']) }),
+  hcl: rules([...hash, ...slash], {
+    template: [jinja, ['{%', '%}'], erb, ['"<%= "#{dir}/', '" %>"'], ['{{/*', '*/}}'], ['{{- /*', '*/ -}}']],
+    quotes: ['"'],
+    heredoc: heredocs(['<<', '<<-'], ['T']),
+  }),
   nix: rules([...hash, ...blocks], { quotes: ['"', "''"], uri: [line('https://')] }),
-  graphql: rules(hash, { quotes: ['"', '"""'] }),
+  graphql: rules(hash, { template: [['{{#', '}}'], ['{{~#if ', '}}'], erb], quotes: ['"', '"""'] }),
   zig: rules([line('//')], { quotes: [...quotes, line('\\\\')] }),
   scala: rules(slash, {
+    xml: [
+      ['<url>https://', '</url>'],
+      ['<connection>scm:git:git://', '</connection>'],
+      ['<description>See https://', '</description>'],
+    ],
     quotes: [...backtick, '"""', ...prefixed(['s', 'raw', 'f'], ['"', '"""'])],
     directive: [line('//>')],
   }),
@@ -231,7 +254,9 @@ const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
   batch: rules(['REM ', '::', '@rem ', '@::'].map(line), { quotes: ['"'] }),
   powershell: rules(
     [...hash, ['<#', '#>']],
-    { quotes: [...quotes, ['“', '”'], ['‘', '’'], ['@"\n', '\n"@'], ["@'\n", "\n'@"], ['$(', ')'], ['${', '}']] },
+    {
+      quotes: [...quotes, ['“', '”'], ['‘', '’'], ['@"\n', '\n"@'], ["@'\n", "\n'@"], ['$(', ')'], ['${', '}']],
+    },
     '$(x)',
   ),
 };
@@ -298,6 +323,22 @@ export function* inputs({ name, rules: { comments, groups, interpolation, extra 
 // delimiter, or stand on its own as an operator. Exercise whole expressions
 // as well as the lexical boundaries above.
 function* expressions(language: string) {
+  if (language === 'shell') yield { group: 'ERB or redirection', input: '<%= "$(#{x})" %>\ntrue) #data" # tail' };
+  if (language === 'hcl') {
+    yield { group: 'ERB or comment', input: 'begin = "<%=" # %> closes <%=\nurl = "https://example.com"\n' };
+    yield { group: 'ERB or comment', input: 'x = "<%= "#{foo}" %>" /*\ny = "#" # tail' };
+    yield { group: 'ERB or comment', input: 'x = "<%= "#{foo}" %>" "\ny = "#" # tail' };
+  }
+  if (language === 'sql') {
+    yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#'--#} --'$$; -- tail" };
+    yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#\n'--\n#}\n--'\n$$; -- tail" };
+  }
+  if (language === 'ruby') {
+    yield { group: 'section or nested hash', input: '{{#if x}} "\n}=>"#"}' };
+    yield { group: 'multiline section', input: '{{#if a\nb}}{{/if}}{{#if a\nb}}{{/if}}' };
+    yield { group: 'section end after a stray quote', input: '"{{#if "}}{{/if}}" # drop\nx = "# literal" # remove' };
+    yield { group: 'template', input: "pod 'a'{{#if v}}, 'b'{{/if}} # drop" };
+  }
   if (language === 'ruby' || language === 'perl') {
     const ruby = language === 'ruby';
     const path = ruby ? '"a/b#{x}"' : '"a/b # x"';

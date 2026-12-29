@@ -1,4 +1,5 @@
 import type { Profile } from './profile';
+import { jinjaComment } from './templates';
 
 /**
  * String rules for the languages whose literals the shared QUOTED pattern
@@ -208,7 +209,11 @@ function extendedRegex({ input, index }: RegExpExecArray) {
   return null;
 }
 
+const section: Rule = [/\{\{~?#[a-zA-Z](?:(?!\{\{)[^\r\n])*?\}\}/y, { close: '' }];
+
 const ruby: Strings = {
+  // A closing tag's slash would otherwise open a Ruby regex.
+  '{': [section, [/\{\{~?\/[a-zA-Z][\w.-]*[ \t]*~?\}\}/y, { close: '' }]],
   '?': [[/(?<===[ \t]*)\?#/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
@@ -277,6 +282,9 @@ const sass: Strings = {
 const less: Strings = { ...css, '`': [quoted('`', { escapePrefix: backslash, multiline })] };
 
 const sql: Strings = {
+  // Without -- there is no SQL line comment to protect. Skipping quotes
+  // in such a tag could change how a later line is stripped.
+  '{': [[/(?<=^[ \t]*|[%#}]\}[ \t]*)\{#(?:(?!\{#|#\}|--)[\s\S])*?--(?:(?!\{#)[\s\S])*?#\}/my, { close: '' }]],
   // Protect -- in simple headers without crossing a quote, nested opener or line break.
   '/': [[/(?<=(?:^|\n)[ \t]*)\/\*[^*'"`$\r\n]*\*\/(?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
@@ -294,6 +302,8 @@ const sql: Strings = {
 
 // The last three quotes close the value. One or two more belong to its text.
 const toml: Strings = {
+  '{': [[jinjaComment, { close: '' }]],
+  '<': [[/<%#(?:(?!<%#)[\s\S])*?%>/y, { close: '' }]],
   '"': [quoted('"""', { multiline, escapePrefix: backslash, closeAt: /"""(?!")/y }), quoted('"')],
   "'": [quoted("'''", { multiline, closeAt: /'''(?!')/y }), quoted("'", {})],
 };
@@ -304,7 +314,21 @@ const cmake: Strings = {
 };
 
 const hcl: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
+  '{': [
+    [/\{%(?:(?!\{%)[^\r\n])*?%\}/y, { close: '' }],
+    [jinjaComment, { close: '' }],
+    // Do not cross an assignment, string or heredoc in an ordinary object.
+    [/(?<=^[ \t]*)\{#(?:(?!\{#|#\})[^\r\n])*?\r?\n(?:(?!\{#|#\})[^"=<])*?#\}(?=[ \t]*(?:$|#|\/\/))/my, { close: '' }],
+    [/\{\{(?:-[ \t]+)?\/\*(?:(?!\{\{|\*\/)[\s\S])*?\*\/(?:[ \t]+-)?\}\}/y, { close: '' }],
+  ],
+  // Read complete ERB output tags before treating their Ruby quotes as
+  // the end of the value. Leave the rest to the usual HCL string rules.
+  '"': [
+    [
+      /"(?:(?:(?!<%=|[$%]\{)[^"\r\n])*?<%=(?:(?!<%=|%>|[$%]\{)[^\r\n])*?%>(?=[^<"\r\n]*[<"]))*/y,
+      { close: '"', escapePrefix: backslash, hole: '${', multiline },
+    ],
+  ],
   '<': [[/<<-?([^\s<]+)[ \t]*(?=\r?\n)/y, ([, tag]) => ({ close: '\n', tag, hole: '${', multiline })]],
 };
 
@@ -341,6 +365,9 @@ const haskell: Strings = {
 };
 
 const graphql: Strings = {
+  '{': [section],
+  // ERB ends at the first %>, even inside a Ruby string.
+  '<': [[/<%=(?:(?!<%=)[\s\S])*?%>/y, { close: '' }]],
   // Only a backslash immediately before three quotes escapes a block delimiter.
   '"': [quoted('"""', { multiline, closeAt: /(?<!\\)/y }), quoted('"')],
 };
@@ -352,8 +379,12 @@ const zig: Strings = {
 };
 
 const scala: Strings = {
-  // Scala CLI reads these lines before compilation.
-  '/': [[/(?<=^\uFEFF?[ \t]*)\/\/>[^\r\n]*/my, { close: '' }]],
+  '/': [
+    // Scala CLI reads these lines before compilation.
+    [/(?<=^\uFEFF?[ \t]*)\/\/>[^\r\n]*/my, { close: '' }],
+    // Check both slashes first so repeated :/ cannot rescan the line.
+    [/(?=\/\/)(?<=<([a-zA-Z_][\w.:-]*)>[^<>\r\n]*:)\/\/[^<>\r\n]*<\/\1>/y, { close: '' }],
+  ],
   '"': [
     // A trailing run of quotes closes at the last three.
     [/(?<=[\p{L}\p{N}_$`])"""/uy, { close: '"""', closeAt: /(?!"""")/y, multiline, hole: '${' }],

@@ -1,9 +1,15 @@
+import { jinjaBlock } from './templates';
+
 // Recipes, define bodies and function arguments can contain shell code.
 // Leave these regions verbatim, including any comments in them.
 export function scanMakefile(input: string, offset: number, comment: (start: number, end: number) => void) {
   const prefixes = new Set(['\t']);
   let defines = 0;
   for (let start = offset; start < input.length; ) {
+    if (!defines && !prefixes.has(input[start])) {
+      jinjaBlock.lastIndex = start;
+      while (jinjaBlock.test(input)) start = jinjaBlock.lastIndex;
+    }
     const pos = start;
     let end: number;
     // A backslash-newline is part of the logical line, even after a hash.
