@@ -30,6 +30,7 @@ it.each([
   'split /#/',
   'check /#/',
   '$x // q{#}',
+  'if ($x) { warn $x } \t\r\n  /^##/ and next',
   'if ($x) { warn $x }\n  /^##/ and next',
   '$#array',
   '$#{ $ref }',

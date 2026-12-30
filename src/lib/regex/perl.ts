@@ -21,6 +21,8 @@ const operand =
   /(?:[$@%](?:::)?\w+(?:::\w+)*|\$(?:\^[A-Z]|[.&])|->\w+|<(?:\$?\w+|[*/][^<>\s]*)>|\b(?:time\b|0x[\da-fA-F_]+|\d[\d_]*(?:[eE][+-]?\d+)?))/y;
 const barePattern = /\/(?:\\[^\r\n]|[^/\\\r\n])*(\/)?/y;
 const newline = /[\r\n]/g;
+// LF can start a heredoc body or change how a slash after a brace is read.
+const blanks = /[^\S\n]+/y;
 
 function quoted(input: string, i: number, open: string, pattern = false) {
   const start = i;
@@ -92,14 +94,19 @@ export const scanPerl: Scan = (input, offset, comment) => {
   let noCloseBefore = 0;
   for (let i = offset; i < input.length; ) {
     const c = input[i];
-    if (c === '\n' && tags.length) {
-      i = bodies(input, i + 1, tags);
-      tags.length = 0;
+    if (c === '\n') {
+      if (tags.length) {
+        i = bodies(input, i + 1, tags);
+        tags.length = 0;
+      } else {
+        if (prev === '}') prev = 'word';
+        i++;
+      }
       continue;
     }
-    if (/\s/.test(c)) {
-      if (c === '\n' && prev === '}') prev = 'word';
-      i++;
+    blanks.lastIndex = i;
+    if (blanks.test(input)) {
+      i = blanks.lastIndex;
       continue;
     }
     if (c === '=' && (!i || input[i - 1] === '\n')) {
