@@ -52,6 +52,8 @@ export function checkGrowth(strip: typeof import('../../index.js')) {
     for (let i = 0; i < input.length; i += unit.length) tokenize(input, c, options, false, unit.length);
   });
 
+  check({ ...options, preserveNewlines: true }, '/*' + unit + '*/', '');
+
   for (const { rules, options } of modes()) {
     const units = new Set<string>();
     for (const form of Object.values(rules.groups).flat()) {

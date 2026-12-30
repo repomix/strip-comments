@@ -2,15 +2,16 @@ import type { StripOptions } from '../../..';
 
 import compile = require('../compile');
 
-import { Char } from '../scanner/chars';
 import { lastMarker } from '../search';
 import type { Profile } from './profile';
 import { isWord, Kind, tokenize } from './tokens';
 import { buildTree } from './tree';
 
 function breaks(input: string, start: number, end: number) {
+  // Bound each search so adjacent blocks never rescan the rest of the line.
+  const comment = input.slice(start, end);
   let count = 0;
-  for (let i = start; i < end; i++) if (input.charCodeAt(i) === Char.LineFeed) count++;
+  for (let i = comment.indexOf('\n'); i !== -1; i = comment.indexOf('\n', i + 1)) count++;
   return '\n'.repeat(count);
 }
 
