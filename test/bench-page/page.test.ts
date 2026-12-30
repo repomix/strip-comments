@@ -88,6 +88,16 @@ describe('benchmark page', () => {
     expect([...page.movesOf(parse([{ 'C (Linux)': 95 }, { 'C (Linux)': 104 }]), 1)]).toEqual([]);
   });
 
+  it('tracks the default JavaScript profile from its first result', () => {
+    const entries = parse([
+      { 'JavaScript (Linux)': 100 },
+      { 'JavaScript (Linux)': 100, 'JavaScript (default) (Linux)': 120 },
+      { 'JavaScript (Linux)': 100, 'JavaScript (default) (Linux)': 90 },
+    ]);
+    expect(page.movesOf(entries, 1).size).toBe(0);
+    expect([...page.movesOf(entries, 2)]).toEqual([['JavaScript (default)', [{ system: 'Linux', change: -25 }]]]);
+  });
+
   it('puts clear changes in one sentence', () => {
     expect(headline({ 'C (Linux)': 80, 'C (Windows)': 90 })).toBe('Takes 15% less time than 2.9.0.');
     expect(headline({ 'C (Linux)': 100, 'C (Windows)': 120 })).toBe('Takes 20% more time than 2.9.0 on Windows.');
