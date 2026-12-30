@@ -20,7 +20,7 @@ describe('Lua', () => {
     const block = '--[=[\n-- hi\n]=]';
     const line = '-- --[[ hi';
     const input = [line, block, 'x()'].join('\n');
-    expect(strip.first(block + line, { ...options, preserveNewlines: true })).toBe('\n\n');
+    expect(strip.first(block + line, { ...options, preserveNewlines: true })).toBe('\n\n' + line);
     expect(strip.line(input, options)).toBe(`\n${block}\nx()`);
     expect(strip.block(input, options)).toBe(`${line}\n\nx()`);
     expect(strip(input, { ...options, preserveNewlines: true })).toBe('\n\n\n\nx()');

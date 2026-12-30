@@ -1,1 +1,400 @@
-{}
+{
+  "intended improvements": {
+    "c / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "cpp / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "cxx / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "cc / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "java / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "csharp / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "css / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "sass / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "less / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "applescript / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "b08a167c934545f236bf28a514c64964adbea7b6006d20b0cefdf5a2759af024",
+      "examples": [
+        {
+          "input": "\n(*a*)\n(*b*)\n(*c*)",
+          "release": "\n\n\n",
+          "head": "\n\n(*b*)\n(*c*)"
+        }
+      ]
+    },
+    "pascal / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "b08a167c934545f236bf28a514c64964adbea7b6006d20b0cefdf5a2759af024",
+      "examples": [
+        {
+          "input": "\n(*a*)\n(*b*)\n(*c*)",
+          "release": "\n\n\n",
+          "head": "\n\n(*b*)\n(*c*)"
+        }
+      ]
+    },
+    "ocaml / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "b08a167c934545f236bf28a514c64964adbea7b6006d20b0cefdf5a2759af024",
+      "examples": [
+        {
+          "input": "\n(*a*)\n(*b*)\n(*c*)",
+          "release": "\n\n\n",
+          "head": "\n\n(*b*)\n(*c*)"
+        }
+      ]
+    },
+    "javascript / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "js / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "ts / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "typscript / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "haskell / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "2b99352878238faaacb59ec5c233061d6200c6b899af8702e56a6a6915dd3b1a",
+      "examples": [
+        {
+          "input": "\n{-a-}\n{-b-}\n{-c-}",
+          "release": "\n\n\n",
+          "head": "\n\n{-b-}\n{-c-}"
+        }
+      ]
+    },
+    "html / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "0c72668648719db0888b2227bc8d9097b180d1ef22133247b231637635e7c49c",
+      "examples": [
+        {
+          "input": "\n<!--a-->\n<!--b-->\n<!--c-->",
+          "release": "\n\n\n",
+          "head": "\n\n<!--b-->\n<!--c-->"
+        }
+      ]
+    },
+    "xml / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "0c72668648719db0888b2227bc8d9097b180d1ef22133247b231637635e7c49c",
+      "examples": [
+        {
+          "input": "\n<!--a-->\n<!--b-->\n<!--c-->",
+          "release": "\n\n\n",
+          "head": "\n\n<!--b-->\n<!--c-->"
+        }
+      ]
+    },
+    "lua / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 8,
+      "sha256": "34a5214030ab73c0d3100322fc782ffa3b3e4b4e5efa9446fc2f5cadd33c0a66",
+      "examples": [
+        {
+          "input": "\n--[[a]]\n--[[b]]\n--[[c]]",
+          "release": "\n\n\n",
+          "head": "\n\n--[[b]]\n--[[c]]"
+        }
+      ]
+    },
+    "matlab / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "9103d8f1d8f292caae06fa93c2bb310103ea868707d6b7c6ba4a91869ea59a00",
+      "examples": [
+        {
+          "input": "\n%{\na\n%}\n%{\nb\n%}\n%{\nc\n%}",
+          "release": "\n\n\n\n\n\n\n\n\n",
+          "head": "\n\n\n\n%{\nb\n%}\n%{\nc\n%}"
+        }
+      ]
+    },
+    "perl / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "16fb43696b36a452179c3bb427412bc4d04958c810a227a248b15d1c30401cc2",
+      "examples": [
+        {
+          "input": "\n=pod\na\n=cut\n=pod\nb\n=cut\n=pod\nc\n=cut",
+          "release": "\n\n\n\n\n\n\n\n\n",
+          "head": "\n\n\n\n=pod\nb\n=cut\n=pod\nc\n=cut"
+        }
+      ]
+    },
+    "php / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "python / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "45ed3c98ee4eb819aa0b744b87ea5cb4c6ac5494fc5ba314e66165ad4e5a973c",
+      "examples": [
+        {
+          "input": "\n\"\"\"a\"\"\"\n\"\"\"b\"\"\"\n\"\"\"c\"\"\"",
+          "release": "\n\n\n",
+          "head": "\n\n\"\"\"b\"\"\"\n\"\"\"c\"\"\""
+        }
+      ]
+    },
+    "ruby / first": {
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
+      "count": 2,
+      "sha256": "39ee7e32472e2e5130f980c11a5a0ff60d7a8b829f33f1f3e2109f26e1eb74a7",
+      "examples": [
+        {
+          "input": "\n=begin\na\n=end\n=begin\nb\n=end\n=begin\nc\n=end",
+          "release": "\n\n\n\n\n\n\n\n\n",
+          "head": "\n\n\n\n=begin\nb\n=end\n=begin\nc\n=end"
+        }
+      ]
+    },
+    "go / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "swift / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "rust / first": {
+      "reason": "Skip protected blocks including their nested comments and preserve newlines from only the first removed block.",
+      "count": 3,
+      "sha256": "a7da0ac9ec499da92b2f6e36b357ef9e7c9551e291a13767d05e287bf1832610",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "kotlin / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "dart / first": {
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
+      "count": 2,
+      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "examples": [
+        {
+          "input": "\n/*a*/\n/*b*/\n/*c*/",
+          "release": "\n\n\n",
+          "head": "\n\n/*b*/\n/*c*/"
+        }
+      ]
+    },
+    "vue / first": {
+      "reason": "Keep later markup comments when preserving newlines. A protected style comment leaves the first removal for the script.",
+      "count": 3,
+      "sha256": "ba956c82cc35573a586426716e6bd3c6471c1c5b2fac07699981bc77dbd710cb",
+      "examples": [
+        {
+          "input": "\n<!--a-->\n<!--b-->\n<!--c-->",
+          "release": "\n\n\n",
+          "head": "\n\n<!--b-->\n<!--c-->"
+        }
+      ]
+    },
+    "svelte / first": {
+      "reason": "Keep later markup comments when preserving newlines. A protected style comment leaves the first removal for the script.",
+      "count": 3,
+      "sha256": "ba956c82cc35573a586426716e6bd3c6471c1c5b2fac07699981bc77dbd710cb",
+      "examples": [
+        {
+          "input": "\n<!--a-->\n<!--b-->\n<!--c-->",
+          "release": "\n\n\n",
+          "head": "\n\n<!--b-->\n<!--c-->"
+        }
+      ]
+    },
+    "scala / first": {
+      "reason": "Keep nested comments inside a protected block and remove the next block when preserving newlines.",
+      "count": 1,
+      "sha256": "356340e0e71445e1380b37a89b8369fd9b95a0d8431c4a250537aedd8f7d8f3a",
+      "examples": [
+        {
+          "input": "/*! a /* b */ */x/* c *//* d */",
+          "release": "/*! a  */x/* c *//* d */",
+          "head": "/*! a /* b */ */x/* d */"
+        }
+      ]
+    }
+  }
+}

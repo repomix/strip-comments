@@ -9,8 +9,9 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
   // `language: 'js-scanner'` compiles from its own comment ranges (lib/scanner.js)
   if (typeof cst.compileScanner === 'function') return cst.compileScanner(options);
   const keepProtected = options.safe === true || options.keepProtected === true;
+  const preserve = options.preserveNewlines === true;
   let firstSeen = false;
-  const respectOptions = respectBlockOptions.has(cst);
+  const respectOptions = options.first || respectBlockOptions.has(cst);
   const separate = separateWords.has(cst);
   let previous = '';
   let gap = false;
@@ -26,13 +27,12 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
       continue;
     }
     const child = frame.node.nodes[frame.index++];
-    const keepRest = options.first && firstSeen;
+    // Nested blocks inherit the outer block's decision, even inside a protected block.
+    const keepRest = options.first && (firstSeen || (preserve && frame.node !== cst));
     if (child.type === 'block') {
-      // Legacy profiles give preserveNewlines precedence over protected and first.
       const protectedBlock = keepProtected && child.protected;
-      const breaksOnly =
-        frame.breaksOnly || (!keepRest && options.preserveNewlines === true && !(respectOptions && protectedBlock));
-      if (respectOptions && breaksOnly) firstSeen = true;
+      const breaksOnly = frame.breaksOnly || (!keepRest && preserve && !(respectOptions && protectedBlock));
+      if (breaksOnly) firstSeen = true;
       if (separate && !keepRest && (breaksOnly || !protectedBlock)) gap = true;
       if (breaksOnly || keepRest || protectedBlock) {
         stack.push({ node: child, index: 0, breaksOnly });
