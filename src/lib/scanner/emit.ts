@@ -76,25 +76,30 @@ const needsSeparator = (input: string, left: number, right: number) => {
 // Punctuation next to a line break that shows it cannot end a statement.
 const OPEN_BEFORE = '(,=:[&|;{*%~^<';
 const OPEN_AFTER = /\s*(?:[)\]},;:?]|\.(?!\d))/y;
+// In a script, `-->` is a comment only at the start of a line.
+const HTML_CLOSE = /\s*-->/y;
 
 // Whether a line break in place of the comment could end a statement. Only
 // spaces since the last removal leave the answer to the code before them.
 const breakMatters = (input: string, last: number, start: number, end: number, before: boolean) => {
   let k = start - 1;
   while (k >= last && (input[k] === ' ' || input[k] === '\t')) k--;
-  if (k < last ? !before : isLineTerminator(input.charCodeAt(k)) || OPEN_BEFORE.includes(input[k])) return false;
+  if (k >= last && isLineTerminator(input.charCodeAt(k))) return false;
+  HTML_CLOSE.lastIndex = end;
+  if (HTML_CLOSE.test(input)) return true;
+  if (k < last ? !before : OPEN_BEFORE.includes(input[k])) return false;
   OPEN_AFTER.lastIndex = end;
   return !OPEN_AFTER.test(input);
 };
 
 /**
  * Removes the comments found by `scanComments`, so that:
- * - text after a block comment is kept as is, including its line break, so
- *   LF and CRLF sources give the same result;
+ * - text after a block comment is kept as is, including its line break;
  * - a multiline block comment counts as a line terminator for semicolon
  *   insertion, so keep its first line break even in the default mode;
- * - `compact` drops both of those line breaks where they have no meaning, as
- *   2.x did for `javascript`;
+ * - `compact` drops the line breaks inside a block comment and one `\n` right
+ *   after it, as 2.x did for `javascript`. Where one could end a statement it
+ *   keeps one. A `\r`, `\r\n`, U+2028 or U+2029 after the comment always stays;
  * - `preserveNewlines` keeps the line breaks inside a removed block comment,
  *   as they were (`\r\n` stays `\r\n`);
  * - `keepProtected` keeps `/*!` and `//!` comments, also with `preserveNewlines`;

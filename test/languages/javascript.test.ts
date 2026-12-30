@@ -163,6 +163,8 @@ describe('JavaScript line breaks', () => {
     ['after a comma', 'f(a, /* c */\n  b)', 'f(a,   b)'],
     ['before a closing bracket', 'f((a/*: T<\n  U> */)\n)', 'f((a)\n)'],
     ['before a property', 'a /* c */\n  .b()', 'a   .b()'],
+    ['but only one line feed', 'a(); /* c */\n\nb();', 'a(); \nb();'],
+    ['but not CRLF', 'a(); /* c */\r\nb();', 'a(); \r\nb();'],
     ['between adjacent comments', '/* a */\n/* b */\nx', 'x'],
   ])('should drop the break as in 2.x %s', (_, input, expected) => {
     expect(strip(input)).toBe(expected);
@@ -178,6 +180,8 @@ describe('JavaScript line breaks', () => {
     ['before a number after return', 'function f() { return /* c\n */ .5 }', 'function f() { return \n .5 }'],
     ['before a number after a name', 'x = y /* c */\n.5.toFixed()', 'x = y \n.5.toFixed()'],
     ['before a later comment', 'a() /* b */ /* c */\nd()', 'a()  \nd()'],
+    ['before an HTML close marker', ';/* c */\n--> d', ';\n--> d'],
+    ['before an HTML close marker after a multiline comment', ';/* c\n */ --> d', ';\n --> d'],
   ])('should keep a break that can end a statement %s', (_, input, expected) => {
     expect(strip(input)).toBe(expected);
   });
