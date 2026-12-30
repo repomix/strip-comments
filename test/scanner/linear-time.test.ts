@@ -3,16 +3,17 @@ import { describe, it } from 'vitest';
 import { scanComments } from '../../build/lib/scanner.js';
 
 describe('linear scanning', () => {
-  for (const [name, unit] of [
+  for (const [name, unit, typescript = false] of [
     ['block comments on one line', 'x;/**/'],
     ['closing tags on one line', 'x=<p>{/**/}</p>;'],
     ['Annex B markers inside strings', '"<!-- -->";'],
     ['line-leading regexes without later slashes', 'x =\n/re/;\n'],
-  ]) {
+    ['TSX classes and arrow bodies', 'class A extends B.C { f = () => { return <X/> } }', true],
+  ] as const) {
     it(`should stay linear on repeated ${name} before a late fallback`, { timeout: 10000 }, () => {
       const input = unit.repeat(32000) + '\nx / 2; // end';
       const start = Date.now();
-      const ranges = scanComments(input);
+      const ranges = scanComments(input, true, typescript);
       assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
       assert.strictEqual(ranges[ranges.length - 1], input.length);
     });
