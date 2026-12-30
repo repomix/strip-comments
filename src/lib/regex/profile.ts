@@ -17,6 +17,8 @@ interface Rules {
   escapeOutside?: boolean;
   longBrackets?: string;
   multilineLine?: boolean;
+  // Indented Sass ends a comment without a delimiter.
+  keepUnclosed?: boolean;
 }
 type Markers = Rules & { outside: string[]; inside: string[]; strings?: Strings };
 
@@ -48,7 +50,7 @@ register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.css, ['/*'], ['*/'], strings.css);
-register(languages.sass, ['//', '/*'], ['*/'], strings.sass);
+register(languages.sass, ['//', '/*'], ['*/'], strings.sass, { keepUnclosed: true });
 register(languages.less, ['//', '/*'], ['*/'], strings.less);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
@@ -159,6 +161,7 @@ function setup(lang: Language) {
     sfc: lang === languages.vue,
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
+    keepUnclosed: known?.keepUnclosed,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),

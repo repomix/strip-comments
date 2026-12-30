@@ -385,14 +385,14 @@
       ]
     },
     "sass / fragments": {
-      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
-      "count": 12,
-      "sha256": "44b6b1ec313da93cb27d32cf0ae368a33197f4b16334c9b7d35ac246ed082fbc",
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF. Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
+      "count": 18,
+      "sha256": "23798ff64869ee556b800ae9fc469564a9acbdc0f49465090fe85b5887f07bb9",
       "examples": [
         {
-          "input": "/*\r//꽴*/",
+          "input": "/*x//😀",
           "release": "",
-          "head": "\r"
+          "head": "/*x//😀"
         }
       ]
     },
@@ -693,6 +693,30 @@
           "input": "<#\r#꽴#>",
           "release": "",
           "head": "\r"
+        }
+      ]
+    },
+    "sass / indentation": {
+      "reason": "Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
+      "count": 2,
+      "sha256": "0e5d723aae765ae9ec3744d5063e4e614bd39599b530ab430fb6d675015ee76c",
+      "examples": [
+        {
+          "input": "/* start\n.x\n\twidth: 1em\n// end",
+          "release": "\n\n\n",
+          "head": "/* start\n.x\n\twidth: 1em\n// end"
+        }
+      ]
+    },
+    "sass / url": {
+      "reason": "Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
+      "count": 30,
+      "sha256": "07cbf0cfe3400ec5486de209e8fb6b479e3dc1c67003bf988476c901a3d97aec",
+      "examples": [
+        {
+          "input": "xurl(a /* b)",
+          "release": "xurl(a ",
+          "head": "xurl(a /* b)"
         }
       ]
     }

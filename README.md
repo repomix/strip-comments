@@ -52,6 +52,8 @@ Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` 
 
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
+In `sass`, an unclosed `/*` stays with the text after it. Indented `.sass` files can end a comment without `*/`.
+
 The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
 
 - Text that looks like a comment in a string, template, regular expression or JSX stays. Version 2 could cut it.

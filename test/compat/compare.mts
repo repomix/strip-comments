@@ -49,6 +49,16 @@ export function compareOutput(
     assert.equal(run(input, options), expected(input, { ...options, language: 'js-scanner', ...syntax }), label);
     return;
   }
+  // 2.x removed the rest of the input after an unclosed Sass comment.
+  if (language === 'sass') {
+    const output = run(input, options);
+    const before = expected(input, options).replaceAll('\r', '');
+    for (let i = input.indexOf('/*'); i >= 0 && output.length > before.length; i = input.indexOf('/*', i + 1)) {
+      const tail = input.slice(i);
+      const breaks = options.preserveNewlines ? tail.replace(/[^\n]/g, '') : '';
+      if (output.endsWith(tail) && (output.slice(0, -tail.length) + breaks).replaceAll('\r', '') === before) return;
+    }
+  }
   // 2.x removed protected blocks with preserveNewlines, and comments nested in
   // them without it. The text must still match a run without preserveNewlines.
   if ((options.keepProtected || options.safe) && protectedBlock.test(input)) {
