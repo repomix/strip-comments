@@ -18,12 +18,19 @@ export const cases = {
 };
 
 export function inputFor(name) {
-  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n').trim();
+  const read = (path) =>
+    readFileSync(new URL(path, import.meta.url), 'utf8')
+      .replaceAll('\r\n', '\n')
+      .trim();
   const blocks = read(`corpus/${name.toLowerCase()}.txt`).split('\n\n');
   const fixture = (file) => read(`../../../test/fixtures/${file}`);
   if (cases[name].language === 'js-scanner') {
     if (name !== 'JavaScript') blocks.push(...read('corpus/javascript.txt').split('\n\n'));
-    blocks.push(fixture('no-comment.js'), fixture('quoted-strings.js').replace('const foo', 'const config_ID'), fixture('strip-all.js'));
+    blocks.push(
+      fixture('no-comment.js'),
+      fixture('quoted-strings.js').replace('const foo', 'const config_ID'),
+      fixture('strip-all.js'),
+    );
   }
   if (name === 'HTML') blocks.push(fixture('html/multiline.html'), fixture('html/index.html'));
 

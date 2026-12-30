@@ -9,10 +9,7 @@ function comparison({ pr, main }) {
 export function table(results) {
   const labels = Object.keys(results);
   const names = new Set(Object.values(results).flatMap((result) => result.rows.map(({ name }) => name)));
-  const lines = [
-    `| Case | ${labels.join(' | ')} |`,
-    `| --- | ${labels.map(() => '---').join(' | ')} |`,
-  ];
+  const lines = [`| Case | ${labels.join(' | ')} |`, `| --- | ${labels.map(() => '---').join(' | ')} |`];
   for (const name of names) {
     const cells = Object.values(results).map(({ rows }) => {
       const row = rows.find((entry) => entry.name === name);

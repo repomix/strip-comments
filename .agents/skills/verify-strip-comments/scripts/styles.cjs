@@ -1,7 +1,7 @@
 const { readFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const load = createRequire(require('node:path').resolve('package.json'));
-const parser = load('postcss-' + process.argv[2]);
+const parser = load(`postcss-${process.argv[2]}`);
 const tokens = [];
 try {
   parser.parse(readFileSync(0, 'utf8')).walk((node) => {

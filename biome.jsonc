@@ -3,6 +3,8 @@
   "files": {
     "includes": [
       "src/**", "index.d.ts", "tsconfig.json", "tsconfig.test.json", "test/**", "vitest.config.mts", "package.json", "biome.jsonc", "renovate.json",
+      ".agents/skills/verify-strip-comments/scripts/**/*.{js,cjs,mjs,ts,cts,mts}",
+      ".github/scripts/**/*.{js,cjs,mjs,ts,cts,mts}",
       "!!test/fixtures", "!!test/expected", "!!test/golden", "!!test/actual"
     ]
   },
@@ -21,6 +23,10 @@
   "json": { "formatter": { "enabled": false } },
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [
+    {
+      "includes": ["**/scripts/**"],
+      "linter": { "rules": { "correctness": { "noUnusedVariables": "error" } } }
+    },
     {
       // Preserve the assignments that bind module.exports and advance the parser.
       "includes": ["src/index.ts", "src/lib/parse.ts"],

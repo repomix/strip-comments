@@ -15,7 +15,7 @@ const statements = readFileSync(new URL('ruby-statements.txt', import.meta.url),
 
 function* programs() {
   yield* statements;
-  for (const a of statements) for (const b of statements) yield a + '\n' + b;
+  for (const a of statements) for (const b of statements) yield `${a}\n${b}`;
 
   // Keep the seed, arithmetic and repeated draws stable across revisions.
   let seed = 7;
@@ -40,13 +40,13 @@ const options = { language: 'ruby', preserveNewlines: true };
 let total = 0;
 let changed = 0;
 for (const program of programs()) {
-  const input = program + '\nputs "end #{id}/x" # c\n';
+  const input = `${program}\nputs "end #{id}/x" # c\n`;
   const before = release(input, options);
   const head = strip(input, options);
   total++;
   if (before === head) continue;
   changed++;
-  writeSync(log, JSON.stringify({ group: 'ruby / statements', input, release: before, head }) + '\n');
+  writeSync(log, `${JSON.stringify({ group: 'ruby / statements', input, release: before, head })}\n`);
 }
 closeSync(log);
 console.log(statements.length, 'statements,', total, 'programs,', changed, 'changed');
