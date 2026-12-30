@@ -80,7 +80,7 @@ strip('const re = /[/*]/;// example'); // => 'const re = /[/*]/;'
 
 All six names read TypeScript syntax. Only `ts` and `typescript` read `<T>value` as a type assertion instead of JSX. The `jsx` and `typescript` options override what a name implies.
 
-The scanner inserts a space when removing a comment would join tokens. It drops the line breaks in a removed block comment and one line feed directly after it, except where one could end a statement. Any other line break after it stays, including CRLF. `preserveNewlines: true` keeps them all. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
+The scanner inserts a space when removing a comment would join tokens. It can drop the line breaks in a removed block comment and one line feed directly after it, but keeps a break where dropping it might change the code. Any other line break after it stays, including CRLF. `preserveNewlines: true` keeps them all. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
 
 `js-scanner` is the same scanner with every line break after a block comment kept, as well as the first one inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
 
