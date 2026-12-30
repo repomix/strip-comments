@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798639084814,
+  "lastUpdate": 1798639259428,
   "repoUrl": "https://github.com/repomix/strip-comments",
   "entries": {
     "Strip Comments Performance": [
@@ -4692,6 +4692,186 @@ window.BENCHMARK_DATA = {
             "value": 100.4,
             "unit": "% of 2.9.0",
             "extra": "34.57 ms with 2.9.0, 34.71 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "203f103c53d79ce226a00af41c686894119cf254",
+          "message": "perf: scan shell words, YAML plain text and Perl whitespace in runs (#95)\n\n* perf: scan shell words and blanks in one match\n\nUse the last character of each run to keep a hash inside a word literal, including across a continued line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* perf: skip plain YAML text outside flow collections\n\nStop at line feeds, hashes, template openers and colons so the scanner still sees comments and changes in value context.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n* perf: scan runs of Perl whitespace between line feeds\n\nKeep line feeds visible to the heredoc queue and to the slash check after a closing brace.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nCo-Authored-By: OpenAI Codex <codex@openai.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>\nCo-authored-by: OpenAI Codex <codex@openai.com>",
+          "timestamp": "2026-12-30T22:55:15+09:00",
+          "tree_id": "6b7df39c7ff89ce864598f57abb29fdf07060337",
+          "url": "https://github.com/repomix/strip-comments/commit/203f103c53d79ce226a00af41c686894119cf254"
+        },
+        "date": 1798639259080,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "require (Linux)",
+            "value": 99.8,
+            "unit": "% of 2.9.0",
+            "extra": "13.78 ms with 2.9.0, 13.76 ms now\nMean of the middle 80% of 480 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "JavaScript (Linux)",
+            "value": 101.9,
+            "unit": "% of 2.9.0",
+            "extra": "43.66 ms with 2.9.0, 44.49 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "JavaScript (default) (Linux)",
+            "value": 79.4,
+            "unit": "% of 2.9.0",
+            "extra": "11.34 ms with 2.9.0, 9.00 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "TypeScript (Linux)",
+            "value": 101,
+            "unit": "% of 2.9.0",
+            "extra": "50.45 ms with 2.9.0, 50.97 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "TSX (Linux)",
+            "value": 100,
+            "unit": "% of 2.9.0",
+            "extra": "50.65 ms with 2.9.0, 50.64 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "C (Linux)",
+            "value": 76.8,
+            "unit": "% of 2.9.0",
+            "extra": "21.02 ms with 2.9.0, 16.14 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "Python (Linux)",
+            "value": 88.9,
+            "unit": "% of 2.9.0",
+            "extra": "36.41 ms with 2.9.0, 32.37 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "Ruby (Linux)",
+            "value": 101.4,
+            "unit": "% of 2.9.0",
+            "extra": "23.13 ms with 2.9.0, 23.46 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "SQL (Linux)",
+            "value": 100.5,
+            "unit": "% of 2.9.0",
+            "extra": "16.67 ms with 2.9.0, 16.75 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "Shell (Linux)",
+            "value": 76.7,
+            "unit": "% of 2.9.0",
+            "extra": "31.66 ms with 2.9.0, 24.26 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "HTML (Linux)",
+            "value": 100,
+            "unit": "% of 2.9.0",
+            "extra": "18.52 ms with 2.9.0, 18.51 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "CSS (Linux)",
+            "value": 89.8,
+            "unit": "% of 2.9.0",
+            "extra": "21.86 ms with 2.9.0, 19.62 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "YAML (Linux)",
+            "value": 109.1,
+            "unit": "% of 2.9.0",
+            "extra": "20.65 ms with 2.9.0, 22.52 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 9V45 96-Core Processor x4"
+          },
+          {
+            "name": "require (Windows)",
+            "value": 97.8,
+            "unit": "% of 2.9.0",
+            "extra": "22.76 ms with 2.9.0, 22.26 ms now\nMean of the middle 80% of 480 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "JavaScript (Windows)",
+            "value": 100.5,
+            "unit": "% of 2.9.0",
+            "extra": "75.41 ms with 2.9.0, 75.82 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "JavaScript (default) (Windows)",
+            "value": 91.4,
+            "unit": "% of 2.9.0",
+            "extra": "18.64 ms with 2.9.0, 17.04 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "TypeScript (Windows)",
+            "value": 101.5,
+            "unit": "% of 2.9.0",
+            "extra": "89.30 ms with 2.9.0, 90.68 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "TSX (Windows)",
+            "value": 98.3,
+            "unit": "% of 2.9.0",
+            "extra": "91.41 ms with 2.9.0, 89.81 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "C (Windows)",
+            "value": 74.3,
+            "unit": "% of 2.9.0",
+            "extra": "33.92 ms with 2.9.0, 25.19 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Python (Windows)",
+            "value": 79.4,
+            "unit": "% of 2.9.0",
+            "extra": "61.88 ms with 2.9.0, 49.15 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Ruby (Windows)",
+            "value": 107,
+            "unit": "% of 2.9.0",
+            "extra": "38.22 ms with 2.9.0, 40.90 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "SQL (Windows)",
+            "value": 91.3,
+            "unit": "% of 2.9.0",
+            "extra": "28.58 ms with 2.9.0, 26.08 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "Shell (Windows)",
+            "value": 76.3,
+            "unit": "% of 2.9.0",
+            "extra": "54.27 ms with 2.9.0, 41.38 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "HTML (Windows)",
+            "value": 104.4,
+            "unit": "% of 2.9.0",
+            "extra": "32.00 ms with 2.9.0, 33.40 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "CSS (Windows)",
+            "value": 80.4,
+            "unit": "% of 2.9.0",
+            "extra": "36.67 ms with 2.9.0, 29.48 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
+          },
+          {
+            "name": "YAML (Windows)",
+            "value": 102.2,
+            "unit": "% of 2.9.0",
+            "extra": "34.86 ms with 2.9.0, 35.64 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, AMD EPYC 7763 64-Core Processor                 x4"
           }
         ]
       }
