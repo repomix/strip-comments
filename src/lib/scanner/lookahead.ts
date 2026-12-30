@@ -96,6 +96,10 @@ const lineEnd = (s: State, k: number) => {
   return end;
 };
 
+// Bounds the memory for runs of comments. A run this long is read again only
+// once per TRIVIA_LIMIT comments.
+const TRIVIA_LIMIT = 1 << 16;
+
 // Skips whitespace and comments from `k`. JSX text can look like a run of
 // comments to every tag before it, so each comment records where its run ends.
 export const skipTrivia = (s: State, k: number) => {
@@ -113,11 +117,14 @@ export const skipTrivia = (s: State, k: number) => {
       k = known;
       break;
     }
-    if (starts) starts.push(k);
-    else starts = [k];
+    if (!starts) starts = [k];
+    else if (starts.length < TRIVIA_LIMIT) starts.push(k);
     k = n === Char.Slash ? lineEnd(s, k) : blockEnd(s, k + 2);
   }
-  if (starts) for (const start of starts) s.triviaEnds.set(start, k);
+  if (starts) {
+    if (s.triviaEnds.size + starts.length > TRIVIA_LIMIT) s.triviaEnds.clear();
+    for (const start of starts) s.triviaEnds.set(start, k);
+  }
   return k;
 };
 
