@@ -30,6 +30,17 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.5] - 2026-12-30
+
+**Fixed**
+
+- `strip.line()` and `strip.block()` no longer read markers inside the comments they keep. `strip.line()` cut a URL in a block comment after `https:`, and `strip.line('/* // */run()')` lost `run()`. Each now removes exactly the comments of its kind that `strip()` finds, and `strip.parse()` follows the same rule (#90)
+- `strip.first()` with `preserveNewlines` removes only the first comment. It used to remove later block comments too (#86)
+- `strip.first()` with `keepProtected` no longer counts a protected `//!` comment as the first one (#90)
+- The README and the type comments now say how `line` and `block` act on each function. `strip()` and `strip.first()` ignore them (#89)
+
+Without `first`, the output of `strip()` is the same as in 2.9.4.
+
 ## [2.9.4] - 2026-12-30
 
 **Changed**
@@ -274,6 +285,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.5]: https://github.com/repomix/strip-comments/compare/v2.9.4...v2.9.5
 [2.9.4]: https://github.com/repomix/strip-comments/compare/v2.9.3...v2.9.4
 [2.9.3]: https://github.com/repomix/strip-comments/compare/v2.9.2...v2.9.3
 [2.9.2]: https://github.com/repomix/strip-comments/compare/v2.9.1...v2.9.2
