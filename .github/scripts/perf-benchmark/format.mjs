@@ -23,7 +23,7 @@ export function table(results) {
     '',
     ...lines,
     '',
-    `First strip per fresh Node process, alternating sides. ${counts.join(', ')} per language.\n`,
+    `First strip per fresh Node process, alternating sides. ${counts.join(', ')} per case.\n`,
     'Each process also contributes one require sample. Changes below 10% can be runner noise.',
   ].join('\n');
 }
