@@ -21,7 +21,7 @@ class Node<T extends string = LeafType> {
     this.newline = node.newline || '';
   }
   get protected(): boolean {
-    return Boolean(this.match) && (this.match as RegExpExecArray)[1] === '!';
+    return this.match?.[1] === '!';
   }
 }
 

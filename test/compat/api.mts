@@ -35,6 +35,15 @@ test('parse requires an explicit line or block flag to recognize comments', () =
   }
 });
 
+test('parse preserves own key order and omits absent fields', () => {
+  const tree = strip.parse(input, { line: true, block: true });
+  const [text, block, , line] = tree.nodes;
+  assert.deepEqual(Reflect.ownKeys(tree), ['type', 'newline', 'nodes']);
+  assert.deepEqual(Reflect.ownKeys(block), ['type', 'newline', 'nodes']);
+  assert.deepEqual(Reflect.ownKeys(text), ['type', 'value', 'newline']);
+  assert.deepEqual(Reflect.ownKeys(line), ['type', 'value', 'match', 'newline']);
+});
+
 test('invalid arguments preserve error classes and messages', () => {
   for (const fn of [strip, ...(Object.values(strip) as (typeof strip.block)[])]) {
     assert.throws(() => fn(42 as unknown as string), {

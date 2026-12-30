@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        node: [22, 24, 26]
+        node: ['22.18.0', 24, 26]
         include:
           - os: windows-latest
             node: 24
@@ -101,7 +101,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        runtime: [10, 22, 24, 26, bun]
+        runtime: ['22.18.0', 22, 24, 26, bun]
         include:
           - os: windows-latest
             runtime: 24
@@ -125,7 +125,7 @@ jobs:
       - if: matrix.runtime != 'bun'
         run: node test/package/smoke.js
       - if: matrix.runtime != 'bun'
-        run: node ${{ matrix.runtime == 10 && '--experimental-modules' || '' }} test/package/import.mjs
+        run: node test/package/import.mjs
       - if: matrix.runtime == 'bun'
         run: |
           bun test/package/smoke.js
