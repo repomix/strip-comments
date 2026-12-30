@@ -39,5 +39,6 @@ package/lib/scanner/state.js
 package/lib/scanner/types.js
 package/lib/scanner/typescript.js
 package/lib/scanner/words.js
+package/lib/search.js
 package/lib/sfc.js
 package/package.json
