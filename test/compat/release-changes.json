@@ -347,6 +347,354 @@
           "head": "<p>//x</p>"
         }
       ]
+    },
+    "java / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 12,
+      "sha256": "ef4e82bd871f29213266808c1090115b9416f1ce8437612bfd9f4bfef3f833c2",
+      "examples": [
+        {
+          "input": "/*\r//꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "csharp / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 2,
+      "sha256": "51ee893569661a470db8e9e9af627f385ee756461973bd8bdc7b7f600a6f1a2f",
+      "examples": [
+        {
+          "input": "/* //\r\udb2a紡\r@\"*/",
+          "release": "",
+          "head": "\r\r"
+        }
+      ]
+    },
+    "css / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 11,
+      "sha256": "9fab2a0532ee930f22ed1f3c3bfebd728bcf1275d9cff3e4cb04ab2e207cc792",
+      "examples": [
+        {
+          "input": "/*\r\n/*/* \\\r\\",
+          "release": "\n* \\\r\\",
+          "head": "\r\n* \\\r\\"
+        }
+      ]
+    },
+    "sass / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 12,
+      "sha256": "44b6b1ec313da93cb27d32cf0ae368a33197f4b16334c9b7d35ac246ed082fbc",
+      "examples": [
+        {
+          "input": "/*\r//꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "less / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 5,
+      "sha256": "4f255644ba2ba85bedea4905b4bf6b931637194f36f634b0f6d0ea7def75a2ab",
+      "examples": [
+        {
+          "input": "/*\udfff//\r",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "applescript / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 24,
+      "sha256": "d19027ab58449c7a740f123a13a087207f77f820fdba1a45f898a11e7607b5b6",
+      "examples": [
+        {
+          "input": "x = 'x(*\r雪\\",
+          "release": "x = 'x",
+          "head": "x = 'x\r"
+        }
+      ]
+    },
+    "pascal / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 24,
+      "sha256": "d19027ab58449c7a740f123a13a087207f77f820fdba1a45f898a11e7607b5b6",
+      "examples": [
+        {
+          "input": "x = 'x(*\r雪\\",
+          "release": "x = 'x",
+          "head": "x = 'x\r"
+        }
+      ]
+    },
+    "ocaml / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 24,
+      "sha256": "d19027ab58449c7a740f123a13a087207f77f820fdba1a45f898a11e7607b5b6",
+      "examples": [
+        {
+          "input": "x = 'x(*\r雪\\",
+          "release": "x = 'x",
+          "head": "x = 'x\r"
+        }
+      ]
+    },
+    "haskell / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 4,
+      "sha256": "be54eadc1004280763b766dea718911b0ed1236aa23feab66a6e18b4774c1fef",
+      "examples": [
+        {
+          "input": "{-\r--${x}😀雪---}\"\"\"\"",
+          "release": "\"\"\"\"",
+          "head": "\r\"\"\"\""
+        }
+      ]
+    },
+    "html / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 8,
+      "sha256": "cc6c67338e4b6379e6bff115a2727381cd3521a2accd5a74f931a4252b83f892",
+      "examples": [
+        {
+          "input": "<!--\r<!--꽴-->",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "xml / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 17,
+      "sha256": "51e507621abc35ae798bf548f5b9d3da84c2904ac4f492fbf0693a04b30381f4",
+      "examples": [
+        {
+          "input": "<!--\r<!--꽴-->",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "lua / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 12,
+      "sha256": "fa38ab2b105eb03ed58b6cc404763ad6bd0ef09ece023bd935ce70f02684a8cf",
+      "examples": [
+        {
+          "input": "--[==[\r--\ud800[==[''￵\"",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "matlab / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 1,
+      "sha256": "c8fa450b9f668f39a88f7f05510a5b82cf199ab8941419cf6f17f55606aae44b",
+      "examples": [
+        {
+          "input": "%{\n\r\n%\udfff%s\"...\r\n紼␝\n%}",
+          "release": "\n\n\n\n",
+          "head": "\n\r\n\r\n\n"
+        }
+      ]
+    },
+    "php / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 2,
+      "sha256": "f219ef69d9e338ddc26bb69423311d76ff986dc537b7685a2389684bfb14ac5b",
+      "examples": [
+        {
+          "input": "/*\r#꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "python / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 1,
+      "sha256": "4d371be620a261b88bda5fc9da6a11a25c42221d6445cd569e32d4056cbb3693",
+      "examples": [
+        {
+          "input": "# header\r\n'''\r#u'\"\"\"'''",
+          "release": "\r\n",
+          "head": "\r\n\r"
+        }
+      ]
+    },
+    "go / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 5,
+      "sha256": "a7e7922db34daf1b3a1df256e4fee528825ffa63a46b22ef82d6c4b4ef1f6505",
+      "examples": [
+        {
+          "input": "/*\udfff//\r",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "swift / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 2,
+      "sha256": "60d4a0af8d5745fcad89d4317595e8e933062120fae1c85560cd71248d24a649",
+      "examples": [
+        {
+          "input": "// header\r\n/*\r\n//*/\r\n\"//\" // drop",
+          "release": "\r\n\n\n",
+          "head": "\r\n\r\n\r\n"
+        }
+      ]
+    },
+    "rust / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 3,
+      "sha256": "2b046216c1886a22569ac00f5804b8e2ca270ca980de8f6d1d7b9a23bce171ea",
+      "examples": [
+        {
+          "input": "/* //\r\udb2a紡\rb\"*/",
+          "release": "",
+          "head": "\r\r"
+        }
+      ]
+    },
+    "kotlin / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 6,
+      "sha256": "3827bab0370e957d8fd12d4a534b3664e937f1c45f44aa1d572b5e768c049d20",
+      "examples": [
+        {
+          "input": "/*\udfff//\r",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "dart / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 5,
+      "sha256": "2fb6ea348dceefe16f7599322957c63c0914366ffe7d185727c183ae626662f2",
+      "examples": [
+        {
+          "input": "/*\r//꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "vue / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 18,
+      "sha256": "b3c231c5c1b773fa0828d86504fe76f1dd7a0681880ee24bc548e421b6e2f571",
+      "examples": [
+        {
+          "input": "<!--\r<!--꽴-->",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "svelte / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 18,
+      "sha256": "b3c231c5c1b773fa0828d86504fe76f1dd7a0681880ee24bc548e421b6e2f571",
+      "examples": [
+        {
+          "input": "<!--\r<!--꽴-->",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "makefile / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 7,
+      "sha256": "2582d335eefbb8251265fab519d8c9b23d77bc1f9e937f9f679209169100bd50",
+      "examples": [
+        {
+          "input": "x = 'é#\rⰃ\udea4#䣥\ud800\\",
+          "release": "x = 'é",
+          "head": "x = 'é\r"
+        }
+      ]
+    },
+    "cmake / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 13,
+      "sha256": "19091ee06ee02f91e5dc565d4b016a96ab4482568ef2c904433c3e9239a39963",
+      "examples": [
+        {
+          "input": "#[==[\r\n##\\",
+          "release": "\n",
+          "head": "\r\n"
+        }
+      ]
+    },
+    "hcl / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 7,
+      "sha256": "7db8ccefbee612d4c5d0a80943f107fb33fb9066b0199022820f521e85359a7a",
+      "examples": [
+        {
+          "input": "{{/*\r\n#{#\\",
+          "release": "{{\n",
+          "head": "{{\r\n"
+        }
+      ]
+    },
+    "nix / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 12,
+      "sha256": "cb20d00bfcfc3b0394c9e454e30271a4ba264581e72232460cda68692c9ce12b",
+      "examples": [
+        {
+          "input": "/*\r#꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "scala / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 3,
+      "sha256": "f661820a2e1847d11e76431360da5ac1c839933b2044e3c43d402a55dbb19796",
+      "examples": [
+        {
+          "input": "// header\r\n/*\r\n//*/\r\n\"//\" // drop",
+          "release": "\r\n\n\n",
+          "head": "\r\n\r\n\r\n"
+        }
+      ]
+    },
+    "groovy / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 10,
+      "sha256": "99190c63cd1453afcd96772238302748f134f3666da4b221e45b7a6896481e34",
+      "examples": [
+        {
+          "input": "/*\r//꽴*/",
+          "release": "",
+          "head": "\r"
+        }
+      ]
+    },
+    "powershell / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 1,
+      "sha256": "984b8ae0add8983f36d626faa3c0134955fbec87dcae421d737ee8a4fc0adddc",
+      "examples": [
+        {
+          "input": "<#\r#꽴#>",
+          "release": "",
+          "head": "\r"
+        }
+      ]
     }
   }
 }

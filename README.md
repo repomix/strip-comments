@@ -50,11 +50,12 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
+In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
+
 The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
 
 - Text that looks like a comment in a string, template, regular expression or JSX stays. Version 2 could cut it.
 - Files with `<T>value` type assertions need `language: 'ts'`. With the default, comments can remain.
-- `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks.
 - An unclosed block comment is no longer removed.
 - The misspelled language name `typscript` is gone. Use `ts` or `typescript`.
 

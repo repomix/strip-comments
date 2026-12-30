@@ -3,9 +3,11 @@ import { lastMarker } from '../search.js';
 import type { Profile } from './profile.js';
 import { isWord, Kind, tokenize } from './tokens.js';
 
+// The line breaks of a removed comment, as they were.
 function breaks(input: string, start: number, end: number) {
   // Bound each search so adjacent blocks never rescan the rest of the line.
   const comment = input.slice(start, end);
+  if (comment.includes('\r')) return comment.match(/\r\n?|\n/g)?.join('') ?? '';
   let count = 0;
   for (let i = comment.indexOf('\n'); i !== -1; i = comment.indexOf('\n', i + 1)) count++;
   return '\n'.repeat(count);

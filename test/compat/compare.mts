@@ -56,6 +56,10 @@ export function compareOutput(
     const compact = { ...options, preserveNewlines: false };
     assert.equal(run(input, compact), expected(input, compact), label);
     assert.equal(withoutSpace(run(input, options)), withoutSpace(expected(input, compact)), label);
+  } else if (options.preserveNewlines && input.includes('\r')) {
+    // 2.x turned the CRLF line breaks of a removed comment into LF.
+    const lf = (output: string) => output.replaceAll('\r', '');
+    assert.equal(lf(run(input, options)), lf(expected(input, options)), label);
   } else {
     assert.equal(run(input, options), expected(input, options), label);
   }

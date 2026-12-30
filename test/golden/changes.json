@@ -15,8 +15,7 @@
     "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact.",
     "outputs": {
       "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
-      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
   {
@@ -42,8 +41,6 @@
       "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
     }
   },
@@ -65,7 +62,6 @@
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -87,7 +83,6 @@
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -121,8 +116,7 @@
     "fixture": "other/c.txt#crlf",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "PkJpYAjn2/KFy76bBiB62sAGi7nL1UGY6dL/LP8HCo0=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
-      "TscuRRAmC1XPeLhhlnveGubE+1NmsZ0urA4c/WID3gU=": ["strip preserveNewlines", "block preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected"]
+      "PkJpYAjn2/KFy76bBiB62sAGi7nL1UGY6dL/LP8HCo0=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"]
     }
   },
   {
@@ -142,9 +136,7 @@
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
       "SaT15gDUqJNpM6JNXzbTqFpY9MRJG7sPigFtxUWGNKk=": ["strip", "strip keepProtected", "strip safe"],
-      "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "VFbO83R5nZEmvPlHPLv54sformdWbA+U2bQJSg0GyFY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "tJHD4UptrTg6YGaExzRhQIdXPLFVP9FHM2iY8+rcqeY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
     }
   },
   {
@@ -168,8 +160,6 @@
     "outputs": {
       "uUbbDTs6K87QyrXIp5Cqh2XEE9tYHejfl0iMkRX37mA=": ["strip"],
       "kgN7h7PvjXRdwYU3/03ITcKIQd/XNPDz9BD6aDy+Wvo=": ["block"],
-      "mZ19rSKgsE/uEG5IAsKm293NwSxPYA1q+I7oHLj0uB4=": ["strip preserveNewlines"],
-      "220VktKdaVPZYNd135bk40jq+DUMD+fZUv61oSs/71Y=": ["block preserveNewlines"],
       "JUt9PVgpg5CxdvYU7vQvWNwWt8q0/WVPyzP3+pri9js=": ["strip keepProtected", "strip safe"],
       "I5dje8gHKTw/4Sxihrd2JU/lrn65cqw43LkCPb/UBQM=": ["block keepProtected", "block safe"],
       "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"]
@@ -195,10 +185,7 @@
     "outputs": {
       "MoGw6OljexallR4Df49UjzZ+7bwjEw6QmzYgk3xQCBQ=": ["strip"],
       "mSnE1PLIWGpMZBCLo3MmQpZuwc7plrIUJgbS8irq+QM=": ["block", "block keepProtected", "block safe"],
-      "TmFtA8b3T/t43UsBo0xOp/PgPekMeJLhskI9yYseCbw=": ["strip preserveNewlines"],
-      "uL1rQoLQFrl5dJAM9Kw5OoQQNaFNLq4mqZsn9ecklBM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
-      "Uc9dfpZxcL/yIrlF71HW+o44YB6vMOByNzLOu6KOGzs=": ["strip keepProtected", "strip safe"],
-      "W4RPHeDKjtmW9yDezpzcdQM+4Kh3JSXP3bKom7hkvg8=": ["strip preserveNewlines keepProtected"]
+      "Uc9dfpZxcL/yIrlF71HW+o44YB6vMOByNzLOu6KOGzs=": ["strip keepProtected", "strip safe"]
     }
   },
   {
@@ -217,8 +204,7 @@
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
       "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
-      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
   {
@@ -244,8 +230,6 @@
       "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
     }
   },
@@ -267,7 +251,6 @@
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -277,7 +260,6 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
       "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
-      "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines"],
       "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -297,8 +279,7 @@
     "outputs": {
       "eLV0vAyFwCt4slrUiBAMJZo20LnMeZManQitgUZdBIU=": ["strip", "strip keepProtected", "strip safe"],
       "xZoDNYvaymlge6ZK42QeyQxwy316UqlUF1MdyiGxuL4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "Coz2Cki9IQUR3eFe59KjMVOd3o5UgGMgFBilzTcobzg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "MGYRwf4i6mK5S5E+8X4qOJpa85r9i9KNjJElVynrvTE=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "Coz2Cki9IQUR3eFe59KjMVOd3o5UgGMgFBilzTcobzg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -317,8 +298,7 @@
     "outputs": {
       "inYPX0d3vn+JTvRVgpEQqZZAmB/8RTXpVVTqGkbL3OU=": ["strip", "strip keepProtected", "strip safe"],
       "0sNqOu3Hb2iYcJTkk3HF6xvWj262w1fXpoxsI/TJUHQ=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "wkAWYMeDng18SqXvHhfZR8zT1uZ6wCydwdM+vXeDjsI=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "jKk4a9YNvzzh19p7fdWxUo40jzm7uDZEknyHTdn/Exg=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "wkAWYMeDng18SqXvHhfZR8zT1uZ6wCydwdM+vXeDjsI=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -360,8 +340,7 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
       "X/HTkES3CtbRRA+h32xAywCkodr33bcDoHtdHOzyP84=": ["strip", "strip keepProtected", "strip safe"],
-      "V0TCP8iP016FHuX9jcSYojy+mI0GThZqW9YTIiZyA4Q=": ["line", "first", "line preserveNewlines", "first preserveNewlines", "line keepProtected", "first keepProtected", "line safe", "first safe", "strip first", "line first", "first first", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "M8WAmWqPklN2Si+wfDz6fE064ETUaf+Z/6IhdMthrd0=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "V0TCP8iP016FHuX9jcSYojy+mI0GThZqW9YTIiZyA4Q=": ["line", "first", "line preserveNewlines", "first preserveNewlines", "line keepProtected", "first keepProtected", "line safe", "first safe", "strip first", "line first", "first first", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -382,7 +361,6 @@
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -393,7 +371,6 @@
     "outputs": {
       "iKkPkrJnm6sK5ZYXlOjoZ7TqN54ScToILs0hb3kVZwg=": ["strip"],
       "xDoW67f0+bfW7I6DpmLaGtzwTKJKULgoEwx80VC29K8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "OysvGaT+JVFoM5DDcYOiAjyx+kkoj76e5PtT0N1lrBc=": ["strip preserveNewlines"],
       "YY0VbbHx6gRZ//csqi52iyLV+kMo57wXPtRGBaylB6s=": ["strip keepProtected", "strip safe"],
       "6QJWghGvuvM2MaXQMhTbfo0smaKgRqXQMtV2CGdIc8I=": ["line first", "line first keepProtected"]
     }
@@ -405,7 +382,6 @@
     "outputs": {
       "Fx2FfyKqAJUB5MWbN9vdCP5hOUi2/01n6mIVdsBOFUk=": ["strip", "strip keepProtected", "strip safe"],
       "FSa6o4g+xTesFx7FpCO/pTKil+cXssTwvMxaozUFQZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "/m0tGWYrCPNdEqEnF33vdxrbWXEj4Ug7iOy1SauIkgA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
     }
   },
@@ -427,7 +403,6 @@
     "outputs": {
       "TwIzDR7aUtRZcS3htXyIGPIbLHKdTQXvVM2Rky971J8=": ["strip"],
       "qmmYO8dFkLa5P/evDaITIJiLwcFeKVnhapRpCAkBeUA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "XOwGgOfOkgpHq0kEzGzK7Pz2i7jC1PkEeVgyNi8GTUs=": ["strip preserveNewlines"],
       "xs9Fu+4SNNme4Aic8sSiMTF4uHcUOPwR6+C4WJRIa9g=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -463,8 +438,7 @@
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
       "SC0q9Pnmq/PcHdfrwBHDah6W98c4LgepJfxJDEo4KLk=": ["strip", "first", "strip keepProtected", "first keepProtected", "strip safe", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
-      "XWf6S0lfWcVLrszobFLZb5lZBtP4NzhFjQn6Q124CyE=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "/pQMyQdvrfrJaUKwlURJkxkYokCfhdLSAqRr1Ob80dc=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
+      "XWf6S0lfWcVLrszobFLZb5lZBtP4NzhFjQn6Q124CyE=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
     }
   },
   {
@@ -485,8 +459,7 @@
     "outputs": {
       "WSG9Jn+nCiukP6tGpwDXI7MuGltfQsbl8chgrxr/swI=": ["strip", "strip keepProtected", "strip safe"],
       "eqJVceFVBjAAzFsB7xGswBdT0FR/WUMSRHS3nUMR/6c=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "uX/5UAIljsPkm3kNVpRwuMw4a2YnEH2uYrlZ4nW5L+4=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
-      "qNThlv/z2OuyojPj574FNt0OZU/PY1uM2ztPbxtdbKg=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "uX/5UAIljsPkm3kNVpRwuMw4a2YnEH2uYrlZ4nW5L+4=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -507,8 +480,7 @@
     "outputs": {
       "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
       "FWxFxD/SqAFPgB42wEdVTqVuJCe+dJ957wDZwq6OQcg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
-      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["strip preserveNewlines", "block preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected"]
+      "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -529,8 +501,7 @@
     "outputs": {
       "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
       "wzZ/5Hdz27Tyhsf3q1MpHQqsJpXhS5pTjRqbDMT+QT0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"],
-      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["strip preserveNewlines", "block preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected"]
+      "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"]
     }
   },
   {
@@ -551,7 +522,6 @@
     "outputs": {
       "aqUZV1oziGNM1OfK2eaBqW+RWnUyj9WI5GlUN0F/9So=": ["strip"],
       "O13BZbMCkUsaIgiTkx6RdqzG7ZjAFAsm1oxGrgExP0k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "5TMje0FSnh4aTLm8rWHH5M422MUgasnzrYt93OOz2us=": ["strip preserveNewlines"],
       "MxKsiCyQ/s07pXvFPbW667yI4EgD2Q3ElMh2ENSfjqk=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -571,8 +541,7 @@
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
       "FZ8xMs/jwq3nP+7OcCdofSpFzN2HZeV6kDeNdSiQgQ4=": ["strip", "strip keepProtected", "strip safe"],
-      "wStj877yf6MJMi9ibdEls1bMq7fnvjyz1beBJi6Sgbg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected"],
-      "LJaT+qbY+0HGRsOAxiXH6he4i/kaOHPeSeVayGA3kNc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "wStj877yf6MJMi9ibdEls1bMq7fnvjyz1beBJi6Sgbg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected"]
     }
   },
   {
@@ -591,8 +560,7 @@
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
       "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
-      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "jgMlJVo/+5By9Tn30mSq/YRfbj+qO9ze0NJA3vAUWUQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+      "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
   {
@@ -618,8 +586,6 @@
       "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "b/e1PIduXlt7Vv8nHNiy6zYbIsgZklxpDQoIZ7M3c0Q=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "yx8r8prcj0soxGAbHcE2bGe6OdezZZ09xYGF4s7bnJ0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
     }
   },
@@ -641,7 +607,6 @@
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -663,7 +628,6 @@
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
-      "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -685,7 +649,6 @@
     "outputs": {
       "iuMMSe8v0QpwjNKCqAgMU6vwf1qqloHP59OKQiL00EA=": ["block", "block keepProtected", "block safe"],
       "lQofnpjnhyCkQ3wyVGtTFHvnuuVVL28wdx+U//UZIwc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "0nboI9TC2VQ9T54MUYvPNFIW4YG+ziKBj9rF4cdPbEo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "QOnH3Zn63JIxFknQDOrqbxM+l24BY1xjq1sMxQjHi1E=": ["line first", "line first keepProtected"]
     }
   },
@@ -886,9 +849,7 @@
     "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks.",
     "outputs": {
       "IGcvWK47ILy19l/V+aVd2qPKCyTCX7NGepyVLmeytOs=": ["strip", "strip keepProtected", "strip safe"],
-      "nzIpX9VgJj6BMKe6nUwujkqFCNO+Y66UwFYM8zd4We8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "SwHREJ9+Jcgeq8Q1gkNmSFFXibFBGF9tOnix7Fa3pyU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "cpPHuo34T93jZc1SuINWa5bH4q7RdPExUE6AoWTDhug=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "nzIpX9VgJj6BMKe6nUwujkqFCNO+Y66UwFYM8zd4We8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
     }
   },
   {
@@ -949,15 +910,6 @@
     }
   },
   {
-    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
-    "fixture": "banner.js#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "OfnYstT+tfS/0EL/Y0aWaZqxXZhoqPGoCTmHA4/kMVg=": ["first preserveNewlines"],
-      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["first preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["html", "xml"],
     "fixture": "html/dashes.html",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
@@ -979,14 +931,6 @@
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
       "kvsSkLlu8jUd20zQ7YRj1yRlcMWWOU0LjGE2Lo4cFHs=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["html", "xml"],
-    "fixture": "html/multiline.html#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "HLBUEAQpb+TTJpQOHeNVSoA771l2iWIbufR1xEZMnKs=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
     }
   },
   {
@@ -1014,14 +958,6 @@
     }
   },
   {
-    "profiles": ["haskell"],
-    "fixture": "other/haskell.txt#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "+HfmIeYAQDakby0vnpPaqTIRR07aVwZiEXU6Vc0JAbk=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["lua"],
     "fixture": "other/lua.txt",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
@@ -1030,27 +966,11 @@
     }
   },
   {
-    "profiles": ["lua"],
-    "fixture": "other/lua.txt#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "vDC3fn8cOaQam/IrdMLuliWgDUt05ZWU183V/OiunUo=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["css"],
     "fixture": "other/php.txt",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
       "u5XYrXRsTBjDYe12oADpTq9dU4GROvMIOzNvvPfyp1k=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["css"],
-    "fixture": "other/php.txt#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "YXsdNwrnZ51EzjEgwsmtoHlhp/4vCTC9cE+FwHlUFMU=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
     }
   },
   {
@@ -1078,14 +998,6 @@
     }
   },
   {
-    "profiles": ["css"],
-    "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "k2KpQvkhH9uySJ92dST8qJ/q9QMaaIE8P9gq1Mymlg8=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "strip-all.js",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
@@ -1099,7 +1011,6 @@
     "fixture": "strip-all.js#crlf",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
-      "3wGebqvoxpYOrWYqyq6MGQK/cN0IWaNZEQ0aq3ctuqk=": ["first preserveNewlines"],
       "PO893Vno+uP9O4no+qBvJOlfKH0SodslYS2hX0sGbns=": ["first preserveNewlines keepProtected"]
     }
   },
@@ -1117,22 +1028,6 @@
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
       "LHEaD2j4CNCNoMQ58pWFaz5zjoqgCnthKHKxQ7K7k/I=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
-    "fixture": "strip-keep-line.js#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "g7KZFIHFRdopwtXHSkrpR7Af8LDLdYnmjItPZrJ00l8=": ["first preserveNewlines"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "strip-keep-line.js#crlf",
-    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
-    "outputs": {
-      "g7KZFIHFRdopwtXHSkrpR7Af8LDLdYnmjItPZrJ00l8=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
     }
   },
   {
@@ -1185,8 +1080,7 @@
     "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
     "outputs": {
       "8JxM9o4lTURnw2ey337Yw9E3Sryn24AMktiz3SRNIIA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "h93aDeeiyLW2U5URPHYo9Cv3tv/5Ds8u2HliUv2rASQ=": ["block", "block keepProtected", "block safe"],
-      "kJzLx2gXMW+su5R9H9ReSbc7gfPWhPD/wv9mNQhphNA=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "h93aDeeiyLW2U5URPHYo9Cv3tv/5Ds8u2HliUv2rASQ=": ["block", "block keepProtected", "block safe"]
     }
   },
   {
@@ -1195,8 +1089,7 @@
     "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
     "outputs": {
       "Dh2cpDXHHuZabH29E0CLuqzT4ven8XgnY0ITtukFXIw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "MenHbaeHMA99VRM7CzTiazEHX4xL28m63ZleQxWG5kc=": ["block", "block keepProtected", "block safe"],
-      "VgaasALgvEoYeef8MXr7PWGLwZBnZsrnzMHjSU1DFKU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+      "MenHbaeHMA99VRM7CzTiazEHX4xL28m63ZleQxWG5kc=": ["block", "block keepProtected", "block safe"]
     }
   },
   {
@@ -1993,15 +1886,6 @@
     }
   },
   {
-    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
-    "fixture": "banner.js#crlf",
-    "reason": "Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "WuGBMwsb9EJpg+RMigji+CjDD9nSFAPMSfGRFYmWqbA=": ["strip preserveNewlines keepProtected"],
-      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["block preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
     "fixture": "strip-all.js",
     "reason": "Keep protected blocks whole, also with preserveNewlines.",
@@ -2011,53 +1895,12 @@
     }
   },
   {
-    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
-    "fixture": "strip-all.js#crlf",
-    "reason": "Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "OW2ojiuEkjx78fr5C2KSD07yFKMyBUGxkEPQnrUS3Kk=": ["strip preserveNewlines keepProtected"],
-      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["block preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "banner.js#crlf",
-    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "WuGBMwsb9EJpg+RMigji+CjDD9nSFAPMSfGRFYmWqbA=": ["strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php", "css"],
-    "fixture": "banner.js#crlf",
-    "reason": "Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["block preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["php"],
     "fixture": "strip-all.js",
     "reason": "Keep protected blocks whole, also with preserveNewlines.",
     "outputs": {
       "XhySb1OscPHds4Yz/BsrWI1on8ipBCgizAohWvng1oU=": ["strip preserveNewlines keepProtected"],
       "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["block preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php"],
-    "fixture": "strip-all.js#crlf",
-    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "WFAFCc1wDlgfSpY39x0i2nLNBVCk2shKvwEGaFWHQuk=": ["strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["php", "css"],
-    "fixture": "strip-all.js#crlf",
-    "reason": "Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["block preserveNewlines keepProtected"]
     }
   },
   {
@@ -2078,14 +1921,6 @@
   },
   {
     "profiles": ["css"],
-    "fixture": "banner.js#crlf",
-    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["strip preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["css"],
     "fixture": "strip-all.js",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
     "outputs": {
@@ -2101,14 +1936,6 @@
     }
   },
   {
-    "profiles": ["css"],
-    "fixture": "strip-all.js#crlf",
-    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
-    "outputs": {
-      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["strip preserveNewlines keepProtected"]
-    }
-  },
-  {
     "profiles": ["swift"],
     "fixture": "strip-all.js",
     "reason": "Read multiline, raw and interpolated text. Keep protected blocks whole, also with preserveNewlines.",
@@ -2118,12 +1945,639 @@
     }
   },
   {
+    "profiles": ["applescript", "pascal", "ocaml"],
+    "fixture": "other/sql.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "JEDGUE8ojln5ayZnDiaOxSFqQeBXjlN3RmQkLAwdD6w=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected", "first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "kvXd+K2Chfqn36/YIiqL8hwGx24J+ymuCvLti2lfY6M=": ["strip preserveNewlines"],
+      "+lJB5x9akZby7fs4DtafRuzkU5TLpr6ZOXHUd4hFF+A=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "GdDjayta3ME4d3EokFm9sp6QyYBdJFOT/UC/8FT0wmk=": ["strip preserveNewlines keepProtected"],
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "2FycheyuPXUixkzutsUfbvoOshWv1NipPj/bis3s+Fo=": ["first preserveNewlines"],
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "kFYP7bISK/SwJZ4jMIxHRcIjiyGHR1Y5Tf0XwRKqNuc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "r60kFchwz84SYcA8QTqZtc+wJQHKI+6q4+qG8bOYObA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "upb/3TtU+z8jsVhpJ5FrW69SR5PZFEwbt1KFySxHhGQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "c", "cpp", "cxx", "cc", "css", "java", "sass"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "z15PN/BFMbdVEJTtR5Tb6WCRG270v4o0l48QUCfgscw=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "s8q4riZr1Z67+vJ47rCi5+kKwlFxaXzLIBy2A2W2qVw=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "mFAycT9JFW9oZSdK+W7uJPw0M+r2BBvzDYis8tVz5q4=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "jujBL6MeSIImxbPHmJHsRD5tT5VeBOFG7MN3yBeznmA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "c", "cpp", "cxx", "cc", "java", "sass"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "zvl/RKHv4Uf3N1KR/uAQCIM2b20ScDqoDz91frgfykU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "E6hWCagVxgJ7NwrYtvuc6tKEjp0Yx6U4HYb8xRbJVXA=": ["strip preserveNewlines"],
+      "58yuI7bT+KGncs9A6NH4yN5sXfeWCHM0Ul4dh0BkWZ8=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "Fe6+cRCE41mthf6qYC7tn+h+7Q2uGLPPY7EqqD/JFLQ=": ["strip preserveNewlines keepProtected"],
+      "U/vehp82X87zzPC9vyQTLbZ105XjcBMJFToegpEUNRQ=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "eLPpHCIQXI2Sc2b99a/5nGaUS4aPkoNTHM192B/1Lzk=": ["first preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "eQLqAR/vIJOSGW41OSckiwf9Dtq7rReQHdahv8Gx4MA=": ["strip preserveNewlines"],
+      "YBi0778L8laFzji+7ntKGS9Xo3pJPbIiHDQlctwb45I=": ["strip preserveNewlines keepProtected"],
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/haskell.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "uXhUz74p32s/jj97KnKnankouIPTl8xO9JPzev4qQIQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "wK/9A3NeC2S/q5op7AuJxe+iAKXZU8t55Mjc8lIOXDA=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/haskell.txt#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "wK/9A3NeC2S/q5op7AuJxe+iAKXZU8t55Mjc8lIOXDA=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "cwpAPTylQjPXa/YTyLZUbLQG3e5hLTDM33wKYox/mbU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "9SkA5uPU29axIyaA6ldK2nnQ/eHKHw0PFfpFOsduMqg=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "m7yG9XkPRBfqIMKJpjVgivmUdED5icJnJNuGJdeo7wY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Read Lua quotes and long brackets as literals and match block comment levels even when filtering by kind. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "VxsxJm1LTtvyfV6kDH+y7DQHLMnhSAxKh4dUOv24CQ4=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "5LP3A25Hke8YtUrygvWAL/UGA84fsChda76uFV/4RnI=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "Z4R12JKOp+0TRt299kNf5rf3DAGIVfnaixcxcSSwu9k=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "0F/rtYvQjW48dgbs98o7/dd5JM8K6YiT9QqbSmmCPBI=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["perl"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "Keep Perl literals, regexes, heredocs and data intact and recognize POD blocks. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "ZU4Q96A+w92uqI5u0EvJE9APHGCJGOqe7OxJyp7C6TM=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "LFnNdu1XRkXqn7sx5aQGXiKjkDHlxvInXjyaHZquamU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "kvXd+K2Chfqn36/YIiqL8hwGx24J+ymuCvLti2lfY6M=": ["strip preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "GdDjayta3ME4d3EokFm9sp6QyYBdJFOT/UC/8FT0wmk=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "+lJB5x9akZby7fs4DtafRuzkU5TLpr6ZOXHUd4hFF+A=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "r60kFchwz84SYcA8QTqZtc+wJQHKI+6q4+qG8bOYObA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "ycNBxvdo5DTMYF7hq31oOfOx3hpKk9dVfLILVl13Hoc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "K7c6sp5Jd+LMNlTZ8yChmL6+LIJwSzrrY6uDVXxr4kE=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "XOsz31C/JCZsW4RNQe0gEwyHhma+5AeIUkInGMoCFHY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "6Z6SZsFHctXQGbbo5Cls2h/JnobzJuv+tHNgUU3/FLc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "go", "less"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "HoQO7JHwnLnWDe/kKJk07csyebQALbEz8drS/tHSd98=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "E6hWCagVxgJ7NwrYtvuc6tKEjp0Yx6U4HYb8xRbJVXA=": ["strip preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "41wMZx1F0uXz+oV2e2GJxAzfqVQWiz5EuPOLBzJ3Aqw=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "58yuI7bT+KGncs9A6NH4yN5sXfeWCHM0Ul4dh0BkWZ8=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "U/vehp82X87zzPC9vyQTLbZ105XjcBMJFToegpEUNRQ=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "eQLqAR/vIJOSGW41OSckiwf9Dtq7rReQHdahv8Gx4MA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "PJl/0OSZ7QCseVsxANjWJCBf9TNkn5gMat6S1zFlm2U=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "/P00FTvptEgAGO5Ki5Z4hgL37bHP1fRvBB5PTzrc75g=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "nhsZO6nRXjPJyy+yo/NBmHIHMyBBbNy6petzFrIw7Kw=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "ojkVy9qHfk0oYuQPOTOY+TDgbHX7jYbAVeDJDp4AnMY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "F3qtB9pF3rTLnD3ZhATL0w3foc/eGINis8Aj20+QhIA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go", "less"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "dAUDQghnRkTJ3tSk5zmLcCHzdJU4XDRoNUD+g71UdRc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "z15PN/BFMbdVEJTtR5Tb6WCRG270v4o0l48QUCfgscw=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go", "less"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "K7c6sp5Jd+LMNlTZ8yChmL6+LIJwSzrrY6uDVXxr4kE=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "XOsz31C/JCZsW4RNQe0gEwyHhma+5AeIUkInGMoCFHY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "6Z6SZsFHctXQGbbo5Cls2h/JnobzJuv+tHNgUU3/FLc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "upb/3TtU+z8jsVhpJ5FrW69SR5PZFEwbt1KFySxHhGQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "s8q4riZr1Z67+vJ47rCi5+kKwlFxaXzLIBy2A2W2qVw=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "mFAycT9JFW9oZSdK+W7uJPw0M+r2BBvzDYis8tVz5q4=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "jujBL6MeSIImxbPHmJHsRD5tT5VeBOFG7MN3yBeznmA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "+lJB5x9akZby7fs4DtafRuzkU5TLpr6ZOXHUd4hFF+A=": ["strip preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "z15PN/BFMbdVEJTtR5Tb6WCRG270v4o0l48QUCfgscw=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "a0aOn9lORWoDqX4syer1Pj6xZ78/R2d5jPPRHV6y290=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "mFAycT9JFW9oZSdK+W7uJPw0M+r2BBvzDYis8tVz5q4=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "zilZ989uQbob49my3wfe19+utB1J1/CvL2MjkH6x5JQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "zwsFjIHNe+kSMIrdBXmFra5Kdf1TkbOYv2YdgLnk4HY=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "58yuI7bT+KGncs9A6NH4yN5sXfeWCHM0Ul4dh0BkWZ8=": ["strip preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "U/vehp82X87zzPC9vyQTLbZ105XjcBMJFToegpEUNRQ=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["less"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "6Z6SZsFHctXQGbbo5Cls2h/JnobzJuv+tHNgUU3/FLc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "upb/3TtU+z8jsVhpJ5FrW69SR5PZFEwbt1KFySxHhGQ=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "s8q4riZr1Z67+vJ47rCi5+kKwlFxaXzLIBy2A2W2qVw=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "mFAycT9JFW9oZSdK+W7uJPw0M+r2BBvzDYis8tVz5q4=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "jujBL6MeSIImxbPHmJHsRD5tT5VeBOFG7MN3yBeznmA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "DPvsx0hka3HnEoqWXkmzD6o8gKC3+IRqoF6EjlXy1Io=": ["strip preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "J0LTCWlIfMhXqmq3uKgFr3ewDHIK5LPoNazkBiP4XZI=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "ENjED36WSVdvgrVnCvzxIdrtwzQltgrviX3FyF+lvaQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "szmuMR1KkzNFE83toiWQFJhqevUYEXFCegdm4wHiMeY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "JdoWMGRf2EIuDH/9w68gmI50qljIhV37N47NvyVaRqw=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "DFca6fEk8jjNwnIFYoUlOB++zxHlc++WldxHcVFbAlo=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "Wbg3CuRb/wDvrTQedd2f7lYZZpmpQvWAze/uJYlCcns=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
     "profiles": ["swift"],
     "fixture": "strip-all.js#crlf",
-    "reason": "Read multiline, raw and interpolated text. Keep protected blocks whole, also with preserveNewlines.",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
     "outputs": {
-      "YZAAnGWriajtIK3zbwWsr1wKoyJqAk0O0XSAxhhAeyY=": ["strip preserveNewlines keepProtected"],
-      "zI9RqewrpfQY4q142pjmcwnh5AEjU02Z2P0UveSXo7A=": ["block preserveNewlines keepProtected"]
+      "/IuAPYmROFfiaJ+l4D9eFNDZA5xyjvb2vXHArfWmeJw=": ["strip preserveNewlines"],
+      "zy3gR+hl1HnbvhdoFvjGbC7NdTIgiqEtqqirXoZnp8g=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep protected blocks whole, also with preserveNewlines. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "upHgOVN+F0FXqarqYaG4OcAcWXxEEMdUGdn5Q0OUpK4=": ["strip preserveNewlines keepProtected"],
+      "GgUhzblHCYFh+jQPxh77Kpprux0zSSem/WLVkdZ5Wjg=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "z9XM63DBw+PuEVje5+rxuEIEy+xfCAWLASUOC3Ae7Y4=": ["strip preserveNewlines"],
+      "cyQXMQEDcmi5HYuQg5Jf9PEpOAnSvb4MQBEnx8a2kSc=": ["strip preserveNewlines keepProtected"],
+      "fb5KGQjkNqHwLVwyw1HqRsV+KOCZPou3N/ManY97KKY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+    "outputs": {
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines keepProtected"]
     }
   }
 ]

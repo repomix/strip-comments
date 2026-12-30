@@ -33,7 +33,7 @@ it('removes regions and treats block bodies as opaque', () => {
   const block = '<#\r\n# body\r\n#>';
   assert.equal(strip.line(block + ' #region', options), block + ' ');
   assert.equal(strip.block(block + ' #endregion', options), ' #endregion');
-  assert.equal(strip(block, { ...options, preserveNewlines: true }), '\n\n');
+  assert.equal(strip(block, { ...options, preserveNewlines: true }), '\r\n\r\n');
   assert.equal(strip('<#!keep#> #!keep', { ...options, keepProtected: true }), '<#!keep#> #!keep');
 });
 it('scans nested expressions without recursion', () => {
