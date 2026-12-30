@@ -40,6 +40,8 @@ it.each([
   "key: 'it''s\n  # text'",
   'key: "a \\"\n  # text"',
   'list: [a, " # text", {"b":" # text"}]',
+  'key: prefix {{ default " # value" .Values.key }}',
+  'key: prefix <%= " # value" %>',
   'key: {{ default " # value" .Values.key }}',
   '{% if x == " # value" %}',
   '{{- /* # {{ var }}\n# keep */}}',
