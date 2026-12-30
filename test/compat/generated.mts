@@ -41,8 +41,17 @@ for (const language of Object.keys(profiles)) {
 for (const [name, source] of Object.entries(sources)) {
   await fc.assert(
     fc.property(source, flags, ({ input, ...mode }, options) => {
+      const historical = unchanged(name, input);
+      const comments =
+        historical && name !== 'scanner' ? baseline.parse(input, { ...mode, block: true, line: true }).nodes : [];
       for (const method of methods) {
         const opts = { ...mode, ...options };
+        // In 2.6.0, disabling one kind could change how the other kind was scanned.
+        const disabled = comments.some(
+          ({ type }) =>
+            (type === 'line' && (method === 'block' || method === 'parse') && !opts.line) ||
+            (type === 'block' && (method === 'line' || method === 'parse') && !opts.block),
+        );
         // The 2.6.0 regex compiler can strip multiple blocks in this mode.
         const firstBlock =
           name !== 'scanner' &&
@@ -50,7 +59,7 @@ for (const [name, source] of Object.entries(sources)) {
           (method !== 'line' || opts.block) &&
           opts.preserveNewlines &&
           (method === 'first' || opts.first);
-        if (!unchanged(name, input) || firstBlock) {
+        if (!historical || disabled || firstBlock) {
           if (method === 'parse') continue;
           if (method !== 'line') opts.block = true;
           if (method !== 'block') opts.line = true;

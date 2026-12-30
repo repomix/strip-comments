@@ -24,7 +24,6 @@ export const isWord = (c: number) =>
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
 export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
-  const opaque = profile.opaqueComments;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
   const tokens: number[] = [];
@@ -80,7 +79,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   let delimiter = '';
   let lastQuasiquote: number | undefined;
   let atLineStart = true;
-  const docstring = options.block ? profile.isDocstring : undefined;
+  const docstring = profile.isDocstring;
   let brackets = 0;
   let continued = false;
   while (pos < end) {
@@ -217,40 +216,40 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       /^(?:--)?\[={17,}\[/.test(input.slice(pos))
     )
       break;
-    if (options.block || opaque) {
-      if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
-        open.lastIndex = pos;
-        if (open.test(input)) {
-          if (options.block) tokens.push(Kind.Open, pos, open.lastIndex);
-          if (depth++ === 0) {
-            if (longBrackets) {
-              const start = pos + longBrackets.length + 1;
-              const level = input.slice(start, input.indexOf('[', start));
-              delimiter = `]${level}]`;
-            }
-            if (triple) delimiter = input.slice(pos, open.lastIndex);
-            end = len;
-            special = inner;
+    // Recognize both kinds so a retained comment cannot expose or hide a marker.
+    // Only emit tokens for the requested kinds.
+    if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
+      open.lastIndex = pos;
+      if (open.test(input)) {
+        if (options.block) tokens.push(Kind.Open, pos, open.lastIndex);
+        if (depth++ === 0) {
+          if (longBrackets) {
+            const start = pos + longBrackets.length + 1;
+            const level = input.slice(start, input.indexOf('[', start));
+            delimiter = `]${level}]`;
           }
-          pos = open.lastIndex;
-          continue;
+          if (triple) delimiter = input.slice(pos, open.lastIndex);
+          end = len;
+          special = inner;
         }
+        pos = open.lastIndex;
+        continue;
       }
-      if (close && depth !== 0 && (!delimiter || input.startsWith(delimiter, pos))) {
-        close.lastIndex = pos;
-        if (close.test(input)) {
-          if (options.block) tokens.push(Kind.Close, pos, close.lastIndex);
-          if (--depth === 0) {
-            special = outer;
-            end = outerEnd;
-          }
-          pos = close.lastIndex;
-          continue;
+    }
+    if (close && depth !== 0 && (!delimiter || input.startsWith(delimiter, pos))) {
+      close.lastIndex = pos;
+      if (close.test(input)) {
+        if (options.block) tokens.push(Kind.Close, pos, close.lastIndex);
+        if (--depth === 0) {
+          special = outer;
+          end = outerEnd;
         }
+        pos = close.lastIndex;
+        continue;
       }
     }
 
-    if (line && depth === 0 && (options.line || docstring || opaque)) {
+    if (line && depth === 0) {
       line.lastIndex = pos;
       if (line.test(input)) {
         if (options.line) tokens.push(Kind.Line, pos, line.lastIndex);

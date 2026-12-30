@@ -395,6 +395,42 @@
           "head": "/*! a /* b */ */x/* d */"
         }
       ]
+    },
+    "javascript / line": {
+      "reason": "Skip the retained block, including its closing slash, before looking for a line comment.",
+      "count": 2,
+      "sha256": "5520398e65abbcf090127a51c98602db9440028b97fc3aa8e34deadba9d586ba",
+      "examples": [
+        {
+          "input": "/*a*///b",
+          "release": "/*a*",
+          "head": "/*a*/"
+        }
+      ]
+    },
+    "javascript / block": {
+      "reason": "Keep a block opener inside a retained line comment and resume scanning on the next line.",
+      "count": 1,
+      "sha256": "1ca01de91f7bde7e408f01cbd6fb80148b2ad6b2d37e9a48c9f6cfa30c0463e7",
+      "examples": [
+        {
+          "input": "// /*\nrun()",
+          "release": "// \n",
+          "head": "// /*\nrun()"
+        }
+      ]
+    },
+    "ruby / line": {
+      "reason": "Keep hash markers inside an embedded document when stripping line comments.",
+      "count": 1,
+      "sha256": "674c20e4fc434ac77078cc54a63c97b5ff009d151bb3f3b8baeef9844bf93436",
+      "examples": [
+        {
+          "input": "=begin\n# doc\n=end\nx # c",
+          "release": "=begin\n\n=end\nx ",
+          "head": "=begin\n# doc\n=end\nx "
+        }
+      ]
     }
   }
 }

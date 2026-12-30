@@ -16,7 +16,7 @@ export function buildTree(input: string, profile: Profile, options: StripOptions
   const tokens = tokenize(input, profile, options, true);
   const root = new Block({ type: 'root' });
   if (profile.separateWords) separateWords.add(root);
-  if (profile.opaqueComments === 'standard') respectBlockOptions.add(root);
+  if (profile.respectBlockOptions) respectBlockOptions.add(root);
   const stack = [root];
   let block = root;
   let last = 0;

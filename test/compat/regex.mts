@@ -17,13 +17,18 @@ let comparisons = 0;
 function compare(input: string, language: string, preserveNewlines: boolean, historical = unchanged(language, input)) {
   const options = { language, preserveNewlines };
   const both = { ...options, block: true, line: true };
+  const comments = historical ? baseline.parse(input, both).nodes : [];
   if (historical)
     assert.equal(result(strip, 'parse', input, both), result(baseline, 'parse', input, both), language + ' tree');
   for (const method of ['strip', 'block', 'line'] as const) {
     const fn = method === 'strip' ? strip : strip[method];
     const flags = method === 'strip' ? both : { ...options, [method]: true };
     const output = fn(input, options);
-    if (historical)
+    // A retained comment could hide or expose another marker in 2.6.0.
+    const disabled = comments.some(
+      ({ type }) => (method === 'line' && type === 'block') || (method === 'block' && type === 'line'),
+    );
+    if (historical && !disabled)
       assert.equal(JSON.stringify(output), result(baseline, method, input, options), language + ' ' + method);
     assert.equal(output, compile(strip.parse(input, flags), flags), language + ' ' + method + ' vs tree');
   }

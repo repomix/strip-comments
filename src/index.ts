@@ -42,8 +42,8 @@ declare const module: { exports: Strip };
  * @name  strip
  * @param  {String} `input` string from which to strip comments
  * @param  {Object} `options` optional options, passed to [extract-comments][extract-comments]
- * @option {Boolean} [options] `line` if `false` strip only block comments, default `true`
- * @option {Boolean} [options] `block` if `false` strip only line comments, default `true`
+ * @option {Boolean} [options] `line` Enable line comments in `strip.block()` and `strip.parse()` (off by default)
+ * @option {Boolean} [options] `block` Enable block comments in `strip.line()` and `strip.parse()` (off by default)
  * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
  * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
  * @option {Boolean} [options] `jsx` With `language: 'js-scanner'`, recognize JSX (default `true`)
