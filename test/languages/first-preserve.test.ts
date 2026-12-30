@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import * as fc from 'fast-check';
+import { it } from 'vitest';
+import strip from '../../index.js';
+
+it.each(['css', 'javascript', 'rust', 'js-scanner'])('keeps every block after the first in %s', async (language) => {
+  const body = fc.stringMatching(/^[a-z\n]*$/);
+  const options = { language, preserveNewlines: true };
+  await fc.assert(
+    fc.property(body, body, (a, b) => {
+      const second = `/*${b}*/`;
+      const input = `/*${a}*/${second}`;
+      const expected = a.replace(/[^\n]/g, '') + second;
+      assert.equal(strip.first(input, options), expected);
+      assert.equal(strip(input, { ...options, first: true }), expected);
+    }),
+  );
+});
+
+it.each([
+  ['css', '/* a */\nx{}\n/* b */\n', '\nx{}\n/* b */\n'],
+  ['javascript', '/* a\nb */x// c\n/* d */', '\nx// c\n/* d */'],
+  ['rust', 'a/* outer\n/* inner */\n*/b/* c */', 'a\n\nb/* c */'],
+  ['python', '"""a\nb"""\nx = 1\n# c', '\n\nx = 1\n# c'],
+  ['html', '<!--a--><!--b-->', '<!--b-->'],
+  ['vue', '<!--a--><!--b--><script>//c</script>', '<!--b--><script>//c</script>'],
+  ['svelte', '<style>/*a*//*b*/</style><!--c-->', '<style>/*b*/</style><!--c-->'],
+])('preserves line breaks and the rest of the %s input', (language, input, expected) => {
+  assert.equal(strip.first(input, { language, preserveNewlines: true }), expected);
+});
+
+it.each([{ keepProtected: true }, { safe: true }])('skips protected blocks with %o', (flags) => {
+  const options = { ...flags, language: 'rust', preserveNewlines: true };
+  const header = '/*! keep /* nested */ */\n';
+  const input = header + '/* a\nb */x/* c */';
+  assert.equal(strip.first(input, options), header + '\nx/* c */');
+  assert.equal(strip(input, { ...options, first: true }), header + '\nx/* c */');
+});

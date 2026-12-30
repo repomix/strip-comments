@@ -29,3 +29,4 @@ assert.strictEqual(strip(input, options), 'a b');
 // Consumers may register additional patterns on the exported object.
 languages.custom = { LINE_REGEX: /^@.*/, BLOCK_OPEN_REGEX: /^</, BLOCK_CLOSE_REGEX: /^>/ };
 assert.strictEqual(strip('a<b>c@d', { language: 'CUSTOM' }), 'ac');
+assert.strictEqual(strip.first('a<b\nc>d<e>@f', { language: 'CUSTOM', preserveNewlines: true }), 'a\nd<e>@f');

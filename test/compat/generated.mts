@@ -43,7 +43,14 @@ for (const [name, source] of Object.entries(sources)) {
     fc.property(source, flags, ({ input, ...mode }, options) => {
       for (const method of methods) {
         const opts = { ...mode, ...options };
-        if (!unchanged(name, input)) {
+        // The 2.6.0 regex compiler can strip multiple blocks in this mode.
+        const firstBlock =
+          name !== 'scanner' &&
+          method !== 'parse' &&
+          (method !== 'line' || opts.block) &&
+          opts.preserveNewlines &&
+          (method === 'first' || opts.first);
+        if (!unchanged(name, input) || firstBlock) {
           if (method === 'parse') continue;
           if (method !== 'line') opts.block = true;
           if (method !== 'block') opts.line = true;

@@ -327,7 +327,25 @@ export function fragments({ rules: { comments, groups, interpolation } }: Mode) 
     });
 }
 
-export function* inputs({ name, rules: { comments, groups, interpolation, extra } }: Mode, samples: string[] = []) {
+export function* inputs(
+  { name, rules: { comments, groups, interpolation, extra } }: Mode,
+  samples: string[] = [],
+): Generator<{ group: string; input: string; flags?: StripOptions }> {
+  const flags = { first: true, keepProtected: true };
+  // Start after a newline so a protected # comment is not a hashbang.
+  const forms = name === 'python' ? [...comments, ['"""', '"""']] : comments;
+  for (const [open, close] of forms) {
+    for (const prefix of ['', '!']) {
+      const input = `\n${open}${prefix}a${close}\n${open}b${close}\n${open}c${close}`;
+      yield { group: 'first', input, flags };
+    }
+  }
+  if (name === 'scala' || name === 'rust') {
+    yield { group: 'first', input: '/*! a /* b */ */x/* c *//* d */', flags };
+  }
+  if (name === 'vue' || name === 'svelte') {
+    yield { group: 'first', input: '<style>/*! a */</style><script>/* b *//* c */</script>', flags };
+  }
   for (const input of samples) yield { group: 'fragments', input };
   yield* expressions(name);
   const [marker, end] = comments[0];

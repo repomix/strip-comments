@@ -33,9 +33,10 @@ for (const mode of modes()) {
   const options = { ...mode.options, preserveNewlines: true };
   // Keep the order and the group hash reproducible for reviewed changes.
   const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
-  for (const { group, input } of inputs(mode, samples)) {
-    const before = release(input, options);
-    const head = strip(input, options);
+  for (const { group, input, flags } of inputs(mode, samples)) {
+    const opts = flags ? { ...options, ...flags } : options;
+    const before = release(input, opts);
+    const head = strip(input, opts);
     comparisons++;
     if (before === head) continue;
     differences++;
