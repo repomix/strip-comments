@@ -48,6 +48,26 @@ describe('linear scanning', () => {
     assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
   });
 
+  // Each probe after a tag used to read the same run of apparent comments again.
+  for (const [name, unit, tail] of [
+    ['JSX text that starts lines with //', '<a>\n//</a>;', ''],
+    ['// in JSX text before a line with another //', '<a>(//t</a>;', '\n1 //\n1'],
+    ['/* in JSX text before another block comment', '<a>(/*t</a>;', '*/1/**/'],
+    ['class after // on one line', '</a>//class ', '\n//'],
+  ]) {
+    it(`should stay linear on ${name}`, { timeout: 60000 }, () => {
+      const input = unit.repeat(64000) + tail;
+      const start = Date.now();
+      scanComments(input, true, true);
+      assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+    });
+  }
+
+  it('should keep valid JSX text that starts lines with //', () => {
+    const input = '<a>\n//</a>;'.repeat(100);
+    assert.strictEqual(strip(input), input);
+  });
+
   it('should stay linear on many commas after an unclosed <', { timeout: 10000 }, () => {
     const start = Date.now();
     scanComments('a<' + ' '.repeat(32000) + 'typeof />/' + ',b'.repeat(32000) + ';', true);
