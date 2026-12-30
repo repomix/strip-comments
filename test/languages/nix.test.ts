@@ -44,8 +44,8 @@ it('scans nested strings and identifiers in linear time', () => {
   assert.equal(strip(code + '# c', options), code);
 });
 
-it('preserves hash signs inside indented strings', () => {
-  fc.assert(
+it('preserves hash signs inside indented strings', async () => {
+  await fc.assert(
     fc.property(fc.stringMatching(/^[a-z#/* ]*$/), (s) => {
       const code = `''#${s}''`;
       assert.equal(strip(code + '# c', options), code);

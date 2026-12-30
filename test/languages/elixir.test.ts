@@ -46,8 +46,8 @@ describe('Elixir', () => {
     expect(strip(value + '# end', options)).toBe(value);
   });
 
-  it('leaves input without hashes intact', () => {
-    fc.assert(
+  it('leaves input without hashes intact', async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         const input = text.replace(/#/g, '');
         expect(strip(input, options)).toBe(input);

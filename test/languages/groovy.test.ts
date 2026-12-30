@@ -54,8 +54,8 @@ describe('Groovy', () => {
     expect(strip(text + '// end', options)).toBe(text);
   });
 
-  it('keeps text inside single quotes', () => {
-    fc.assert(
+  it('keeps text inside single quotes', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const text = "'" + s.replace(/['\\\r\n]/g, '') + "//'";
         expect(strip(text, options)).toBe(text);

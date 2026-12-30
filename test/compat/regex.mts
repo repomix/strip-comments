@@ -30,7 +30,7 @@ function compare(input: string, language: string, preserveNewlines: boolean) {
 }
 
 for (const language of languages) {
-  fc.assert(
+  await fc.assert(
     fc.property(markers, fc.boolean(), (input, preserve) => compare(input, language, preserve)),
     { numRuns: 300 },
   );

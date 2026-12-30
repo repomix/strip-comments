@@ -24,8 +24,8 @@ it('scans long raw delimiters in linear time', () => {
   assert.equal(strip(input, options), input);
 });
 
-it('keeps hashes in quoted text', () => {
-  fc.assert(
+it('keeps hashes in quoted text', async () => {
+  await fc.assert(
     fc.property(fc.string(), (s) => {
       const code = JSON.stringify(s + '#');
       return strip(code + '# drop', options) === code;

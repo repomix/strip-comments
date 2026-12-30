@@ -88,8 +88,8 @@ it('scans deep substitutions and many short heredoc lines in linear time', () =>
   assert.equal(strip(input, options), input);
 });
 
-it('leaves hash-free shell text alone', () => {
-  fc.assert(
+it('leaves hash-free shell text alone', async () => {
+  await fc.assert(
     fc.property(
       fc.string().filter((s) => !s.includes('#')),
       (s) => strip(s, options) === s,

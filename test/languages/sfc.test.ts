@@ -67,8 +67,8 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
     }
   });
 
-  it('preserves slashes and hashes in plain markup', () => {
-    fc.assert(
+  it('preserves slashes and hashes in plain markup', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const value = s.replace(/</g, '') + '// # /* */';
         expect(strip(value, options)).toBe(value);

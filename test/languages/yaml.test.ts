@@ -69,8 +69,8 @@ it('scans long scalars and repeated headers in linear time', () => {
   assert.equal(strip(input, options), input);
 });
 
-it('keeps hashes inside single-quoted values', () => {
-  fc.assert(
+it('keeps hashes inside single-quoted values', async () => {
+  await fc.assert(
     fc.property(fc.string(), (text) => {
       const code = "key: '" + text.replace(/'/g, "''") + " # kept' ";
       return strip(code + '# c', options) === code;

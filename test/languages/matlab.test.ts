@@ -26,8 +26,8 @@ it('scans many transposes in linear time', () => {
   const code = "x' + ".repeat(50000);
   assert.equal(strip(code + '% drop', options), code);
 });
-it('keeps percent signs in strings', () => {
-  fc.assert(
+it('keeps percent signs in strings', async () => {
+  await fc.assert(
     fc.property(fc.string(), (s) => {
       const code = "'" + s.replace(/'/g, "''") + "%'";
       return strip(code + '% drop', options) === code;
