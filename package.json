@@ -24,7 +24,7 @@
   "main": "index.js",
   "types": "index.d.ts",
   "engines": {
-    "node": ">=10"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('index.js', { force: true }); fs.rmSync('lib', { recursive: true, force: true })\"",

@@ -4,7 +4,7 @@ Strip line and block comments from a string. [Repomix](https://github.com/repomi
 
 ## Install
 
-Requires Node.js 10 or later. CI runs the full test suite on Node.js 22, 24 and 26, and checks the installed package on those versions, Node.js 10 and Bun.
+Requires Node.js 22.18.0 or later. CI runs tests on Node.js 22.18.0, 24 and 26. It also checks the installed package on those versions, the latest Node.js 22 and Bun.
 
 ```sh
 npm install @repomix/strip-comments
@@ -22,7 +22,7 @@ strip.line(input);  // => '/* a */run()/* b */;'
 strip.first(input); // => 'run()/* b */;// c'
 ```
 
-In an ES module, use `import strip from '@repomix/strip-comments'`. On Node.js 10, use a `.mjs` file and the `--experimental-modules` flag.
+In an ES module, use `import strip from '@repomix/strip-comments'`.
 
 All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 

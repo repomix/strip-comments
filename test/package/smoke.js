@@ -1,5 +1,4 @@
-// biome-ignore lint/style/useNodejsImportProtocol: Node 10 cannot require node:assert.
-const assert = require('assert');
+const assert = require('node:assert');
 const strip = require('@repomix/strip-comments');
 const nodes = require('@repomix/strip-comments/lib/Node');
 const compile = require('@repomix/strip-comments/lib/compile');

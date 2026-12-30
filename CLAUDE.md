@@ -41,8 +41,8 @@ npm run cover
 
 Edit files under `src/`. Run `npm run build` before standalone compatibility checks.
 `npm test`, `npm run cover` and `prepare` build automatically. TypeScript emits
-CommonJS to the ignored `index.js` and `lib/` paths. Keep Node 10 compatibility
-and the handwritten public types in `index.d.ts`.
+ES2024 CommonJS to the ignored `index.js` and `lib/` paths. Keep compatibility
+with Node.js 22.18.0 and the handwritten public types in `index.d.ts`.
 
 The scanner tests run serially to keep other files from competing with timed cases.
 The Babel comparison includes fixtures and installed dependencies. The pinned
