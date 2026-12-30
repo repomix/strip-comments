@@ -48,10 +48,11 @@ export function checkGrowth(strip: typeof import('../../index.js')) {
   const c = profile(options);
   const unit = 'a'.repeat(64);
   check(options, unit, '', (input) => {
-    // Supply a short bound in constant time to isolate the search from lastIndexOf.
-    const bounded = Object.assign(Object(input), { lastIndexOf: () => unit.length - 1 });
-    for (let i = 0; i < input.length; i += unit.length) tokenize(bounded, c, options, false);
+    // Isolate the tokenizer from the cost of finding the last marker.
+    for (let i = 0; i < input.length; i += unit.length) tokenize(input, c, options, false, unit.length);
   });
+
+  check({ ...options, preserveNewlines: true }, '/*' + unit + '*/', '');
 
   for (const { rules, options } of modes()) {
     const units = new Set<string>();

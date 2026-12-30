@@ -1,5 +1,6 @@
 // Scan for comment ranges and filter ambiguous matches.
 import type { StripOptions } from '../../..';
+import { lastMarker } from '../search';
 import { scanGreaterThan, scanLessThan } from './angles';
 import { closeBrace, closeBracket, closeParen, openBrace, openBracket, openParen } from './brackets';
 import { Char, isIdStart, isLineTerminator, isSpace, isUnicodeSpace, Mode } from './chars';
@@ -58,21 +59,16 @@ const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMe
   }
 
   // Ranges are appended in order. Later tokens cannot add a comment or affect an earlier range.
-  let lastMarker = len - 1;
-  for (let next = 0; lastMarker >= 0; lastMarker--) {
-    const c = input.charCodeAt(lastMarker);
-    if (c === Char.Slash && (next === Char.Slash || next === Char.Asterisk)) break;
-    next = c;
-  }
+  const last = lastMarker(input, ['//', '/*']);
   if (fast) {
-    const ranges = i > lastMarker ? [] : skim(input, jsx, typescript, lastMarker, i);
+    const ranges = i > last ? [] : skim(input, jsx, typescript, last, i);
     if (ranges) {
       if (metadata?.captureCandidates) metadata.candidates = ranges.slice();
       return ranges;
     }
   }
   const s = new State(input, len, jsx, typescript, i, metadata);
-  while (s.i <= lastMarker) {
+  while (s.i <= last) {
     const c = input.charCodeAt(s.i);
 
     if (s.mode === Mode.JsxChildren) {

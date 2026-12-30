@@ -2,21 +2,24 @@ import type { StripOptions } from '../../..';
 
 import compile = require('../compile');
 
-import { Char } from '../scanner/chars';
+import { lastMarker } from '../search';
 import type { Profile } from './profile';
 import { isWord, Kind, tokenize } from './tokens';
 import { buildTree } from './tree';
 
 function breaks(input: string, start: number, end: number) {
+  // Bound each search so adjacent blocks never rescan the rest of the line.
+  const comment = input.slice(start, end);
   let count = 0;
-  for (let i = start; i < end; i++) if (input.charCodeAt(i) === Char.LineFeed) count++;
+  for (let i = comment.indexOf('\n'); i !== -1; i = comment.indexOf('\n', i + 1)) count++;
   return '\n'.repeat(count);
 }
 
 export function emit(input: string, profile: Profile, options: StripOptions) {
   if (options.first || options.keepProtected || options.safe)
     return compile(buildTree(input, profile, options), options);
-  const tokens = tokenize(input, profile, options, false);
+  const end = !profile.scan && profile.markers ? lastMarker(input, profile.markers) + 1 : input.length;
+  const tokens = tokenize(input, profile, options, false, end);
   if (!tokens.length) return input;
   const preserve = options.preserveNewlines === true;
   let output = '';
