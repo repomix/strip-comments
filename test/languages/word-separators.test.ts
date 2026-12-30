@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
 import compile from '../../lib/compile.js';
@@ -24,6 +25,25 @@ const languages = [
   'sass',
   'less',
 ];
+
+it('resumes code at the matching block close and keeps adjacent words separate', async () => {
+  await fc.assert(
+    fc.property(
+      fc.constantFrom('rust', 'swift', 'kotlin', 'dart', 'scala'),
+      fc.integer({ min: 2, max: 8 }),
+      fc.constantFrom('x', '_', 'return'),
+      fc.constantFrom('y', '_x', '0'),
+      (language, depth, left, right) => {
+        const open = '/* '.repeat(depth) + '" // ';
+        const expected = left + ' ' + right;
+        // C treats every subsequent opener as ordinary comment text.
+        expect(strip(left + open + '*/' + right, { language: 'c' })).toBe(expected);
+        const nested = open + '*/'.repeat(depth) + '/**/';
+        expect(strip(left + nested + right, { language })).toBe(expected);
+      },
+    ),
+  );
+});
 
 it.each([...languages, 'lua'])('separates words around %s blocks on both paths', (language) => {
   const lua = language === 'lua';

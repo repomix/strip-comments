@@ -67,12 +67,31 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
     }
   });
 
-  it('preserves slashes and hashes in plain markup', async () => {
+  it('preserves plain markup and switches rules at script and style boundaries', async () => {
     await fc.assert(
-      fc.property(fc.string(), (s) => {
-        const value = s.replace(/</g, '') + '// # /* */';
-        expect(strip(value, options)).toBe(value);
-      }),
+      fc.property(
+        fc.string(),
+        fc.boolean(),
+        fc.constantFrom('css', 'scss', 'less'),
+        fc.boolean(),
+        (s, ts, style, reverse) => {
+          const value = s.replace(/</g, '') + '// # /* */';
+          expect(strip(value, options)).toBe(value);
+          const script = ts ? '<script lang=ts>let x = <T>"//";' : '<script>let x = /[//]/;';
+          const css = '<style lang="' + style + '">a{background:url(//host/x)}';
+          const sections = [
+            [script + '// <!-- data --></script>', script + '</script>'],
+            [css + '/* <!-- data --> */// tail</style>', css + (style === 'css' ? '// tail' : '') + '</style>'],
+          ];
+          if (reverse) sections.reverse();
+          const input = sections.map(([code]) => code).join('<!-- drop -->');
+          const expected = sections.map(([, code]) => code).join('');
+          expect(strip(value + input, options)).toBe(value + expected);
+          // Plain HTML keeps both raw sections, including marker text in them.
+          const raw = '<textarea><!-- data --></textarea>';
+          expect(strip(input + raw, { language: 'html' })).toBe(sections.map(([code]) => code).join('') + raw);
+        },
+      ),
     );
   });
 });

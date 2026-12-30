@@ -1,6 +1,63 @@
 import assert from 'node:assert/strict';
+import * as fc from 'fast-check';
 import { it } from 'vitest';
 import strip from '../../index.js';
+
+// Each fragment must survive intact, including near misses of its closing
+// delimiter. Insert real comments containing quotes to catch a shifted end.
+const cStrings = ['case\'"\': x("DATA//");', '"" "DATA/*"', 'L"DATA\\"//"'];
+const literals: [string, string, string[]][] = [
+  ['c', '// "', cStrings],
+  ['cpp', '// "', [...cStrings, "1'000 + 2", 'u8R"tag(DATA)ta" // raw)tag"']],
+  ['java', '// "', ['"DATA\\"//"', '"" + "DATA/*"', '"""\nDATA" // text\n"""']],
+  ['csharp', '// "', ['@"DATA ""\n//"', '$"{d["//"]} DATA"', '$$"""DATA {{d["//"]}} //"""']],
+  ['go', '// "', ['"DATA\\"//"', '`DATA\n/* raw */`', '//go:embed x/*\nvar data FS']],
+  ['rust', '// "', ["&'a str", 'br##"x"# // raw"##', 'r#"DATA " //"#', '"DATA\n/*"']],
+  ['swift', '// "', ['#"DATA " //"#', '##/x//y/##', '"\\(f("//")) DATA"']],
+  ['python', '# "', ['x = r"DATA#"', 'x = f"{d["#"]} DATA"', 'x = """DATA\n# keep"""', "run(\n  '''# DATA'''\n)"]],
+  [
+    'php',
+    '# "',
+    [
+      '#[Attr("DATA#")]',
+      '"{$d["//"]} DATA"',
+      "<<<'TAG'\nTAGGED # DATA\nTAG;",
+      '<<<TAG\n# DATA\nTAG;',
+      '?># DATA <?php',
+    ],
+  ],
+  ['css', '/* " */', ['url(https://host/DATA/*x*/)', 'URL(DATA\\)/*x*/)', 'content:"DATA\\"/*"']],
+  ['sass', '// "', ['url(//host/DATA)', 'url(#{asset("DATA(2)//")})']],
+  ['less', '// "', ['url(//host/DATA)', '`/[/*]/.test("DATA")`']],
+  [
+    'sql',
+    '-- "',
+    [
+      "SELECT N'--DATA''--'",
+      "SELECT q'[It's DATA -- text]'",
+      "SELECT x LIKE 'DATA' ESCAPE '\\'",
+      '/* DATA-- */\nSELECT 1',
+    ],
+  ],
+  ['ruby', '# "', ['x = %q(DATA (x) #)', 'x = %q#DATA#', 'x = n / 2', "a.gsub /'DATA/, '_'", 's.split /DATA#x/']],
+];
+
+it.each(literals)('preserves %s literals across comment boundaries', async (language, comment, forms) => {
+  const text = fc.array(fc.constantFrom('x', 'é', '雪', '😀'), { maxLength: 6 }).map((xs) => xs.join(''));
+  const fragment = fc.tuple(fc.constantFrom(...forms), text).map(([form, body]) => form.replace('DATA', body));
+  await fc.assert(
+    fc.property(fc.array(fragment, { minLength: 1, maxLength: 4 }), fc.constantFrom('\n', '\r\n'), (parts, eol) => {
+      const lines = parts.map((part) => part.replaceAll('\n', eol) + ' ');
+      if (language === 'php') lines[0] = '<?php ' + lines[0];
+      // A block close can consume the following LF in the default mode.
+      const gap = comment.startsWith('/*') ? ' ' : eol;
+      const input = lines.map((line) => line + comment).join(gap);
+      const expected = lines.join(gap);
+      assert.equal(strip(input, { language, preserveNewlines: true }), expected);
+      assert.equal(strip.first(input, { language }), lines[0] + input.slice(lines[0].length + comment.length));
+    }),
+  );
+});
 
 it('keeps PHP attributes and ends line comments at CRLF, closing tags and EOF', () => {
   const input = '<?php\r\n#[Attr]\r\n$x = 1; // c\r\n# c ?>text<?php // last';
