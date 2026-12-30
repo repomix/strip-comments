@@ -1,10 +1,15 @@
 {
   "intended improvements": {
     "c / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -13,10 +18,15 @@
       ]
     },
     "cpp / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -25,10 +35,15 @@
       ]
     },
     "cxx / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -37,10 +52,15 @@
       ]
     },
     "cc / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -49,10 +69,15 @@
       ]
     },
     "java / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -61,10 +86,15 @@
       ]
     },
     "csharp / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -85,10 +115,15 @@
       ]
     },
     "sass / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -97,10 +132,15 @@
       ]
     },
     "less / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -145,10 +185,15 @@
       ]
     },
     "javascript / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -157,10 +202,15 @@
       ]
     },
     "js / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -169,10 +219,15 @@
       ]
     },
     "ts / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -181,10 +236,15 @@
       ]
     },
     "typscript / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -241,10 +301,15 @@
       ]
     },
     "matlab / first": {
-      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
-      "count": 2,
-      "sha256": "9103d8f1d8f292caae06fa93c2bb310103ea868707d6b7c6ba4a91869ea59a00",
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "21a5964d7851f5d5b0fc259f8e58c6e43f74df91f3c3729e46f9e85a4c5a7b8f",
       "examples": [
+        {
+          "input": "\n...!a\n...b\n...c",
+          "release": "\n...!a\n...b\n...c",
+          "head": "\n...!a\n...\n...c"
+        },
         {
           "input": "\n%{\na\n%}\n%{\nb\n%}\n%{\nc\n%}",
           "release": "\n\n\n\n\n\n\n\n\n",
@@ -253,10 +318,15 @@
       ]
     },
     "perl / first": {
-      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact.",
-      "count": 2,
-      "sha256": "16fb43696b36a452179c3bb427412bc4d04958c810a227a248b15d1c30401cc2",
+      "reason": "With preserveNewlines, remove only the first block and leave subsequent comments intact. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "a9e2070725d6accf247545182b5fca35e47d7b846b4734a0543cb8c8d3add14a",
       "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        },
         {
           "input": "\n=pod\na\n=cut\n=pod\nb\n=cut\n=pod\nc\n=cut",
           "release": "\n\n\n\n\n\n\n\n\n",
@@ -301,10 +371,15 @@
       ]
     },
     "go / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -313,10 +388,15 @@
       ]
     },
     "swift / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -325,10 +405,15 @@
       ]
     },
     "rust / first": {
-      "reason": "Skip protected blocks including their nested comments and preserve newlines from only the first removed block.",
-      "count": 3,
-      "sha256": "a7da0ac9ec499da92b2f6e36b357ef9e7c9551e291a13767d05e287bf1832610",
+      "reason": "Skip protected blocks including their nested comments and preserve newlines from only the first removed block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 4,
+      "sha256": "6c6e8a14f4ba27e7aa997c3a67ef9d8c1fbc2d6ca685b375cfbdd7c364dbf565",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -337,10 +422,15 @@
       ]
     },
     "kotlin / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -349,10 +439,15 @@
       ]
     },
     "dart / first": {
-      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block.",
-      "count": 2,
-      "sha256": "94fee70058f64bdcf02d7d014c0a19fddf871749c2495edaa2636bbccf459a23",
+      "reason": "With preserveNewlines, skip protected blocks and stop after removing the first unprotected block. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 3,
+      "sha256": "4a707ea33c66b62c81ba7b42d7471e309a49d4ce9446b902a439fbf555a4fead",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "\n/*a*/\n/*b*/\n/*c*/",
           "release": "\n\n\n",
@@ -385,10 +480,15 @@
       ]
     },
     "scala / first": {
-      "reason": "Keep nested comments inside a protected block and remove the next block when preserving newlines.",
-      "count": 1,
-      "sha256": "356340e0e71445e1380b37a89b8369fd9b95a0d8431c4a250537aedd8f7d8f3a",
+      "reason": "Keep nested comments inside a protected block and remove the next block when preserving newlines. A protected line leaves the first removal for the next ordinary comment.",
+      "count": 2,
+      "sha256": "743e28bb90414206e254fb871d3ad70ed0deaec4ec5d8a69991dd4647b3c7ef7",
       "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        },
         {
           "input": "/*! a /* b */ */x/* c *//* d */",
           "release": "/*! a  */x/* c *//* d */",
@@ -429,6 +529,138 @@
           "input": "=begin\n# doc\n=end\nx # c",
           "release": "=begin\n\n=end\nx ",
           "head": "=begin\n# doc\n=end\nx "
+        }
+      ]
+    },
+    "toml / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "dockerfile / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "makefile / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "cmake / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "hcl / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 2,
+      "sha256": "2a3c103425bd81299954262e74050523c81578366d6638f1c412c7ecbd4a1b8c",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "nix / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "zig / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "9b68b09b6f6fd27689a95a71883c26839690b8d322313a5e3609292999157a45",
+      "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        }
+      ]
+    },
+    "groovy / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "9b68b09b6f6fd27689a95a71883c26839690b8d322313a5e3609292999157a45",
+      "examples": [
+        {
+          "input": "\n//!a\n//b\n//c",
+          "release": "\n//!a\n//b\n//c",
+          "head": "\n//!a\n\n//c"
+        }
+      ]
+    },
+    "r / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
+        }
+      ]
+    },
+    "batch / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 2,
+      "sha256": "bc3014f0449612950dcdf4c58a608b1d412fd9606ec78aa7d047227801e2dc92",
+      "examples": [
+        {
+          "input": "\n::!a\n::b\n::c",
+          "release": "\n::!a\n::b\n::c",
+          "head": "\n::!a\n\n::c"
+        }
+      ]
+    },
+    "powershell / first": {
+      "reason": "A protected line leaves the first removal for the next ordinary comment.",
+      "count": 1,
+      "sha256": "6788ddf3bc542a46f7391cb6fdfcc53195ab5591f064e0de7ba09e9c9deeffd0",
+      "examples": [
+        {
+          "input": "\n#!a\n#b\n#c",
+          "release": "\n#!a\n#b\n#c",
+          "head": "\n#!a\n\n#c"
         }
       ]
     }

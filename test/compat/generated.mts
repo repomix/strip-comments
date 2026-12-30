@@ -59,7 +59,14 @@ for (const [name, source] of Object.entries(sources)) {
           (method !== 'line' || opts.block) &&
           opts.preserveNewlines &&
           (method === 'first' || opts.first);
-        if (!historical || disabled || firstBlock) {
+        // 2.6.0 counted a protected line as the first removal.
+        const protectedLine =
+          method !== 'parse' &&
+          (method !== 'block' || opts.line) &&
+          (method === 'first' || opts.first) &&
+          (opts.keepProtected || opts.safe) &&
+          comments.some((node) => node.type === 'line' && node.protected);
+        if (!historical || disabled || firstBlock || protectedLine) {
           if (method === 'parse') continue;
           if (method !== 'line') opts.block = true;
           if (method !== 'block') opts.line = true;

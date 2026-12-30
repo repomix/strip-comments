@@ -2813,5 +2813,21 @@
       "oCh0iAexQiibSRMD1YuSTAlzRZbHHkYpi8e4tz1INhI=": ["line", "line preserveNewlines"],
       "zvOhV7g+mhstsLsf7iaLfPVRr8VymZhVoqvv/pLJufU=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "vojAhMnXYrVBzehZhvYjGeT2cBoGxlQPZwr2RsUGcUk=": ["line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "cV9Ex4fQ8vzsBnuaUoELu+Rs38+H8WsSCI67LM9KOm0=": ["line first keepProtected"]
+    }
   }
 ]
