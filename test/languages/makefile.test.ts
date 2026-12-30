@@ -21,6 +21,14 @@ it('continues comments over escaped newlines', () => {
   assert.equal(strip(input, { ...options, preserveNewlines: true }), 'a = x \n\n');
 });
 
+it('retains the coercion rules for continued lines with non-boolean options', () => {
+  const input = 'x # c\\\ny\nz # a';
+  const flags = { ...options, preserveNewlines: 1 as unknown as boolean };
+  assert.equal(strip(input, flags), 'x \nz ');
+  assert.equal(strip.first(input, flags), 'x \n\nz # a');
+  assert.equal(strip.line(input, { ...flags, safe: true }), 'x \n\nz ');
+});
+
 it.each([
   "s = $(shell echo '#')",
   'define X\n# body\nendef',

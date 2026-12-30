@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
-import baseline from 'strip-comments-baseline';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
-import { entryPoint, methods, profiles, result, scannerLanguages, unchanged } from './results.mts';
+import { compareOutput } from './compare.mts';
+import { entryPoint, methods, profiles, scannerLanguages, unchanged } from './results.mts';
 
 const { default: strip }: { default: typeof import('../../index.js').default } = await import(entryPoint().href);
-const {
-  compile,
-}: { compile: (tree: import('../../index.js').Block, options: import('../../index.js').StripOptions) => string } =
-  await import(new URL('./lib/compile.js', entryPoint()).href);
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
 assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
 
@@ -47,42 +43,8 @@ for (const [name, source] of Object.entries(sources)) {
   await fc.assert(
     fc.property(source, flags, ({ input, ...mode }, options) => {
       const historical = unchanged(name, input);
-      const comments =
-        historical && name !== 'scanner' ? baseline.parse(input, { ...mode, block: true, line: true }).nodes : [];
-      for (const method of methods) {
-        const opts = { ...mode, ...options };
-        // In 2.6.0, disabling one kind could change how the other kind was scanned.
-        const disabled = comments.some(
-          ({ type }) =>
-            (type === 'line' && (method === 'block' || method === 'parse') && !opts.line) ||
-            (type === 'block' && (method === 'line' || method === 'parse') && !opts.block),
-        );
-        // The 2.6.0 regex compiler can strip multiple blocks in this mode.
-        const firstBlock =
-          name !== 'scanner' &&
-          method !== 'parse' &&
-          (method !== 'line' || opts.block) &&
-          opts.preserveNewlines &&
-          (method === 'first' || opts.first);
-        // 2.6.0 counted a protected line as the first removal.
-        const protectedLine =
-          method !== 'parse' &&
-          (method !== 'block' || opts.line) &&
-          (method === 'first' || opts.first) &&
-          (opts.keepProtected || opts.safe) &&
-          comments.some((node) => node.type === 'line' && node.protected);
-        if (!historical || disabled || firstBlock || protectedLine) {
-          if (method === 'parse') continue;
-          if (method !== 'line') opts.block = true;
-          if (method !== 'block') opts.line = true;
-          if (method === 'first') opts.first = true;
-          const fn = method === 'strip' ? strip : strip[method];
-          assert.equal(fn(input, { ...mode, ...options }), compile(strip.parse(input, opts), opts), method);
-          continue;
-        }
-        const expected = result(baseline, method, input, opts);
-        assert.equal(result(strip, method, input, opts), expected, method);
-      }
+      const opts = { ...mode, ...options };
+      for (const method of methods) compareOutput(strip, method, input, opts, historical);
     }),
     { numRuns },
   );

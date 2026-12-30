@@ -102,7 +102,6 @@ for (const [name, mode] of Object.entries(modes)) {
   for (const flags of options) {
     for (const method of methods) {
       const opts = { ...mode, ...flags };
-      if (method === 'parse') Object.assign(opts, { line: true, block: true });
       const label = [method, ...Object.keys(flags)].join(' ');
       const outputs = [];
       const hash = createHash('sha256');

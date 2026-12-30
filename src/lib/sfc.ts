@@ -1,9 +1,7 @@
 import type { StripOptions } from '../../index.js';
-import { Block, Node } from './Node.js';
 import { emit } from './regex/emit.js';
 import { profile } from './regex/profile.js';
-import { buildTree } from './regex/tree.js';
-import { parseScanner, stripScanner } from './scanner.js';
+import { stripScanner } from './scanner.js';
 
 // sections() already separates script and style. Keep the original markup rules
 // even for self-closing tags or tags without a matching end.
@@ -32,7 +30,7 @@ function tagEnd(input: string, pos: number) {
 }
 
 // A missing mode marks a tag to copy verbatim.
-function* sections(input: string): Generator<[value: string, mode?: StripOptions]> {
+export function* sections(input: string): Generator<[value: string, mode?: StripOptions]> {
   const start = /<!--|<(script|style)(?=[\s/>])/gi;
   const script = /<\/script\s*>/gi;
   const style = /<\/style\s*>/gi;
@@ -87,20 +85,4 @@ export function stripSfc(input: string, options: StripOptions) {
     output += result;
   }
   return output;
-}
-
-// Expose one flat root in source order. Re-scan on compile so JS separators
-// and a new selection of comment kinds still apply across section boundaries.
-export function parseSfc(input: string, options: StripOptions) {
-  const root = new Block({ type: 'root' });
-  for (const [value, mode] of sections(input)) {
-    if (!value) continue;
-    if (!mode) root.push(new Node({ type: 'text', value }));
-    else {
-      const regex = mode.language === 'html' ? markup : profile(mode);
-      const tree = regex ? buildTree(value, regex, options) : parseScanner(value, { ...options, ...mode });
-      for (const node of tree.nodes) root.push(node);
-    }
-  }
-  return Object.assign(root, { compileScanner: (flags: StripOptions) => stripSfc(input, { ...options, ...flags }) });
 }

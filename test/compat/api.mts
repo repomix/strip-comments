@@ -10,10 +10,10 @@ const { default: strip }: { default: typeof import('../../index.js').default } =
 
 const input = 'a/* block */b// line';
 
-test('exports a callable with four enumerable methods in order', () => {
+test('exports a callable with three enumerable methods in order', () => {
   assert.equal(typeof strip, 'function');
   assert.equal(strip.name, '');
-  assert.deepEqual(Object.keys(strip), ['block', 'line', 'first', 'parse']);
+  assert.deepEqual(Object.keys(strip), ['block', 'line', 'first']);
   for (const method of Object.values(strip)) assert.equal(typeof method, 'function');
 });
 
@@ -25,25 +25,6 @@ test('language lookup ignores case', () => {
   for (const language of ['js-scanner', ...scannerLanguages]) {
     assert.equal(strip(input, { language: language.toUpperCase() }), 'a b', language);
   }
-});
-
-test('parse requires an explicit line or block flag to recognize comments', () => {
-  for (const language of ['javascript', 'js-scanner']) {
-    const tree = strip.parse(input, { language });
-    assert.deepEqual(
-      tree.nodes.map((node) => [node.type, node.value]),
-      [['text', input]],
-    );
-  }
-});
-
-test('parse preserves own key order and omits absent fields', () => {
-  const tree = strip.parse(input, { language: 'c', line: true, block: true });
-  const [text, block, , line] = tree.nodes;
-  assert.deepEqual(Reflect.ownKeys(tree), ['type', 'newline', 'nodes']);
-  assert.deepEqual(Reflect.ownKeys(block), ['type', 'newline', 'nodes']);
-  assert.deepEqual(Reflect.ownKeys(text), ['type', 'value', 'newline']);
-  assert.deepEqual(Reflect.ownKeys(line), ['type', 'value', 'match', 'newline']);
 });
 
 test('invalid arguments preserve error classes and messages', () => {
@@ -61,10 +42,6 @@ test('invalid arguments preserve error classes and messages', () => {
       message: '(options.language || "javascript").toLowerCase is not a function',
     });
   }
-  assert.throws(() => strip.parse(input, null as unknown as import('../../index.js').StripOptions), {
-    constructor: TypeError,
-    message: "Cannot read properties of null (reading 'language')",
-  });
 });
 
 test('import and require return the same function', () => {
@@ -73,17 +50,15 @@ test('import and require return the same function', () => {
 });
 
 const scanner = { language: 'js-scanner' };
-const nodes = (tree: ReturnType<typeof strip.parse>) => tree.nodes.map((node) => [node.type, node.value]);
 
 test('strip forces both kinds while block and line honor the other flag', () => {
   assert.equal(strip('a // b', { line: false }), 'a ');
   assert.equal(strip.block('a // b', { line: true }), 'a ');
   assert.equal(strip.line('a /* b */', { block: true }), 'a ');
-  assert.deepEqual(nodes(strip.parse('a /* b */', { ...scanner, line: true })), [['text', 'a /* b */']]);
+  assert.equal(strip.line('a /* b */', scanner), 'a /* b */');
 });
 
-test('omitted parse options and null strip options are accepted', () => {
-  assert.deepEqual(nodes(strip.parse('a // b')), [['text', 'a // b']]);
+test('null strip options are accepted', () => {
   assert.equal(strip('a // b', null as unknown as import('../../index.js').StripOptions), 'a ');
 });
 
@@ -122,10 +97,10 @@ test('line terminators, Unicode spaces and BOM preserve scanner boundaries', () 
 });
 
 test('legacy quote and newline patterns retain their exact boundaries', () => {
-  const ada = { language: 'ada', line: true, block: true };
+  const ada = { language: 'ada' };
+  assert.equal(strip.line('-- c\r\r\n', ada), '\r\r\n');
   assert.equal(strip("'\x01--' b", ada), "'\x01");
   assert.equal(strip("_'--'", ada), "_'");
-  assert.deepEqual(nodes(strip.parse('\r\r\n', ada)), [['newline', '\r\r\n']]);
 });
 
 test('incomplete programs retain mode-specific slash handling', () => {

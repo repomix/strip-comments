@@ -99,21 +99,16 @@ examples('go', [
   ['`a\n/* keep */` // c', '`a\n/* keep */` '],
 ]);
 
-function textNode(language: string, marker: string) {
-  it(`${language} merges literal text without a quote match`, () => {
-    const { nodes } = strip.parse('"x" ' + marker + ' c', { language, line: true, block: true });
-    assert.deepEqual(
-      nodes.map((n) => [n.type, n.value, n.match?.[0]]),
-      [
-        ['text', '"x" ', undefined],
-        ['line', marker + ' c', marker + ' c'],
-      ],
-    );
+function trailingComment(language: string, marker: string) {
+  it(`${language} recognizes a line comment after a quoted string`, () => {
+    const input = '"x" ' + marker + ' c';
+    assert.equal(strip.line(input, { language }), '"x" ');
+    assert.equal(strip.block(input, { language }), input);
   });
 }
-for (const language of ['c', 'cpp', 'java', 'go']) textNode(language, '//');
+for (const language of ['c', 'cpp', 'java', 'go']) trailingComment(language, '//');
 
-textNode('python', '#');
+trailingComment('python', '#');
 it('ignores brackets and quotes in retained Python comments', () => {
   const input = '# ( """\n"""doc"""\nrun( # )\n    """keep"""\n)';
   assert.equal(strip.block(input, { language: 'python' }), input.replace('"""doc"""', ''));
@@ -162,7 +157,7 @@ it('keeps docstrings when stripping only Python line comments', () => {
 });
 
 for (const language of ['rust', 'kotlin', 'dart']) {
-  textNode(language, '//');
+  trailingComment(language, '//');
   examples(language, [['/* a /* b */ c */x', 'x']]);
 }
 examples('rust', [
@@ -188,7 +183,7 @@ it('counts each newline once in deeply nested blocks', () => {
   assert.equal(strip(input, { language: 'rust', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
 });
 
-for (const language of ['swift', 'csharp']) textNode(language, '//');
+for (const language of ['swift', 'csharp']) trailingComment(language, '//');
 examples('swift', [
   ['let r = ##/"/#//"/##', 'let r = ##/"/#//"/##'],
   ['let r = ##/"/#//"/## // c', 'let r = ##/"/#//"/## '],
@@ -222,7 +217,7 @@ it('preserves line counts in deeply nested Swift blocks', () => {
   assert.equal(strip(input, { language: 'swift', preserveNewlines: true, keepProtected: true }), '\n'.repeat(20000));
 });
 
-textNode('php', '//');
+trailingComment('php', '//');
 examples('php', [
   ['$a; // c\n', '$a; \n'],
   ['$a; ?> // c', '$a; ?> '],
@@ -240,7 +235,7 @@ it('reads long PHP labels literally', () => {
   assert.equal(strip(input + '// c', { language: 'php' }), input);
 });
 
-textNode('ruby', '#');
+trailingComment('ruby', '#');
 examples('ruby', [
   [
     'case ch\nwhen ?"\n  read_until ?"\nend\n# report\nwarn "line=#{n}"',
@@ -360,14 +355,11 @@ examples('css', [
   ['// keep\na{content:""} /* c */', '// keep\na{content:""} '],
 ]);
 it('keeps CSS double slashes as plain text', () => {
-  const { nodes } = strip.parse('"x" // keep', { language: 'css', line: true });
-  assert.deepEqual(
-    nodes.map((n) => [n.type, n.value, n.match]),
-    [['text', '"x" // keep', undefined]],
-  );
+  const input = '"x" // keep';
+  assert.equal(strip.line(input, { language: 'css' }), input);
 });
 for (const language of ['less', 'sass']) {
-  textNode(language, '//');
+  trailingComment(language, '//');
   examples(language, [
     ['a{b:url(//host/x)} // c', 'a{b:url(//host/x)} '],
     ['a{b:URL(\nhttps://host/*x*/a)} // c', 'a{b:URL(\nhttps://host/*x*/a)} '],
@@ -385,7 +377,7 @@ examples('less', [
 ]);
 examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
-textNode('sql', '--');
+trailingComment('sql', '--');
 examples('sql', [
   ["/* tools--1.0.sql */ /* Added in '24\n */\nSELECT '--help';", "/* tools\n */\nSELECT '--help';"],
   [

@@ -1,6 +1,5 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
-import type { ScannerTree } from '../../build/lib/scanner.js';
 import strip from '../../index.js';
 import { checkOutput, scan } from '../support/scanner.mts';
 
@@ -10,6 +9,7 @@ describe('token boundaries and retained comments', () => {
     ['a<!/**/--b; run();', 'a<! --b; run();'],
     ['\\u{61}/**/in obj;', '\\u{61} in obj;'],
     ['typeof/* note */value', 'typeof value'],
+    ['typeof/**/x; a +/**/+b; /*end*/', 'typeof x; a + +b; '],
     ['return/*a*//*b*/π', 'return π'],
     ['a +/* n */+b', 'a + +b'],
     ['a -/**/-b', 'a - -b'],
@@ -71,22 +71,14 @@ describe('js-scanner first removable comment', () => {
       const input = quote + tail;
       assert.strictEqual(strip(input, options), input);
       assert.strictEqual(strip.first(input, options), input);
-      assert.strictEqual(
-        (strip.parse(input, options) as ScannerTree).compileScanner({ first: true, line: true, block: true }),
-        input,
-      );
     });
   }
 
-  it('should apply line, block and protection choices at compile time', () => {
+  it('should apply line, block and protection choices to the first candidate', () => {
     const input = 'x://!protected\nconst n = {} / 2 /* kept */;\n// later\n/* later */';
-    const cst = strip.parse(input, options) as ScannerTree;
-    assert.strictEqual(cst.compileScanner({ first: true, line: true }), input);
-    assert.strictEqual(cst.compileScanner({ first: true, block: true }), input);
-    assert.strictEqual(
-      cst.compileScanner({ first: true, line: true, keepProtected: true }),
-      input.replace('// later', ''),
-    );
+    assert.strictEqual(strip.line(input, options), input);
+    assert.strictEqual(strip.block(input, options), input);
+    assert.strictEqual(strip.line(input, { ...options, keepProtected: true }), input.replace('// later', ''));
     assert.strictEqual(strip(input, { ...options, keepProtected: true }), input);
     assert.strictEqual(strip.block(quote + '/* later */', options), quote);
     assert.strictEqual(strip.line('x = {} / 2 /**! kept */;\n// later', options), 'x = {} / 2 /**! kept */;\n');

@@ -1,8 +1,6 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
-import { compile } from '../../src/lib/compile.ts';
-import { parse } from '../../src/lib/parse.ts';
 
 const languages = [
   'c',
@@ -41,15 +39,15 @@ it('resumes code at the matching block close and keeps adjacent words separate',
   );
 });
 
-it.each([...languages, 'lua'])('separates words around %s blocks on both paths', (language) => {
+it.each([...languages, 'lua'])('separates words around %s blocks', (language) => {
   const lua = language === 'lua';
   const input = lua ? 'local enabled = default--[[ fallback ]]or false' : 'return/* x */value';
   const expected = lua ? 'local enabled = default or false' : 'return value';
   const block = lua ? '--[=[x]=]' : '/**/';
-  const flags = { language, block: true, line: true };
+  const flags = { language };
   expect(strip(input, flags)).toBe(expected);
   expect(strip.first(input, flags)).toBe(expected);
-  expect(compile(parse(input, flags), {})).toBe(expected);
+  expect(strip.block(input, flags)).toBe(expected);
   for (const [left, right, space] of [
     ['_', '0', ' '],
     ['x', '_', ' '],
@@ -59,7 +57,7 @@ it.each([...languages, 'lua'])('separates words around %s blocks on both paths',
   ]) {
     const code = left + block + block + right;
     expect(strip.block(code, { language })).toBe(left + space + right);
-    expect(compile(parse(code, flags), flags)).toBe(left + space + right);
+    expect(strip(code, { language, keepProtected: true })).toBe(left + space + right);
   }
 });
 
@@ -69,7 +67,7 @@ it('only inserts a separator when no newline remains', () => {
     for (const input of ['a/*\n*/b', 'a/**/\nb', 'a/**//*\n*//**/b']) {
       const expected = preserveNewlines ? 'a\nb' : 'a b';
       expect(strip(input, flags)).toBe(expected);
-      expect(compile(parse(input, flags), flags)).toBe(expected);
+      expect(strip.block(input, { ...flags, safe: true })).toBe(expected);
     }
   }
 });

@@ -11,12 +11,10 @@
  */
 
 import type { StripOptions } from '../../index.js';
-import { compileScanner } from './scanner/emit.js';
+import { emitScanner } from './scanner/emit.js';
 import { scannerRanges } from './scanner/scan.js';
 
-export { parseScanner } from './scanner/cst.js';
 export { scanComments } from './scanner/scan.js';
 
-// strip() only needs ranges. Leave CST construction to strip.parse().
 export const stripScanner = (input: string, options: StripOptions) =>
-  compileScanner(input, scannerRanges(input, options), options);
+  emitScanner(input, scannerRanges(input, options), options);

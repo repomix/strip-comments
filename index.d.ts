@@ -23,12 +23,12 @@ export interface StripOptions {
    */
   typescript?: boolean;
   /**
-   * Enable line comments in `strip.block()` and `strip.parse()` (off by default).
+   * Enable line comments in `strip.block()` (off by default).
    * Ignored by `strip()`, `strip.line()` and `strip.first()`.
    */
   line?: boolean;
   /**
-   * Enable block comments in `strip.line()` and `strip.parse()` (off by default).
+   * Enable block comments in `strip.line()` (off by default).
    * Ignored by `strip()`, `strip.block()` and `strip.first()`.
    */
   block?: boolean;
@@ -54,25 +54,6 @@ export interface StripOptions {
 }
 
 /**
- * A node in the Concrete Syntax Tree (CST)
- */
-export interface Node {
-  type: string;
-  value?: string;
-  match?: RegExpExecArray;
-  newline: string;
-  protected: boolean;
-}
-
-/**
- * A block node in the CST, containing child nodes
- */
-export interface Block extends Node {
-  nodes: (Node | Block)[];
-  push(node: Node | Block): void;
-}
-
-/**
  * Strip both kinds of comment regardless of `line` and `block`.
  * @example strip('run();// c', { line: false }); // => 'run();'
  * @param input - String from which to strip comments
@@ -82,7 +63,7 @@ export interface Block extends Node {
 declare function strip(input: string, options?: StripOptions): string;
 
 declare namespace strip {
-  export type { Block, Node, StripOptions };
+  export type { StripOptions };
 
   /**
    * Strip block comments regardless of `block`. Include line comments only with `line: true`.
@@ -107,14 +88,6 @@ declare namespace strip {
    * @returns Modified string with the first comment removed
    */
   export function first(input: string, options?: StripOptions): string;
-
-  /**
-   * Parse a string and return a CST (Concrete Syntax Tree)
-   * @param input - String to parse
-   * @param options - Options for parsing
-   * @returns CST representing the parsed input
-   */
-  export function parse(input: string, options?: StripOptions): Block;
 }
 
 export default strip;

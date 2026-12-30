@@ -2,9 +2,6 @@ interface Language {
   LINE_REGEX?: RegExp;
   BLOCK_OPEN_REGEX?: RegExp;
   BLOCK_CLOSE_REGEX?: RegExp;
-  BLOCK_CLOSE_LOOSE_REGEX?: RegExp;
-  BLOCK_CLOSE_STRICT_NEWLINE_REGEX?: RegExp;
-  BLOCK_CLOSE_STRICT_LOOSE_REGEX?: RegExp;
   BLOCK_REQUIRES_LINE_START?: boolean;
   NESTED_BLOCK_COMMENTS?: boolean;
 }
@@ -16,7 +13,7 @@ const slashComments: Language = {
   // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
   // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
   BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
-  BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
+  BLOCK_CLOSE_REGEX: /^\*\/\n?/,
   LINE_REGEX: /^\/\/(!?).*/,
 };
 
@@ -29,9 +26,7 @@ languages.applescript = {
   NESTED_BLOCK_COMMENTS: true,
 };
 
-languages.csharp = {
-  LINE_REGEX: /^\/\/.*/,
-};
+languages.csharp = { ...slashComments };
 
 languages.haskell = {
   BLOCK_OPEN_REGEX: /^\{-/,
@@ -43,9 +38,6 @@ languages.haskell = {
 languages.html = {
   BLOCK_OPEN_REGEX: /^\n*<!--(?!-?>)/,
   BLOCK_CLOSE_REGEX: /^(?<!(?:<!-))-->/,
-  BLOCK_CLOSE_LOOSE_REGEX: /^(?<!(?:<!-))--\s*>/,
-  BLOCK_CLOSE_STRICT_NEWLINE_REGEX: /^(?<!(?:<!-))-->(\s*\n+|\n*)/,
-  BLOCK_CLOSE_STRICT_LOOSE_REGEX: /^(?<!(?:<!-))--\s*>(\s*\n+|\n*)/,
 };
 
 languages.lua = {
@@ -56,21 +48,18 @@ languages.lua = {
 
 languages.matlab = {
   BLOCK_OPEN_REGEX: /^%{/,
-  BLOCK_CLOSE_REGEX: /^%}/,
   LINE_REGEX: /^(?:%|(?<=\.\.\.))(!?)[^\r\n]*/,
-  NESTED_BLOCK_COMMENTS: true,
 };
 
 languages.perl = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
   BLOCK_OPEN_REGEX: /^=[a-zA-Z]\w*/,
-  BLOCK_CLOSE_REGEX: /^(?:=cut\b[^\r\n]*|$)/,
 };
 
 languages.php = {
   ...slashComments,
   // Attributes begin with #[. A closing tag also ends a line comment.
-  LINE_REGEX: /^(#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
+  LINE_REGEX: /^(?:#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
 };
 
 languages.python = {
@@ -92,8 +81,7 @@ languages.shebang = languages.hashbang = {
 };
 
 languages.go = {
-  BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
-  BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
+  ...slashComments,
   LINE_REGEX: /^\/\/(?!go:)(!?).*/,
 };
 
@@ -101,7 +89,6 @@ languages.c = { ...slashComments };
 languages.cpp = languages.c;
 languages.cxx = languages.c;
 languages.cc = languages.c;
-languages.csharp = { ...slashComments };
 languages.css = {
   BLOCK_OPEN_REGEX: slashComments.BLOCK_OPEN_REGEX,
   BLOCK_CLOSE_REGEX: slashComments.BLOCK_CLOSE_REGEX,
@@ -169,5 +156,4 @@ languages.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
 languages.powershell = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
   BLOCK_OPEN_REGEX: /^<#(?=(!?))/,
-  BLOCK_CLOSE_REGEX: /^#>/,
 };

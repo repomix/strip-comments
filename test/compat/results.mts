@@ -114,26 +114,8 @@ export const scannerLanguages = ['javascript', 'js', 'jsx', 'ts', 'typescript', 
 const removed = ['typscript', ...scannerLanguages];
 export const languages = [...frozenLanguages, ...addedLanguages].filter((name) => !removed.includes(name));
 
-export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
+export const methods = ['strip', 'block', 'line', 'first'] as const;
 export type Method = (typeof methods)[number];
-
-// JSON alone loses absent vs undefined fields, getters and RegExp match metadata.
-function treeValue(_key: string, value: unknown) {
-  if (value === undefined) return { undefined: true };
-  if (typeof value === 'function') return { function: value.name };
-  if (Array.isArray(value) && 'index' in value) {
-    return { captures: [...value], index: value.index, groups: (value as RegExpExecArray).groups };
-  }
-  if (value && typeof value === 'object' && 'type' in value) {
-    return {
-      constructor: value.constructor.name,
-      keys: Object.keys(value),
-      protected: (value as { protected?: boolean }).protected,
-      ...value,
-    };
-  }
-  return value;
-}
 
 export function result(
   strip: typeof import('../../index.js').default,
@@ -142,17 +124,14 @@ export function result(
   options: import('../../index.js').StripOptions,
 ) {
   const fn = method === 'strip' ? strip : strip[method];
-  let output: ReturnType<typeof fn>;
   try {
-    output = fn(input, { ...options });
+    return JSON.stringify(fn(input, { ...options }));
   } catch (error) {
     return JSON.stringify({ error: (error as Error).constructor.name, message: (error as Error).message });
   }
-  return JSON.stringify(output, method === 'parse' ? treeValue : undefined);
 }
 
-// A backslash in a legacy block no longer creates an escape match in the
-// tree or hides a delimiter. Still compare the direct and CST paths.
+// A backslash in a legacy block no longer hides a delimiter.
 const blockOpeners: Record<string, string> = {
   html: '<!--',
   xml: '<!--',

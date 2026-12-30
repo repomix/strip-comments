@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 import { read } from '../support/read.mts';
 
 const options = { language: 'shell' };
@@ -111,16 +112,13 @@ it('keeps shell text and heredoc data while removing real comments', async () =>
   );
 });
 
-it('matches Python line options and CST for hash comments', () => {
+it('matches Python line options and ranges for hash comments', () => {
   const input = '#!/bin/sh\n#* note\n# end';
-  for (const fn of [strip, strip.block, strip.line, strip.first, strip.parse]) {
+  for (const fn of [strip, strip.block, strip.line, strip.first]) {
     const flags = { safe: true, keepProtected: true, preserveNewlines: true };
-    assert.deepEqual(fn(input, { ...options, ...flags }), fn(input, { language: 'python', ...flags }));
+    assert.equal(fn(input, { ...options, ...flags }), fn(input, { language: 'python', ...flags }));
   }
-  assert.deepEqual(
-    strip.parse(input, { ...options, line: true }),
-    strip.parse(input, { language: 'python', line: true }),
-  );
+  assert.deepEqual(comments(input, { ...options, line: true }), comments(input, { language: 'python', line: true }));
 });
 
 it('strips shell comments around a script', () => {

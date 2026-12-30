@@ -4,14 +4,11 @@ import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
-export const QUOTED = /(['"`])((?:\\\1|[^\x01])+?)(\1)/y;
+const QUOTED = /(['"`])(?:\\\1|[^\x01])+?\1/y;
 
 // biome-ignore lint/suspicious/noConstEnum: Inline token kinds with tsc.
 export const enum Kind {
-  Text,
-  Newline,
-  Open,
-  Close,
+  Block,
   Line,
 }
 
@@ -21,58 +18,40 @@ export const isWord = (c: number) =>
   (c >= Char.Digit0 && c <= Char.Digit9) ||
   c === Char.Underscore;
 
-// Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
-export function tokenize(
-  input: string,
-  profile: Profile,
-  options: StripOptions,
-  tree: boolean,
-  outerEnd = input.length,
-) {
+// Only a ! in the first capture protects a comment. Some languages treat it as text.
+function protectedAt(input: string, start: number, pattern?: RegExp) {
+  if (!pattern) return false;
+  pattern.lastIndex = start;
+  return pattern.exec(input)?.[1] === '!';
+}
+
+// Flat [kind, start, end, ...] ranges for the selected comments, without overlaps.
+export function tokenize(input: string, profile: Profile, options: StripOptions, outerEnd = input.length) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
-  const outer = tree ? profile.textTree : profile.text;
-  const inner = tree ? profile.blockTree : profile.block;
+  const keep = options.safe === true || options.keepProtected === true;
+  const preserve = options.preserveNewlines === true;
+  const protectBlocks = keep && (!preserve || options.first || profile.respectBlockOptions);
   const tokens: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.
   const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;
-  // Dedicated line scanners feed the same emitter and CST as regex matches.
   if (profile.scan) {
-    let last = 0;
-    function newlines(end: number) {
-      if (!tree) return;
-      while (last < end) {
-        const start = last;
-        while (input[last] === '\r') last++;
-        if (input[last] === '\n') tokens.push(Kind.Newline, start, last + 1);
-        last++;
-      }
-    }
     if ((options.line || (options.block && open)) && profile.markers?.some((marker) => input.includes(marker))) {
-      profile.scan(input, offset, (start, end, openEnd, closeStart) => {
-        if (openEnd !== undefined && closeStart !== undefined) {
-          if (!options.block) return;
-          newlines(start);
-          tokens.push(Kind.Open, start, openEnd);
-          last = openEnd;
-          newlines(closeStart);
-          tokens.push(Kind.Close, closeStart, end);
-        } else {
-          if (!options.line) return;
-          newlines(start);
-          tokens.push(Kind.Line, start, end);
-        }
-        last = end;
+      profile.scan(input, offset, (start, end, block) => {
+        if (block) {
+          if (options.block && !(protectBlocks && protectedAt(input, start, open))) tokens.push(Kind.Block, start, end);
+        } else if (options.line && !(keep && protectedAt(input, start, line))) tokens.push(Kind.Line, start, end);
       });
     }
-    newlines(input.length);
     return tokens;
   }
   const len = input.length;
   // A block may extend past the last opener. Restore this bound when it closes.
   let end = outerEnd;
   const text = input.slice(0, end);
-  let special = outer;
+  let special = profile.text;
   let depth = 0;
+  let removeDepth = -1;
+  let blockStart = 0;
   const { markup, rawText: raw } = profile;
   const firstTag = markup ? input.indexOf(markup.start, offset) : -1;
   // Without an opening tag, treat the input as a code snippet.
@@ -114,7 +93,6 @@ export function tokenize(
       continue;
     }
     if (c === Char.LineFeed) {
-      if (tree) tokens.push(Kind.Newline, pos, pos + 1);
       pos++;
       atLineStart = !continued;
       continued = false;
@@ -126,7 +104,6 @@ export function tokenize(
       while (input.charCodeAt(k) === Char.CarriageReturn) k++;
       if (input.charCodeAt(k) === Char.LineFeed) {
         k++;
-        if (tree) tokens.push(Kind.Newline, pos, k);
         atLineStart = !continued;
         continued = false;
       }
@@ -153,7 +130,6 @@ export function tokenize(
         n !== Char.LineSeparator &&
         n !== Char.ParagraphSeparator
       ) {
-        if (tree) tokens.push(Kind.Text, pos, pos + 2);
         pos += 2;
         atLineStart = false;
         continue;
@@ -177,7 +153,6 @@ export function tokenize(
         }
         const at = skipString(input, pos, strings, profile);
         if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
-          if (tree) tokens.push(Kind.Text, pos, at);
           pos = at;
           atLineStart = false;
           continue;
@@ -201,7 +176,6 @@ export function tokenize(
             pos += start;
             continue;
           }
-          if (tree) tokens.push(Kind.Text, pos, QUOTED.lastIndex);
           pos = QUOTED.lastIndex;
           atLineStart = false;
           continue;
@@ -222,7 +196,17 @@ export function tokenize(
     if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
       open.lastIndex = pos;
       if (open.test(input)) {
-        if (options.block) tokens.push(Kind.Open, pos, open.lastIndex);
+        // A kept block can contain a removable block. Only first with
+        // preserveNewlines skips the whole protected block, including its children.
+        if (
+          options.block &&
+          removeDepth < 0 &&
+          !(depth && options.first && preserve) &&
+          !(protectBlocks && protectedAt(input, pos, open))
+        ) {
+          removeDepth = depth;
+          blockStart = pos;
+        }
         if (depth++ === 0) {
           if (longBrackets) {
             const start = pos + longBrackets.length + 1;
@@ -231,7 +215,7 @@ export function tokenize(
           }
           if (triple) delimiter = input.slice(pos, open.lastIndex);
           end = len;
-          special = inner;
+          special = profile.block;
         }
         pos = open.lastIndex;
         continue;
@@ -240,9 +224,12 @@ export function tokenize(
     if (close && depth !== 0 && (!delimiter || input.startsWith(delimiter, pos))) {
       close.lastIndex = pos;
       if (close.test(input)) {
-        if (options.block) tokens.push(Kind.Close, pos, close.lastIndex);
-        if (--depth === 0) {
-          special = outer;
+        if (--depth === removeDepth) {
+          tokens.push(Kind.Block, blockStart, close.lastIndex);
+          removeDepth = -1;
+        }
+        if (depth === 0) {
+          special = profile.text;
           end = outerEnd;
         }
         pos = close.lastIndex;
@@ -253,7 +240,7 @@ export function tokenize(
     if (line && depth === 0) {
       line.lastIndex = pos;
       if (line.test(input)) {
-        if (options.line) tokens.push(Kind.Line, pos, line.lastIndex);
+        if (options.line && !(keep && protectedAt(input, pos, line))) tokens.push(Kind.Line, pos, line.lastIndex);
         pos = line.lastIndex;
         continue;
       }
@@ -261,5 +248,6 @@ export function tokenize(
     if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
   }
+  if (removeDepth >= 0) tokens.push(Kind.Block, blockStart, len);
   return tokens;
 }

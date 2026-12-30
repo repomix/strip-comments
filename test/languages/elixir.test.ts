@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 import { read } from '../support/read.mts';
 
 const options = { language: 'elixir' };
@@ -38,7 +39,7 @@ describe('Elixir', () => {
     expect(strip.block(input, options)).toBe(input);
     expect(strip.line(input, { ...options, safe: true })).toBe('#!/usr/bin/env elixir\n\n');
     expect(strip(input, { ...options, keepProtected: true })).toBe('#!/usr/bin/env elixir\n\n');
-    expect(strip.parse(input, { ...options, line: true }).nodes.filter((n) => n.type === 'line')).toHaveLength(2);
+    expect(comments(input, { ...options, line: true })).toHaveLength(2);
   });
 
   it('handles deep interpolation without recursion', () => {

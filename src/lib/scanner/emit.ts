@@ -106,10 +106,10 @@ const breakMatters = (input: string, last: number, start: number, end: number, b
  * - `first` removes only the first comment that would be removed.
  */
 
-export const compileScanner = (
+export const emitScanner = (
   input: string,
   { ranges, tagComments, kept, compact }: ScanResult,
-  options: StripOptions = {},
+  options: StripOptions,
 ) => {
   const keepProtected = options.safe === true || options.keepProtected === true;
   const removable = (start: number) => {
@@ -127,8 +127,7 @@ export const compileScanner = (
     let end = ranges[k + 1];
     const isBlock = input.charCodeAt(start + 1) === Char.Asterisk;
     if (!removable(start)) continue;
-    // A veto must not promote a later comment to first, even when the
-    // caller chooses which kinds to remove after parsing.
+    // A vetoed comment of the selected kind still counts as first.
     if (options.first && (removed || (kept && kept.some((p) => p < start && removable(p))))) break;
     const value = input.slice(start, end);
     if (start > last) left = start - 1;

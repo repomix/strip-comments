@@ -21,7 +21,7 @@ export const scanMatlab: Scan = (input, offset, comment) => {
     } else if (depth) {
       if (text.length === 2 && text[0] === input[open] && text[1] === '}' && !--depth && input[open] === '%') {
         const close = start + row.indexOf('%');
-        comment(open, close + 2, open + 2, close);
+        comment(open, close + 2, true);
       }
     } else {
       for (let i = 0; i < row.length; i++) {

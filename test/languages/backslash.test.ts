@@ -10,7 +10,7 @@ it.each([
   const input = comment + tail;
   assert.equal(strip(input, { language }), tail);
   assert.equal(strip.first(input, { language }), tail);
-  assert.equal(strip.parse(input, { language, block: true }).nodes[1].value, tail);
+  assert.equal(strip.block(input, { language }), tail);
 });
 
 it('keeps escaped triple quotes inside Python docstrings', () => {

@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import baseline from 'strip-comments-baseline';
+import release from 'strip-comments-release';
+import type strip from '../../index.js';
+import { type Method, scannerLanguages } from './results.mts';
+
+function comparable(method: Method, input: string, options: strip.StripOptions) {
+  const { language, line, block } = options;
+  const first = options.first || method === 'first';
+  if (language !== 'js-scanner') {
+    // 2.6.0 could expose a marker inside a retained comment or remove multiple blocks.
+    if (method === 'line' && !block && baseline.block(input, { language }) !== input) return false;
+    if (method === 'block' && !line && baseline.line(input, { language }) !== input) return false;
+    if (first && options.preserveNewlines && (method !== 'line' || block)) return false;
+  }
+  // 2.6.0 counted a protected line as the first removal.
+  if (first && (options.keepProtected || options.safe) && (method !== 'block' || line)) {
+    const mode = { language, jsx: options.jsx, typescript: options.typescript };
+    return baseline.line(input, { ...mode, keepProtected: true }) === baseline.line(input, mode);
+  }
+  return true;
+}
+
+// Use the last release where 2.6.0 predates a language or a change in syntax.
+export function compareOutput(
+  candidate: typeof strip,
+  method: Method,
+  input: string,
+  options: strip.StripOptions,
+  historical: boolean,
+) {
+  const { language } = options;
+  const reference: typeof strip = historical && comparable(method, input, options) ? baseline : release;
+  const run = method === 'strip' ? candidate : candidate[method];
+  const expected = method === 'strip' ? reference : reference[method];
+  const label = language + ' ' + method;
+  if (language && scannerLanguages.includes(language)) {
+    const syntax = { jsx: language !== 'ts' && language !== 'typescript', typescript: true };
+    // 2.x has only the non-compacting scanner. Also check each name against
+    // the default scanner with both syntax flags explicit when compacting.
+    if (!options.preserveNewlines && input.includes('/*')) {
+      assert.equal(run(input, options), run(input, { ...options, language: 'javascript', ...syntax }), label);
+      options = { ...options, preserveNewlines: true };
+    }
+    assert.equal(run(input, options), expected(input, { ...options, language: 'js-scanner', ...syntax }), label);
+  } else {
+    assert.equal(run(input, options), expected(input, options), label);
+  }
+}
