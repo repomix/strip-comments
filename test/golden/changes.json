@@ -137,12 +137,9 @@
     "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
     "outputs": {
       "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
-      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
-      "r2qyF+3OPr0WuMG6el4LDUkSoTwST8hNXuqAMPBL3QU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -152,12 +149,9 @@
     "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
-      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
-      "wGZRiMpU33ml+BWCcO+9gzPdKOtK/a0lk+mFADKxxdw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -239,12 +233,9 @@
     "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
     "outputs": {
       "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
-      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
-      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "CwiSfTvdttliEy1M99Ns7ZMsNX3aWCfMRcQCysJ/UMg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -254,12 +245,9 @@
     "reason": "Scan empty, escaped and multiline literals as text without a quote match. Keep Go directives intact.",
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
-      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
-      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "/SynceQXuwIj+v3A9flQ9N79h8tCdSNIXPktKXJ51Ks=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -508,7 +496,6 @@
     "outputs": {
       "h6ZaYdLAZUQ8NNoVY80OoR5M7wFlrEq7iOlEVK8nkVs=": ["strip", "strip keepProtected", "strip safe"],
       "X8PRieR2uSHGpyX/0gBscLt9siPmLYIJM++QIlrQH6Y=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "UNDakRMHagU64wPwccl4ahHiWIGD7qrw61qFOFF9Mn4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "yGW9gpIJQu4uWRKmVKsnuD6tNZilbfylXvlf5J35/OI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "qW9qknaAZGZnVsgXwAS3Do2w4R3v3lJdjOWPX4ZYPWI=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "YJtQFyaBCWGidCyxgLbg5T+2/aOFCnaS6Fm+UZorpvU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
@@ -521,7 +508,6 @@
     "outputs": {
       "SaT15gDUqJNpM6JNXzbTqFpY9MRJG7sPigFtxUWGNKk=": ["strip", "strip keepProtected", "strip safe"],
       "O1Y1K3RFfqLF1RWgqcppwT5CCS2zZh40QcQPEVfe67M=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
-      "0gBRK8e0G+wUVuf+nCX7PomqFoRs1iIK/DWZL0dZaxU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "Rg11guOgTUw486c/SpNVQlU7szoWY7caclBalQzuhuU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "VFbO83R5nZEmvPlHPLv54sformdWbA+U2bQJSg0GyFY=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "tJHD4UptrTg6YGaExzRhQIdXPLFVP9FHM2iY8+rcqeY=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
@@ -534,13 +520,11 @@
     "outputs": {
       "aNa/6RYnsxg8e3kC7JfontCfN4U7SRt8QbO59NBUCJE=": ["strip"],
       "slgQNqX9KgAzZVEiiAOO1driFDl6oaaA+8e4KBKEJS4=": ["block"],
-      "8z1L8SiaDgAa7e7P/R2ddXhPmMEoZTWSJthSr2jVeZg=": ["line", "line preserveNewlines"],
       "NlRXns4/sPa58HE6AVl/yl+1Q34igXtXI0xPW5PAYFc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "iO+EOIZ5DKAZJkGHtz0Tnzf5gCWGcmXfaC2C4dfFBvs=": ["strip preserveNewlines"],
       "UkwFeEPmDLgDIJ1i8kqpidMKWePXBxmI/fQS/a+2Eb0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "vwmrQvP77PDziWVrKuYgH8FSRCKh3RS3bGMxaSMKANo=": ["strip keepProtected", "strip safe"],
       "o24wQTho9zawoFAG4G46HrmiZgBa0ktcSGbIAIRu094=": ["block keepProtected", "block safe"],
-      "Iu5eYbgw1Minqnqwjwki5IOr/xD/sou0qICumt3W2A0=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "zc4+P0sBAdVfhAPZMoOomkLK3JQ2U5piTfw5rw+2Ib8=": ["line first", "line first keepProtected"],
       "Am5VkRKim5xp+1ikoLqHAe22XQq45ObxbwCvI+07UUc=": ["strip preserveNewlines keepProtected"]
     }
@@ -552,13 +536,11 @@
     "outputs": {
       "uUbbDTs6K87QyrXIp5Cqh2XEE9tYHejfl0iMkRX37mA=": ["strip"],
       "kgN7h7PvjXRdwYU3/03ITcKIQd/XNPDz9BD6aDy+Wvo=": ["block"],
-      "gaPv+1Kwom5MKJmFBdoOKjCTZhMcIdrYasht4bom/RI=": ["line", "line preserveNewlines"],
       "0Xkl1Pds9i9YSpBVxEyXGjOs3FSAJAKaAUgG67E3+b4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "mZ19rSKgsE/uEG5IAsKm293NwSxPYA1q+I7oHLj0uB4=": ["strip preserveNewlines"],
       "220VktKdaVPZYNd135bk40jq+DUMD+fZUv61oSs/71Y=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "JUt9PVgpg5CxdvYU7vQvWNwWt8q0/WVPyzP3+pri9js=": ["strip keepProtected", "strip safe"],
       "I5dje8gHKTw/4Sxihrd2JU/lrn65cqw43LkCPb/UBQM=": ["block keepProtected", "block safe"],
-      "2RhuV+rh1nxGNXh9PEe6InyDLhoneNAePZMJUsFYJhc=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"],
       "1dvO/8X9fNZEwdSVlBq8lFmsxlZUdwiHBbuK6aXG/L4=": ["strip preserveNewlines keepProtected"]
     }
@@ -681,12 +663,9 @@
     "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
     "outputs": {
       "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
-      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
-      "r2qyF+3OPr0WuMG6el4LDUkSoTwST8hNXuqAMPBL3QU=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -696,12 +675,9 @@
     "reason": "Read multiline, raw and interpolated text without the legacy quote match.",
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
-      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
-      "wGZRiMpU33ml+BWCcO+9gzPdKOtK/a0lk+mFADKxxdw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -751,11 +727,9 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
     "outputs": {
       "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
-      "RRfrF+y3y/a1+BcOjGWbg4ZDQrfyLGThXsk91DwfcCA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "O4m5QXxJEojLEYAC3uiqMDUFM35KcMWhbRJyvYoa/CU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"],
-      "TSO1TqiDWqCfWhDSUBNLIjAgH9E3dnkkaQrgP/56ibY=": ["line first", "line first keepProtected"]
+      "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"]
     }
   },
   {
@@ -928,12 +902,9 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
     "outputs": {
       "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
-      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
-      "/u3kbJjGrONlF8E3yUEbElq1PqIT0RGLUJE3EewrQ/w=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "66D8Qf4bi51dozRArz1q71vbYf6eotUozBP/+O3acV4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -943,12 +914,9 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Text nodes can omit match.",
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
-      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
-      "GeJ0yQCzS4grklyLqY8CuhtlURImBrjQKj0axP9OFj0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "3JPlecbBzNrCvP/2x3ld4la5cU3BHRCYptTs/KEKXdE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -1513,12 +1481,9 @@
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
       "suzaB5qSRp39W2gAtX9nOdUIXYhlgDNEs3okH/N+/X8=": ["strip", "strip keepProtected", "strip safe"],
-      "bYhTU3JcyL9Y8qNtpULIwhRMe3dZPdB3D+tmnw36ZpY=": ["block", "block keepProtected", "block safe"],
-      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "xNJS8vjNizeE/x5AW13k5hX7KI5Jc6+OT0TeZFaZEBs=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "si/o4k8+8Xj0G0/aweD+rSZUYVh3wSijnbrCxY71Pwk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "r03x1iXqtz9JHlus76UyEESVMvG/s1QuKX4avrNMWMg=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -1528,12 +1493,9 @@
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Text nodes can omit match.",
     "outputs": {
       "OQfXP+CV0dg4wQC6x/wVgYVMpxqp4sIG8CYjwHRYicI=": ["strip", "strip keepProtected", "strip safe"],
-      "gBH8t+jWfQuacxZI3TiaXHZAguOK370MhkKvyQEeHWI=": ["block", "block keepProtected", "block safe"],
-      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "QPgwxpqkFqMw7ei3NDki9mtAz27DKUm4u5Bc44Vh3rY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "U149oOrzBuxIU6c0f7mD2+QBDqm9deJv3lxblEvJlyA=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "pf8WCkI89scWNrIC3HMVPlJTtqZXjNL0AixiRjLBi00=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -1719,12 +1681,9 @@
     "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
     "outputs": {
       "ylxG1GAJ5SO6i+0xUn2f3cVvTX+pjWiV0dTsmoQbKx8=": ["strip", "strip keepProtected", "strip safe"],
-      "Q0n3kuaYfJxqVkG0Mtz2wsmM5OViWaBpZM4ElKX9xdc=": ["block", "block keepProtected", "block safe"],
-      "lUYKZEPylnQuHN2g0cT1AeOX4vKUmLgAdlwKVGurWTM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "CwiSfTvdttliEy1M99Ns7ZMsNX3aWCfMRcQCysJ/UMg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "bVavvFcGIo/0BHfAPF+FTXEUrgBmYN09qi4c+ylpyLs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "L/KeyT4ngJKLlbk4jt9VKeOTJVmuj1a17pGLgMNOzds=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "DWoxg68+Q6rXscMqytismskhm41PJKS0AeS5BTnyNtY=": ["block first", "block first keepProtected"]
     }
   },
@@ -1734,12 +1693,9 @@
     "reason": "Backticks hold inline JavaScript in Less only. Protect strings and unquoted url() contents. Text nodes can omit match.",
     "outputs": {
       "K00jR0FExDv4OcZy6pI8WHxbG/tiPnhQ5XLncwk33k4=": ["strip", "strip keepProtected", "strip safe"],
-      "Ggmg9byDggaCP+CtiIcKqijd9RvP3NbP13m/MaJYuhE=": ["block", "block keepProtected", "block safe"],
-      "yM3W6jW9slYhDJqV0D8KxcSHdifLTiPtZJoLYA+zxlA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "/SynceQXuwIj+v3A9flQ9N79h8tCdSNIXPktKXJ51Ks=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"],
       "5AHl/TKA8DhtTFjQyl/O5CgOvF08ce2RpPotp082Upk=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
-      "Ku/XR7u9GUBCy4Y1qyF2DNVIQ1AD+ODERzMSDIBtOwM=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P1vmjznsIx7wJDRFkanz0wnhQ26FWwGuywY6W4gSY8k=": ["block first", "block first keepProtected"]
     }
   },
@@ -2744,6 +2700,134 @@
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
       "g7KZFIHFRdopwtXHSkrpR7Af8LDLdYnmjItPZrJ00l8=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "banner.js",
+    "reason": "Keep URLs in the banner intact when stripping line comments.",
+    "outputs": {
+      "A3pvEJWMHFbps7g2CbWFn/VAmhUsNGYrRHd51vog/So=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep URLs in the banner intact when stripping line comments.",
+    "outputs": {
+      "qZQkhIzEBnv7xX7DB3pet/C8cs6Rmib14Y//GJJLR9k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts", "typscript"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "MHfyB2b4GnJI5R/Tj2Y6UFkKlYgtSU60coC9EXceuDA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "ENu1j/DoDPqvjxi19F2jnBwRkZxguMwF4S4dg23/SHI=": ["block", "block keepProtected", "block safe"],
+      "bJZNOPjNnW1nTjnJ8u3LCvlZW9VlTh9SjPmnjWbpfEo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "kDIv8k5BFCe5Eh5C2OY2AQwERcxUrjIT52ksH7oo8xA=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "c", "cpp", "cxx", "cc", "java", "sass"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "o08ykbQVHcWG3q8RBgTJM/m0fZ0ZOlsls+ZTBWRH4B8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "Ea9G0hThYaqUhHZAFmjWMOtjcQdcN8E/33B+F2Ida7E=": ["block", "block keepProtected", "block safe"],
+      "eMRaNKWdLb854AJsZwii+4OAQxIDg4xphMJ51W3ASJk=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "go", "less"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "i9wjD9wPvcEad3DMjENnbdUl9o/gQPJJkmqGXfveIyY=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "3VchWJCz+9B/HZ0hFYVNnYKixrxRvYnyxL51bitwRlc=": ["block", "block keepProtected", "block safe"],
+      "SBCxFuOhdWx/s7h9kcPA7AQn9LHjf3qX8q0EbrH6t5k=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "6RYW6UXRRJA9EOGdxj9u/deMMyzylJdyGjkRcpxWVGw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts", "typscript"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "U0uuoawxDmSLqBr6ESeRWZcQwx0iE8No+KkYolKwukc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "fP9ZwvT4eACnpWr4DW/IkEFLNRlWR1Wcv/G3fN5tR8I=": ["block", "block keepProtected", "block safe"],
+      "0+Xw8ttX1k7DND5sMdjJ+JQfpLVTUQZeGQSUArm7DKY=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "sfOJEsKgwbW7gUheJEdEluD7B6OseOkdg856L4Lt2rE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "c", "cpp", "cxx", "cc", "java", "sass"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "8JxM9o4lTURnw2ey337Yw9E3Sryn24AMktiz3SRNIIA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "h93aDeeiyLW2U5URPHYo9Cv3tv/5Ds8u2HliUv2rASQ=": ["block", "block keepProtected", "block safe"],
+      "kJzLx2gXMW+su5R9H9ReSbc7gfPWhPD/wv9mNQhphNA=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "go", "less"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "Dh2cpDXHHuZabH29E0CLuqzT4ven8XgnY0ITtukFXIw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
+      "MenHbaeHMA99VRM7CzTiazEHX4xL28m63ZleQxWG5kc=": ["block", "block keepProtected", "block safe"],
+      "VgaasALgvEoYeef8MXr7PWGLwZBnZsrnzMHjSU1DFKU=": ["block preserveNewlines", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
+    "outputs": {
+      "hV7uRdKRN0EJnyiGI3rUIQirNBynDShYh9dmsnvKW3M=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js",
+    "reason": "Keep the rest of the input after an unclosed Swift block when stripping line comments.",
+    "outputs": {
+      "C2FzTUxJKbQqMmYH0nQJAp0GjYUTZZzNAil7SVVtSsc=": ["line", "line preserveNewlines"],
+      "kESUp6UPoKeTgMMGVu6/j6VoASLth1+i7A8N52iMDfg=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep the rest of the input after an unclosed Swift block when stripping line comments.",
+    "outputs": {
+      "oCh0iAexQiibSRMD1YuSTAlzRZbHHkYpi8e4tz1INhI=": ["line", "line preserveNewlines"],
+      "zvOhV7g+mhstsLsf7iaLfPVRr8VymZhVoqvv/pLJufU=": ["line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "vojAhMnXYrVBzehZhvYjGeT2cBoGxlQPZwr2RsUGcUk=": ["line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "cV9Ex4fQ8vzsBnuaUoELu+Rs38+H8WsSCI67LM9KOm0=": ["line first keepProtected"]
     }
   }
 ]

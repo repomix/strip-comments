@@ -36,3 +36,15 @@ it.each([{ keepProtected: true }, { safe: true }])('skips protected blocks with 
   assert.equal(strip.first(input, options), header + '\nx/* c */');
   assert.equal(strip(input, { ...options, first: true }), header + '\nx/* c */');
 });
+
+it.each([true, false])('skips protected lines when preserveNewlines is %s', (preserveNewlines) => {
+  const input = '//!keep\n//ordinary';
+  assert.equal(strip.first(input, { preserveNewlines }), '\n//ordinary');
+  for (const flags of [{ keepProtected: true }, { safe: true }]) {
+    const options = { ...flags, preserveNewlines };
+    assert.equal(strip.first(input, options), '//!keep\n');
+    assert.equal(strip(input, { ...options, first: true }), '//!keep\n');
+    assert.equal(strip.line(input, { ...options, first: true }), '//!keep\n');
+    assert.equal(strip.first('//!a\n//!b\n/*c*/x//d', options), '//!a\n//!b\nx//d');
+  }
+});

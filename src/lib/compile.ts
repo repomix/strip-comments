@@ -38,9 +38,11 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
         stack.push({ node: child, index: 0, breaksOnly });
       } else firstSeen = true;
     } else if (child.type === 'line' && !keepRest) {
-      firstSeen = true;
       if (keepProtected && child.protected) output += child.value;
-      else if (options.preserveNewlines && child.value?.includes('\n')) output += child.value.replace(/[^\n]/g, '');
+      else {
+        firstSeen = true;
+        if (options.preserveNewlines && child.value?.includes('\n')) output += child.value.replace(/[^\n]/g, '');
+      }
     } else if (frame.breaksOnly) {
       const text = child.value || '';
       for (let i = 0; i < text.length; i++) {

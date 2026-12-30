@@ -330,7 +330,15 @@ export function fragments({ rules: { comments, groups, interpolation } }: Mode) 
 export function* inputs(
   { name, rules: { comments, groups, interpolation, extra } }: Mode,
   samples: string[] = [],
-): Generator<{ group: string; input: string; flags?: StripOptions }> {
+): Generator<{ group: string; input: string; flags?: StripOptions; method?: 'line' | 'block' }> {
+  if (name === 'javascript') {
+    yield { group: 'line', method: 'line', input: '/* // */run()' };
+    yield { group: 'line', method: 'line', input: '/*a*///b' };
+    yield { group: 'block', method: 'block', input: '// /*\nrun()' };
+  }
+  if (name === 'ruby') {
+    yield { group: 'line', method: 'line', input: '=begin\n# doc\n=end\nx # c' };
+  }
   const flags = { first: true, keepProtected: true };
   // Start after a newline so a protected # comment is not a hashbang.
   const forms = name === 'python' ? [...comments, ['"""', '"""']] : comments;
