@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import type { StripOptions } from '../../index.js';
 import { profiles } from '../compat/results.mts';
 
@@ -283,7 +284,51 @@ export function* modes(): Generator<Mode> {
 const before = ['', 'x', 'x1', '@x', '$x', 'return', '42', ')', ']', '}', '=', '+', '(', ',', ':', '"a"', "'a'"];
 const after = [' + x', ')', ', y', '', null];
 
-export function* inputs({ name, rules: { comments, groups, interpolation, extra } }: Mode) {
+// A file can end inside a literal, inside a comment, or after an escape.
+// Use the independent release grammar even when a profile rule disappears.
+export function fragments({ rules: { comments, groups, interpolation } }: Mode) {
+  const pairs = Object.values(groups)
+    .flat()
+    .map((form): Pair => (typeof form === 'string' ? [form, form] : form));
+  const [marker, end] = comments[0];
+  const token = fc.constantFrom(
+    ...pairs.flat(),
+    interpolation,
+    marker,
+    '\\',
+    '"',
+    "'",
+    '\u2028',
+    '\u2029',
+    '\r',
+    '\r\n',
+    '\n',
+    '雪',
+    '😀',
+    '\ud800',
+    '\udfff',
+  );
+  const codeUnit = fc.integer({ min: 0, max: 0xffff }).map((n) => String.fromCharCode(n));
+  return fc
+    .tuple(
+      fc.constantFrom(...pairs),
+      fc.constantFrom('', 'x = ', marker + ' header' + end + '\r\n'),
+      fc.constantFrom('', 'x', 'é', '雪😀', '\ud800', '\udfff', '\u2028', '\u2029', '\r', '\r\n', 'x'.repeat(8192)),
+      fc.array(fc.oneof({ weight: 5, arbitrary: token }, codeUnit), { maxLength: 16 }),
+      fc.constantFrom('cut', 'escape', 'closed', 'next'),
+    )
+    .map(([[open, close], prefix, text, parts, ending]) => {
+      // Always reach a marker, even when the fast path stops at the last one.
+      const body = prefix + open + text + marker + parts.join('');
+      if (ending === 'cut') return body;
+      if (ending === 'escape') return body + '\\';
+      if (ending === 'closed') return body + close;
+      return body + close + '\r\n"' + marker + '" ' + marker + ' drop' + end;
+    });
+}
+
+export function* inputs({ name, rules: { comments, groups, interpolation, extra } }: Mode, samples: string[] = []) {
+  for (const input of samples) yield { group: 'fragments', input };
   yield* expressions(name);
   const [marker, end] = comments[0];
   const next = '\ny = "a ' + marker + ' b" ' + marker + ' drop' + end;
