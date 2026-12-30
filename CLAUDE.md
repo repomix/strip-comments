@@ -79,8 +79,10 @@ The regex tokenizer takes line ranges from `regex/shell.ts` (nested commands and
 
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
-For `language: 'js-scanner'`, `src/lib/scanner.ts` exports `scanComments`, `stripScanner`
-and `parseScanner`. The following files live in `src/lib/scanner/`.
+JavaScript and TypeScript have no regex profile. `jsxByName` in `scanner/scan.ts` lists the
+names that go to the scanner. All but `js-scanner` keep the 2.x line breaks, where `emit.ts`
+drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanComments`,
+`stripScanner` and `parseScanner`. The following files live in `src/lib/scanner/`.
 
 - `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from
   `state.ts`. `s.frame` holds the delimiter, pending ternaries, class flag and

@@ -85,6 +85,5 @@ it.each(['html', 'xml', 'vue', 'svelte'])('keeps adjacent %s markup together', (
 });
 
 it('keeps legacy profiles unchanged', () => {
-  expect(strip('a/**/b')).toBe('ab');
   expect(strip('a(* x *)b', { language: 'ocaml' })).toBe('ab');
 });

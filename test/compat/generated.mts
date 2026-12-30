@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import baseline from 'strip-comments-baseline';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
-import { entryPoint, methods, profiles, result, unchanged } from './results.mts';
+import { entryPoint, methods, profiles, result, scannerLanguages, unchanged } from './results.mts';
 
 const { default: strip }: { default: typeof import('../../index.js').default } = await import(entryPoint().href);
 const {
@@ -12,16 +12,17 @@ const {
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
 assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
 
+const programs = fc.oneof(
+  program(true),
+  program(false),
+  namedKeywordProgram,
+  pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
+);
 const scanner = fc.record({
   language: fc.constant('js-scanner'),
   jsx: fc.boolean(),
   typescript: fc.boolean(),
-  input: fc.oneof(
-    program(true),
-    program(false),
-    namedKeywordProgram,
-    pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
-  ),
+  input: programs,
 });
 
 const flags = fc.record({
@@ -36,6 +37,10 @@ const flags = fc.record({
 const sources: Record<string, fc.Arbitrary<import('../../index.js').StripOptions & { input: string }>> = { scanner };
 for (const language of Object.keys(profiles)) {
   sources[language] = fc.record({ language: fc.constant(language), input: markers });
+}
+
+for (const language of scannerLanguages) {
+  sources[language] = fc.record({ language: fc.constant(language), input: programs });
 }
 
 for (const [name, source] of Object.entries(sources)) {

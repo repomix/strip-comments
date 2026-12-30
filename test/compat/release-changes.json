@@ -1,1 +1,352 @@
-{}
+{
+  "intended improvements": {
+    "javascript / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 57,
+      "sha256": "4cc4aa8102f3fac709d47bf701d1de92099c11ea949add9c8d7c6e670ce90a3e",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "javascript / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "javascript / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "javascript / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 1056,
+      "sha256": "e2ea20de98c9a530a5def02b7228ea06f21e016274463d3f3042f96b6ef7ab3a",
+      "examples": [
+        {
+          "input": "<p>//x</p>",
+          "release": "<p>",
+          "head": "<p>//x</p>"
+        }
+      ]
+    },
+    "js / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 57,
+      "sha256": "4cc4aa8102f3fac709d47bf701d1de92099c11ea949add9c8d7c6e670ce90a3e",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "js / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "js / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "js / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 1056,
+      "sha256": "e2ea20de98c9a530a5def02b7228ea06f21e016274463d3f3042f96b6ef7ab3a",
+      "examples": [
+        {
+          "input": "<p>//x</p>",
+          "release": "<p>",
+          "head": "<p>//x</p>"
+        }
+      ]
+    },
+    "jsx / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 57,
+      "sha256": "4cc4aa8102f3fac709d47bf701d1de92099c11ea949add9c8d7c6e670ce90a3e",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "jsx / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "jsx / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "jsx / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 1056,
+      "sha256": "e2ea20de98c9a530a5def02b7228ea06f21e016274463d3f3042f96b6ef7ab3a",
+      "examples": [
+        {
+          "input": "<p>//x</p>",
+          "release": "<p>",
+          "head": "<p>//x</p>"
+        }
+      ]
+    },
+    "ts / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 44,
+      "sha256": "0a7066d3b63d48dc8ecbf9553cfe53b90caaaa3fe570e782bc525ba90bf6b8ae",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "ts / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "ts / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "ts / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 646,
+      "sha256": "6e4460d9893bbc7d082c6e84682dc975c8b03c0125ccbfb523d433726818774a",
+      "examples": [
+        {
+          "input": "<p>x\\\"//</p>",
+          "release": "<p>x\\\"",
+          "head": "<p>x\\\"//</p>"
+        }
+      ]
+    },
+    "typescript / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 44,
+      "sha256": "0a7066d3b63d48dc8ecbf9553cfe53b90caaaa3fe570e782bc525ba90bf6b8ae",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "typescript / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "typescript / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "typescript / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 646,
+      "sha256": "6e4460d9893bbc7d082c6e84682dc975c8b03c0125ccbfb523d433726818774a",
+      "examples": [
+        {
+          "input": "<p>x\\\"//</p>",
+          "release": "<p>x\\\"",
+          "head": "<p>x\\\"//</p>"
+        }
+      ]
+    },
+    "tsx / fragments": {
+      "reason": "Keep text in unclosed or mixed literals that 2.x read as a comment. Keep the CRLF, U+2028 and U+2029 breaks of a removed block comment.",
+      "count": 57,
+      "sha256": "4cc4aa8102f3fac709d47bf701d1de92099c11ea949add9c8d7c6e670ce90a3e",
+      "examples": [
+        {
+          "input": "`x//\\",
+          "release": "`x",
+          "head": "`x//\\"
+        },
+        {
+          "input": "'\r//${x}\r\n\ud800'￵<p>",
+          "release": "'\r//${x}\r\n\ud800'￵<p>",
+          "head": "'\r\r\n\ud800'￵<p>"
+        }
+      ]
+    },
+    "tsx / quotes": {
+      "reason": "Read quotes after a word character, empty strings and unmatched quotes as JavaScript does. 2.x cut the string or kept the comment after it.",
+      "count": 1180,
+      "sha256": "784a077453816a6043e00728d467cb9488f8585992ed9d8464d861a98af4ce34",
+      "examples": [
+        {
+          "input": "\"\" // x\"",
+          "release": "\"\" // x\"",
+          "head": "\"\" "
+        },
+        {
+          "input": "x\"//x\"",
+          "release": "x\"",
+          "head": "x\"//x\""
+        }
+      ]
+    },
+    "tsx / regex": {
+      "reason": "Keep regular expressions that contain a comment marker or a quote. Where the slash could also divide, leave the comment in place.",
+      "count": 726,
+      "sha256": "324c59930e988a8b99e1bb3a8f09e0c263a42d3f3e79eb20275157519d6d96f3",
+      "examples": [
+        {
+          "input": "/x\\\"///",
+          "release": "/x\\\"",
+          "head": "/x\\\"/"
+        }
+      ]
+    },
+    "tsx / jsx": {
+      "reason": "Keep JSX text that looks like a comment. Where the tag could also be comparisons, leave a real comment in place.",
+      "count": 1056,
+      "sha256": "e2ea20de98c9a530a5def02b7228ea06f21e016274463d3f3042f96b6ef7ab3a",
+      "examples": [
+        {
+          "input": "<p>//x</p>",
+          "release": "<p>",
+          "head": "<p>//x</p>"
+        }
+      ]
+    }
+  }
+}

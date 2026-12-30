@@ -34,8 +34,7 @@ export const parseScanner = (input: string, options: StripOptions = {}) => {
     const value = input.slice(start, end);
 
     if (isBlock) {
-      // Same tokens as the javascript regexes: `/*`, `/**` or `/*!` opens and
-      // `*/` closes. Unlike the regex path, the line break after `*/` is kept.
+      // The same tokens as in the regex languages, but the line break after `*/` is text.
       const open = BLOCK_OPEN_REGEX.exec(value) as RegExpExecArray;
       const closed = end - start >= open[0].length + 2 && value.endsWith('*/');
       const block = new Block({ type: 'block' });

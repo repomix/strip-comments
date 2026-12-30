@@ -29,7 +29,19 @@ import { scanNumber, scanPrivateName, scanWord } from './words.js';
 
 export interface ScanResult extends ScanMetadata {
   ranges: number[];
+  compact?: boolean;
 }
+
+// The language names the scanner reads, with their default for the jsx option.
+export const jsxByName: ReadonlyMap<string, boolean> = new Map([
+  ['js-scanner', true],
+  ['javascript', true],
+  ['js', true],
+  ['jsx', true],
+  ['tsx', true],
+  ['ts', false],
+  ['typescript', false],
+]);
 
 /**
  * Returns the comment ranges in `input` as a flat array:
@@ -120,12 +132,16 @@ const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMe
 };
 
 export const scannerRanges = (input: string, options: StripOptions) => {
-  const jsx = options.jsx !== false;
-  const result = {} as ScanResult;
+  const name = (options.language || 'javascript').toLowerCase();
+  // Only js-scanner defaults to plain JavaScript and keeps every line break
+  // next to a removed comment. The other names serve both languages, as in 2.x.
+  const strict = name === 'js-scanner';
+  const jsx = options.jsx === undefined ? jsxByName.get(name) !== false : options.jsx !== false;
+  const result = { compact: !strict } as ScanResult;
   result.ranges = scanComments(
     input,
     jsx,
-    options.typescript === undefined ? !jsx : options.typescript === true,
+    options.typescript === undefined ? !strict || !jsx : options.typescript === true,
     result,
   );
   return result;

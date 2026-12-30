@@ -89,24 +89,39 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
   it('should preserve the Babel AST across multiline block comments', async () => {
     const shape = fc.constantFrom(
       'function f(){ return$Cx; }',
+      'function f(){ return$C.5; }',
+      'x = y$C.5.toFixed()',
+      'x = y$C.z',
       'function* g(){ yield$Cx; }',
       'l: while (x) { continue$Cl; }',
       'l: while (x) { break$Cl; }',
       'async$Cx => x',
       'a$C++b',
       'a$C--b',
+      'a()$Cb()',
+      'x = {}$Cy = 1',
+      'f(a,$Cb)',
+      'f((a)$C)',
+      'a;$Cb',
+      'if (a)$Cb',
+      'x = a ?$Cb :$Cc',
+      'class A { b$C*c() {} }',
+      'class A { b = 1$Cc = 2 }',
     );
+    const end = fc.constantFrom('', '\n', '\r\n', ' \n', '\n/**/\n');
     const lines = fc.array(fc.constantFrom('\n', '\r\n', '\r', '\u2028', '\u2029'), { minLength: 1, maxLength: 4 });
     const ast = (code: string) =>
       JSON.stringify(parse(code, { attachComment: false }).program, (key, value) =>
         key === 'start' || key === 'end' || key === 'loc' ? undefined : value,
       );
     await fc.assert(
-      fc.property(shape, lines, (source, breaks) => {
-        const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
+      fc.property(shape, lines, end, (source, breaks, tail) => {
+        const input = source.replaceAll('$C', '/*' + breaks.join('text') + '*/' + tail);
         const expected = ast(input);
         for (const preserveNewlines of [false, true]) {
-          assert.strictEqual(ast(strip(input, { language: 'js-scanner', preserveNewlines })), expected, input);
+          for (const language of ['js-scanner', 'javascript', 'ts']) {
+            assert.strictEqual(ast(strip(input, { language, preserveNewlines })), expected, input);
+          }
         }
       }),
       { numRuns },

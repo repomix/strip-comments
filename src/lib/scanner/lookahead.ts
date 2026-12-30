@@ -70,32 +70,62 @@ const CLOSE: Partial<Record<number, number>> = {
   [Char.BraceOpen]: Char.BraceClose,
 };
 
-// The index after the first `*/` at or after `k`, or `len`. The last search
-// is remembered, so look-aheads over the same text stay linear.
+// The index after the first `*/` at or after `k`, or `len`. The nearest
+// search ahead of the scan is remembered. A comment further on must not
+// replace it, or probes that pass both would search the same text again.
 const blockEnd = (s: State, k: number) => {
-  if (s.blockFrom < 0 || k < s.blockFrom || (s.blockFound >= 0 && k > s.blockFound)) {
+  if (s.blockFrom >= 0 && k >= s.blockFrom && (s.blockFound < 0 || k <= s.blockFound))
+    return s.blockFound < 0 ? s.len : s.blockFound + 2;
+  const found = s.input.indexOf('*/', k);
+  if (s.blockFrom < 0 || k < s.blockFrom || s.blockFound < s.i) {
     s.blockFrom = k;
-    s.blockFound = s.input.indexOf('*/', k);
+    s.blockFound = found;
   }
-  return s.blockFound < 0 ? s.len : s.blockFound + 2;
+  return found < 0 ? s.len : found + 2;
 };
 
-// Skips whitespace and comments from `k`.
+// The end of the line comment at `k`, remembered in the same way.
+const lineEnd = (s: State, k: number) => {
+  if (k >= s.lineFrom && k < s.lineEnd) return s.lineEnd;
+  let end = k + 2;
+  while (end < s.len && !isLineTerminator(s.input.charCodeAt(end))) end++;
+  if (k < s.lineFrom || s.lineEnd <= s.i) {
+    s.lineFrom = k;
+    s.lineEnd = end;
+  }
+  return end;
+};
+
+// Bounds the memory for runs of comments. A run this long is read again only
+// once per TRIVIA_LIMIT comments.
+const TRIVIA_LIMIT = 1 << 16;
+
+// Skips whitespace and comments from `k`. JSX text can look like a run of
+// comments to every tag before it, so each comment records where its run ends.
 export const skipTrivia = (s: State, k: number) => {
+  let starts: number[] | undefined;
   for (;;) {
     const d = s.input.charCodeAt(k);
-    if (isSpace(d) || isUnicodeSpace(d)) k++;
-    else if (d === Char.Slash && s.input.charCodeAt(k + 1) === Char.Slash) {
-      if (k < s.lineFrom || k >= s.lineEnd) {
-        s.lineFrom = k;
-        s.lineEnd = k + 2;
-        while (s.lineEnd < s.len && !isLineTerminator(s.input.charCodeAt(s.lineEnd))) s.lineEnd++;
-      }
-      k = s.lineEnd;
-    } else if (d === Char.Slash && s.input.charCodeAt(k + 1) === Char.Asterisk) {
-      k = blockEnd(s, k + 2);
-    } else return k;
+    if (isSpace(d) || isUnicodeSpace(d)) {
+      k++;
+      continue;
+    }
+    const n = d === Char.Slash ? s.input.charCodeAt(k + 1) : 0;
+    if (n !== Char.Slash && n !== Char.Asterisk) break;
+    const known = s.triviaEnds.get(k);
+    if (known !== undefined) {
+      k = known;
+      break;
+    }
+    if (!starts) starts = [k];
+    else if (starts.length < TRIVIA_LIMIT) starts.push(k);
+    k = n === Char.Slash ? lineEnd(s, k) : blockEnd(s, k + 2);
   }
+  if (starts) {
+    if (s.triviaEnds.size + starts.length > TRIVIA_LIMIT) s.triviaEnds.clear();
+    for (const start of starts) s.triviaEnds.set(start, k);
+  }
+  return k;
 };
 
 // Skips the string, template or regex literal at `k` (a quote or `/`) and

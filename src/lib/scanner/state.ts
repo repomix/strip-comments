@@ -136,6 +136,7 @@ export class State {
   // comment. Reuse the end for later probes on the same line.
   lineFrom: number = -1;
   lineEnd: number = -1;
+  readonly triviaEnds = new Map<number, number>(); // comment start to the end of the whitespace and comments from there
   regexDead: Uint8Array | null = null; // memo of regex scans that failed (see slash.ts)
 
   // Results

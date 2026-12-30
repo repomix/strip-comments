@@ -1,5 +1,6 @@
 import type { StripOptions } from '../../../index.js';
 import { languages } from '../languages.js';
+import { jsxByName } from '../scanner/scan.js';
 import { scanBatch } from './batch.js';
 import { scanDockerfile } from './dockerfile.js';
 import { scanMakefile } from './makefile.js';
@@ -38,7 +39,6 @@ register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
 });
 register(languages.html, ['<!--'], ['-->']);
 register(languages.xml, ['<!--'], ['-->']);
-register(languages.javascript, ['//', '/*'], ['*/']);
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--' });
 register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
 register(languages.perl, ['#', '=']);
@@ -192,7 +192,7 @@ const cache = new Map<Language, Profile>();
 
 export function profile(options: StripOptions) {
   const name = (options.language || 'javascript').toLowerCase();
-  if (name === 'js-scanner') return null;
+  if (jsxByName.has(name)) return null;
   const lang = languages[name];
   if (typeof lang === 'undefined') throw new Error(`Language "${name}" is not supported by strip-comments`);
   let value = cache.get(lang);

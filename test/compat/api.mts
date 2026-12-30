@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { entryPoint } from './results.mts';
+import { entryPoint, scannerLanguages } from './results.mts';
 
 const entry = entryPoint();
 const { default: strip }: { default: typeof import('../../index.js').default } = await import(entry.href);
@@ -21,9 +21,10 @@ test('inherited language names leave the input intact', () => {
   for (const language of ['constructor', '__proto__']) assert.equal(strip(input, { language }), input);
 });
 
-test('language lookup ignores case and retains the typscript alias', () => {
-  assert.equal(strip(input, { language: 'JS-Scanner' }), 'a b');
-  assert.equal(strip(input, { language: 'typscript' }), 'ab');
+test('language lookup ignores case', () => {
+  for (const language of ['js-scanner', ...scannerLanguages]) {
+    assert.equal(strip(input, { language: language.toUpperCase() }), 'a b', language);
+  }
 });
 
 test('parse requires an explicit line or block flag to recognize comments', () => {
@@ -37,7 +38,7 @@ test('parse requires an explicit line or block flag to recognize comments', () =
 });
 
 test('parse preserves own key order and omits absent fields', () => {
-  const tree = strip.parse(input, { line: true, block: true });
+  const tree = strip.parse(input, { language: 'c', line: true, block: true });
   const [text, block, , line] = tree.nodes;
   assert.deepEqual(Reflect.ownKeys(tree), ['type', 'newline', 'nodes']);
   assert.deepEqual(Reflect.ownKeys(block), ['type', 'newline', 'nodes']);
@@ -51,9 +52,9 @@ test('invalid arguments preserve error classes and messages', () => {
       constructor: TypeError,
       message: 'Expected input to be a string',
     });
-    assert.throws(() => fn(input, { language: 'typescript' }), {
+    assert.throws(() => fn(input, { language: 'typscript' }), {
       constructor: Error,
-      message: 'Language "typescript" is not supported by strip-comments',
+      message: 'Language "typscript" is not supported by strip-comments',
     });
     assert.throws(() => fn(input, { language: 42 as unknown as string }), {
       constructor: TypeError,
@@ -121,9 +122,10 @@ test('line terminators, Unicode spaces and BOM preserve scanner boundaries', () 
 });
 
 test('legacy quote and newline patterns retain their exact boundaries', () => {
-  assert.equal(strip("'\x01//' b"), "'\x01");
-  assert.equal(strip("_'//'"), "_'");
-  assert.deepEqual(nodes(strip.parse('\r\r\n', { line: true, block: true })), [['newline', '\r\r\n']]);
+  const ada = { language: 'ada', line: true, block: true };
+  assert.equal(strip("'\x01--' b", ada), "'\x01");
+  assert.equal(strip("_'--'", ada), "_'");
+  assert.deepEqual(nodes(strip.parse('\r\r\n', ada)), [['newline', '\r\r\n']]);
 });
 
 test('incomplete programs retain mode-specific slash handling', () => {
