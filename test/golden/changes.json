@@ -155,11 +155,10 @@
       "aNa/6RYnsxg8e3kC7JfontCfN4U7SRt8QbO59NBUCJE=": ["strip"],
       "slgQNqX9KgAzZVEiiAOO1driFDl6oaaA+8e4KBKEJS4=": ["block"],
       "iO+EOIZ5DKAZJkGHtz0Tnzf5gCWGcmXfaC2C4dfFBvs=": ["strip preserveNewlines"],
-      "UkwFeEPmDLgDIJ1i8kqpidMKWePXBxmI/fQS/a+2Eb0=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "UkwFeEPmDLgDIJ1i8kqpidMKWePXBxmI/fQS/a+2Eb0=": ["block preserveNewlines"],
       "vwmrQvP77PDziWVrKuYgH8FSRCKh3RS3bGMxaSMKANo=": ["strip keepProtected", "strip safe"],
       "o24wQTho9zawoFAG4G46HrmiZgBa0ktcSGbIAIRu094=": ["block keepProtected", "block safe"],
-      "zc4+P0sBAdVfhAPZMoOomkLK3JQ2U5piTfw5rw+2Ib8=": ["line first", "line first keepProtected"],
-      "Am5VkRKim5xp+1ikoLqHAe22XQq45ObxbwCvI+07UUc=": ["strip preserveNewlines keepProtected"]
+      "zc4+P0sBAdVfhAPZMoOomkLK3JQ2U5piTfw5rw+2Ib8=": ["line first", "line first keepProtected"]
     }
   },
   {
@@ -170,11 +169,10 @@
       "uUbbDTs6K87QyrXIp5Cqh2XEE9tYHejfl0iMkRX37mA=": ["strip"],
       "kgN7h7PvjXRdwYU3/03ITcKIQd/XNPDz9BD6aDy+Wvo=": ["block"],
       "mZ19rSKgsE/uEG5IAsKm293NwSxPYA1q+I7oHLj0uB4=": ["strip preserveNewlines"],
-      "220VktKdaVPZYNd135bk40jq+DUMD+fZUv61oSs/71Y=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "220VktKdaVPZYNd135bk40jq+DUMD+fZUv61oSs/71Y=": ["block preserveNewlines"],
       "JUt9PVgpg5CxdvYU7vQvWNwWt8q0/WVPyzP3+pri9js=": ["strip keepProtected", "strip safe"],
       "I5dje8gHKTw/4Sxihrd2JU/lrn65cqw43LkCPb/UBQM=": ["block keepProtected", "block safe"],
-      "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"],
-      "1dvO/8X9fNZEwdSVlBq8lFmsxlZUdwiHBbuK6aXG/L4=": ["strip preserveNewlines keepProtected"]
+      "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"]
     }
   },
   {
@@ -279,7 +277,7 @@
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
       "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
-      "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "zPQ8+Ig5RsieeDc4gG0wpS7J+aJuE/RtPV56gB0M8ok=": ["strip preserveNewlines"],
       "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -395,7 +393,7 @@
     "outputs": {
       "iKkPkrJnm6sK5ZYXlOjoZ7TqN54ScToILs0hb3kVZwg=": ["strip"],
       "xDoW67f0+bfW7I6DpmLaGtzwTKJKULgoEwx80VC29K8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "OysvGaT+JVFoM5DDcYOiAjyx+kkoj76e5PtT0N1lrBc=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "OysvGaT+JVFoM5DDcYOiAjyx+kkoj76e5PtT0N1lrBc=": ["strip preserveNewlines"],
       "YY0VbbHx6gRZ//csqi52iyLV+kMo57wXPtRGBaylB6s=": ["strip keepProtected", "strip safe"],
       "6QJWghGvuvM2MaXQMhTbfo0smaKgRqXQMtV2CGdIc8I=": ["line first", "line first keepProtected"]
     }
@@ -418,7 +416,7 @@
     "outputs": {
       "g/3XDglq3ocwnQrcJjYyp7cAdU3chydv3O4u+Ksl0EA=": ["strip"],
       "Onfu6MQB9JCODZlcp35xqKOs6X1rX7mjw+y4990fLYM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "QwEYgsnJmPRKyS5uqxdJYyErzJJaN6W9ujFOhgQ1uYM=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "QwEYgsnJmPRKyS5uqxdJYyErzJJaN6W9ujFOhgQ1uYM=": ["strip preserveNewlines"],
       "wDFHyB9SW/xpcmG8wP8isQvQQVQts3nzKElQ671FvZQ=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -429,7 +427,7 @@
     "outputs": {
       "TwIzDR7aUtRZcS3htXyIGPIbLHKdTQXvVM2Rky971J8=": ["strip"],
       "qmmYO8dFkLa5P/evDaITIJiLwcFeKVnhapRpCAkBeUA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "XOwGgOfOkgpHq0kEzGzK7Pz2i7jC1PkEeVgyNi8GTUs=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "XOwGgOfOkgpHq0kEzGzK7Pz2i7jC1PkEeVgyNi8GTUs=": ["strip preserveNewlines"],
       "xs9Fu+4SNNme4Aic8sSiMTF4uHcUOPwR6+C4WJRIa9g=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -542,7 +540,7 @@
     "outputs": {
       "EbjrVY1tPBsH5DLBJOyC4osmQSWHXcF8CPckwxXM6Z4=": ["strip"],
       "AIpyikCfI72TKs6fj242PfVLx7eeRyxNvwFxxsQWdBc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "xvh3qICQHcDZ4mZE2q/lzp/AL5V8aiRX9IER6r8Kp9k=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "xvh3qICQHcDZ4mZE2q/lzp/AL5V8aiRX9IER6r8Kp9k=": ["strip preserveNewlines"],
       "wI1qhlUUv1iRJ+s2X+fmDoyIIAYbtX8pY9b8pRp5gK4=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -553,7 +551,7 @@
     "outputs": {
       "aqUZV1oziGNM1OfK2eaBqW+RWnUyj9WI5GlUN0F/9So=": ["strip"],
       "O13BZbMCkUsaIgiTkx6RdqzG7ZjAFAsm1oxGrgExP0k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "5TMje0FSnh4aTLm8rWHH5M422MUgasnzrYt93OOz2us=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "5TMje0FSnh4aTLm8rWHH5M422MUgasnzrYt93OOz2us=": ["strip preserveNewlines"],
       "MxKsiCyQ/s07pXvFPbW667yI4EgD2Q3ElMh2ENSfjqk=": ["strip keepProtected", "strip safe"]
     }
   },
@@ -1983,6 +1981,149 @@
     "reason": "The misspelled alias is gone, so the call throws.",
     "outputs": {
       "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
+    "fixture": "banner.js",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "yOAcKjWP8jOqNjYvL+671LaQ4infSfwAexjARNaDQG0=": ["strip preserveNewlines keepProtected"],
+      "Pab79tgHq6uJHR5SyjprJ3HZ0JjxYNpbxA82rZBqCt0=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "WuGBMwsb9EJpg+RMigji+CjDD9nSFAPMSfGRFYmWqbA=": ["strip preserveNewlines keepProtected"],
+      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
+    "fixture": "strip-all.js",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "HG9n7A0f3XUHxnlAG5fgCg7hYA+gHodW8vJSmIy9BqM=": ["strip preserveNewlines keepProtected"],
+      "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "OW2ojiuEkjx78fr5C2KSD07yFKMyBUGxkEPQnrUS3Kk=": ["strip preserveNewlines keepProtected"],
+      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "WuGBMwsb9EJpg+RMigji+CjDD9nSFAPMSfGRFYmWqbA=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "XhySb1OscPHds4Yz/BsrWI1on8ipBCgizAohWvng1oU=": ["strip preserveNewlines keepProtected"],
+      "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "WFAFCc1wDlgfSpY39x0i2nLNBVCk2shKvwEGaFWHQuk=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "Pab79tgHq6uJHR5SyjprJ3HZ0JjxYNpbxA82rZBqCt0=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "Pab79tgHq6uJHR5SyjprJ3HZ0JjxYNpbxA82rZBqCt0=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "tHWOahyRzFxWLch9sUpse4f7BmMPDFF1+cEEfAQO4ww=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js",
+    "reason": "Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "myf89MvZS0tlW/t6B2bK0vFXPr0OMdkqfTe2cgNAKnQ=": ["strip preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js",
+    "reason": "Read multiline, raw and interpolated text. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "/OgqLMD6VZGIy7zQwsXYifVHdkbyUbRrtFDCqHaqfTg=": ["strip preserveNewlines keepProtected"],
+      "Lk/46Ouj2gjVPlRI7euttOf2suXoFiXVmSOcYS5MR/M=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Read multiline, raw and interpolated text. Keep protected blocks whole, also with preserveNewlines.",
+    "outputs": {
+      "YZAAnGWriajtIK3zbwWsr1wKoyJqAk0O0XSAxhhAeyY=": ["strip preserveNewlines keepProtected"],
+      "zI9RqewrpfQY4q142pjmcwnh5AEjU02Z2P0UveSXo7A=": ["block preserveNewlines keepProtected"]
     }
   }
 ]
