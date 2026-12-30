@@ -34,6 +34,11 @@ it.each([
   assert.equal(strip(code + ' # c', options), code + ' ');
 });
 
+it('carries a word or a trailing tab across a continued line', () => {
+  const code = 'echo a b\\\n#word\t\\\n';
+  assert.equal(strip(code + '# drop', options), code);
+});
+
 it('recognizes shell operators and the end of a backtick command', () => {
   for (const c of ';&') assert.equal(strip('echo 1' + c + '# c', options), 'echo 1' + c);
   assert.equal(strip('echo $(# c\ntrue)', options), 'echo $(\ntrue)');
