@@ -47,8 +47,9 @@ types in `index.d.ts` in sync with both exports. Avoid top-level await so
 Node.js 22.18.0 can load the module synchronously with `require()`.
 
 The output checks load the bundle. Only the scanner check needs `build/index.js`
-to access private modules. The generated and regex checks compare with 2.6.0
-where the syntax is unchanged and use the pinned release for newer syntax.
+to access private modules. The generated and regex checks work out the
+exact output from the comments that the pinned release finds (`test/support/expected.mts`).
+They also compare with 2.6.0 where the syntax is unchanged.
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
 `strip`. The directory resolves to `index.js` for both CommonJS and ESM.
