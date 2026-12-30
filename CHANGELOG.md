@@ -30,6 +30,15 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [2.9.4] - 2026-12-30
+
+**Changed**
+
+- `strip()` now jumps to the next character that can matter, between tokens and inside string literals, instead of testing every character. It uses about a third less CPU time on typical source files in Python, Ruby, Java, Go, Rust, C#, PHP, CSS and others (#83)
+- JS, TS, Vue, Svelte, shell, Makefile and Dockerfile use other code and run at the same speed
+
+The output is the same as in 2.9.3.
+
 ## [2.9.3] - 2026-12-29
 
 **Fixed**
@@ -265,6 +274,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[2.9.4]: https://github.com/repomix/strip-comments/compare/v2.9.3...v2.9.4
 [2.9.3]: https://github.com/repomix/strip-comments/compare/v2.9.2...v2.9.3
 [2.9.2]: https://github.com/repomix/strip-comments/compare/v2.9.1...v2.9.2
 [2.9.1]: https://github.com/repomix/strip-comments/compare/v2.9.0...v2.9.1
