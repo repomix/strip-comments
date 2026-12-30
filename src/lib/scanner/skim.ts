@@ -28,9 +28,10 @@ const NAME = /<[A-Za-z_$][\w$.:-]*(?=[\s>/])/y;
 const EOL = /[\n\r\u2028\u2029]/g;
 const OPENERS = '(,=:[&|?;{';
 const REST = /[/\\\n\r]/g;
-// A name can include dots, colons and hyphens. Inspect its first delimiter
+// A digit, '(' or '?' cannot start a tag name or fragment. A name can
+// include dots, colons and hyphens. Inspect its first delimiter
 // without backtracking into the name or crossing an escape or non-ASCII text.
-const NOT_TAG = /<\s*(?:[0-9]|[A-Za-z_$][\w$.:-]*[^\w$.:\s>/<{\\\u0080-\uffff-])/y;
+const NOT_TAG = /<\s*(?:[0-9(?]|[A-Za-z_$][\w$.:-]*[^\w$.:\s>/<{\\\u0080-\uffff-])/y;
 const PAIR = /<[\w$\s]+,\s*[A-Za-z_$][\w$]*<(?:[\w$\s.,|]+|\[[\w$\s.,|]+\])>(?:\s*,)?\s*>/y;
 
 const lineEnd = (input: string, start: number) => {
@@ -121,10 +122,11 @@ const comparison = (input: string, k: number, start: number, ranges: number[], p
   return k < start || !/(?:let|var|const|break|continue|[,/])$/.test(input.slice(Math.max(start, k - 7), k + 1));
 };
 
-// A simple interface I { opens at the name. Other declarations could
-// turn a distant brace into a type or class body. Ignore named imports.
+// A simple class or interface opens after a name, so its brace is already
+// marked PossibleType. Capitals exclude keywords like "function" after
+// "extends" that can make findBody skip that brace and claim a later one.
 const uncertainBraces = (input: string) =>
-  /\bclass\b|\binterface\b(?!\s+[A-Z][\w$]*\s*\{)/.test(input) ||
+  /\b(?:class|interface)\b(?!\s+[A-Z][\w$]*(?:\s+extends\s+(?:[A-Z][\w$]*\.)?[A-Z][\w$]*)?\s*\{)/.test(input) ||
   /\btype\b\s*(?:\/|[\w$]+\s*[=</]|[\w$]*[\u0080-\uffff])/.test(input);
 
 const tagStart = (
@@ -259,7 +261,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
         else {
           const prev = previous(input, pos - 1, ranges, start);
           if (input[prev] === ':' || isIdPart(input.charCodeAt(prev))) stack.push(Mode.PossibleType);
-          else stack.push(input[prev] === ')' ? Mode.Statement : Mode.Code);
+          else stack.push(input[prev] === ')' || input.endsWith('=>', prev + 1) ? Mode.Statement : Mode.Code);
         }
       } else if (c === Char.ParenClose) {
         if (stack.length && stack.pop() !== Mode.Paren) return;
