@@ -37,7 +37,7 @@ declare const module: { exports: Strip };
  * ```js
  * const str = strip('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
- * // => 'const foo = "bar";'
+ * // => 'const foo = "bar";\n '
  * ```
  * @name  strip
  * @param  {String} `input` string from which to strip comments
@@ -66,7 +66,7 @@ const strip = (module.exports = (input: string, options?: StripOptions): string 
  * const strip = require('..');
  * const str = strip.block('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
- * // => 'const foo = "bar";// this is a comment'
+ * // => 'const foo = "bar";// this is a comment\n '
  * ```
  * @name  .block
  * @param  {String} `input` string from which to strip comments
@@ -86,7 +86,7 @@ strip.block = (input: string, options?: StripOptions): string => {
  * ```js
  * const str = strip.line('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
- * // => 'const foo = "bar";\n/* me too *\/'
+ * // => 'const foo = "bar";\n /* me too *\/'
  * ```
  * @name  .line
  * @param  {String} `input` string from which to strip comments
@@ -105,6 +105,7 @@ strip.line = (input: string, options?: StripOptions): string => {
  * the first non-protected comment will be stripped.
  *
  * ```js
+ * const input = '//! first comment\nfoo; // second comment';
  * const output = strip.first(input, { keepProtected: true });
  * console.log(output);
  * // => '//! first comment\nfoo; '
@@ -122,18 +123,17 @@ strip.first = (input: string, options?: StripOptions): string => {
 };
 
 /**
- * Parses a string and returns a basic CST (Concrete Syntax Tree).
+ * Parse a string and return the root of its concrete syntax tree (CST).
  *
  * ```js
- * const strip = require('..');
- * const str = strip.block('const foo = "bar";// this is a comment\n /* me too *\/');
- * console.log(str);
- * // => 'const foo = "bar";// this is a comment'
+ * const tree = strip.parse('/* a *\/run();// b', { line: true, block: true });
+ * console.log(tree.nodes.map(node => node.type));
+ * // => ['block', 'text', 'line']
  * ```
- * @name  .block
- * @param  {String} `input` string from which to strip comments
- * @param  {Object} `options` pass `opts.keepProtected: true` to keep ignored comments (e.g. `/*!`)
- * @return {String} modified string
+ * @name  .parse
+ * @param  {String} `input` string to parse
+ * @param  {Object} `options` enable `line`, `block` or both to recognize comments (both off by default)
+ * @return {Block} root node of the CST
  * @api public
  */
 
