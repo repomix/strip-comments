@@ -1,8 +1,8 @@
-import type { StripOptions } from '../../..';
-import { Block, Node } from '../Node';
-import { BLOCK_OPEN_REGEX, Char, LINE_PROTECTED_REGEX } from './chars';
-import { compileScanner } from './emit';
-import { scannerRanges } from './scan';
+import type { StripOptions } from '../../../index.js';
+import { Block, Node } from '../Node.js';
+import { BLOCK_OPEN_REGEX, Char, LINE_PROTECTED_REGEX } from './chars.js';
+import { compileScanner } from './emit.js';
+import { scannerRanges } from './scan.js';
 
 type ScannerTree = InstanceType<typeof Block> & { compileScanner: (options?: StripOptions) => string };
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
-import { scanComments } from '../../lib/scanner.js';
+import { scanComments } from '../../build/lib/scanner.js';
 import { babelRanges } from '../support/differential.mts';
 import { checkCandidates, checkOutput, checkSyntax, scan } from '../support/scanner.mts';
 

@@ -1,8 +1,8 @@
-import { Bracket, Char, isSpace } from './chars';
-import { header } from './functions';
-import { closesParen, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, last, type State } from './state';
-import { typeEnd } from './typescript';
+import { Bracket, Char, isSpace } from './chars.js';
+import { header } from './functions.js';
+import { closesParen, prevToken, skipTrivia } from './lookahead.js';
+import { expectExpression, last, type State } from './state.js';
+import { typeEnd } from './typescript.js';
 
 export const scanAsterisk = (s: State) => {
   if (

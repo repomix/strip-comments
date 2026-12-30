@@ -1,11 +1,9 @@
-import type { StripOptions } from '../../..';
-
-import compile = require('../compile');
-
-import { lastMarker } from '../search';
-import type { Profile } from './profile';
-import { isWord, Kind, tokenize } from './tokens';
-import { buildTree } from './tree';
+import type { StripOptions } from '../../../index.js';
+import { compile } from '../compile.js';
+import { lastMarker } from '../search.js';
+import type { Profile } from './profile.js';
+import { isWord, Kind, tokenize } from './tokens.js';
+import { buildTree } from './tree.js';
 
 function breaks(input: string, start: number, end: number) {
   // Bound each search so adjacent blocks never rescan the rest of the line.

@@ -31,18 +31,27 @@ SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
 npm run test:release
 
 # Compare first and warm scanner passes locally
-node test/support/bench.mts ./index.js
+node test/support/bench.mts ./build/index.js
 # CI compares built packages on fixed inputs and tracks main, relative to 2.9.0, under dev/bench on gh-pages.
 RUNNER_TEMP="$(mktemp -d)" node .github/scripts/perf-benchmark/bench-run.mjs . "$MAIN_BUILD_DIR"
 
-# Run tests with V8 coverage
+# Measure V8 coverage of the published bundle
 npm run cover
 ```
 
 Edit files under `src/`. Run `npm run build` before standalone compatibility checks.
 `npm test`, `npm run cover` and `prepare` build automatically. TypeScript emits
-ES2024 CommonJS to the ignored `index.js` and `lib/` paths. Keep compatibility
-with Node.js 22.18.0 and the handwritten public types in `index.d.ts`.
+ES2024 modules to `build/`, inlining const enums. Rollup combines these into
+the published `index.js` and preserves comments. Keep the handwritten public
+types in `index.d.ts` in sync with both exports. Avoid top-level await so
+Node.js 22.18.0 can load the module synchronously with `require()`.
+
+The API, golden and release checks load the bundle. The generated, regex and
+scanner checks use `build/index.js` to access private modules. Always load
+`parse` and `compile` from the same build because they share WeakSets.
+The benchmark's `require` series times the first synchronous `require(directory)`
+in a fresh Node process, including resolution and evaluation, before calling
+`strip`. The directory resolves to `index.js` for both CommonJS and ESM.
 
 The scanner tests run serially to keep other files from competing with timed cases.
 The Babel comparison includes fixtures and installed dependencies. The pinned
@@ -59,7 +68,8 @@ for example `node test/compat/api.mts ./index.js`.
 
 ## Architecture
 
-`src/index.ts` exposes the callable CommonJS API. Most languages use the regexes in
+`src/index.ts` exports the same function as `default` and `'module.exports'`.
+Only the package root and `./package.json` are public. Most languages use the regexes in
 `src/lib/languages.ts`, the CST built by `parse.ts` with `Node.ts`, and `compile.ts`.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
@@ -99,7 +109,7 @@ also covers changed syntax and newer languages. Record reviewed differences in
 To add a new language, define its comment patterns in `src/lib/languages.ts`:
 
 ```js
-exports.newlang = {
+languages.newlang = {
   BLOCK_OPEN_REGEX: /^\/\*/,
   BLOCK_CLOSE_REGEX: /^\*\//,
   LINE_REGEX: /^\/\/.*/
@@ -119,6 +129,10 @@ and lockfile with `npm install -D -E strip-comments-release@npm:@repomix/strip-c
 Reset `test/compat/release-changes.json` to `{}` and run `npm run build && npm run test:release`
 on the released sources. Leave `strip-comments-baseline` at 2.6.0.
 
-The build job checks the tarball file list before uploading it. Run `.github/workflows/publish.yml` manually from the Actions tab. The npm `dist-tag` defaults to `latest`. Choose `next` for a beta or a separate tag such as `legacy` for a 2.x patch after 3.x becomes current. The workflow refuses prereleases on `latest`.
+The build job checks the tarball against `test/package/files.txt` with `bash test/package/pack.sh`.
+CI runs `test/package/consumer.sh` and `test/package/smoke.mjs` in clean directories
+with just `package.tgz` and `test/package/` so package imports resolve to the tarball.
+
+Run `.github/workflows/publish.yml` manually from the Actions tab. The npm `dist-tag` defaults to `latest`. Choose `next` for a beta or a separate tag such as `legacy` for a 2.x patch after 3.x becomes current. The workflow refuses prereleases on `latest`.
 
 Only the publish job has OIDC permission. It verifies the packed tarball against the build job's SHA-256 and publishes it with provenance after all CI checks pass. Keep the workflow filename in sync with the npm trusted publisher configuration.

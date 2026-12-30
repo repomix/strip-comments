@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { skim } from '../../lib/scanner/skim.js';
-import { scanComments } from '../../lib/scanner.js';
+import { skim } from '../../build/lib/scanner/skim.js';
+import { scanComments } from '../../build/lib/scanner.js';
 import type { ScanMetadata } from '../../src/lib/scanner/types';
 
 describe('skimming comment ranges', () => {

@@ -82,13 +82,15 @@ export interface Block extends Node {
 declare function strip(input: string, options?: StripOptions): string;
 
 declare namespace strip {
+  export type { Block, Node, StripOptions };
+
   /**
    * Strip block comments regardless of `block`. Include line comments only with `line: true`.
    * @param input - String from which to strip comments
    * @param options - Options for stripping
    * @returns Modified string with block comments removed
    */
-  function block(input: string, options?: StripOptions): string;
+  export function block(input: string, options?: StripOptions): string;
 
   /**
    * Strip line comments regardless of `line`. Include block comments only with `block: true`.
@@ -96,7 +98,7 @@ declare namespace strip {
    * @param options - Options for stripping
    * @returns Modified string with line comments removed
    */
-  function line(input: string, options?: StripOptions): string;
+  export function line(input: string, options?: StripOptions): string;
 
   /**
    * Strip the first comment of either kind regardless of `line` and `block`.
@@ -104,7 +106,7 @@ declare namespace strip {
    * @param options - Options for stripping
    * @returns Modified string with the first comment removed
    */
-  function first(input: string, options?: StripOptions): string;
+  export function first(input: string, options?: StripOptions): string;
 
   /**
    * Parse a string and return a CST (Concrete Syntax Tree)
@@ -112,7 +114,9 @@ declare namespace strip {
    * @param options - Options for parsing
    * @returns CST representing the parsed input
    */
-  function parse(input: string, options?: StripOptions): Block;
+  export function parse(input: string, options?: StripOptions): Block;
 }
 
-export = strip;
+export default strip;
+// The value that require() returns.
+export { strip as 'module.exports' };

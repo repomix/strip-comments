@@ -11,7 +11,7 @@ import { entryPoint, languages, result, unchanged } from './results.mts';
 const entry = entryPoint();
 const { default: strip }: { default: typeof baseline } = await import(entry.href);
 type Compile = (tree: Block, options: StripOptions) => string;
-const { default: compile }: { default: Compile } = await import(new URL('./lib/compile.js', entry).href);
+const { compile }: { compile: Compile } = await import(new URL('./lib/compile.js', entry).href);
 let comparisons = 0;
 
 function compare(input: string, language: string, preserveNewlines: boolean, historical = unchanged(language, input)) {

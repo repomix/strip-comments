@@ -1,9 +1,9 @@
-import type { StripOptions } from '../..';
-import { Block, Node } from './Node';
-import { emit } from './regex/emit';
-import { profile } from './regex/profile';
-import { buildTree } from './regex/tree';
-import { parseScanner, stripScanner } from './scanner';
+import type { StripOptions } from '../../index.js';
+import { Block, Node } from './Node.js';
+import { emit } from './regex/emit.js';
+import { profile } from './regex/profile.js';
+import { buildTree } from './regex/tree.js';
+import { parseScanner, stripScanner } from './scanner.js';
 
 // sections() already separates script and style. Keep the original markup rules
 // even for self-closing tags or tags without a matching end.

@@ -8,10 +8,10 @@ import {
   isUnicodeSpace,
   TYPE_CONTINUATION,
   TYPE_CONTINUATION_CODES,
-} from './chars';
-import { isBlockBrace } from './functions';
-import { LOOKAHEAD, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead';
-import { type GroupResume, last, type State, type TypeArgument } from './state';
+} from './chars.js';
+import { isBlockBrace } from './functions.js';
+import { LOOKAHEAD, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead.js';
+import { type GroupResume, last, type State, type TypeArgument } from './state.js';
 
 // `type T = string\nfoo()`: a token on a new line that cannot continue a
 // type alias or annotation ends it, unless the line before ends in a way

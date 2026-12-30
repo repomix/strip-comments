@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { it } from 'vitest';
 import strip, { type Block, type Node } from '../../index.js';
-import compile from '../../lib/compile.js';
+import { compile } from '../../src/lib/compile.ts';
+import { parse } from '../../src/lib/parse.ts';
 import { fragments, modes } from '../support/release-inputs.mts';
 
 it.each([
@@ -43,13 +44,13 @@ it.each([...modes()])('selects the same ranges as the full scan in $name', async
       const all = comments(strip.parse(input, { ...options, line: true, block: true }));
       for (const kind of ['line', 'block'] as const) {
         const flags = { ...options, [kind]: true, preserveNewlines };
-        const tree = strip.parse(input, flags);
+        const tree = parse(input, flags);
         assert.equal(text(tree), input);
         assert.deepEqual(
           comments(tree),
           all.filter(({ type }) => type === kind),
         );
-        assert.equal(strip[kind](input, flags), compile(tree as Parameters<typeof compile>[0], flags));
+        assert.equal(strip[kind](input, flags), compile(tree, flags));
       }
     }),
   );

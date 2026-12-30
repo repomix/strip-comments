@@ -13,7 +13,8 @@ npm install @repomix/strip-comments
 ## Usage
 
 ```js
-const strip = require('@repomix/strip-comments');
+import strip from '@repomix/strip-comments';
+
 const input = '/* a */run()/* b */;// c';
 
 strip(input);       // => 'run();'
@@ -22,7 +23,7 @@ strip.line(input);  // => '/* a */run()/* b */;'
 strip.first(input); // => 'run()/* b */;// c'
 ```
 
-In an ES module, use `import strip from '@repomix/strip-comments'`.
+In CommonJS on Node.js or Bun, `const strip = require('@repomix/strip-comments')` returns the same function.
 
 All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 
@@ -41,7 +42,20 @@ const tree = strip.parse('/* a */run();// b', { line: true, block: true });
 tree.nodes.map(node => node.type); // => ['block', 'text', 'line']
 ```
 
-Files under `lib/scanner/` are internal and may change.
+### Upgrading from 2.x
+
+Version 3.x requires Node.js 22.18.0 or later. If you use an older Node.js release, stay on `@repomix/strip-comments@2.9.5`, which supports Node.js 10 and later.
+
+Version 3 ships a single ES module with no runtime dependencies. If you bundle CommonJS with esbuild, use the default import shown above or read `.default` from the bundled `require()` result.
+
+```js
+// Only for CommonJS bundled by esbuild
+const strip = require('@repomix/strip-comments').default;
+```
+
+In TypeScript, prefer the default import with either `NodeNext` or `Bundler` resolution. With `import strip = require(...)`, `NodeNext` types `strip` as the function. `Bundler` types it as a module namespace, so use `strip.default` with esbuild.
+
+Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
 ## JavaScript and TypeScript
 
@@ -71,7 +85,7 @@ In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hc
 
 ## Contributing
 
-Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We use the version in `.tool-versions`, currently Node.js 26. Edit the TypeScript sources in `src/`. The build generates `index.js` and `lib/` and keeps the handwritten declarations in `index.d.ts`.
+Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We use the version in `.tool-versions`, currently Node.js 26. Edit the TypeScript sources in `src/`. Rollup bundles the compiled modules in `build/` into `index.js`. Public types live in the handwritten `index.d.ts`.
 
 ```sh
 npm ci          # Install dependencies and build the package

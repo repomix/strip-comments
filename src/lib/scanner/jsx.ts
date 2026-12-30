@@ -1,9 +1,9 @@
 // Recognize JSX tags and restore the enclosing mode after an element.
-import { Bracket, Char, isIdPart, isIdStart, Mode } from './chars';
-import { blockComment, lineComment, scanTemplate } from './literals';
-import { identifierEnd, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, pop, push, type State } from './state';
-import { isGenericArrow } from './typescript';
+import { Bracket, Char, isIdPart, isIdStart, Mode } from './chars.js';
+import { blockComment, lineComment, scanTemplate } from './literals.js';
+import { identifierEnd, prevToken, skipTrivia } from './lookahead.js';
+import { expectExpression, pop, push, type State } from './state.js';
+import { isGenericArrow } from './typescript.js';
 
 // After an element closes: back to its parent's children, to the tag that
 // holds it as an attribute value, or to JavaScript.

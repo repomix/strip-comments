@@ -1,7 +1,8 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import strip from '../../index.js';
-import compile from '../../lib/compile.js';
+import { compile } from '../../src/lib/compile.ts';
+import { parse } from '../../src/lib/parse.ts';
 import { sectionOpeners } from '../support/growth.mts';
 import { read } from '../support/read.mts';
 
@@ -52,9 +53,7 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
 
   it('exposes one flat tree and recompiles with the JS separator rules', () => {
     const flags = { ...options, line: true, block: true };
-    const tree = strip.parse('<!--m--><script>let/**/x;//c</script><style>/*s*/</style>', flags) as Parameters<
-      typeof compile
-    >[0];
+    const tree = parse('<!--m--><script>let/**/x;//c</script><style>/*s*/</style>', flags);
     expect(tree.nodes.filter((n) => n.type !== 'text').map((n) => n.type)).toEqual(['block', 'block', 'line', 'block']);
     expect(compile(tree, flags)).toBe('<script>let x;</script><style></style>');
     expect(compile(tree, { ...flags, block: false })).toBe('<!--m--><script>let/**/x;</script><style>/*s*/</style>');

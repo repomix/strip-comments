@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import test from 'node:test';
-import { addedLanguages, entryPoint, languages, profiles } from './results.mts';
+import { fileURLToPath } from 'node:url';
+import { entryPoint } from './results.mts';
 
 const entry = entryPoint();
-const { default: strip }: { default: typeof import('../../index.js') } = await import(entry.href);
+const { default: strip }: { default: typeof import('../../index.js').default } = await import(entry.href);
 
 const input = 'a/* block */b// line';
 
@@ -65,30 +66,9 @@ test('invalid arguments preserve error classes and messages', () => {
   });
 });
 
-test('the language table has exactly the published names and shared profiles', async () => {
-  // The registry is internal. Resolve it relative to the candidate, including unpacked packages.
-  const nested = new URL('./lib/languages.js', entry);
-  const registry: { default?: Record<string, unknown> } & Record<string, unknown> = await import(
-    (existsSync(nested) ? nested : new URL('./languages.js', entry)).href
-  );
-  const table: Record<string, unknown> = registry.default ?? registry;
-  assert.deepEqual(Object.keys(table), languages);
-  const covered = Object.entries(profiles).flatMap(([name, aliases]) => [name, ...aliases]);
-  assert.deepEqual(covered.sort(), [...languages].sort());
-  assert.equal(new Set(Object.values(table)).size, Object.keys(profiles).length);
-  for (const [name, aliases] of Object.entries(profiles)) {
-    for (const alias of aliases) assert.equal(table[alias], table[name], alias);
-  }
-});
-
-test('every published file offers the same named imports as 2.6.0', async () => {
-  const files = ['index.js', 'lib/Node.js', 'lib/compile.js', 'lib/languages.js', 'lib/parse.js', 'lib/scanner.js'];
-  const baseline = import.meta.resolve('strip-comments-baseline/index.js');
-  for (const file of files) {
-    const expected = Object.keys(await import(new URL(file, baseline).href));
-    if (file === 'lib/languages.js') expected.push(...addedLanguages);
-    assert.deepEqual(Object.keys(await import(new URL(file, entry).href)), expected.sort(), file);
-  }
+test('import and require return the same function', () => {
+  const require = createRequire(import.meta.url);
+  assert.equal(require(fileURLToPath(entry)), strip);
 });
 
 const scanner = { language: 'js-scanner' };

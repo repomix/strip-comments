@@ -1,5 +1,5 @@
 /**
- * Compares the comment ranges found by `lib/scanner.js` with the comments
+ * Compares the comment ranges found by `build/lib/scanner.js` with the comments
  * reported by `@babel/parser` (a devDependency, used only for testing).
  *
  * Usage as a script, for a larger local corpus:
@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as babel from '@babel/parser';
-import { scanComments } from '../../lib/scanner.js';
+import { scanComments } from '../../build/lib/scanner.js';
 
 const EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts']);
 const NO_JSX = new Set(['.ts', '.mts', '.cts']);

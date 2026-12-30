@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
-import { scanComments } from '../../lib/scanner.js';
+import { scanComments } from '../../build/lib/scanner.js';
 
 describe('linear scanning', () => {
   for (const [name, unit] of [

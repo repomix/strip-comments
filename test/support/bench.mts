@@ -1,4 +1,4 @@
-// node test/support/bench.mts ./index.js
+// node test/support/bench.mts ./build/index.js
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { scanComments } from 'strip-comments-baseline/lib/scanner.js';

@@ -1,8 +1,8 @@
-import { Bracket, Char, CONTROL_KEYWORDS, Mode } from './chars';
-import { inMemberList, isBlockBrace } from './functions';
-import { templateBody } from './literals';
-import { findBody, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, last, pop, push, type State } from './state';
+import { Bracket, Char, CONTROL_KEYWORDS, Mode } from './chars.js';
+import { inMemberList, isBlockBrace } from './functions.js';
+import { templateBody } from './literals.js';
+import { findBody, prevToken, skipTrivia } from './lookahead.js';
+import { expectExpression, last, pop, push, type State } from './state.js';
 
 export const openBrace = (s: State) => {
   let typeBody = false;

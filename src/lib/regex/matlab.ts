@@ -1,4 +1,4 @@
-import type { Scan } from './profile';
+import type { Scan } from './profile.js';
 
 const expressionStart = /(?<=@\s*\([\w,~\s]*\)|\b(?:case|switch|if|elseif|while|return|disp))'/y;
 

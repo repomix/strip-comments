@@ -11,11 +11,11 @@ import {
   WORD_LENGTHS,
   WORDS,
   type Word,
-} from './chars';
-import { header, inMemberList, isBlockBrace } from './functions';
-import { findBody, identifierEnd, prevToken, skipTrivia } from './lookahead';
-import { expectExpression, type State } from './state';
-import { endTypeAtLineBreak, isTypeAlias } from './typescript';
+} from './chars.js';
+import { header, inMemberList, isBlockBrace } from './functions.js';
+import { findBody, identifierEnd, prevToken, skipTrivia } from './lookahead.js';
+import { expectExpression, type State } from './state.js';
+import { endTypeAtLineBreak, isTypeAlias } from './typescript.js';
 
 const readWord = (s: State, c: number, start: number): Word => {
   const { input, len } = s;

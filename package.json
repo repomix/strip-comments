@@ -18,27 +18,32 @@
   "license": "MIT",
   "files": [
     "index.js",
-    "index.d.ts",
-    "lib"
+    "index.d.ts"
   ],
-  "main": "index.js",
-  "types": "index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('index.js', { force: true }); fs.rmSync('lib', { recursive: true, force: true })\"",
-    "build": "npm run clean && tsc",
+    "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('index.js', { force: true }); fs.rmSync('build', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc && rollup build/index.js --file index.js --format es",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "prepare": "npm run build",
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "test": "npm run build && vitest run",
-    "cover": "npm run build -- --inlineSourceMap && vitest run --coverage",
-    "test:generated": "node test/compat/generated.mts ./index.js",
-    "test:regex": "node test/compat/regex.mts ./index.js",
+    "cover": "npm run build && vitest run --coverage",
+    "test:generated": "node test/compat/generated.mts ./build/index.js",
+    "test:regex": "node test/compat/regex.mts ./build/index.js",
     "test:release": "node test/compat/release.mts ./index.js",
-    "test:scanner": "node test/compat/scanner.mts ./index.js",
+    "test:scanner": "node test/compat/scanner.mts ./build/index.js",
     "test:api": "node test/compat/api.mts ./index.js",
     "test:golden": "node test/compat/golden.mts ./index.js"
   },
@@ -48,6 +53,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "5.0.1",
+    "rollup": "4.71.1",
     "scanner-corpus": "npm:lodash@4.18.1",
     "strip-comments-baseline": "npm:@repomix/strip-comments@2.6.0",
     "strip-comments-release": "npm:@repomix/strip-comments@2.9.5",

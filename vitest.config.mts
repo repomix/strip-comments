@@ -6,7 +6,8 @@ export default defineConfig({
     fileParallelism: false,
     coverage: {
       provider: 'v8',
-      include: ['index.js', 'lib/**/*.js'],
+      // Count the published code once, even when a test imports a private module directly.
+      include: ['index.js'],
       reporter: ['text', 'html'],
     },
   },

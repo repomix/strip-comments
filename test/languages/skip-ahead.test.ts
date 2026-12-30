@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { it } from 'vitest';
 import strip from '../../index.js';
+import { profile } from '../../src/lib/regex/profile.ts';
+import { skipString } from '../../src/lib/regex/strings.ts';
+import { tokenize } from '../../src/lib/regex/tokens.ts';
+import { checkRepeated } from '../support/growth.mts';
 import { modes } from '../support/release-inputs.mts';
 
-const require = createRequire(import.meta.url);
-const { profile }: typeof import('../../src/lib/regex/profile') = require('../../lib/regex/profile.js');
-const { skipString }: typeof import('../../src/lib/regex/strings') = require('../../lib/regex/strings.js');
+it('bounds each token search even with a long suffix', () => {
+  const options = { language: 'c' };
+  const c = profile(options);
+  assert.ok(c);
+  const unit = 'a'.repeat(64);
+  checkRepeated(options, unit, '', (input) => {
+    // Isolate the tokenizer from the cost of finding the last marker.
+    for (let i = 0; i < input.length; i += unit.length) tokenize(input, c, options, false, unit.length);
+  });
+});
 
 it('stops at every delimiter the literal loop handles', () => {
   for (const { name, options, rules } of modes()) {

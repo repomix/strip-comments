@@ -1,5 +1,5 @@
-import { AMBIGUOUS_WORDS, Char, ID_CODES, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars';
-import { filterComments } from './filter';
+import { AMBIGUOUS_WORDS, Char, ID_CODES, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars.js';
+import { filterComments } from './filter.js';
 
 // Never guess. If a decision needs token history, give the entire file back
 // to the full scanner. Nothing escapes this pass until all ranges are known.

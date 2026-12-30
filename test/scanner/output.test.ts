@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
+import type { ScannerTree } from '../../build/lib/scanner.js';
 import strip from '../../index.js';
-import type { ScannerTree } from '../../lib/scanner.js';
 import { checkOutput, scan } from '../support/scanner.mts';
 
 describe('token boundaries and retained comments', () => {

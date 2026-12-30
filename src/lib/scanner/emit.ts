@@ -1,4 +1,4 @@
-import type { StripOptions } from '../../..';
+import type { StripOptions } from '../../../index.js';
 import {
   BLOCK_OPEN_REGEX,
   Char,
@@ -8,8 +8,8 @@ import {
   isIdStart,
   isSpace,
   LINE_BREAKS_REGEX,
-} from './chars';
-import type { ScanResult } from './scan';
+} from './chars.js';
+import type { ScanResult } from './scan.js';
 
 // Punctuators that can span the gap left by a block comment.
 const JOINED_OPERATORS = new Set([
