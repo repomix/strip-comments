@@ -1,0 +1,106 @@
+name: Compare real files
+
+on:
+  pull_request:
+    paths:
+      - src/**
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - .tool-versions
+      - .agents/skills/verify-strip-comments/scripts/**
+      - .github/workflows/compare-real-files.yml
+
+concurrency:
+  group: compare-real-files-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+  WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  compare:
+    name: Compare with the published release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/samples
+          key: real-files-v1-${{ hashFiles('.agents/skills/verify-strip-comments/scripts/repositories.txt') }}
+      - run: npm ci --ignore-scripts && npm run build
+      - run: node .agents/skills/verify-strip-comments/scripts/verify.mjs --ci
+      - &summary
+        name: Render job summary
+        run: |
+          node --input-type=module <<'JS'
+          import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
+          const { RUNNER_TEMP, COMMIT_SHA, WORKFLOW_RUN_URL, GITHUB_STEP_SUMMARY } = process.env;
+          const path = RUNNER_TEMP + '/report/real-files.txt';
+          const stat = lstatSync(path);
+          if (!stat.isFile() || !stat.size || stat.size > 24 * 1024) throw new Error('Invalid report size');
+
+          // Even the header is untrusted. Keep all input inside code spans or a
+          // fixed fence, replacing its delimiters, markup and mention characters.
+          const safe = { '`': 'ˋ', '@': '＠', '<': '＜', '>': '＞', '&': '＆' };
+          const [header, ...lines] = readFileSync(path, 'utf8')
+            .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, c => c === '\n' ? c : ' ')
+            .replace(/[`@<>&]/g, c => safe[c])
+            .split('\n');
+          let body = '**Real files** `' + header + '` · [' + COMMIT_SHA.slice(0, 7) + '](' + WORKFLOW_RUN_URL + ')';
+          if (lines.length) body += '\n\n```diff\n' + lines.join('\n') + '\n```';
+          writeFileSync(GITHUB_STEP_SUMMARY, body + '\n');
+          writeFileSync(RUNNER_TEMP + '/comment.md', '<!-- strip-comments-real-files -->\n' + body);
+          JS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          path: ${{ runner.temp }}/report/real-files.txt
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
+
+  comment:
+    name: Update comparison comment
+    needs: compare
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write # Create or update the bot's comment on this PR.
+    steps:
+      # No checkout, package installation or archive extraction in the writer.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: real-files.txt
+          path: ${{ runner.temp }}/report
+          skip-decompress: true
+      - *summary
+      - name: Update the pull request comment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          endpoint="repos/$GH_REPO/issues"
+          comments="$endpoint/$PR_NUMBER/comments"
+          query='.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- strip-comments-real-files -->"))) | .id'
+          id=$(gh api "$comments" --paginate --jq "$query" | sed -n '1p')
+          if [[ -n "$id" ]]; then
+            gh api "$endpoint/comments/$id" -X PATCH -F "body=@$RUNNER_TEMP/comment.md" --silent
+          else
+            gh api "$comments" -X POST -F "body=@$RUNNER_TEMP/comment.md" --silent
+          fi
