@@ -19,7 +19,7 @@ const rows = readFileSync(new URL('repositories.txt', import.meta.url), 'utf8')
   .map((s) => s.split(' '))
   .filter(([name]) => !selected.size || selected.has(name));
 for (const language of selected) {
-  if (!rows.some(([name]) => name === language)) throw new Error('No pinned sample for ' + language);
+  if (!rows.some(([name]) => name === language)) throw new Error(`No pinned sample for ${language}`);
 }
 
 const tmp = realpathSync(tmpdir());
@@ -43,14 +43,14 @@ const revision = commit + ((await git('status', '--porcelain')).trim() ? ' (dirt
 console.log('Release', version, 'vs', revision);
 
 async function checkout([language, repo, sha, ...patterns]) {
-  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Expected a pinned commit for ' + repo);
-  const dir = join(run, language + '-' + repo.replace('/', '__'));
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error(`Expected a pinned commit for ${repo}`);
+  const dir = join(run, `${language}-${repo.replace('/', '__')}`);
   await git('init', '-q', dir);
-  await git('-C', dir, 'remote', 'add', 'origin', 'https://github.com/' + repo + '.git');
+  await git('-C', dir, 'remote', 'add', 'origin', `https://github.com/${repo}.git`);
   await git('-C', dir, 'sparse-checkout', 'set', '--no-cone', ...patterns);
   await git('-C', dir, 'fetch', '-q', '--depth=1', '--no-tags', '--filter=blob:none', 'origin', sha);
   await git('-C', dir, 'checkout', '-q', '--detach', sha);
-  if ((await git('-C', dir, 'rev-parse', 'HEAD')).trim() !== sha) throw new Error('Wrong revision in ' + repo);
+  if ((await git('-C', dir, 'rev-parse', 'HEAD')).trim() !== sha) throw new Error(`Wrong revision in ${repo}`);
   const files = [];
   const entries = await git('-C', dir, 'ls-files', '-t', '-z');
   for (const entry of entries.split('\0').sort()) {
@@ -78,7 +78,7 @@ function options(language, file) {
 // Cache data only, never Git configuration or a working tree. Each checkout
 // has a separate file so we can read one repository at a time on a cache hit.
 const cache = ci && join(process.env.RUNNER_TEMP, 'samples');
-const cacheFile = (row) => join(cache, createHash('sha256').update(row.join(' ')).digest('hex') + '.json');
+const cacheFile = (row) => join(cache, `${createHash('sha256').update(row.join(' ')).digest('hex')}.json`);
 if (ci) {
   mkdirSync(cache, { recursive: true });
   const pending = rows.values();
@@ -112,13 +112,13 @@ for (const row of rows) {
     if (before === after) continue;
     const id = String(++changed).padStart(6, '0');
     writeFileSync(
-      join(run, 'cases', id + '.json'),
+      join(run, 'cases', `${id}.json`),
       JSON.stringify({ language, repo, sha, file, source, release: before, head: after }),
     );
   }
   console.log(language, repo, files, 'files,', changed - start, 'changed');
   summary.push({ language, repo, sha, files, changed: changed - start });
-  if (!files) throw new Error('Empty sample in ' + repo);
+  if (!files) throw new Error(`Empty sample in ${repo}`);
 }
 if (!seen.size) throw new Error('No files compared');
 writeFileSync(join(run, 'summary.json'), JSON.stringify({ version, revision, summary }, null, 2));

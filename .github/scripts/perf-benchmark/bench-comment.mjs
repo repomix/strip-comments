@@ -19,7 +19,10 @@ function render(old, state) {
   ];
   if (state !== 'pending') {
     const results = {};
-    for (const [runner, label] of [['ubuntu', 'Ubuntu'], ['windows', 'Windows']]) {
+    for (const [runner, label] of [
+      ['ubuntu', 'Ubuntu'],
+      ['windows', 'Windows'],
+    ]) {
       const path = `results/${runner}-latest.json`;
       if (existsSync(path)) results[label] = JSON.parse(readFileSync(path, 'utf8'));
       else if (state === 'success') throw new Error(`Missing ${runner} results`);
