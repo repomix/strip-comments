@@ -70,6 +70,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   }
   // A block may extend past the last opener. Restore this bound when it closes.
   const outerEnd = end;
+  const text = input.slice(0, end);
   let special = outer;
   let depth = 0;
   const { markup, rawText: raw } = profile;
@@ -84,8 +85,11 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   let continued = false;
   while (pos < end) {
     const from = pos;
-    while (pos < end && special[input.charCodeAt(pos) & MASK] === 0) pos++;
-    if (pos >= end) break;
+    if (!special.chars[input.charCodeAt(pos) & MASK]) {
+      special.next.lastIndex = pos + 1;
+      if (!special.next.test(depth ? input : text)) break;
+      pos = special.next.lastIndex - 1;
+    }
     const c = input.charCodeAt(pos);
     // Brackets in strings and comments never reach this branch.
     if (docstring && depth === 0) {

@@ -131,8 +131,13 @@ function legacyMarkers(lang: Language) {
 export const MASK = 127;
 function table(prefixes: string[], extra: string) {
   const chars = new Uint8Array(MASK + 1);
-  for (const prefix of [...prefixes, ...extra]) chars[prefix.charCodeAt(0) & MASK] = 1;
-  return chars;
+  let pattern = '';
+  for (const prefix of [...prefixes, ...extra]) {
+    const code = prefix.charCodeAt(0);
+    chars[code & MASK] = 1;
+    pattern += `\\u${code.toString(16).padStart(4, '0')}`;
+  }
+  return { chars, next: new RegExp(`[${pattern}]`, 'g') };
 }
 
 function sticky(regex?: RegExp) {

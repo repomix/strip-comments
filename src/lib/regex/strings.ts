@@ -1,3 +1,4 @@
+import { Char } from '../scanner/chars';
 import type { Profile } from './profile';
 import { jinjaComment } from './templates';
 
@@ -32,6 +33,7 @@ interface Literal {
   multiline?: boolean;
   /** Opens an expression ending at the matching bracket. */
   hole?: string;
+  stops?: number;
 }
 
 /** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
@@ -513,6 +515,17 @@ interface Frame {
   nested: number;
 }
 
+function stopMask(literal: Literal, strings: Strings) {
+  // Shifts use the low five bits. Collisions only add probes, and even a
+  // one-off delimiter needs no separate table allocation.
+  let stops = literal.multiline ? 0 : 1 << Char.LineFeed;
+  for (const value of Object.values(literal)) {
+    if (typeof value === 'string' && value) stops |= 1 << value.charCodeAt(0);
+  }
+  if (strings === hcl && literal.hole) stops |= 1 << Char.Percent;
+  return stops;
+}
+
 /** Returns the end of a literal, or -1 if none opens at pos. */
 export function skipString(input: string, pos: number, strings: Strings, profile: Profile): number {
   const first = open(input, pos, strings);
@@ -523,6 +536,12 @@ export function skipString(input: string, pos: number, strings: Strings, profile
   let i = first.end;
   while (i < input.length) {
     const top = stack[stack.length - 1];
+    if (!top.depth) {
+      top.literal.stops ??= stopMask(top.literal, strings);
+      const stops = top.literal.stops;
+      while (i < input.length && !(stops & (1 << input.charCodeAt(i)))) i++;
+      if (i === input.length) break;
+    }
     const { close, escapePrefix, multiline, hole } = top.literal;
     const ch = input[i];
     if (top.depth) {

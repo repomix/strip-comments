@@ -1,17 +1,20 @@
+import { createRequire } from 'node:module';
 import type { StripOptions } from '../../index.js';
+import { entryPoint } from '../compat/results.mts';
 import { modes } from './release-inputs.mts';
 
 export const sectionOpeners = ['<!--', '<script ', '<style ', '<script>', '<style>'];
 
 export function checkGrowth(strip: typeof import('../../index.js')) {
   let checked = 0;
-  function check(options: StripOptions, unit: string, marker: string) {
+  function check(options: StripOptions, unit: string, marker: string, run?: (input: string) => void) {
     // Without a marker strip can return early without visiting any literal.
     const small = unit.repeat(1025) + '\n' + marker;
     const large = unit.repeat(8193) + '\n' + marker;
     const time = (input: string) => {
       const start = performance.now();
-      strip(input, options);
+      if (run) run(input);
+      else strip(input, options);
       return performance.now() - start;
     };
     // Warm both sizes, then compare equal total input lengths. Retry spikes
@@ -37,6 +40,18 @@ export function checkGrowth(strip: typeof import('../../index.js')) {
     }
     checked++;
   }
+
+  const require = createRequire(entryPoint());
+  const { tokenize } = require('./lib/regex/tokens.js');
+  const { profile } = require('./lib/regex/profile.js');
+  const options = { language: 'c' };
+  const c = profile(options);
+  const unit = 'a'.repeat(64);
+  check(options, unit, '', (input) => {
+    // Supply a short bound in constant time to isolate the search from lastIndexOf.
+    const bounded = Object.assign(Object(input), { lastIndexOf: () => unit.length - 1 });
+    for (let i = 0; i < input.length; i += unit.length) tokenize(bounded, c, options, false);
+  });
 
   for (const { rules, options } of modes()) {
     const units = new Set<string>();
