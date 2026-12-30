@@ -61,8 +61,14 @@ known tradeoffs. `both_lose` and `unreadable` need separate review.
 
 ## Check real files
 
+On PRs that touch the build, release pin or check, CI compares the pinned
+files and reports up to ten examples, possible losses first. Differences
+do not fail CI. Forks get the job summary only. Run the parser checks and
+review the full differences manually before merge.
+
 ```sh
 V=.agents/skills/verify-strip-comments/scripts/verify.mjs
+RUNNER_TEMP="$out" node "$V" --ci  # cached comparison without parsers
 node "$V" ruby sql             # affected languages while iterating
 node "$V"                      # full sample before merge
 ```
