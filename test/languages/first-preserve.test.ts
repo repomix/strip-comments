@@ -37,6 +37,14 @@ it.each([{ keepProtected: true }, { safe: true }])('skips protected blocks with 
   assert.equal(strip(input, { ...options, first: true }), header + '\nx/* c */');
 });
 
+it.each([{ keepProtected: true }, { safe: true }])('skips comments nested in a protected block with %o', (flags) => {
+  const input = '/*!a/*b*/c*/x/*d*/';
+  for (const preserveNewlines of [false, true]) {
+    assert.equal(strip.first(input, { ...flags, language: 'rust', preserveNewlines }), '/*!a/*b*/c*/x');
+    assert.equal(strip(input, { ...flags, language: 'rust', preserveNewlines }), '/*!a/*b*/c*/x');
+  }
+});
+
 it.each([true, false])('skips protected lines when preserveNewlines is %s', (preserveNewlines) => {
   const input = '//!keep\n//ordinary';
   assert.equal(strip.first(input, { preserveNewlines }), '\n//ordinary');

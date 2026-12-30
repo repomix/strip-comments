@@ -21,6 +21,10 @@ function comparable(method: Method, input: string, options: strip.StripOptions) 
   return true;
 }
 
+const protectedBlock = /(?:\/\*\*?|#\[=*\[|<#)!/;
+const nestedLanguages = ['rust', 'kotlin', 'dart', 'swift', 'scala'];
+const withoutSpace = (output: string) => output.replace(/\s/g, '');
+
 // Use the last release where 2.6.0 predates a language or a change in syntax.
 export function compareOutput(
   candidate: typeof strip,
@@ -43,6 +47,29 @@ export function compareOutput(
       options = { ...options, preserveNewlines: true };
     }
     assert.equal(run(input, options), expected(input, { ...options, language: 'js-scanner', ...syntax }), label);
+    return;
+  }
+  // 2.x removed the rest of the input after an unclosed Sass comment.
+  if (language === 'sass') {
+    const output = run(input, options);
+    const before = expected(input, options).replaceAll('\r', '');
+    for (let i = input.indexOf('/*'); i >= 0 && output.length > before.length; i = input.indexOf('/*', i + 1)) {
+      const tail = input.slice(i);
+      const breaks = options.preserveNewlines ? tail.replace(/[^\n]/g, '') : '';
+      if (output.endsWith(tail) && (output.slice(0, -tail.length) + breaks).replaceAll('\r', '') === before) return;
+    }
+  }
+  // 2.x removed protected blocks with preserveNewlines, and comments nested in
+  // them without it. The text must still match a run without preserveNewlines.
+  if ((options.keepProtected || options.safe) && protectedBlock.test(input)) {
+    if (nestedLanguages.includes(language ?? '')) return;
+    const compact = { ...options, preserveNewlines: false };
+    assert.equal(run(input, compact), expected(input, compact), label);
+    assert.equal(withoutSpace(run(input, options)), withoutSpace(expected(input, compact)), label);
+  } else if (options.preserveNewlines && input.includes('\r')) {
+    // 2.x turned the CRLF line breaks of a removed comment into LF.
+    const lf = (output: string) => output.replaceAll('\r', '');
+    assert.equal(lf(run(input, options)), lf(expected(input, options)), label);
   } else {
     assert.equal(run(input, options), expected(input, options), label);
   }

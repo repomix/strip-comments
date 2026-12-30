@@ -15,10 +15,10 @@ type Language = (typeof languages)[string];
 interface Rules {
   hashbang?: boolean;
   escapeOutside?: boolean;
-  // Older profiles give preserveNewlines precedence over keepProtected.
-  respectBlockOptions?: boolean;
   longBrackets?: string;
   multilineLine?: boolean;
+  // Indented Sass ends a comment without a delimiter.
+  keepUnclosed?: boolean;
 }
 type Markers = Rules & { outside: string[]; inside: string[]; strings?: Strings };
 
@@ -50,7 +50,7 @@ register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.css, ['/*'], ['*/'], strings.css);
-register(languages.sass, ['//', '/*'], ['*/'], strings.sass);
+register(languages.sass, ['//', '/*'], ['*/'], strings.sass, { keepUnclosed: true });
 register(languages.less, ['//', '/*'], ['*/'], strings.less);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
@@ -63,9 +63,9 @@ register(languages.elixir, ['#'], [], strings.elixir);
 register(languages.toml, ['#'], [], strings.toml);
 register(languages.dockerfile, ['#']);
 register(languages.makefile, ['#'], [], undefined, { multilineLine: true });
-register(languages.cmake, ['#'], [']'], strings.cmake, { longBrackets: '#', respectBlockOptions: true });
-register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl, { respectBlockOptions: true });
-register(languages.nix, ['#', '/*'], ['*/'], strings.nix, { respectBlockOptions: true });
+register(languages.cmake, ['#'], [']'], strings.cmake, { longBrackets: '#' });
+register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl);
+register(languages.nix, ['#', '/*'], ['*/'], strings.nix);
 
 register(languages.graphql, ['#'], [], strings.graphql);
 
@@ -74,18 +74,16 @@ register(languages.zig, ['//'], [], strings.zig, { hashbang: true, escapeOutside
 register(languages.scala, ['//', '/*'], ['*/', '/*'], strings.scala, {
   hashbang: true,
   escapeOutside: false,
-  respectBlockOptions: true,
 });
 
 register(languages.groovy, ['//', '/*'], ['*/'], strings.groovy, {
   hashbang: true,
   escapeOutside: false,
-  respectBlockOptions: true,
 });
 
 register(languages.r, ['#'], [], strings.r);
 register(languages.batch, ['R', 'r', '::'], [], undefined, { hashbang: true });
-register(languages.powershell, ['#'], [], undefined, { respectBlockOptions: true });
+register(languages.powershell, ['#']);
 
 export type Scan = (
   input: string,
@@ -160,10 +158,10 @@ function setup(lang: Language) {
   return {
     hashbang: known?.hashbang,
     escapeOutside: known?.escapeOutside ?? true,
-    respectBlockOptions: known?.respectBlockOptions,
     sfc: lang === languages.vue,
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
+    keepUnclosed: known?.keepUnclosed,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
