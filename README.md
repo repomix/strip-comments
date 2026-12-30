@@ -25,7 +25,7 @@ strip.first(input); // => 'run()/* b */;// c'
 
 In CommonJS on Node.js or Bun, `const strip = require('@repomix/strip-comments')` returns the same function.
 
-All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
+All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!` (in PHP only `/*!`), or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 
 A block comment alone on its lines goes with those lines. After code, only the comment goes.
 
@@ -52,9 +52,9 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
-A string as the second argument throws a `TypeError`, and so does a `language` that is not a string. An empty `language` is not supported. Leave it out for JavaScript.
+A string as the second argument throws a `TypeError`, and so does a `language` that is not a string. Without a `language`, or with `null` or `undefined`, the input is read as JavaScript. An empty string is not supported.
 
-Without `preserveNewlines`, line breaks next to a removed block comment follow [one rule](#usage) in every language. Version 2 removed the line feed right after a comment, even after code, and kept CRLF and the indentation.
+Without `preserveNewlines`, line breaks next to a removed block comment follow [one rule](#usage) in every language. Version 2 kept the indentation and, in most languages with `/* */` comments, removed a line feed right after the comment, even after code. It kept CRLF, and the line break in other languages such as HTML and Python.
 
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 

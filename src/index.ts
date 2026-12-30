@@ -29,7 +29,7 @@ function run(input: string, given: StripOptions | undefined, flags: StripOptions
  * import strip from '@repomix/strip-comments';
  * const str = strip.block('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
- * // => 'const foo = "bar";// this is a comment\n '
+ * // => 'const foo = "bar";// this is a comment\n'
  * ```
  * @name  .block
  * @param  {String} `input` string from which to strip comments
@@ -90,7 +90,7 @@ const first = (input: string, options?: StripOptions): string => {
  * ```js
  * const str = strip('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
- * // => 'const foo = "bar";\n '
+ * // => 'const foo = "bar";\n'
  * ```
  * @name  strip
  * @param  {String} `input` string from which to strip comments
