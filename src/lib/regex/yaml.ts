@@ -3,6 +3,8 @@ const space = (c: string) => c === ' ' || c === '\t';
 // a failed search, so each run is scanned at most twice.
 const actionString = /(?<![\\\w])'(?:[^'\\\r\n]|\\[^\r\n])*'/y;
 const templateComment = /\{\{-?\s*\/\*/y;
+// Plain text can still contain a comment, a template action or a mapping separator.
+const plainSpecial = /[\n#{<:]/g;
 const header = /[|>](?:[+-]?[1-9]?|[1-9][+-])(?=[ \t]*(?:#|\r?\n|$))/y;
 
 function quoted(input: string, start: number, singleLine: boolean) {
@@ -84,6 +86,12 @@ export function scanYaml(input: string, offset: number, comment: (start: number,
     let value = true;
     let afterAction = false;
     for (; i < input.length && input[i] !== '\n'; i++) {
+      if (!value && !flow) {
+        plainSpecial.lastIndex = i;
+        if (!plainSpecial.test(input)) return;
+        i = plainSpecial.lastIndex - 1;
+        if (input[i] === '\n') break;
+      }
       const c = input[i];
       if (space(c) || c === '\ufeff') continue;
       // A suffix like {{ .Name }}'s cannot open a multiline quoted scalar.

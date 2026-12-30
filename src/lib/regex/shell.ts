@@ -6,7 +6,7 @@ interface Heredoc {
 
 const erbCommand = /<%=[ \t]*"[^"\\%$\r\n]*\$\(#\{(?:(?!<%=)[^\r\n])*?%>/y;
 const patternQuote = /'[^'}]*'/y;
-const word = /[\w./=,:@%+-]+/y;
+const words = /[\w./=,:@%+ \t-]+/y;
 const quotedText = /[^"`$\\]+/y;
 const lineEnd = /[\r\n]/g;
 const backtickEnd = /[\r\n`]/g;
@@ -86,11 +86,11 @@ export function scanShell(input: string, offset: number, comment: (start: number
     const { open } = frame;
     // A hash immediately after a word is literal. Inside double quotes only
     // escapes, substitutions and the closing quote need inspection.
-    const plain = open === '"' ? quotedText : word;
+    const plain = open === '"' ? quotedText : words;
     plain.lastIndex = i;
     if (plain.test(input)) {
       i = plain.lastIndex;
-      boundary = false;
+      boundary = input[i - 1] === ' ' || input[i - 1] === '\t';
       if (i === input.length) break;
     }
     const c = input[i];
@@ -179,7 +179,7 @@ export function scanShell(input: string, offset: number, comment: (start: number
     } else {
       if (c === '\n' && pending.length > frame.first) i = bodies(input, i, pending.splice(frame.first));
       // Adjacent hashes in regexes and extended globs are pattern text.
-      boundary = ' \t\r\n;&'.includes(c);
+      boundary = '\r\n;&'.includes(c);
     }
   }
 }
