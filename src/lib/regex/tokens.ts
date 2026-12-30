@@ -22,7 +22,13 @@ export const isWord = (c: number) =>
   c === Char.Underscore;
 
 // Flat [kind, start, end, ...]. Text and Newline only with `tree`; the rest of the input is plain text.
-export function tokenize(input: string, profile: Profile, options: StripOptions, tree: boolean) {
+export function tokenize(
+  input: string,
+  profile: Profile,
+  options: StripOptions,
+  tree: boolean,
+  outerEnd = input.length,
+) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
   const outer = tree ? profile.textTree : profile.text;
   const inner = tree ? profile.blockTree : profile.block;
@@ -62,13 +68,8 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     return tokens;
   }
   const len = input.length;
-  let end = len;
-  if (!tree && profile.markers) {
-    end = 0;
-    for (const m of profile.markers) end = Math.max(end, input.lastIndexOf(m) + 1);
-  }
   // A block may extend past the last opener. Restore this bound when it closes.
-  const outerEnd = end;
+  let end = outerEnd;
   const text = input.slice(0, end);
   let special = outer;
   let depth = 0;
