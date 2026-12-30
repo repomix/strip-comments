@@ -26,6 +26,12 @@ In an ES module, use `import strip from '@repomix/strip-comments'`. On Node.js 1
 
 All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 
+`strip()` targets both comment kinds and `strip.first()` targets the first of either kind. Both ignore `line` and `block`. `strip.block()` always targets block comments and includes line comments only with `line: true`. `strip.line()` always targets line comments and includes block comments only with `block: true`.
+
+```js
+strip('run();// c', { line: false }); // => 'run();'
+```
+
 ### strip.parse(input, options)
 
 Returns the root of a concrete syntax tree (CST). Enable `line`, `block` or both to get comment nodes. By default, neither kind is recognized.

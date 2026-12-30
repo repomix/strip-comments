@@ -23,13 +23,13 @@ export interface StripOptions {
    */
   typescript?: boolean;
   /**
-   * If `false`, strip only block comments
-   * @default true
+   * Enable line comments in `strip.block()` and `strip.parse()` (off by default).
+   * Ignored by `strip()`, `strip.line()` and `strip.first()`.
    */
   line?: boolean;
   /**
-   * If `false`, strip only line comments
-   * @default true
+   * Enable block comments in `strip.line()` and `strip.parse()` (off by default).
+   * Ignored by `strip()`, `strip.block()` and `strip.first()`.
    */
   block?: boolean;
   /**
@@ -73,7 +73,8 @@ export interface Block extends Node {
 }
 
 /**
- * Strip all code comments from the given input string
+ * Strip both kinds of comment regardless of `line` and `block`.
+ * @example strip('run();// c', { line: false }); // => 'run();'
  * @param input - String from which to strip comments
  * @param options - Options for stripping
  * @returns Modified string with comments removed
@@ -82,7 +83,7 @@ declare function strip(input: string, options?: StripOptions): string;
 
 declare namespace strip {
   /**
-   * Strip only block comments
+   * Strip block comments regardless of `block`. Include line comments only with `line: true`.
    * @param input - String from which to strip comments
    * @param options - Options for stripping
    * @returns Modified string with block comments removed
@@ -90,7 +91,7 @@ declare namespace strip {
   function block(input: string, options?: StripOptions): string;
 
   /**
-   * Strip only line comments
+   * Strip line comments regardless of `line`. Include block comments only with `block: true`.
    * @param input - String from which to strip comments
    * @param options - Options for stripping
    * @returns Modified string with line comments removed
@@ -98,7 +99,7 @@ declare namespace strip {
   function line(input: string, options?: StripOptions): string;
 
   /**
-   * Strip the first comment from the given input
+   * Strip the first comment of either kind regardless of `line` and `block`.
    * @param input - String from which to strip the first comment
    * @param options - Options for stripping
    * @returns Modified string with the first comment removed
