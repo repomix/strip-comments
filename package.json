@@ -50,7 +50,7 @@
     "fast-check": "5.0.1",
     "scanner-corpus": "npm:lodash@4.18.1",
     "strip-comments-baseline": "npm:@repomix/strip-comments@2.6.0",
-    "strip-comments-release": "npm:@repomix/strip-comments@2.9.4",
+    "strip-comments-release": "npm:@repomix/strip-comments@2.9.5",
     "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
