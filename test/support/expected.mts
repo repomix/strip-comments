@@ -4,6 +4,7 @@ import { type Profile, profile } from 'strip-comments-release/lib/regex/profile.
 import { tokenize } from 'strip-comments-release/lib/regex/tokens.js';
 import { scannerRanges } from 'strip-comments-release/lib/scanner/scan.js';
 import type { StripOptions } from '../../index.js';
+import { scannerLanguages } from '../compat/results.mts';
 
 interface Comment {
   start: number;
@@ -194,10 +195,10 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
  * the indented syntax of Sass where its comments differ from 2.x.
  */
 export function expectedOutput(input: string, options: StripOptions): string | undefined {
-  if (options.jsx !== undefined) return expectedScanner(input, options, [true, true]);
-  const language = options.language?.toLowerCase();
+  const language = options.language?.toLowerCase() ?? 'javascript';
+  if (scannerLanguages.includes(language)) return expectedScanner(input, options, [true, true]);
   if (language !== 'vue' && language !== 'svelte') {
-    return expectedRegex(input, rules(options), options, [true, true], language === 'sass');
+    return expectedRegex(input, rules({ language }), options, [true, true], language === 'sass');
   }
   let output = '';
   let at = 0;

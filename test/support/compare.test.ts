@@ -15,6 +15,9 @@ it.each<[Method, string, strip.StripOptions, string]>([
   ['strip', '<style lang=scss>/*</style>', { language: 'vue' }, '<style lang=scss></style>'],
   ['strip', '<style lang=scss>/*</style>', { language: 'svelte' }, '<style lang=scss></style>'],
   ['strip', '/*! /* a */ */ /* b */', { language: 'rust', ...safe }, '/*! /* a */ */ '],
+  ['strip', '"a" // b', { language: 'PYTHON', jsx: true }, '"a" // b'],
+  ['strip', 'a /* b */\nc // d', { language: 'JS' }, 'a \nc '],
+  ['strip', 'a // b', { language: 'SCSS' }, 'a '],
   ['first', '/*!*///!\n/*', { language: 'c', ...safe }, '/*!*///!\n'],
 ])('accepts the output of %s for %j with %o', (method, input, options, output) => {
   expect(method === 'strip' ? strip(input, options) : strip[method](input, options)).toBe(output);

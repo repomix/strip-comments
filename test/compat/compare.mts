@@ -31,7 +31,7 @@ export function compareOutput(
   options: strip.StripOptions,
   historical: boolean,
 ) {
-  const { language = 'javascript' } = options;
+  const language = options.language?.toLowerCase() ?? 'javascript';
   const run = method === 'strip' ? candidate : candidate[method];
   const label = language + ' ' + method;
   const scanner = scannerLanguages.includes(language);

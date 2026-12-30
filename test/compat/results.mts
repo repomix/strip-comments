@@ -148,7 +148,8 @@ const blockOpeners: Record<string, string> = {
 };
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
-export function unchanged(language: string, input: string) {
+export function unchanged(name: string, input: string) {
+  const language = name.toLowerCase();
   if (scannerLanguages.includes(language)) return false;
   if (language === 'html' && /<(?:script|style|textarea|title|xmp)(?=[\s/>])/i.test(input)) return false;
   if (language === 'xml' && input.includes('<![CDATA[')) return false;
