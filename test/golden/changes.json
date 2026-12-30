@@ -3205,5 +3205,151 @@
       "9EabJitZpjhxU+hX3AvOfcQvYW5luptGwZcT25x8I6k=": ["strip", "strip keepProtected", "strip safe"],
       "+uCs6OgLRULedhZDOUZKwFdlPVRWIFNLM/G5JMAEcVI=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
     }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "banner.js",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "fwB8GuCDX87G8yX91eujXbqVgGnBULyXA8B94G4DkwY=": ["strip"],
+      "Ojb4PL7zXRGoDSdUBW4uPqLZtYaHxK2z7+6/JOGNV4Q=": ["strip keepProtected", "strip safe"],
+      "Sl23W9Owh0zaKKyP7o3YBEpK5NoFnA/NDlkyMRq64Gg=": ["strip first", "block first", "first", "first first"],
+      "wDFHyB9SW/xpcmG8wP8isQvQQVQts3nzKElQ671FvZQ=": ["strip first keepProtected", "block keepProtected", "block safe", "block first keepProtected", "first keepProtected", "first safe", "first first keepProtected"],
+      "g/3XDglq3ocwnQrcJjYyp7cAdU3chydv3O4u+Ksl0EA=": ["block"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "banner.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "RyDL9lndZdpWvw2fExMiDse6EfZVmfXwgecTn/bvdsI=": ["strip"],
+      "kqmSDTXjsVR+mPNnEW3f4IyEkjEET5grC+gdYVKKiGU=": ["strip keepProtected", "strip safe"],
+      "8gnf7/sV405NdX+6O2wZgBUU+R0/Z3HLXARYdAPOJPo=": ["strip first", "block first", "first", "first first"],
+      "7tQUqGsJ917RdRW0nZfAMWN+YRxNh6JxH7U8rn+24S4=": ["strip first keepProtected", "block keepProtected", "block safe", "block first keepProtected", "first keepProtected", "first safe", "first first keepProtected"],
+      "dQmV9dtp3ebBcMBA/puyiePslHuXt6GQyv19EOWkMLE=": ["block"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/c.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "+6LpjwGDPv4lzdE0sQCTjSIgjs3s7MQVy8VAndf/SvM=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "G0fg6rYHhk3mW5VB1qtpeBV6qCggXnxL5ztbf1AyqWw=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "0Ljd4A0bZc0dCQyfJJ2vvctHI+TInoudVyCPLMf1bd8=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "jAXUm1VnKdNW31yk1fMh6DHCeygWFCA1NQX5gpzkgw8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/go.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "hmkBNk8ArE3s+Xe1xsdwwO2ml+MYNgVnsfhO5T4gHyU=": ["strip", "strip keepProtected", "strip safe"],
+      "siTow4W80WgDcyHqSpfkoO5sJUGYVHXBlEWb+SNlwC8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "iZwzYnqp1ac6YjdqDok1HEXGJdlYW530hJ1d7Lid+2M=": ["strip", "strip keepProtected", "strip safe"],
+      "Hr2+ZwPuOOOWoVDMxA8oR9AtzK5LRbpIHwJXze+TAiM=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/php.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "BzsqjjKNbvynSWDvW0/Mk7zh0v3KaB3YsIazvPMA2vI=": ["strip", "strip keepProtected", "strip safe"],
+      "7BnHg+aUX1jNlG5xsM5qTmk4P5drMVK3GqE/kt895os=": ["block", "block keepProtected", "block safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "CT3TtW/AA7jeqOUXBZtQjrCp/3PZhaPuM+0DIab/q3M=": ["strip", "strip keepProtected", "strip safe"],
+      "62Klc/1ipLjBOHbWlKy2n+zZSBBQI8PYy5m+8Z0WHA8=": ["block", "block keepProtected", "block safe"],
+      "ryIo380gtPhBmdjBsp7sUXe7Bm9lMg2cSxiLpqvvgkQ=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/swift.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "P12oW/xZwGjp1+olylM3la5OttYKbnyFVnWgdneOowg=": ["strip", "strip keepProtected", "strip safe"],
+      "qRkeCXcOg01Aq2L6G1PrSf07+rHm6apIdC/OWfRWojw=": ["block", "block keepProtected", "block safe"],
+      "MRf7zVMXOAoYYCxmM2F48RmQH8fJqrUSWkC3Y7Lb6co=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "1QyTAn/StMV+GbXcfSYtHkKyIlQYyE0K28ai2iWSnJg=": ["strip", "strip keepProtected", "strip safe"],
+      "+ESYdJUaU6vvehv+qRq3iGfLDqp0X/PC9euqGgZfy5E=": ["block", "block keepProtected", "block safe"],
+      "vx0NBoc9rPzHqKX24oWpEA4hkxo2e42rnr/i6E6doNE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "strip-all.js",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "1A3VE4b94ESwVp8/l3TCt9rYI4gjAhZL9tMi1RkGmqE=": ["strip"],
+      "XA1U5MBXzRfiV6CHgBZ393SL8wLNLqCpQOyaFGfrne8=": ["strip keepProtected", "strip safe"],
+      "hgRSeOxR2IXG1Czl7Sw6vJBTf3UrWBsXWLf4gkARjRw=": ["strip first", "block first", "first", "first first"],
+      "EbjrVY1tPBsH5DLBJOyC4osmQSWHXcF8CPckwxXM6Z4=": ["block"],
+      "wI1qhlUUv1iRJ+s2X+fmDoyIIAYbtX8pY9b8pRp5gK4=": ["block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "QfofRSoqw2bRlCjb88QRjbwZfC1WqD9tlTAuQOlb8uY=": ["strip"],
+      "39Q5DKdG6YU6KVHSJfPTmjgMA0XnHe5JzqIOvtlgqQc=": ["strip keepProtected", "strip safe"],
+      "hhwtf2LDVD8BW4acRnOnaAJILCq1devNAhooVOJlw0A=": ["strip first", "block first", "first", "first first"],
+      "yW41JdX8gfXMa0iZV4nGvQD0qEWfrn9lZpgEvP0PeRw=": ["block"],
+      "VSbL8DRWnzOH0/kC6ScoXeQMYRz8lo1eoCnaS3UylqM=": ["block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "1G8XSrCHYaVIISYgU2LEF1O6uOexLf05gRLwRxzcRMA=": ["strip"],
+      "VSf+aQxI90ZZXHHztrPL6ETXFu0LWDmH7aOG/ULyyVE=": ["strip keepProtected", "strip safe"],
+      "2Y78qwSsMJkpG3DDEVJPIIQx1kDHpVM84+numiHoVP0=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"],
+      "XMmeu1Cme4ExsXefKj+nRS8HuH0zOb0W1X4w+rRAylA=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["js-scanner jsx=true typescript=true", "js-scanner jsx=true typescript=false", "js-scanner jsx=true typescript=auto", "js-scanner jsx=false typescript=true", "js-scanner jsx=false typescript=false", "js-scanner jsx=false typescript=auto"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "r+89AKeptiCeLTrze9fUy7vWZ/f8qfUUk3Ro6RjF40I=": ["strip"],
+      "x2TYkwCvaPZD+S3mVTxDRv2AvY6iPPdEJQ8QP4CK0sc=": ["strip keepProtected", "strip safe"],
+      "5ZMtnM5/x3LSUF2QHgMIfWonJYCvIKO94k35NqCXjO8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"],
+      "dT/4HoFKebRcS64PX2GAWT7JUn9EEdrkxx2BsTs9TQ4=": ["block", "block keepProtected", "block safe"]
+    }
   }
 ]

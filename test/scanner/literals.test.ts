@@ -17,7 +17,7 @@ describe('strings, templates and regex literals', () => {
 
     it('should not start a comment inside a regex character class', () => {
       const input = 'const re = /[/*]/;\nkeep();\n/* c */\nkeep();\n';
-      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\n\nkeep();\n');
+      assert.strictEqual(scan(input), 'const re = /[/*]/;\nkeep();\nkeep();\n');
     });
 
     it('should not start a comment inside a tagged template', () => {
@@ -27,14 +27,14 @@ describe('strings, templates and regex literals', () => {
 
     it('should strip comments after a string ending in an escaped backslash', () => {
       const input = "const BACKSLASH = '\\\\';\n// line comment\n/** block comment */\nconst SPACE = ' ';\n// after\n";
-      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\n\nconst SPACE = ' ';\n\n");
+      assert.strictEqual(scan(input), "const BACKSLASH = '\\\\';\n\nconst SPACE = ' ';\n\n");
       const dq = 'const B = "\\\\";\n// line comment\nconst S = " ";\n';
       assert.strictEqual(scan(dq), 'const B = "\\\\";\n\nconst S = " ";\n');
     });
 
     it('should strip comments between an empty string and the next quote', () => {
       const input = "const EMPTY = '';\n/** gone */\nconst SPACE = ' ';\n";
-      assert.strictEqual(scan(input), "const EMPTY = '';\n\nconst SPACE = ' ';\n");
+      assert.strictEqual(scan(input), "const EMPTY = '';\nconst SPACE = ' ';\n");
     });
   });
 

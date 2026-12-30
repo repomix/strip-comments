@@ -7,7 +7,14 @@ const start = performance.now();
 const strip = require(dir);
 const load = performance.now() - start;
 
-const options = cases[name];
+const options = { ...cases[name] };
+if ('jsx' in options) {
+  // 2.x used the scanner only under this name.
+  try {
+    strip('', { language: 'js-scanner' });
+    options.language = 'js-scanner';
+  } catch {}
+}
 const input = inputFor(name);
 const opts = { ...options, preserveNewlines: true };
 let elapsed = null;

@@ -186,10 +186,6 @@ describe('JavaScript line breaks', () => {
     expect(strip(input)).toBe(expected);
   });
 
-  it('should keep every break with js-scanner', () => {
-    expect(strip('a();\n/* c\n */\nb();', { language: 'js-scanner' })).toBe('a();\n\n\nb();');
-  });
-
   it('should separate tokens around a comment', () => {
     expect(strip('a < /* c */<T>b', { language: 'ts' })).toBe('a < <T>b');
     expect(strip('a </* c */<T>b', { language: 'ts' })).toBe('a < <T>b');

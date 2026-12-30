@@ -22,7 +22,7 @@ test('inherited language names are not supported', () => {
 });
 
 test('language lookup ignores case', () => {
-  for (const language of ['js-scanner', ...scannerLanguages]) {
+  for (const language of scannerLanguages) {
     assert.equal(strip(input, { language: language.toUpperCase() }), 'a b', language);
   }
 });
@@ -33,10 +33,12 @@ test('invalid arguments preserve error classes and messages', () => {
       constructor: TypeError,
       message: 'Expected input to be a string',
     });
-    assert.throws(() => fn(input, { language: 'typscript' }), {
-      constructor: Error,
-      message: 'Language "typscript" is not supported by strip-comments',
-    });
+    for (const language of ['typscript', 'js-scanner']) {
+      assert.throws(() => fn(input, { language }), {
+        constructor: Error,
+        message: `Language "${language}" is not supported by strip-comments`,
+      });
+    }
     assert.throws(() => fn(input, { language: 42 as unknown as string }), {
       constructor: TypeError,
       message: 'Expected options.language to be a string',
@@ -49,7 +51,7 @@ test('import and require return the same function', () => {
   assert.equal(require(fileURLToPath(entry)), strip);
 });
 
-const scanner = { language: 'js-scanner' };
+const scanner = { language: 'javascript', typescript: false };
 
 test('strip forces both kinds while block and line honor the other flag', () => {
   assert.equal(strip('a // b', { line: false }), 'a ');
@@ -111,10 +113,7 @@ test('incomplete programs retain mode-specific slash handling', () => {
 test('non-boolean options retain their individual coercion rules', () => {
   for (const mode of [{}, scanner]) {
     assert.equal(strip('/*! a */', { ...mode, keepProtected: 1 as unknown as boolean }), '');
-    assert.equal(
-      strip('/*\n\n*/', { ...mode, preserveNewlines: 1 as unknown as boolean }),
-      mode === scanner ? '\n' : '',
-    );
+    assert.equal(strip('/*\n\n*/', { ...mode, preserveNewlines: 1 as unknown as boolean }), '');
     assert.equal(strip('//a\n//b', { ...mode, first: 1 as unknown as boolean }), '\n//b');
     assert.equal(strip('/*a*//*b*/', { ...mode, first: 1 as unknown as boolean }), '/*b*/');
   }

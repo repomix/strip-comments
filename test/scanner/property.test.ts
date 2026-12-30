@@ -17,7 +17,7 @@ const sameAsBabel = (input: string, file: string, jsx: boolean, typescript = tru
   assert.deepStrictEqual(candidates(input, jsx, typescript), expected, input);
 };
 
-describe('js-scanner property tests against @babel/parser', { timeout: 120000 }, () => {
+describe('JavaScript property tests against @babel/parser', { timeout: 120000 }, () => {
   it('should return an ordered subset and keep uncertain text on incomplete input', async () => {
     const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);
     // Babel cannot supply ranges for an invalid regex continuation or a
@@ -33,7 +33,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
         (input, jsx, typescript, prefix, cut) => {
           candidates(input, jsx, typescript);
           const tail = cut ? '/* ' + input.replaceAll('*/', '* /') : JSON.stringify(input);
-          const options = { language: 'js-scanner', jsx, typescript };
+          const options = { language: 'javascript', jsx, typescript };
           assert.strictEqual(strip(prefix + '\n// drop\n' + tail, options), prefix + '\n\n' + tail);
         },
       ),
@@ -51,7 +51,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     });
     await fc.assert(
       fc.property(source, flags, (input, { kind, ...flags }) => {
-        const options = { ...flags, language: 'js-scanner', first: true };
+        const options = { ...flags, language: 'javascript', first: true, preserveNewlines: true };
         // An ambiguous first candidate may be kept. An explicit leading
         // comment must be removed, leaving the arbitrary suffix untouched.
         const header = flags.keepProtected ? '/*! keep */' : '';
@@ -70,8 +70,8 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
           if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
           const prefix = input.slice(0, start);
           const suffix = input.slice(end);
-          const newline = comment.match(/\r\n|[\r\n\u2028\u2029]/);
-          const gaps = newline ? [newline[0]] : block ? ['', ' '] : [''];
+          const newline = block && comment.match(/\r\n|[\r\n\u2028\u2029]/g);
+          const gaps = newline ? [newline.join('')] : block ? ['', ' '] : [''];
           assert.ok(
             gaps.some((gap) => output === prefix + gap + suffix),
             input,
@@ -117,7 +117,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
         const input = source.replaceAll('$C', '/*' + breaks.join('text') + '*/' + tail);
         const expected = ast(input);
         for (const preserveNewlines of [false, true]) {
-          for (const language of ['js-scanner', 'javascript', 'ts']) {
+          for (const language of ['javascript', 'ts']) {
             assert.strictEqual(ast(strip(input, { language, preserveNewlines })), expected, input);
           }
         }
@@ -140,7 +140,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
         const wrap = (text: string) => (template ? '`${' + text + '}`' : text);
         const input = wrap(a + comment + b);
         assert.strictEqual(
-          strip(input, { language: 'js-scanner' }),
+          strip(input, { language: 'javascript', typescript: false }),
           wrap(a + (comment.includes('\n') ? '\n' : space) + b),
         );
       }),
@@ -176,7 +176,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       fc.property(shapes, gap, leaf, (shape, space, value) => {
         const input = shape + space + 'use(' + value + '); // tail';
         sameAsBabel(input, 'generated.js', true, false);
-        const output = strip(input, { language: 'js-scanner', jsx: true, typescript: false });
+        const output = strip(input, { language: 'javascript', jsx: true, typescript: false });
         for (const mode of ['script', 'module'] as const) {
           assert.strictEqual(ast(output, mode), ast(input, mode), input);
         }

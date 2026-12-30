@@ -82,9 +82,9 @@ describe('line terminators inside block comments', () => {
     });
   }
 
-  it('should keep one break per removed comment and respect protected comments', () => {
+  it('should keep one break for adjacent removed comments and respect protected comments', () => {
     const input = 'a/**//*\r\n\n*//*!\n*/b';
-    assert.strictEqual(scan(input), 'a\r\n\nb');
+    assert.strictEqual(scan(input), 'a\r\nb');
     assert.strictEqual(scan(input, { keepProtected: true }), 'a\r\n/*!\n*/b');
   });
 });

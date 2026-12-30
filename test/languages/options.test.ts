@@ -9,7 +9,9 @@ import { modes } from '../support/release-inputs.mts';
 // full release corpus is much larger and includes deliberate syntax changes.
 it.each([...modes()])('matches the release on comment options in $name', ({ name, rules, options }) => {
   // Use the 2.x scanner for the new scanner defaults. CRLF stays in both modes.
-  const language = scannerLanguages.includes(name) ? 'js-scanner' : (releaseNames[name] ?? options.language);
+  const language = scannerLanguages.includes(options.language ?? '')
+    ? 'js-scanner'
+    : (releaseNames[name] ?? options.language);
   for (const [open, close] of rules.comments) {
     const protect = `${open}!a${close}`;
     const input = `\r\n${protect}\r\n${open}b${close}\r\n${open}c${close}`;

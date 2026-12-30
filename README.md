@@ -65,6 +65,7 @@ The default `javascript`, `js` and `ts` now use the scanner [described below](#j
 - Text that looks like a comment in a string, template, regular expression or JSX stays. Version 2 could cut it.
 - Files with `<T>value` type assertions need `language: 'ts'`. With the default, comments can remain.
 - An unclosed block comment is no longer removed.
+- The language name `js-scanner` is gone. For its reading of plain JavaScript, use `javascript` with `typescript: false`. For TypeScript, use `ts` for .ts files and `tsx` for .tsx files.
 - The misspelled language name `typscript` is gone. Use `ts` or `typescript`.
 
 ## JavaScript and TypeScript
@@ -84,13 +85,11 @@ All six names read TypeScript syntax. Only `ts` and `typescript` read `<T>value`
 
 The scanner inserts a space when removing a comment would join tokens. Between code on both sides, it keeps the first line break inside a block comment because it can end a statement. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
 
-`js-scanner` is the same scanner, but keeps the line of a removed block comment and the first line break inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
-
 ## Language names
 
 The `language` option is case-insensitive.
 
-`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `scss`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
+`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `scss`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 

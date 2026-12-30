@@ -34,24 +34,21 @@ export function compareOutput(
   const { language = 'javascript' } = options;
   const run = method === 'strip' ? candidate : candidate[method];
   const label = language + ' ' + method;
-  const scanner = scannerLanguages.includes(language) || language === 'js-scanner';
+  const scanner = scannerLanguages.includes(language);
   const syntax = scanner && {
     jsx: options.jsx ?? (language !== 'ts' && language !== 'typescript'),
     typescript: options.typescript ?? true,
   };
-  if (language === 'js-scanner') {
-    const expected = method === 'strip' ? baseline : baseline[method];
-    assert.equal(run(input, options), expected(input, options), label);
-    return;
-  }
   const output = expectedOutput(input, { ...options, ...syntax, ...kinds[method] });
   // The tests for Sass cover the input where its comments changed.
   if (output === undefined) return;
   assert.equal(run(input, options), output, label);
   // Also check each name against the default with both syntax flags explicit.
   if (syntax) assert.equal(run(input, options), run(input, { ...options, language: 'javascript', ...syntax }), label);
-  if (!historical || !comparable(method, input, options)) return;
+  if (!syntax && (!historical || !comparable(method, input, options))) return;
   const preserve = { ...options, preserveNewlines: true };
+  // 2.6.0 has the scanner under another name.
+  const old = syntax ? { ...preserve, ...syntax, language: 'js-scanner' } : preserve;
   const expected = method === 'strip' ? baseline : baseline[method];
-  assert.equal(run(input, preserve), expected(input, preserve), label);
+  assert.equal(run(input, preserve), expected(input, old), label);
 }

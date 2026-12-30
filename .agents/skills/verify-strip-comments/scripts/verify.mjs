@@ -69,8 +69,9 @@ async function checkout([language, repo, sha, ...patterns]) {
   return files;
 }
 
-// 2.x reads SCSS as sass.
+// 2.x reads SCSS as sass and uses its scanner only as js-scanner.
 function headOptions(options, file) {
+  if (options.language === 'js-scanner') return { ...options, language: 'javascript' };
   return options.language === 'sass' && file.endsWith('.scss') ? { ...options, language: 'scss' } : options;
 }
 

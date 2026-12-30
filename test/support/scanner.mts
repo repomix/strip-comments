@@ -5,7 +5,7 @@ import candidates from './candidates.mts';
 import { babelRanges } from './differential.mts';
 
 export const scan = (input: string, options?: strip.StripOptions) =>
-  strip(input, { language: 'js-scanner', ...options });
+  strip(input, { language: 'javascript', typescript: options?.jsx === false, ...options });
 
 export const checkSyntax = (cases: [name: string, input: string, expected: string][]) => {
   for (const [name, input, expected] of cases) {

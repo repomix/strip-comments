@@ -54,8 +54,7 @@ function layout(input: string, options: strip.StripOptions, keepsBreak: boolean)
 const lines = (text: string) => text.split(/\r\n|[\r\n\u2028\u2029]/).map((line) => line.replace(/[ \t]/g, ''));
 
 it.each([...modes()])('removes the lines of blocks that stand alone in $name', async ({ name, ...mode }) => {
-  const keepsBreak = scannerLanguages.includes(name);
-  if (name.startsWith('js-scanner')) return;
+  const keepsBreak = scannerLanguages.includes(mode.options.language ?? '');
   const [open, close] = mode.rules.comments.at(-1) as [string, string];
   const piece = fc.constantFrom(open + 'a' + close, `${open}a\nb${close}`, 'x', ' ', '\t', '\n', '\r\n', '"y"', ';');
   const layouts = fc.array(piece, { maxLength: 24 }).map((pieces) => pieces.join(''));

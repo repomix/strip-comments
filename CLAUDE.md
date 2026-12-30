@@ -88,8 +88,7 @@ Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts`
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
 JavaScript and TypeScript have no regex profile. `jsxByName` in `scanner/scan.ts` lists the
-names that go to the scanner. All but `js-scanner` remove the lines of a block comment that
-stands alone, as the regex languages do. `src/lib/scanner.ts` exports `scanComments`
+names that go to the scanner. `src/lib/scanner.ts` exports `scanComments`
 and `stripScanner`. The following files live in `src/lib/scanner/`.
 
 - `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from

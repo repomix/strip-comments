@@ -62,7 +62,7 @@ describe('uncertain comment markers', () => {
 
   for (const [mode, input] of examples) {
     it(`should keep ${mode} code: ${input}`, () => {
-      const options = { language: 'js-scanner', jsx: mode !== 'ts', typescript: mode !== 'js' };
+      const options = { language: 'javascript', jsx: mode !== 'ts', typescript: mode !== 'js' };
       assert.strictEqual(strip(input, options), input);
     });
   }
@@ -79,7 +79,7 @@ describe('uncertain comment markers', () => {
     ['const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x / 2; // clamp', '// clamp'],
   ]) {
     it(`should remove ${comment} from ${input}`, () => {
-      assert.strictEqual(strip(input, { language: 'js-scanner', typescript: true }), input.replace(comment, ''));
+      assert.strictEqual(strip(input, { language: 'javascript', typescript: true }), input.replace(comment, ''));
     });
   }
 
@@ -94,7 +94,7 @@ describe('uncertain comment markers', () => {
       for (const typescript of [true, false]) {
         const input = 'a+b.c-d_1://host\nx:// note\nx://\nx: //note\nx://';
         assert.strictEqual(
-          strip(input, { language: 'js-scanner', jsx, typescript }),
+          strip(input, { language: 'javascript', jsx, typescript }),
           'a+b.c-d_1://host\nx:\nx:\nx: \nx:',
         );
       }

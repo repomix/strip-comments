@@ -276,9 +276,9 @@ export function* modes(): Generator<Mode> {
   for (const jsx of [true, false]) {
     for (const typescript of [true, false]) {
       yield {
-        name: 'js-scanner jsx=' + jsx + ' typescript=' + typescript,
+        name: 'javascript jsx=' + jsx + ' typescript=' + typescript,
         rules: syntax.javascript,
-        options: { language: 'js-scanner', jsx, typescript },
+        options: { language: 'javascript', jsx, typescript },
       };
     }
   }

@@ -3,7 +3,7 @@ import * as fc from 'fast-check';
 import { it } from 'vitest';
 import strip from '../../index.js';
 
-it.each(['css', 'javascript', 'rust', 'js-scanner'])('keeps every block after the first in %s', async (language) => {
+it.each(['css', 'javascript', 'rust'])('keeps every block after the first in %s', async (language) => {
   const body = fc.stringMatching(/^[a-z\n]*$/);
   const options = { language, preserveNewlines: true };
   await fc.assert(

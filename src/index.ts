@@ -100,7 +100,7 @@ const first = (input: string, options?: StripOptions): string => {
  * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
  * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
  * @option {Boolean} [options] `jsx` For JavaScript and TypeScript, recognize JSX (default `false` for `ts` and `typescript`, otherwise `true`)
- * @option {Boolean} [options] `typescript` For JavaScript and TypeScript, apply TypeScript-only readings (default `true`, or `!jsx` with `js-scanner`)
+ * @option {Boolean} [options] `typescript` For JavaScript and TypeScript, apply TypeScript-only readings (default `true`)
  * @return {String} modified input
  * @api public
  */

@@ -76,12 +76,10 @@ const needsSeparator = (input: string, left: number, right: number) => {
 
 /**
  * Removes the comments found by `scanComments`, so that:
- * - text after a block comment is kept as is, including its line break;
+ * - a block comment alone on its lines goes with those lines, as in other
+ *   languages. After code, its line break stays;
  * - a multiline block comment counts as a line terminator for semicolon
- *   insertion, so keep its first line break even in the default mode;
- * - `compact` drops the whole lines of a block comment that shares them with
- *   no code, as in other languages. It keeps the first line break inside a
- *   comment only between code on both sides;
+ *   insertion, so its first line break stays between code on both sides;
  * - `preserveNewlines` keeps the line breaks inside a removed block comment,
  *   as they were (`\r\n` stays `\r\n`);
  * - `keepProtected` keeps `/*!` and `//!` comments, also with `preserveNewlines`;
@@ -90,7 +88,7 @@ const needsSeparator = (input: string, left: number, right: number) => {
 
 export const emitScanner = (
   input: string,
-  { ranges, tagComments, kept, compact }: ScanResult,
+  { ranges, tagComments, kept }: ScanResult,
   options: StripOptions,
   edges: Edges = wholeInput,
 ) => {
@@ -113,7 +111,7 @@ export const emitScanner = (
     if (!removable(start)) continue;
     // A vetoed comment of the selected kind still counts as first.
     if (options.first && (removed || (kept && kept.some((p) => p < start && removable(p))))) break;
-    if (compact && isBlock && options.preserveNewlines !== true && start >= checked) {
+    if (isBlock && options.preserveNewlines !== true && start >= checked) {
       // Removed blocks with only spaces between them count as one.
       let runEnd = end;
       let next = k + 2;
@@ -148,7 +146,7 @@ export const emitScanner = (
     if (breaks) {
       out += breaks.join('');
       left = -1;
-      if (compact && options.preserveNewlines !== true) keepBreak = false;
+      if (options.preserveNewlines !== true) keepBreak = false;
     } else if (isBlock) {
       // Look through adjacent removals in '< /**/ ! /**/ --' before
       // committing to the first gap. Keep the space before the '!'.

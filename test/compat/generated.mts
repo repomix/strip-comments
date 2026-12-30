@@ -15,7 +15,7 @@ const programs = fc.oneof(
   pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
 );
 const scanner = fc.record({
-  language: fc.constant('js-scanner'),
+  language: fc.constant('javascript'),
   jsx: fc.boolean(),
   typescript: fc.boolean(),
   input: programs,
@@ -42,7 +42,7 @@ for (const language of scannerLanguages) {
 for (const [name, source] of Object.entries(sources)) {
   await fc.assert(
     fc.property(source, flags, ({ input, ...mode }, options) => {
-      const historical = unchanged(name, input);
+      const historical = unchanged(mode.language ?? name, input);
       const opts = { ...mode, ...options };
       for (const method of methods) compareOutput(strip, method, input, opts, historical);
     }),

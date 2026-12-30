@@ -35,7 +35,9 @@ for (const mode of modes()) {
   const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
   for (const { group, input, flags, method } of inputs(mode, samples)) {
     const opts = flags ? { ...options, ...flags } : options;
-    const old = { ...opts, language: releaseNames[mode.name] ?? opts.language };
+    // The modes with explicit flags compare the scanners. 2.x had it only as js-scanner.
+    const name = 'jsx' in options ? 'js-scanner' : releaseNames[mode.name];
+    const old = { ...opts, language: name ?? opts.language };
     const before = method ? release[method](input, old) : release(input, old);
     const head = method ? strip[method](input, opts) : strip(input, opts);
     comparisons++;
