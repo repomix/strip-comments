@@ -111,7 +111,7 @@ for (const language of ['c', 'cpp', 'java', 'go']) trailingComment(language, '//
 trailingComment('python', '#');
 it('ignores brackets and quotes in retained Python comments', () => {
   const input = '# ( """\n"""doc"""\nrun( # )\n    """keep"""\n)';
-  assert.equal(strip.block(input, { language: 'python' }), input.replace('"""doc"""', ''));
+  assert.equal(strip.block(input, { language: 'python' }), input.replace('"""doc"""\n', ''));
 });
 for (const argument of ['db', '"# not a comment"']) {
   it(`keeps a Python triple-quoted argument after ${argument} and a trailing comment`, () => {
@@ -129,13 +129,13 @@ examples('python', [
   ['run(\n """a"""\n """b"""\n """c"""\n)', 'run(\n """a"""\n """b"""\n """c"""\n)'],
   ['x = \\\n    """value""" # c', 'x = \\\n    """value""" '],
   ['x = \\\r\n    """value""" # c', 'x = \\\r\n    """value""" '],
-  ['# header (\n# note \\\n"""module"""\nx = 1', '\n\n\nx = 1'],
-  ['def f(a, b=(1, 2)):\n    """doc"""\n    pass', 'def f(a, b=(1, 2)):\n    \n    pass'],
+  ['# header (\n# note \\\n"""module"""\nx = 1', '\n\nx = 1'],
+  ['def f(a, b=(1, 2)):\n    """doc"""\n    pass', 'def f(a, b=(1, 2)):\n    pass'],
   ['class A(B[C]):\n    """doc"""; pass', 'class A(B[C]):\n    ; pass'],
   ['x = "(" + f"{d["["]} (" # {\n"""doc"""', 'x = "(" + f"{d["["]} (" \n'],
   [')\n"""doc"""', ')\n'],
   ['x = (\n"""keep"""', 'x = (\n"""keep"""'],
-  ['# Author <user@example.org>\n\n"""doc"""\nx = 1 # c', '\n\n\nx = 1 '],
+  ['# Author <user@example.org>\n\n"""doc"""\nx = 1 # c', '\n\nx = 1 '],
   ['call(\n  # URL/\n  """# keep"""\n)', 'call(\n  \n  """# keep"""\n)'],
   ['x = f"{d["#key"]}" # c', 'x = f"{d["#key"]}" '],
   ['x = t"{{ {d["#key"]} }}" # c', 'x = t"{{ {d["#key"]} }}" '],
@@ -302,7 +302,7 @@ examples('ruby', [
   ['%Q^#@name^ # c', '%Q^#@name^ '],
   ['r = n %i# rem\nputs "#{n}"', 'r = n %i\nputs "#{n}"'],
   ['x=begin\ny=1\nend # c', 'x=begin\ny=1\nend '],
-  ['=begin\n  =end\ninner\n=end\nrun', '\nrun'],
+  ['=begin\n  =end\ninner\n=end\nrun', 'run'],
   ['=begin\nnote\n=end\f\nrun', '\f\nrun'],
   ['s = <<END\n"first\n  END\n# keep"\nEND\n', 's = <<END\n"first\n  END\n# keep"\nEND\n'],
   ['p <<-A, <<B\n  A\n  B\n# keep\nB\n# c', 'p <<-A, <<B\n  A\n  B\n# keep\nB\n'],

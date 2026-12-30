@@ -76,6 +76,7 @@ For most languages, `src/lib/regex/tokens.ts` matches the patterns in
 `src/lib/languages.ts`. It recognizes both comment kinds even when only one is
 selected. It records non-overlapping `[kind, start, end]` ranges for removal.
 `regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
+`src/lib/lines.ts` finds the lines of a block comment that stands alone. Both writers use it.
 With `first` it stops after the first removal.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
@@ -86,8 +87,8 @@ Dedicated scanners such as `regex/shell.ts` and `regex/yaml.ts` supply ranges di
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
 JavaScript and TypeScript have no regex profile. `jsxByName` in `scanner/scan.ts` lists the
-names that go to the scanner. All but `js-scanner` keep the 2.x line breaks, where `emit.ts`
-drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanComments`
+names that go to the scanner. All but `js-scanner` remove the lines of a block comment that
+stands alone, as the regex languages do. `src/lib/scanner.ts` exports `scanComments`
 and `stripScanner`. The following files live in `src/lib/scanner/`.
 
 - `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from

@@ -23,9 +23,11 @@ it.each([...modes()])('matches the release on comment options in $name', ({ name
           const hide = isProtected && preserveNewlines && (keepProtected || safe);
           const source = hide ? input.replace(protect, 'keep') : input;
           const show = (output: string) => (hide ? output.replace('keep', protect) : output);
-          assert.equal(strip(input, opts), show(release(source, before)));
+          // Blocks alone on their lines now go with those lines.
+          const text = (output: string) => (preserveNewlines ? output : output.replace(/[\r\n]/g, ''));
+          assert.equal(text(strip(input, opts)), text(show(release(source, before))));
           for (const method of ['line', 'block', 'first'] as const) {
-            assert.equal(strip[method](input, opts), show(release[method](source, before)), method);
+            assert.equal(text(strip[method](input, opts)), text(show(release[method](source, before))), method);
           }
         }
       }

@@ -25,6 +25,15 @@ const protectedBlock = /(?:\/\*\*?|#\[=*\[|<#)!/;
 const nestedLanguages = ['rust', 'kotlin', 'dart', 'swift', 'scala'];
 const withoutSpace = (output: string) => output.replace(/\s/g, '');
 
+// 2.x had other rules for the line breaks next to a removed block. Compare the
+// removed text with preserveNewlines instead, which kept its layout.
+function checkLayout(run: typeof strip.block, input: string, options: strip.StripOptions, label: string) {
+  if (options.preserveNewlines || run(input, { ...options, line: false }) === input) return options;
+  const preserve = { ...options, preserveNewlines: true };
+  assert.equal(withoutSpace(run(input, options)), withoutSpace(run(input, preserve)), label);
+  return preserve;
+}
+
 // Use the last release where 2.6.0 predates a language or a change in syntax.
 export function compareOutput(
   candidate: typeof strip,
@@ -34,18 +43,15 @@ export function compareOutput(
   historical: boolean,
 ) {
   const { language } = options;
-  const reference: typeof strip = historical && comparable(method, input, options) ? baseline : release;
   const run = method === 'strip' ? candidate : candidate[method];
-  const expected = method === 'strip' ? reference : reference[method];
   const label = language + ' ' + method;
+  options = checkLayout(run, input, options, label);
+  const reference: typeof strip = historical && comparable(method, input, options) ? baseline : release;
+  const expected = method === 'strip' ? reference : reference[method];
   if (language && scannerLanguages.includes(language)) {
     const syntax = { jsx: language !== 'ts' && language !== 'typescript', typescript: true };
-    // 2.x has only the non-compacting scanner. Also check each name against
-    // the default scanner with both syntax flags explicit when compacting.
-    if (!options.preserveNewlines && input.includes('/*')) {
-      assert.equal(run(input, options), run(input, { ...options, language: 'javascript', ...syntax }), label);
-      options = { ...options, preserveNewlines: true };
-    }
+    // Also check each name against the default with both syntax flags explicit.
+    assert.equal(run(input, options), run(input, { ...options, language: 'javascript', ...syntax }), label);
     assert.equal(run(input, options), expected(input, { ...options, language: 'js-scanner', ...syntax }), label);
     return;
   }
@@ -64,7 +70,6 @@ export function compareOutput(
   if ((options.keepProtected || options.safe) && protectedBlock.test(input)) {
     if (nestedLanguages.includes(language ?? '')) return;
     const compact = { ...options, preserveNewlines: false };
-    assert.equal(run(input, compact), expected(input, compact), label);
     assert.equal(withoutSpace(run(input, options)), withoutSpace(expected(input, compact)), label);
   } else if (options.preserveNewlines && input.includes('\r')) {
     // 2.x turned the CRLF line breaks of a removed comment into LF.

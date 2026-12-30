@@ -15,5 +15,5 @@ it('keeps an unclosed block comment and the code after it', () => {
 });
 
 it('removes closed comments', () => {
-  expect(strip('a\n  /* b\n     c */\n  color: red // d', { language: 'sass' })).toBe('a\n    color: red ');
+  expect(strip('a\n  /* b\n     c */\n  color: red // d', { language: 'sass' })).toBe('a\n  color: red ');
 });

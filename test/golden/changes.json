@@ -4,7 +4,6 @@
     "fixture": "other/php.txt",
     "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact.",
     "outputs": {
-      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
       "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
     }
@@ -14,7 +13,6 @@
     "fixture": "other/php.txt#crlf",
     "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact.",
     "outputs": {
-      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
       "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
@@ -37,8 +35,6 @@
     "fixture": "other/swift.txt#crlf",
     "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact.",
     "outputs": {
-      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
-      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
@@ -107,16 +103,7 @@
     "fixture": "other/c.txt",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "KKTZZO+rEbJoYRHVCiwoGdoiBU+Db1OqN/0h2dXvgzo=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
       "BZNRMFZ9H3UT+eVFi1iOO1DKMpuIzTMJkzRo80dlKGc=": ["strip preserveNewlines", "block preserveNewlines", "strip preserveNewlines keepProtected", "block preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["swift"],
-    "fixture": "other/c.txt#crlf",
-    "reason": "Read multiline, raw and interpolated text.",
-    "outputs": {
-      "PkJpYAjn2/KFy76bBiB62sAGi7nL1UGY6dL/LP8HCo0=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"]
     }
   },
   {
@@ -158,10 +145,6 @@
     "fixture": "strip-all.js#crlf",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "uUbbDTs6K87QyrXIp5Cqh2XEE9tYHejfl0iMkRX37mA=": ["strip"],
-      "kgN7h7PvjXRdwYU3/03ITcKIQd/XNPDz9BD6aDy+Wvo=": ["block"],
-      "JUt9PVgpg5CxdvYU7vQvWNwWt8q0/WVPyzP3+pri9js=": ["strip keepProtected", "strip safe"],
-      "I5dje8gHKTw/4Sxihrd2JU/lrn65cqw43LkCPb/UBQM=": ["block keepProtected", "block safe"],
       "/fZtisqNZ6/MNbt24NIFHj1awA4xZmzR02ae6Gr/JyI=": ["line first", "line first keepProtected"]
     }
   },
@@ -179,21 +162,10 @@
     }
   },
   {
-    "profiles": ["swift"],
-    "fixture": "strip-keep-line.js#crlf",
-    "reason": "Read multiline, raw and interpolated text.",
-    "outputs": {
-      "MoGw6OljexallR4Df49UjzZ+7bwjEw6QmzYgk3xQCBQ=": ["strip"],
-      "mSnE1PLIWGpMZBCLo3MmQpZuwc7plrIUJgbS8irq+QM=": ["block", "block keepProtected", "block safe"],
-      "Uc9dfpZxcL/yIrlF71HW+o44YB6vMOByNzLOu6KOGzs=": ["strip keepProtected", "strip safe"]
-    }
-  },
-  {
     "profiles": ["csharp"],
     "fixture": "other/php.txt",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
       "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
     }
@@ -203,7 +175,6 @@
     "fixture": "other/php.txt#crlf",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
       "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
@@ -226,8 +197,6 @@
     "fixture": "other/swift.txt#crlf",
     "reason": "Read multiline, raw and interpolated text.",
     "outputs": {
-      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
-      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
@@ -256,15 +225,6 @@
   },
   {
     "profiles": ["php"],
-    "fixture": "banner.js#crlf",
-    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
-    "outputs": {
-      "0xEo55R/cKdLBkHmQT502xLWEtdrLQmWzPxZUF98Ec0=": ["strip"],
-      "FHsGsEsuiaASh7zuUDBDJQDzddrsBbzgL4s47UYBj/0=": ["strip keepProtected", "strip safe"]
-    }
-  },
-  {
-    "profiles": ["php"],
     "fixture": "line.js#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
@@ -277,7 +237,6 @@
     "fixture": "other/go.txt#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
-      "eLV0vAyFwCt4slrUiBAMJZo20LnMeZManQitgUZdBIU=": ["strip", "strip keepProtected", "strip safe"],
       "xZoDNYvaymlge6ZK42QeyQxwy316UqlUF1MdyiGxuL4=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "Coz2Cki9IQUR3eFe59KjMVOd3o5UgGMgFBilzTcobzg=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
@@ -296,7 +255,6 @@
     "fixture": "other/php.txt#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
-      "inYPX0d3vn+JTvRVgpEQqZZAmB/8RTXpVVTqGkbL3OU=": ["strip", "strip keepProtected", "strip safe"],
       "0sNqOu3Hb2iYcJTkk3HF6xvWj262w1fXpoxsI/TJUHQ=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "wkAWYMeDng18SqXvHhfZR8zT1uZ6wCydwdM+vXeDjsI=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
@@ -339,7 +297,6 @@
     "fixture": "other/swift.txt#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
-      "X/HTkES3CtbRRA+h32xAywCkodr33bcDoHtdHOzyP84=": ["strip", "strip keepProtected", "strip safe"],
       "V0TCP8iP016FHuX9jcSYojy+mI0GThZqW9YTIiZyA4Q=": ["line", "first", "line preserveNewlines", "first preserveNewlines", "line keepProtected", "first keepProtected", "line safe", "first safe", "strip first", "line first", "first first", "line preserveNewlines keepProtected", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"]
     }
   },
@@ -369,9 +326,7 @@
     "fixture": "strip-all.js#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
-      "iKkPkrJnm6sK5ZYXlOjoZ7TqN54ScToILs0hb3kVZwg=": ["strip"],
       "xDoW67f0+bfW7I6DpmLaGtzwTKJKULgoEwx80VC29K8=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "YY0VbbHx6gRZ//csqi52iyLV+kMo57wXPtRGBaylB6s=": ["strip keepProtected", "strip safe"],
       "6QJWghGvuvM2MaXQMhTbfo0smaKgRqXQMtV2CGdIc8I=": ["line first", "line first keepProtected"]
     }
   },
@@ -380,7 +335,6 @@
     "fixture": "strip-keep-line.js#crlf",
     "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF.",
     "outputs": {
-      "Fx2FfyKqAJUB5MWbN9vdCP5hOUi2/01n6mIVdsBOFUk=": ["strip", "strip keepProtected", "strip safe"],
       "FSa6o4g+xTesFx7FpCO/pTKil+cXssTwvMxaozUFQZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "DL6yqeI6z++/Hr3E4k95Axe6064SInpNRVnbak5RyPs=": ["line first", "line first keepProtected"]
     }
@@ -401,9 +355,7 @@
     "fixture": "banner.js#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "TwIzDR7aUtRZcS3htXyIGPIbLHKdTQXvVM2Rky971J8=": ["strip"],
-      "qmmYO8dFkLa5P/evDaITIJiLwcFeKVnhapRpCAkBeUA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "xs9Fu+4SNNme4Aic8sSiMTF4uHcUOPwR6+C4WJRIa9g=": ["strip keepProtected", "strip safe"]
+      "qmmYO8dFkLa5P/evDaITIJiLwcFeKVnhapRpCAkBeUA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
     }
   },
   {
@@ -427,7 +379,6 @@
     "fixture": "other/go.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "pMAkMFjwY/g8UYbPuaDvW4ravV/0igtHiWfg5I/tO0k=": ["strip", "first", "strip keepProtected", "first keepProtected", "strip safe", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
       "GLam6j8QVaTbz//2fbnRqVIh6EzynwUmDmtm/yV8QE0=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
       "CLvW4S17+nQmPDijof0qAvxyKHDnBGVyg/EVa9VKNes=": ["strip preserveNewlines", "first preserveNewlines", "strip preserveNewlines keepProtected", "first preserveNewlines keepProtected"]
     }
@@ -437,7 +388,6 @@
     "fixture": "other/go.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "SC0q9Pnmq/PcHdfrwBHDah6W98c4LgepJfxJDEo4KLk=": ["strip", "first", "strip keepProtected", "first keepProtected", "strip safe", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
       "XWf6S0lfWcVLrszobFLZb5lZBtP4NzhFjQn6Q124CyE=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
     }
   },
@@ -446,9 +396,7 @@
     "fixture": "other/php.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "qblvOdSA60FcL0pZ2JG52ELPMRoZ1Fs1Gs8za9fXaHw=": ["strip", "strip keepProtected", "strip safe"],
       "A9HeUfYY3Cn3epXUvHuCPG0YPPNlEokThvNg5l/dbms=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "YgPaWiMUqkmwVIExzv3lyTeC5kQenKpuUoPklpGjIoM=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"],
       "YyjES/Xv/V45YWX0YSDbmRKgMIbKieb39jPU+Dn40Z4=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
     }
   },
@@ -457,9 +405,7 @@
     "fixture": "other/php.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "WSG9Jn+nCiukP6tGpwDXI7MuGltfQsbl8chgrxr/swI=": ["strip", "strip keepProtected", "strip safe"],
-      "eqJVceFVBjAAzFsB7xGswBdT0FR/WUMSRHS3nUMR/6c=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "uX/5UAIljsPkm3kNVpRwuMw4a2YnEH2uYrlZ4nW5L+4=": ["first", "first keepProtected", "first safe", "strip first", "first first", "strip first keepProtected", "first first keepProtected"]
+      "eqJVceFVBjAAzFsB7xGswBdT0FR/WUMSRHS3nUMR/6c=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
     }
   },
   {
@@ -478,7 +424,6 @@
     "fixture": "other/swift.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["strip", "block", "strip keepProtected", "block keepProtected", "strip safe", "block safe"],
       "FWxFxD/SqAFPgB42wEdVTqVuJCe+dJ957wDZwq6OQcg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["first", "first keepProtected", "first safe", "strip first", "block first", "first first", "strip first keepProtected", "block first keepProtected", "first first keepProtected"]
     }
@@ -520,9 +465,7 @@
     "fixture": "strip-all.js#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "aqUZV1oziGNM1OfK2eaBqW+RWnUyj9WI5GlUN0F/9So=": ["strip"],
-      "O13BZbMCkUsaIgiTkx6RdqzG7ZjAFAsm1oxGrgExP0k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"],
-      "MxKsiCyQ/s07pXvFPbW667yI4EgD2Q3ElMh2ENSfjqk=": ["strip keepProtected", "strip safe"]
+      "O13BZbMCkUsaIgiTkx6RdqzG7ZjAFAsm1oxGrgExP0k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
     }
   },
   {
@@ -540,7 +483,6 @@
     "fixture": "strip-keep-line.js#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "FZ8xMs/jwq3nP+7OcCdofSpFzN2HZeV6kDeNdSiQgQ4=": ["strip", "strip keepProtected", "strip safe"],
       "wStj877yf6MJMi9ibdEls1bMq7fnvjyz1beBJi6Sgbg=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected"]
     }
   },
@@ -549,7 +491,6 @@
     "fixture": "other/php.txt",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "ah3I5a4gLOhDXDhLWPma/hUuuawXuHG4vMKdWihA8fc=": ["strip", "strip keepProtected", "strip safe"],
       "XdyBtk2uyjCG1ufe5YkQTSiQhoLbFomjPWutX6gHoZM=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "42wnkav7ElA0dBi1rgLvmcTLKZ64GPU9CYK2N8yZrPU=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"]
     }
@@ -559,7 +500,6 @@
     "fixture": "other/php.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "MG1P5ykF19ck/aRjtGBIeBGwsVlxn3DRst6Jwf4F2Uk=": ["strip", "strip keepProtected", "strip safe"],
       "+z8QyClDuzr2Nm3ayhJIZxbpX+NCoCosbHLfhnFxAfo=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
   },
@@ -582,8 +522,6 @@
     "fixture": "other/swift.txt#crlf",
     "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles.",
     "outputs": {
-      "IUa4Bf/fow0CFIi5O3wxMFAKhAswfKDgk+SdKZWb8dU=": ["strip", "strip keepProtected", "strip safe"],
-      "04wz+tewxmjqL8FKDFJ6VOGl5/omqFQOld++OSPMUck=": ["block", "block keepProtected", "block safe"],
       "npv1xocte85eBAa/3PykZ7AJVXfnGDNpRqbmXPQXKTc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "XiX91jcar3qrIpeHa/iguvw82137f/cqE4Qj6U3EVJo=": ["first", "first preserveNewlines", "first keepProtected", "first safe", "strip first", "line first", "first first", "first preserveNewlines keepProtected", "strip first keepProtected", "line first keepProtected", "first first keepProtected"],
       "FmVU+g8xE6VyLd+yC6jtaW2qbyJdM98hv+hf0KRip7A=": ["block first", "block first keepProtected"]
@@ -636,7 +574,6 @@
     "fixture": "other/lua.txt",
     "reason": "Read Lua quotes and long brackets as literals and match block comment levels even when filtering by kind.",
     "outputs": {
-      "GoHTqyTiv4x6ZCXfMIDmhghXDdFxabzJWXXI4dSzDM8=": ["block", "block keepProtected", "block safe"],
       "Dl5e99SzrS4ghBPgamVQ8QYeNBIcaOmOB8kTBsGgweQ=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "fsl5BC5fCUr0knwLx2iSx1WBXFyUJpve/KpoBlBTeHk=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "y2/XyzMj1dPXfmvIviiNF8IqpH+e9nfao5aGGky+8pA=": ["line first", "line first keepProtected"]
@@ -647,7 +584,6 @@
     "fixture": "other/lua.txt#crlf",
     "reason": "Read Lua quotes and long brackets as literals and match block comment levels even when filtering by kind.",
     "outputs": {
-      "iuMMSe8v0QpwjNKCqAgMU6vwf1qqloHP59OKQiL00EA=": ["block", "block keepProtected", "block safe"],
       "lQofnpjnhyCkQ3wyVGtTFHvnuuVVL28wdx+U//UZIwc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
       "QOnH3Zn63JIxFknQDOrqbxM+l24BY1xjq1sMxQjHi1E=": ["line first", "line first keepProtected"]
     }
@@ -1700,10 +1636,8 @@
     "fixture": "scanner/adversarial.txt",
     "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
     "outputs": {
-      "AbRM3sNYHnr996n4H1BArJOifiFWGBruy6Hk4Hq2zJM=": ["strip", "strip keepProtected", "strip safe"],
       "j5KU+LwxlxR/wmLpgsilQ5cNXYUMSRUZhhnx70KhVh0=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
-      "kDIv8k5BFCe5Eh5C2OY2AQwERcxUrjIT52ksH7oo8xA=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
       "FxZJmtBESGO8Ts9PGqLm3naMeImA4XMaunPCdkwLSLQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "EUyk4oLs4YnbMNyUwt/dm/axJxi54GiUTYl26CXwgWA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
@@ -1733,10 +1667,8 @@
     "fixture": "scanner/adversarial.txt#crlf",
     "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
     "outputs": {
-      "ZUrNfUqZEX5issAn5oeMPC59RqOrvKK9b5PBwqLS9EE=": ["strip", "strip keepProtected", "strip safe"],
       "9EabJitZpjhxU+hX3AvOfcQvYW5luptGwZcT25x8I6k=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
       "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
-      "sfOJEsKgwbW7gUheJEdEluD7B6OseOkdg856L4Lt2rE=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
       "+uCs6OgLRULedhZDOUZKwFdlPVRWIFNLM/G5JMAEcVI=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
       "P9LgiqnZukPGsxRMbQGykk+/7Sn/HcBjWYIBTO53g90=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
     }
@@ -2578,6 +2510,700 @@
     "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
     "outputs": {
       "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "RyDL9lndZdpWvw2fExMiDse6EfZVmfXwgecTn/bvdsI=": ["strip"],
+      "kqmSDTXjsVR+mPNnEW3f4IyEkjEET5grC+gdYVKKiGU=": ["strip keepProtected", "strip safe"],
+      "8gnf7/sV405NdX+6O2wZgBUU+R0/Z3HLXARYdAPOJPo=": ["strip first", "block first", "first", "first first"],
+      "7tQUqGsJ917RdRW0nZfAMWN+YRxNh6JxH7U8rn+24S4=": ["strip first keepProtected", "block keepProtected", "block safe", "block first keepProtected", "first keepProtected", "first safe", "first first keepProtected"],
+      "dQmV9dtp3ebBcMBA/puyiePslHuXt6GQyv19EOWkMLE=": ["block"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "ts"],
+    "fixture": "other/c.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "+6LpjwGDPv4lzdE0sQCTjSIgjs3s7MQVy8VAndf/SvM=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "ts"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "0Ljd4A0bZc0dCQyfJJ2vvctHI+TInoudVyCPLMf1bd8=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "jAXUm1VnKdNW31yk1fMh6DHCeygWFCA1NQX5gpzkgw8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "php", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts"],
+    "fixture": "other/go.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "hmkBNk8ArE3s+Xe1xsdwwO2ml+MYNgVnsfhO5T4gHyU=": ["strip", "strip keepProtected", "strip safe"],
+      "siTow4W80WgDcyHqSpfkoO5sJUGYVHXBlEWb+SNlwC8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "iZwzYnqp1ac6YjdqDok1HEXGJdlYW530hJ1d7Lid+2M=": ["strip", "strip keepProtected", "strip safe"],
+      "Hr2+ZwPuOOOWoVDMxA8oR9AtzK5LRbpIHwJXze+TAiM=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "go", "js", "less", "ts"],
+    "fixture": "other/php.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "BzsqjjKNbvynSWDvW0/Mk7zh0v3KaB3YsIazvPMA2vI=": ["strip", "strip keepProtected", "strip safe"],
+      "7BnHg+aUX1jNlG5xsM5qTmk4P5drMVK3GqE/kt895os=": ["block", "block keepProtected", "block safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "go", "js", "less", "ts"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "CT3TtW/AA7jeqOUXBZtQjrCp/3PZhaPuM+0DIab/q3M=": ["strip", "strip keepProtected", "strip safe"],
+      "62Klc/1ipLjBOHbWlKy2n+zZSBBQI8PYy5m+8Z0WHA8=": ["block", "block keepProtected", "block safe"],
+      "ryIo380gtPhBmdjBsp7sUXe7Bm9lMg2cSxiLpqvvgkQ=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "go", "js", "less", "ts"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "1QyTAn/StMV+GbXcfSYtHkKyIlQYyE0K28ai2iWSnJg=": ["strip", "strip keepProtected", "strip safe"],
+      "+ESYdJUaU6vvehv+qRq3iGfLDqp0X/PC9euqGgZfy5E=": ["block", "block keepProtected", "block safe"],
+      "vx0NBoc9rPzHqKX24oWpEA4hkxo2e42rnr/i6E6doNE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "ts"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "QfofRSoqw2bRlCjb88QRjbwZfC1WqD9tlTAuQOlb8uY=": ["strip"],
+      "39Q5DKdG6YU6KVHSJfPTmjgMA0XnHe5JzqIOvtlgqQc=": ["strip keepProtected", "strip safe"],
+      "hhwtf2LDVD8BW4acRnOnaAJILCq1devNAhooVOJlw0A=": ["strip first", "block first", "first", "first first"],
+      "yW41JdX8gfXMa0iZV4nGvQD0qEWfrn9lZpgEvP0PeRw=": ["block"],
+      "VSbL8DRWnzOH0/kC6ScoXeQMYRz8lo1eoCnaS3UylqM=": ["block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "r+89AKeptiCeLTrze9fUy7vWZ/f8qfUUk3Ro6RjF40I=": ["strip"],
+      "x2TYkwCvaPZD+S3mVTxDRv2AvY6iPPdEJQ8QP4CK0sc=": ["strip keepProtected", "strip safe"],
+      "5ZMtnM5/x3LSUF2QHgMIfWonJYCvIKO94k35NqCXjO8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"],
+      "dT/4HoFKebRcS64PX2GAWT7JUn9EEdrkxx2BsTs9TQ4=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["applescript", "pascal", "ocaml"],
+    "fixture": "other/AppleScript.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "M4AJSkngkkn3HHvpFP0M3YIV/OW4el3pPPXx/PBZ9s0=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["applescript", "pascal", "ocaml"],
+    "fixture": "other/AppleScript.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "otMVHMLsVLD7yaD/X6F7+yU8KRRcBkWI3XdDvQ8SZLw=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["applescript", "pascal", "ocaml"],
+    "fixture": "other/pascal.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "M4AJSkngkkn3HHvpFP0M3YIV/OW4el3pPPXx/PBZ9s0=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["applescript", "pascal", "ocaml"],
+    "fixture": "other/pascal.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "otMVHMLsVLD7yaD/X6F7+yU8KRRcBkWI3XdDvQ8SZLw=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/php.txt",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "3arpWRkoGxiVdMb4u1WrD1i37XW3+MxSDulxqXj/TfM=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["csharp", "c", "cpp", "cxx", "cc", "css", "java", "sass"],
+    "fixture": "other/php.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "7BnHg+aUX1jNlG5xsM5qTmk4P5drMVK3GqE/kt895os=": ["block", "block keepProtected", "block safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "i3QAnJbhwzfCvM+YE2xEP4PlYL7vY7tsgwvnVsHgBbU=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["csharp", "php", "c", "cpp", "cxx", "cc", "css", "java", "sass"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "62Klc/1ipLjBOHbWlKy2n+zZSBBQI8PYy5m+8Z0WHA8=": ["block", "block keepProtected", "block safe"],
+      "ryIo380gtPhBmdjBsp7sUXe7Bm9lMg2cSxiLpqvvgkQ=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["csharp"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "M5ABhcvDvrIVXEq6FW9H9aw/mHs97EgmMu6Try2/9NQ=": ["strip", "strip keepProtected", "strip safe"],
+      "Jtfg5Z//bIFRc7TkzVJyd+ErnC+bEb0m20kLTrr+NzQ=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/haskell.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "4+KqepM/XmYrLg6CAHm1HObI4jYOiv0VfZQ19KOu9Kk=": ["strip", "strip keepProtected", "strip safe"],
+      "XBKGuwa12unrGGkRyJ5nI3oSFECopsalqbxx3VScZYY=": ["strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["haskell"],
+    "fixture": "other/haskell.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "HutOuNJTvzeRQls3c0dwkjHwG/aZtRLdTwDuVLjSGQ4=": ["strip", "strip keepProtected", "strip safe"],
+      "8U8TOuUWqp2sVy+vLuTs4UcouodiOzsPGkznLpTiu7U=": ["strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/dashes.html",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "ipDcMTaAbJvG+sJBUZ3Bg4xg/vBRthu6Lkv/a4YnFsc=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "Of3LJA6e5EuunNgavToeL8oZPXBT3RmIwoVdEjojH0M=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/dashes.html#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "O5X/YTHK/0BJLGuBiEerTAnNR6mlhyr/aZHfhwm2Uio=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "QHbcgxCWZVN/A4PPKGqZ0Yus++319yUsbo/6c35gBZc=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/index.html",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "76MCOWkfa5qGCk0VdUQLiRUrxm8wD+09GuW8Kgfn3C4=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/index.html#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "7CjODiX3NDmfcFEsj2YyamoneTVoYIIP0Tket4uxG6I=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "block", "block keepProtected", "block safe", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/multiline.html",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "NzztEXFX9XjWuEULlE2r17fpIFJvR4XEBlMnwn26paA=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "pCU+MfVLAW7iHboyZyqKGhKEtN1wO/U0iKY9omhKaIk=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["html", "xml"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Tafs/FWuz1qMRJbQPOhihkQsR7mdJWTDg9SVcbbQWAc=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"],
+      "HsYrySu8Anam73rq8GFrvDS1PP8V8V/Fhkx9iK+Znns=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "3m6yD8aplq8+R+bkiAzNC3wdgDRce/NQA/DZxlEw3Qk=": ["strip", "strip keepProtected", "strip safe"],
+      "ho08H5O4btta8lN7ykEVUOa4kYV6gmFGjRYyRoRmXz8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt",
+    "reason": "Read Lua quotes and long brackets as literals and match block comment levels even when filtering by kind. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Ykl3bH+VVneZwJQUw1lt3Cx9YwEcle7n8mFiOuDe2Bw=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "MaaL9nprMJEViqLIyZ04Dyk5Lw0goVOZ+m2f7/ypUSM=": ["strip", "strip keepProtected", "strip safe"],
+      "G3vTUY73A5TggoZpLOPmgK3h4ibmiZJAl9NMOcM3lBM=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["lua"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "Read Lua quotes and long brackets as literals and match block comment levels even when filtering by kind. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "LT12S2/g9qp+l1yLiFKDyGH7l9Dv1w/9JdyFJSAhM/I=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "/arUpUEquhc+NI9WHms1h4Xhb117HUCexZHBa8dke+c=": ["strip", "strip keepProtected", "strip safe"],
+      "P5e0MFIrK8Wfjq9SxLy8Ky6z8wt33YuiLxaoOMKI1CU=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["matlab"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "nYiRUn4RZJQAx/lthm81RrsB/EH2ulhcRW7/TYBTGt8=": ["strip", "strip keepProtected", "strip safe"],
+      "6MKxLcpI0orfPoNflJp89Nqnwc5JsbrFN2pkM1EPHv4=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "RyDL9lndZdpWvw2fExMiDse6EfZVmfXwgecTn/bvdsI=": ["strip"],
+      "kqmSDTXjsVR+mPNnEW3f4IyEkjEET5grC+gdYVKKiGU=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "banner.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "8gnf7/sV405NdX+6O2wZgBUU+R0/Z3HLXARYdAPOJPo=": ["strip first", "block first", "first", "first first"],
+      "7tQUqGsJ917RdRW0nZfAMWN+YRxNh6JxH7U8rn+24S4=": ["strip first keepProtected", "block keepProtected", "block safe", "block first keepProtected", "first keepProtected", "first safe", "first first keepProtected"],
+      "dQmV9dtp3ebBcMBA/puyiePslHuXt6GQyv19EOWkMLE=": ["block"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "iZwzYnqp1ac6YjdqDok1HEXGJdlYW530hJ1d7Lid+2M=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Hr2+ZwPuOOOWoVDMxA8oR9AtzK5LRbpIHwJXze+TAiM=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/php.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "r5Dty8DAShHvJExGPVxzZYW5OwtlRfzT6ucc/e20Jlc=": ["strip", "strip keepProtected", "strip safe"],
+      "7BnHg+aUX1jNlG5xsM5qTmk4P5drMVK3GqE/kt895os=": ["block", "block keepProtected", "block safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "EPBZzVAEwgtY9isEbIv5sAkIILRkuvvfDdjhXHRPR+4=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "1QyTAn/StMV+GbXcfSYtHkKyIlQYyE0K28ai2iWSnJg=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "+ESYdJUaU6vvehv+qRq3iGfLDqp0X/PC9euqGgZfy5E=": ["block", "block keepProtected", "block safe"],
+      "vx0NBoc9rPzHqKX24oWpEA4hkxo2e42rnr/i6E6doNE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "QfofRSoqw2bRlCjb88QRjbwZfC1WqD9tlTAuQOlb8uY=": ["strip"],
+      "fv+xEaw8YS1ycUWASlanG+8oGQ0isehBm30vJAcJpkk=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "hhwtf2LDVD8BW4acRnOnaAJILCq1devNAhooVOJlw0A=": ["strip first", "block first", "first", "first first"],
+      "yW41JdX8gfXMa0iZV4nGvQD0qEWfrn9lZpgEvP0PeRw=": ["block"],
+      "VSbL8DRWnzOH0/kC6ScoXeQMYRz8lo1eoCnaS3UylqM=": ["block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["php"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve PHP markup, attributes and string bodies. End line comments at closing tags, line breaks or EOF. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "r+89AKeptiCeLTrze9fUy7vWZ/f8qfUUk3Ro6RjF40I=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["php", "css"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "5ZMtnM5/x3LSUF2QHgMIfWonJYCvIKO94k35NqCXjO8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"],
+      "dT/4HoFKebRcS64PX2GAWT7JUn9EEdrkxx2BsTs9TQ4=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/python.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "fyoSCwT6EQMi32GutGZOr9OCTmEUUyKZipJOidVOzqU=": ["strip", "strip keepProtected", "strip safe"],
+      "kjUZh3DjnMurGqbmlOgDV7541mS6jG/VqkeCztBD2zQ=": ["block", "block keepProtected", "block safe"],
+      "k8WRLOotpM3NL2Suv3PbnlZrBDRFsMWt41iZJwvVGfg=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["python"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "6QdaWEEpsP4gyaRmAqLCxnfk98kZo3t0XyfXgnxnn64=": ["strip", "strip keepProtected", "strip safe"],
+      "GdKA3iqdAuo+758SNT4kbUlb5B0uSK4K3qCdUrbjAuM=": ["block", "block keepProtected", "block safe"],
+      "g9bLXgmJ4c4L7HITvcOZ0eZvAHhNDddbTkmJjegUBsY=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/ruby.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "aJRhVVSlbIQHBnYCz7FLXjKO6DlL+J4qPTqWDVSSsd4=": ["strip", "strip keepProtected", "strip safe"],
+      "OF4QbBYLCY3+sS+JLtehyb/za2ISIkOJf9hRK2twtyI=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ruby"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "XS55fWucSK7HlUtNZNRHDY9pMLHnUydcmHDGHgF8eXE=": ["strip", "strip keepProtected", "strip safe"],
+      "fbCefGFzDZT9XZ6bbus7oK/OtSMIxNFRgO12q8lSyac=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/go.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "D9oDWD1LOFL+ruQVT6v8ci2UB4H1FFyJuFHwIEEHya4=": ["strip", "strip keepProtected", "strip safe"],
+      "siTow4W80WgDcyHqSpfkoO5sJUGYVHXBlEWb+SNlwC8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["go"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "DMP+pHfBncIMVxgs91t2+YQIQIqS3PMit8LvIeak5IE=": ["strip", "strip keepProtected", "strip safe"],
+      "Hr2+ZwPuOOOWoVDMxA8oR9AtzK5LRbpIHwJXze+TAiM=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/php.txt",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "3arpWRkoGxiVdMb4u1WrD1i37XW3+MxSDulxqXj/TfM=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "i3QAnJbhwzfCvM+YE2xEP4PlYL7vY7tsgwvnVsHgBbU=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["c", "cpp", "cxx", "cc", "java"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Scan empty, escaped and multiline literals as text. Keep Go directives intact. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "M5ABhcvDvrIVXEq6FW9H9aw/mHs97EgmMu6Try2/9NQ=": ["strip", "strip keepProtected", "strip safe"],
+      "Jtfg5Z//bIFRc7TkzVJyd+ErnC+bEb0m20kLTrr+NzQ=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "banner.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "dQmV9dtp3ebBcMBA/puyiePslHuXt6GQyv19EOWkMLE=": ["strip"],
+      "7tQUqGsJ917RdRW0nZfAMWN+YRxNh6JxH7U8rn+24S4=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "siTow4W80WgDcyHqSpfkoO5sJUGYVHXBlEWb+SNlwC8=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "siTow4W80WgDcyHqSpfkoO5sJUGYVHXBlEWb+SNlwC8=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Hr2+ZwPuOOOWoVDMxA8oR9AtzK5LRbpIHwJXze+TAiM=": ["strip", "strip keepProtected", "strip safe", "strip first", "strip first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "7BnHg+aUX1jNlG5xsM5qTmk4P5drMVK3GqE/kt895os=": ["strip", "strip keepProtected", "strip safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["strip first", "strip first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "62Klc/1ipLjBOHbWlKy2n+zZSBBQI8PYy5m+8Z0WHA8=": ["strip", "strip keepProtected", "strip safe"],
+      "ryIo380gtPhBmdjBsp7sUXe7Bm9lMg2cSxiLpqvvgkQ=": ["strip first", "strip first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Jtfg5Z//bIFRc7TkzVJyd+ErnC+bEb0m20kLTrr+NzQ=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "yW41JdX8gfXMa0iZV4nGvQD0qEWfrn9lZpgEvP0PeRw=": ["strip"],
+      "VSbL8DRWnzOH0/kC6ScoXeQMYRz8lo1eoCnaS3UylqM=": ["strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["css"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "dT/4HoFKebRcS64PX2GAWT7JUn9EEdrkxx2BsTs9TQ4=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "other/php.txt",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "3arpWRkoGxiVdMb4u1WrD1i37XW3+MxSDulxqXj/TfM=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "i3QAnJbhwzfCvM+YE2xEP4PlYL7vY7tsgwvnVsHgBbU=": ["strip", "strip keepProtected", "strip safe"]
+    }
+  },
+  {
+    "profiles": ["sass"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "CSS has only block comments. Protect strings and unquoted url() contents in all three stylesheet profiles. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "M5ABhcvDvrIVXEq6FW9H9aw/mHs97EgmMu6Try2/9NQ=": ["strip", "strip keepProtected", "strip safe"],
+      "Jtfg5Z//bIFRc7TkzVJyd+ErnC+bEb0m20kLTrr+NzQ=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "TsZEHZDSO8IAcGoCiSICx2ZFKqCzvfa06Fv8Oje6ZVs=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "lJjwfI02jhRZ2DlQypnS+3zuzBvOMiJUY+WVPVklWq4=": ["strip", "strip keepProtected", "strip safe", "block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "jAXUm1VnKdNW31yk1fMh6DHCeygWFCA1NQX5gpzkgw8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/php.txt",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "nIK0/GgaScxEYYmsotdpVGUU3XEtTIhfsn8Ex7Da6c0=": ["strip", "strip keepProtected", "strip safe"],
+      "VEtx2ZXoEyUrWp5nm4AcElke+P10DJsFS7j5dllyUyo=": ["block", "block keepProtected", "block safe"],
+      "Vkn/f9v/v/xuHdt62vEGN/K+e3ornvwXWog+pTkJVps=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "Rs1Gjbj0dXQX6WfAWerlUGWi5HtGnoM3m4y+8GKP35s=": ["strip", "strip keepProtected", "strip safe"],
+      "VO/U4gwD5LlxHea3bWwZB7Lgzt6PeDt7TuCJYrgSUpg=": ["block", "block keepProtected", "block safe"],
+      "ryIo380gtPhBmdjBsp7sUXe7Bm9lMg2cSxiLpqvvgkQ=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "SfzIoKQCNUn9fcg1VkWSlj/m5ozpw4AGw6AghBgbR+o=": ["strip", "strip keepProtected", "strip safe"],
+      "vceHH5xf/LEIBTGvZ3pta7cegmvYAc+1qgkmjqilIKI=": ["block", "block keepProtected", "block safe"],
+      "vx0NBoc9rPzHqKX24oWpEA4hkxo2e42rnr/i6E6doNE=": ["block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "XYPglSduaBNslf7VYE6k4OoJZHY7+yzEkkrK/8UUZOU=": ["strip"],
+      "OL+VPXaQBt8TQenlXgc2kEJn9SnE1/u5O3i0d/Ry9Xk=": ["strip keepProtected", "strip safe"],
+      "qiu6x3EbXpGfICMCRWXkrZsWis/hMKuBI8vC62psE9k=": ["block"],
+      "YWz+ySJj4ltXzddDAiZlgQpVy7K79uWK/1p4iX8cDXc=": ["block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "hhwtf2LDVD8BW4acRnOnaAJILCq1devNAhooVOJlw0A=": ["strip first", "block first", "first", "first first"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Read multiline, raw and interpolated text. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "iWnV+l6HgmFukV3pVK0A+OAeoSp4lNxmof0M2vL1lEk=": ["strip"],
+      "8QObdd2Wtpi6roF8pfp7GFgpLlp7BAiepib8eFAh7Us=": ["strip keepProtected", "strip safe"],
+      "TKIBABDXjxXN5In0U0eQejbYoWsz2Bq2DZG2rEgJ19o=": ["block", "block keepProtected", "block safe"]
+    }
+  },
+  {
+    "profiles": ["swift"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "5ZMtnM5/x3LSUF2QHgMIfWonJYCvIKO94k35NqCXjO8=": ["strip first", "strip first keepProtected", "block first", "block first keepProtected", "first", "first keepProtected", "first safe", "first first", "first first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "j5KU+LwxlxR/wmLpgsilQ5cNXYUMSRUZhhnx70KhVh0=": ["strip", "strip keepProtected", "strip safe"],
+      "FxZJmtBESGO8Ts9PGqLm3naMeImA4XMaunPCdkwLSLQ=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules. Remove a block comment alone on its lines with those lines. After code, remove only the comment.",
+    "outputs": {
+      "9EabJitZpjhxU+hX3AvOfcQvYW5luptGwZcT25x8I6k=": ["strip", "strip keepProtected", "strip safe"],
+      "+uCs6OgLRULedhZDOUZKwFdlPVRWIFNLM/G5JMAEcVI=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"]
     }
   }
 ]

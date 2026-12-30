@@ -158,21 +158,21 @@ describe('JavaScript language names', () => {
 describe('JavaScript line breaks', () => {
   it.each([
     ['at the start of a line', 'a();\n/* c */\nb();', 'a();\nb();'],
-    ['of a multiline comment on its own lines', 'a()\n  /**\n   * c\n   */\n  b()', 'a()\n    b()'],
-    ['after a semicolon', 'a(); /* c\n */\nb();', 'a(); b();'],
-    ['after a comma', 'f(a, /* c */\n  b)', 'f(a,   b)'],
-    ['before a closing bracket', 'f((a/*: T<\n  U> */)\n)', 'f((a)\n)'],
-    ['before a property', 'a /* c */\n  .b()', 'a   .b()'],
-    ['but only one line feed', 'a(); /* c */\n\nb();', 'a(); \nb();'],
-    ['but not CRLF', 'a(); /* c */\r\nb();', 'a(); \r\nb();'],
-    ['between adjacent comments', '/* a */\n/* b */\nx', 'x'],
-  ])('should drop the break as in 2.x %s', (_, input, expected) => {
+    ['of a multiline comment on its own lines', 'a()\n  /**\n   * c\n   */\n  b()', 'a()\n  b()'],
+    ['of adjacent comments', '/* a */\n/* b */\nx', 'x'],
+    ['but not the next one', 'a();\n/* c */\n\nb();', 'a();\n\nb();'],
+  ])('should drop the line %s', (_, input, expected) => {
     expect(strip(input)).toBe(expected);
     expect(strip.block(input)).toBe(expected);
     expect(strip.line(input, { block: true })).toBe(expected);
   });
 
   it.each([
+    ['after a semicolon', 'a(); /* c\n */\nb();', 'a(); \nb();'],
+    ['after a comma', 'f(a, /* c */\n  b)', 'f(a, \n  b)'],
+    ['inside a group', 'f((a/*: T<\n  U> */)\n)', 'f((a\n)\n)'],
+    ['before a property', 'a /* c */\n  .b()', 'a \n  .b()'],
+    ['with CRLF', 'a(); /* c */\r\nb();', 'a(); \r\nb();'],
     ['after a call', 'a() /* c */\nb()', 'a() \nb()'],
     ['after return', 'function f() { return /*\n*/ x }', 'function f() { return \n x }'],
     ['once around a multiline comment', 'a() /* c\n */\nb()', 'a() \nb()'],
@@ -182,7 +182,7 @@ describe('JavaScript line breaks', () => {
     ['before a later comment', 'a() /* b */ /* c */\nd()', 'a()  \nd()'],
     ['before an HTML close marker', ';/* c */\n--> d', ';\n--> d'],
     ['before an HTML close marker after a multiline comment', ';/* c\n */ --> d', ';\n --> d'],
-  ])('should keep a break that can end a statement %s', (_, input, expected) => {
+  ])('should keep a break after code %s', (_, input, expected) => {
     expect(strip(input)).toBe(expected);
   });
 
@@ -190,9 +190,9 @@ describe('JavaScript line breaks', () => {
     expect(strip('a();\n/* c\n */\nb();', { language: 'js-scanner' })).toBe('a();\n\n\nb();');
   });
 
-  it('should separate tokens after dropping a line break', () => {
-    expect(strip('a < /* c */\n<T>b', { language: 'ts' })).toBe('a < <T>b');
-    expect(strip('a </* c */\n<T>b', { language: 'ts' })).toBe('a < <T>b');
+  it('should separate tokens around a comment', () => {
+    expect(strip('a < /* c */<T>b', { language: 'ts' })).toBe('a < <T>b');
+    expect(strip('a </* c */<T>b', { language: 'ts' })).toBe('a < <T>b');
   });
 });
 

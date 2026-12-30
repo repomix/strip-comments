@@ -13,7 +13,7 @@ const slashComments: Language = {
   // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
   // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
   BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
-  BLOCK_CLOSE_REGEX: /^\*\/\n?/,
+  BLOCK_CLOSE_REGEX: /^\*\//,
   LINE_REGEX: /^\/\/(!?).*/,
 };
 
@@ -36,7 +36,7 @@ languages.haskell = {
 };
 
 languages.html = {
-  BLOCK_OPEN_REGEX: /^\n*<!--(?!-?>)/,
+  BLOCK_OPEN_REGEX: /^<!--(?!-?>)/,
   BLOCK_CLOSE_REGEX: /^(?<!(?:<!-))-->/,
 };
 

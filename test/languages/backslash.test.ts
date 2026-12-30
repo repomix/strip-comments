@@ -14,5 +14,5 @@ it.each([
 });
 
 it('keeps escaped triple quotes inside Python docstrings', () => {
-  assert.equal(strip('"""a\\""" b"""\nx', { language: 'python' }), '\nx');
+  assert.equal(strip('"""a\\""" b"""\nx', { language: 'python' }), 'x');
 });

@@ -11,10 +11,11 @@
  */
 
 import type { StripOptions } from '../../index.js';
+import type { Edges } from './lines.js';
 import { emitScanner } from './scanner/emit.js';
 import { scannerRanges } from './scanner/scan.js';
 
 export { scanComments } from './scanner/scan.js';
 
-export const stripScanner = (input: string, options: StripOptions) =>
-  emitScanner(input, scannerRanges(input, options), options);
+export const stripScanner = (input: string, options: StripOptions, edges?: Edges) =>
+  emitScanner(input, scannerRanges(input, options), options, edges);

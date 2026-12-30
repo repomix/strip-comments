@@ -27,6 +27,8 @@ In CommonJS on Node.js or Bun, `const strip = require('@repomix/strip-comments')
 
 All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
 
+A block comment alone on its lines goes with those lines. After code, only the comment goes.
+
 `strip()` targets both comment kinds and `strip.first()` targets the first of either kind. Both ignore `line` and `block`. `strip.block()` always targets block comments and includes line comments only with `line: true`. `strip.line()` always targets line comments and includes block comments only with `block: true`.
 
 ```js
@@ -51,6 +53,8 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
 A string as the second argument throws a `TypeError`, and so does a `language` that is not a string. An empty `language` is not supported. Leave it out for JavaScript.
+
+Without `preserveNewlines`, line breaks next to a removed block comment follow [one rule](#usage) in every language. Version 2 removed the line feed right after a comment, even after code, and kept CRLF and the indentation.
 
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
@@ -78,9 +82,9 @@ strip('const re = /[/*]/;// example'); // => 'const re = /[/*]/;'
 
 All six names read TypeScript syntax. Only `ts` and `typescript` read `<T>value` as a type assertion instead of JSX. The `jsx` and `typescript` options override what a name implies.
 
-The scanner inserts a space when removing a comment would join tokens. It can drop the line breaks in a removed block comment and one line feed directly after it, but keeps a break where dropping it might change the code. Any other line break after it stays, including CRLF. `preserveNewlines: true` keeps them all. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
+The scanner inserts a space when removing a comment would join tokens. Between code on both sides, it keeps the first line break inside a block comment because it can end a statement. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
 
-`js-scanner` is the same scanner with every line break after a block comment kept, as well as the first one inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
+`js-scanner` is the same scanner, but keeps the line of a removed block comment and the first line break inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
 
 ## Language names
 

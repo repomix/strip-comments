@@ -13,5 +13,4 @@ Multi-line commenting: (comments goes between keywords "begin" and "end")
 puts "This is not a comment"
 
 
-
 puts "This is not a comment"

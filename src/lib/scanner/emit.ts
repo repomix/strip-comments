@@ -1,4 +1,5 @@
 import type { StripOptions } from '../../../index.js';
+import { blankAfter, blankBefore, type Edges, skipBlanks, wholeInput } from '../lines.js';
 import {
   BLOCK_OPEN_REGEX,
   Char,
@@ -73,33 +74,14 @@ const needsSeparator = (input: string, left: number, right: number) => {
   return JOINED_OPERATORS.has(a + b);
 };
 
-// Punctuation next to a line break that shows it cannot end a statement.
-const OPEN_BEFORE = '(,=:[&|;{*%~^<';
-const OPEN_AFTER = /\s*(?:[)\]},;:?]|\.(?!\d))/y;
-// In a script, `-->` is a comment only at the start of a line.
-const HTML_CLOSE = /\s*-->/y;
-
-// Whether a line break in place of the comment could end a statement. Only
-// spaces since the last removal leave the answer to the code before them.
-const breakMatters = (input: string, last: number, start: number, end: number, before: boolean) => {
-  let k = start - 1;
-  while (k >= last && (input[k] === ' ' || input[k] === '\t')) k--;
-  if (k >= last && isLineTerminator(input.charCodeAt(k))) return false;
-  HTML_CLOSE.lastIndex = end;
-  if (HTML_CLOSE.test(input)) return true;
-  if (k < last ? !before : OPEN_BEFORE.includes(input[k])) return false;
-  OPEN_AFTER.lastIndex = end;
-  return !OPEN_AFTER.test(input);
-};
-
 /**
  * Removes the comments found by `scanComments`, so that:
  * - text after a block comment is kept as is, including its line break;
  * - a multiline block comment counts as a line terminator for semicolon
  *   insertion, so keep its first line break even in the default mode;
- * - `compact` drops the line breaks inside a block comment and one `\n` right
- *   after it, as 2.x did for `javascript`. Where one could end a statement it
- *   keeps one. A `\r`, `\r\n`, U+2028 or U+2029 after the comment always stays;
+ * - `compact` drops the whole lines of a block comment that shares them with
+ *   no code, as in other languages. It keeps the first line break inside a
+ *   comment only between code on both sides;
  * - `preserveNewlines` keeps the line breaks inside a removed block comment,
  *   as they were (`\r\n` stays `\r\n`);
  * - `keepProtected` keeps `/*!` and `//!` comments, also with `preserveNewlines`;
@@ -110,6 +92,7 @@ export const emitScanner = (
   input: string,
   { ranges, tagComments, kept, compact }: ScanResult,
   options: StripOptions,
+  edges: Edges = wholeInput,
 ) => {
   const keepProtected = options.safe === true || options.keepProtected === true;
   const removable = (start: number) => {
@@ -121,28 +104,51 @@ export const emitScanner = (
   let last = 0;
   let removed = false;
   let left = -1;
-  let matters = false;
+  let checked = 0; // the end of the last run of blocks that shares a line with code
+  let keepBreak = true;
   for (let k = 0; k < ranges.length; k += 2) {
     const start = ranges[k];
-    let end = ranges[k + 1];
+    const end = ranges[k + 1];
     const isBlock = input.charCodeAt(start + 1) === Char.Asterisk;
     if (!removable(start)) continue;
     // A vetoed comment of the selected kind still counts as first.
     if (options.first && (removed || (kept && kept.some((p) => p < start && removable(p))))) break;
+    if (compact && isBlock && options.preserveNewlines !== true && start >= checked) {
+      // Removed blocks with only spaces between them count as one.
+      let runEnd = end;
+      let next = k + 2;
+      while (
+        !options.first &&
+        skipBlanks(input, runEnd) >= ranges[next] &&
+        input[ranges[next] + 1] === '*' &&
+        removable(ranges[next])
+      ) {
+        runEnd = ranges[next + 1];
+        next += 2;
+      }
+      const from = blankBefore(input, start, edges);
+      const to = from < 0 ? -1 : blankAfter(input, runEnd, edges);
+      if (to >= 0) {
+        out += input.slice(last, from);
+        last = to;
+        left = -1;
+        removed = true;
+        k = next - 2;
+        continue;
+      }
+      checked = runEnd;
+      const after = skipBlanks(input, runEnd);
+      keepBreak = from < 0 && after < input.length && !isLineTerminator(input.charCodeAt(after));
+    }
     const value = input.slice(start, end);
     if (start > last) left = start - 1;
     out += input.slice(last, start);
-    let keepBreak = true;
-    if (compact && isBlock && options.preserveNewlines !== true) {
-      matters = breakMatters(input, last, start, end, matters);
-      keepBreak = matters && !isLineTerminator(input.charCodeAt(end));
-      if (!matters && input[end] === '\n') end++;
-    }
     const breaks =
       isBlock && keepBreak && value.match(options.preserveNewlines === true ? LINE_BREAKS_REGEX : FIRST_LINE_BREAK);
     if (breaks) {
       out += breaks.join('');
       left = -1;
+      if (compact && options.preserveNewlines !== true) keepBreak = false;
     } else if (isBlock) {
       // Look through adjacent removals in '< /**/ ! /**/ --' before
       // committing to the first gap. Keep the space before the '!'.
