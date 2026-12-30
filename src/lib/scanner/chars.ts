@@ -78,7 +78,6 @@ export const enum Mode {
 }
 
 export const BLOCK_OPEN_REGEX = /^\/\*(?:\*(?!\/))?(!?)/;
-export const LINE_PROTECTED_REGEX = /^\/\/(!?)/;
 
 // Words after which a `/` starts a regex and a `<` may start JSX.
 const beforeExpression = [

@@ -46,9 +46,9 @@ the published `index.js` and preserves comments. Keep the handwritten public
 types in `index.d.ts` in sync with both exports. Avoid top-level await so
 Node.js 22.18.0 can load the module synchronously with `require()`.
 
-The API, golden and release checks load the bundle. The generated, regex and
-scanner checks use `build/index.js` to access private modules. Always load
-`parse` and `compile` from the same build because they share WeakSets.
+The output checks load the bundle. Only the scanner check needs `build/index.js`
+to access private modules. The generated and regex checks compare with 2.6.0
+where the syntax is unchanged and use the pinned release for newer syntax.
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
 `strip`. The directory resolves to `index.js` for both CommonJS and ESM.
@@ -69,20 +69,26 @@ for example `node test/compat/api.mts ./index.js`.
 ## Architecture
 
 `src/index.ts` exports the same function as `default` and `'module.exports'`.
-Only the package root and `./package.json` are public. Most languages use the regexes in
-`src/lib/languages.ts`, the CST built by `parse.ts` with `Node.ts`, and `compile.ts`.
+Only the package root and `./package.json` are public. The callable strips both
+comment kinds. Its methods are `block`, `line` and `first`.
+
+For most languages, `src/lib/regex/tokens.ts` matches the patterns in
+`src/lib/languages.ts`. It recognizes both comment kinds even when only one is
+selected. It records non-overlapping `[kind, start, end]` ranges for removal.
+`regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
+With `first` it stops after the first removal.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
-The regex tokenizer takes line ranges from `regex/shell.ts` (nested commands and heredocs) and `regex/yaml.ts` (quoted and indented scalars).
+Dedicated scanners such as `regex/shell.ts` and `regex/yaml.ts` supply ranges directly to the tokenizer.
 
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
 JavaScript and TypeScript have no regex profile. `jsxByName` in `scanner/scan.ts` lists the
 names that go to the scanner. All but `js-scanner` keep the 2.x line breaks, where `emit.ts`
-drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanComments`,
-`stripScanner` and `parseScanner`. The following files live in `src/lib/scanner/`.
+drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanComments`
+and `stripScanner`. The following files live in `src/lib/scanner/`.
 
 - `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from
   `state.ts`. `s.frame` holds the delimiter, pending ternaries, class flag and
@@ -97,8 +103,7 @@ drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanCom
   handles tag and child modes. `typescript.ts` probes types and generic arrows.
   `lookahead.ts` probes without advancing `s.i`. Its `prevToken` sets `s.prevNewline`.
 - `filter.ts` removes uncertain ranges using slash records defined in `types.ts`.
-  `stripScanner` sends ranges directly to `emit.ts`. `strip.parse` builds a CST in
-  `cst.ts` that routes `compile.ts` back to the same emitter.
+  `stripScanner` sends the remaining ranges to `emit.ts`.
 
 For every rule change and before merge, follow [verify-strip-comments](.agents/skills/verify-strip-comments/SKILL.md).
 Run `npm test` and the compatibility commands above. Keep the historical 2.6.0

@@ -33,18 +33,11 @@ All four functions take an optional second argument. Set `keepProtected: true` t
 strip('run();// c', { line: false }); // => 'run();'
 ```
 
-### strip.parse(input, options)
-
-Returns the root of a concrete syntax tree (CST). Enable `line`, `block` or both to get comment nodes. By default, neither kind is recognized.
-
-```js
-const tree = strip.parse('/* a */run();// b', { line: true, block: true });
-tree.nodes.map(node => node.type); // => ['block', 'text', 'line']
-```
-
 ### Upgrading from 2.x
 
 Version 3.x requires Node.js 22.18.0 or later. If you use an older Node.js release, stay on `@repomix/strip-comments@2.9.5`, which supports Node.js 10 and later.
+
+Version 3 removes `strip.parse` and the `Block` and `Node` types. The package has no replacement for `strip.parse`.
 
 Version 3 ships a single ES module with no runtime dependencies. If you bundle CommonJS with esbuild, use the default import shown above or read `.default` from the bundled `require()` result.
 

@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 
 const options = { language: 'xml' };
 
@@ -11,7 +12,7 @@ describe('XML', () => {
     expect(strip(src, { ...options, preserveNewlines: true })).toBe(data);
     expect(strip.first(src, options)).toBe(data + '<!--after-->');
     expect(strip.line(src, options)).toBe(src);
-    expect(strip.parse(src, { ...options, block: true }).nodes.filter((n) => n.type === 'block')).toHaveLength(2);
+    expect(comments(src, { ...options, block: true })).toHaveLength(2);
   });
 
   it.each(['"', '\\', ''])('recognizes CDATA after %s', (prefix) => {

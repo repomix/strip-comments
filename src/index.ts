@@ -5,7 +5,6 @@
  */
 
 import type { StripOptions } from '../index.js';
-import { parse } from './lib/parse.js';
 import { emit } from './lib/regex/emit.js';
 import { profile } from './lib/regex/profile.js';
 import { stripScanner } from './lib/scanner.js';
@@ -94,8 +93,8 @@ const first = (input: string, options?: StripOptions): string => {
  * @name  strip
  * @param  {String} `input` string from which to strip comments
  * @param  {Object} `options` optional settings
- * @option {Boolean} [options] `line` Enable line comments in `strip.block()` and `strip.parse()` (off by default)
- * @option {Boolean} [options] `block` Enable block comments in `strip.line()` and `strip.parse()` (off by default)
+ * @option {Boolean} [options] `line` Enable line comments in `strip.block()` (off by default)
+ * @option {Boolean} [options] `block` Enable block comments in `strip.line()` (off by default)
  * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
  * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
  * @option {Boolean} [options] `jsx` For JavaScript and TypeScript, recognize JSX (default `false` for `ts` and `typescript`, otherwise `true`)
@@ -109,7 +108,7 @@ const strip = Object.assign(
     const opts = { ...options, block: true, line: true };
     return run(input, opts);
   },
-  { block, line, first, parse },
+  { block, line, first },
 ) satisfies typeof import('../index.js').default;
 
 export default strip;

@@ -68,7 +68,7 @@ export const scanPowershell: Scan = (input, offset, comment) => {
     else if (c === '<' && input[i] === '#') {
       const end = input.indexOf('#>', i + 1);
       if (end < 0) return;
-      if (boundary && !stack.length) comment(i - 1, end + 2, i + 1, end);
+      if (boundary && !stack.length) comment(i - 1, end + 2, true);
       i = end + 2;
       boundary = true;
       continue;

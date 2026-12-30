@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 import { read } from '../support/read.mts';
 
 const options = { language: 'zig' };
@@ -20,7 +21,7 @@ describe('Zig', () => {
     expect(strip.first(src, options)).toBe('#!zig // option\n\n/// more');
     expect(strip.block(src, options)).toBe(src);
     expect(strip.line(src, { ...options, safe: true })).toBe('#!zig // option\n//! doc\n');
-    expect(strip.parse(src, { ...options, line: true }).nodes.filter((n) => n.type === 'line')).toHaveLength(2);
+    expect(comments(src, { ...options, line: true })).toHaveLength(2);
   });
 
   it('handles many multiline string lines', () => {

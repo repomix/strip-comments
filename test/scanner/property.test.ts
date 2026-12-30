@@ -2,7 +2,6 @@ import assert from 'node:assert';
 import { parse } from '@babel/parser';
 import * as fc from 'fast-check';
 import { describe, it } from 'vitest';
-import type { ScannerTree } from '../../build/lib/scanner.js';
 import strip from '../../index.js';
 import candidates from '../support/candidates.mts';
 import { babelRanges } from '../support/differential.mts';
@@ -47,28 +46,27 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     const flags = fc.record({
       jsx: fc.boolean(),
       typescript: fc.boolean(),
-      line: fc.boolean(),
-      block: fc.boolean(),
+      kind: fc.constantFrom('line', 'block', 'first'),
       keepProtected: fc.boolean(),
     });
     await fc.assert(
-      fc.property(source, flags, (input, flags) => {
+      fc.property(source, flags, (input, { kind, ...flags }) => {
         const options = { ...flags, language: 'js-scanner', first: true };
         // An ambiguous first candidate may be kept. An explicit leading
         // comment must be removed, leaving the arbitrary suffix untouched.
         const header = flags.keepProtected ? '/*! keep */' : '';
-        const comment = flags.block ? '/* drop */' : '// drop';
+        const comment = kind === 'line' ? '// drop' : '/* drop */';
         assert.strictEqual(strip.first(header + comment + '\n' + input, options), header + '\n' + input);
         const before = candidates(input, flags.jsx, flags.typescript);
-        const output = (strip.parse(input, options) as ScannerTree).compileScanner(options);
-        if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
+        const output = strip[kind](input, options);
+        if (kind === 'first') assert.strictEqual(strip(input, options), output);
         if (output === input) return;
         for (let i = 0; i < before.length; i += 2) {
           const start = before[i];
           const end = before[i + 1];
           const comment = input.slice(start, end);
           const block = comment[1] === '*';
-          if (block ? !flags.block : !flags.line) continue;
+          if (block ? kind === 'line' : kind === 'block') continue;
           if (flags.keepProtected && /^\/(?:\/|\*\*?)!/.test(comment)) continue;
           const prefix = input.slice(0, start);
           const suffix = input.slice(end);

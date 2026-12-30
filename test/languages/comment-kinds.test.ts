@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { it } from 'vitest';
-import strip, { type Block, type Node } from '../../index.js';
-import { compile } from '../../src/lib/compile.ts';
-import { parse } from '../../src/lib/parse.ts';
+import strip from '../../index.js';
+import { compareOutput } from '../compat/compare.mts';
+import { comments } from '../support/comments.mts';
 import { fragments, modes } from '../support/release-inputs.mts';
 
 it.each([
@@ -22,36 +22,23 @@ it.each([
   assert.equal(strip.block(input, { language }), block);
 });
 
-function text(node: Node | Block): string {
-  return 'nodes' in node ? node.nodes.map(text).join('') : (node.value ?? '');
-}
-
-// Compare positions as well as values, since identical markers can occur in different contexts.
-function comments(tree: Block) {
-  let offset = 0;
-  const ranges = [];
-  for (const node of tree.nodes) {
-    const start = offset;
-    offset += text(node).length;
-    if (node.type === 'line' || node.type === 'block') ranges.push({ type: node.type, start, end: offset });
-  }
-  return ranges;
-}
-
 it.each([...modes()])('selects the same ranges as the full scan in $name', async (mode) => {
   const { options } = mode;
   await fc.assert(
     fc.property(fragments(mode), fc.boolean(), (input, preserveNewlines) => {
-      const all = comments(strip.parse(input, { ...options, line: true, block: true }));
+      const all = comments(input, { ...options, line: true, block: true });
+      let last = 0;
+      for (const { start, end } of all) {
+        assert.ok(last <= start && start < end && end <= input.length);
+        last = end;
+      }
       for (const kind of ['line', 'block'] as const) {
         const flags = { ...options, [kind]: true, preserveNewlines };
-        const tree = parse(input, flags);
-        assert.equal(text(tree), input);
         assert.deepEqual(
-          comments(tree),
+          comments(input, flags),
           all.filter(({ type }) => type === kind),
         );
-        assert.equal(strip[kind](input, flags), compile(tree, flags));
+        compareOutput(strip, kind, input, flags, false);
       }
     }),
   );

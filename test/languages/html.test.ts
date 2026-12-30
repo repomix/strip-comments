@@ -8,6 +8,7 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 import { read } from '../support/read.mts';
 
 describe('HTML comments', () => {
@@ -63,7 +64,7 @@ describe('HTML raw text', () => {
     assert.equal(strip(src, options), body);
     assert.equal(strip.first(src, options), body);
     assert.equal(strip(src, { ...options, preserveNewlines: true }), body);
-    assert.equal(strip.parse(src, { ...options, block: true }).nodes.filter((n) => n.type === 'block').length, 1);
+    assert.equal(comments(src, { ...options, block: true }).length, 1);
   });
 
   it('checks tag boundaries and ignores tags in comments', () => {

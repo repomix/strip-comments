@@ -115,10 +115,10 @@ export const scanPerl: Scan = (input, offset, comment) => {
         cut.lastIndex = pod.lastIndex;
         const end = cut.exec(input);
         if (!end) {
-          comment(i, input.length, pod.lastIndex, input.length);
+          comment(i, input.length, true);
           return;
         }
-        comment(i, cut.lastIndex, pod.lastIndex, end.index);
+        comment(i, cut.lastIndex, true);
         i = cut.lastIndex;
         continue;
       }

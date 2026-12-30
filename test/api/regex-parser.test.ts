@@ -6,14 +6,13 @@ describe('regex parser', () => {
   it('should scan a run of carriage returns without a line feed once', { timeout: 10000 }, () => {
     const input = '\r'.repeat(100000) + '/* comment */';
     const start = Date.now();
-    const tree = strip.parse(input, { language: 'css', block: true });
+    const output = strip.block(input, { language: 'css' });
     assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
-    assert.strictEqual(tree.nodes[0].value, input.slice(0, 100000));
-    assert.strictEqual(tree.nodes[1].type, 'block');
+    assert.strictEqual(output, input.slice(0, 100000));
   });
 
   it('should validate the input before resolving the language', () => {
-    for (const fn of [strip, strip.block, strip.line, strip.parse]) {
+    for (const fn of [strip, strip.block, strip.line, strip.first]) {
       assert.throws(() => fn(null as unknown as string, { language: 'UNKNOWN' }), /Expected input to be a string/);
       assert.throws(() => fn('', { language: 'UNKNOWN' }), /Language "unknown" is not supported/);
     }

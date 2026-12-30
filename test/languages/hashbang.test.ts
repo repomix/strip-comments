@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
+import { comments } from '../support/comments.mts';
 
 it.each([
   'shell',
@@ -23,9 +24,10 @@ it.each([
   expect(strip.line(input, { ...options, preserveNewlines: true })).toBe(header + '\r\n\r\n');
   expect(strip.block(input, options)).toBe(input);
   expect(strip.first(input, options)).toBe(header + '\r\n\r\n# last');
-  const nodes = strip.parse(input, { ...options, line: true }).nodes;
-  expect(nodes[0]).toMatchObject({ type: 'text', value: header });
-  expect(nodes.filter((node) => node.type === 'line')).toHaveLength(2);
+  expect(comments(input, { ...options, line: true })).toEqual([
+    { type: 'line', start: header.length + 2, end: input.indexOf('\r\n# last') },
+    { type: 'line', start: input.indexOf('# last'), end: input.length },
+  ]);
   expect(strip(header, options)).toBe(header);
   expect(strip('#!', options)).toBe('#!');
   expect(strip('\uFEFF#!x\n# comment', options)).toBe('\uFEFF#!x\n');
