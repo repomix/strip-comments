@@ -132,7 +132,7 @@ const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMe
 };
 
 export const scannerRanges = (input: string, options: StripOptions) => {
-  const name = (options.language || 'javascript').toLowerCase();
+  const name = (options.language ?? 'javascript').toLowerCase();
   // Only js-scanner defaults to plain JavaScript and keeps every line break
   // next to a removed comment. The other names serve both languages, as in 2.x.
   const strict = name === 'js-scanner';

@@ -184,8 +184,14 @@ function setup(lang: Language) {
 export type Profile = ReturnType<typeof setup>;
 const cache = new Map<Language, Profile>();
 
+export function languageName({ language }: StripOptions) {
+  if (language === undefined || language === null) return 'javascript';
+  if (typeof language !== 'string') throw new TypeError('Expected options.language to be a string');
+  return language.toLowerCase();
+}
+
 export function profile(options: StripOptions) {
-  const name = (options.language || 'javascript').toLowerCase();
+  const name = languageName(options);
   if (jsxByName.has(name)) return null;
   const lang = languages[name];
   if (typeof lang === 'undefined') throw new Error(`Language "${name}" is not supported by strip-comments`);

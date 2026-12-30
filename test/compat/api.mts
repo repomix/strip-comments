@@ -17,8 +17,8 @@ test('exports a callable with three enumerable methods in order', () => {
   for (const method of Object.values(strip)) assert.equal(typeof method, 'function');
 });
 
-test('inherited language names leave the input intact', () => {
-  for (const language of ['constructor', '__proto__']) assert.equal(strip(input, { language }), input);
+test('inherited language names are not supported', () => {
+  for (const language of ['constructor', '__proto__']) assert.throws(() => strip(input, { language }), /not supported/);
 });
 
 test('language lookup ignores case', () => {
@@ -39,7 +39,7 @@ test('invalid arguments preserve error classes and messages', () => {
     });
     assert.throws(() => fn(input, { language: 42 as unknown as string }), {
       constructor: TypeError,
-      message: '(options.language || "javascript").toLowerCase is not a function',
+      message: 'Expected options.language to be a string',
     });
   }
 });

@@ -50,6 +50,8 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
+A string as the second argument throws a `TypeError`, and so does a `language` that is not a string. An empty `language` is not supported. Leave it out for JavaScript.
+
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
 In `sass`, an unclosed `/*` stays with the text after it. Indented `.sass` files can end a comment without `*/`.

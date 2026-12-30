@@ -10,8 +10,13 @@ import { profile } from './lib/regex/profile.js';
 import { stripScanner } from './lib/scanner.js';
 import { stripSfc } from './lib/sfc.js';
 
-function run(input: string, options: StripOptions) {
+function run(input: string, given: StripOptions | undefined, flags: StripOptions) {
   if (typeof input !== 'string') throw new TypeError('Expected input to be a string');
+  // Other types pass, so codes.map(strip) can hand over an index.
+  if (typeof given === 'string') {
+    throw new TypeError("Expected options to be an object, as in strip(input, { language: 'css' })");
+  }
+  const options = { ...given, ...flags };
   const language = profile(options);
   if (!language) return stripScanner(input, options);
   return language.sfc ? stripSfc(input, options) : emit(input, language, options);
@@ -34,8 +39,7 @@ function run(input: string, options: StripOptions) {
  */
 
 const block = (input: string, options?: StripOptions): string => {
-  const opts = { ...options, block: true };
-  return run(input, opts);
+  return run(input, options, { block: true });
 };
 
 /**
@@ -54,8 +58,7 @@ const block = (input: string, options?: StripOptions): string => {
  */
 
 const line = (input: string, options?: StripOptions): string => {
-  const opts = { ...options, line: true };
-  return run(input, opts);
+  return run(input, options, { line: true });
 };
 
 /**
@@ -76,8 +79,7 @@ const line = (input: string, options?: StripOptions): string => {
  */
 
 const first = (input: string, options?: StripOptions): string => {
-  const opts = { ...options, block: true, line: true, first: true };
-  return run(input, opts);
+  return run(input, options, { block: true, line: true, first: true });
 };
 
 /**
@@ -105,8 +107,7 @@ const first = (input: string, options?: StripOptions): string => {
 
 const strip = Object.assign(
   (input: string, options?: StripOptions): string => {
-    const opts = { ...options, block: true, line: true };
-    return run(input, opts);
+    return run(input, options, { block: true, line: true });
   },
   { block, line, first },
 ) satisfies typeof import('../index.js').default;

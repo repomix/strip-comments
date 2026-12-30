@@ -6,8 +6,8 @@ interface Language {
   NESTED_BLOCK_COMMENTS?: boolean;
 }
 
-// A plain object: names such as `constructor` resolve to inherited values.
-export const languages: Record<string, Language> = {};
+// Without a prototype, names such as `constructor` are not languages.
+export const languages: Record<string, Language> = Object.create(null);
 
 const slashComments: Language = {
   // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
