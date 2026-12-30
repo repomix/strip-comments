@@ -14,6 +14,8 @@ interface Comment {
 type Edges = [start: boolean, end: boolean];
 
 const breaks = (text: string) => text.match(/\r\n?|\n/g)?.join('') ?? '';
+// A line after a backslash belongs to the line above.
+export const startOfLine = /(?<=(?<!\\[ \t]*)(?:\r\n|(?<!\r)\n|\r))/y;
 const keeps = (options: StripOptions) => options.safe === true || options.keepProtected === true;
 const selected = (options: StripOptions) => (comment: Comment) => options[comment.block ? 'block' : 'line'];
 
@@ -84,7 +86,8 @@ function groups(input: string, comments: Comment[], [startsLine, endsLine]: Edge
     let from = group[0].start;
     while (input[from - 1] === ' ' || input[from - 1] === '\t') from--;
     const atStart = from === 0 || (from === 1 && input[0] === '\uFEFF');
-    const lineStart = atStart ? startsLine : /[\r\n]/.test(input[from - 1]);
+    startOfLine.lastIndex = from;
+    const lineStart = atStart ? startsLine : startOfLine.test(input);
     const lineEnd = to === input.length ? endsLine : /[\r\n]/.test(input[to]);
     to += input.startsWith('\r\n', to) ? 2 : 1;
     result.push({ comments: group, lineStart, from, lineEnd, to: Math.min(to, input.length) });

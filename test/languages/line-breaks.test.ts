@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import strip from '../../index.js';
 import { scannerLanguages } from '../compat/results.mts';
 import { comments } from '../support/comments.mts';
+import { startOfLine } from '../support/expected.mts';
 import { fragments, modes } from '../support/release-inputs.mts';
 
 it.each([
@@ -43,8 +44,8 @@ function layout(input: string, options: strip.StripOptions, keepsBreak: boolean)
   marked += input.slice(last);
   const run = `[${plain}${broken}](?:[ \\t]*[${plain}${broken}])*`;
   return marked
-    .replace(new RegExp(`(?<=^\\uFEFF?|[\\r\\n])[ \\t]*${run}[ \\t]*(?:\\r\\n?|\\n|$)`, 'g'), '')
-    .replace(new RegExp(`(?<=(^\\uFEFF?|[\\r\\n])[ \\t]*|)${run}`, 'g'), (blocks, lineStart, at, text) => {
+    .replace(new RegExp(`(?<=^\\uFEFF?|${startOfLine.source})[ \\t]*${run}[ \\t]*(?:\\r\\n?|\\n|$)`, 'g'), '')
+    .replace(new RegExp(`(?<=(^\\uFEFF?|${startOfLine.source})[ \\t]*|)${run}`, 'g'), (blocks, lineStart, at, text) => {
       const lineEnd = /^[ \t]*(?:$|[\r\n\u2028\u2029])/.test(text.slice(at + blocks.length));
       return keepsBreak && blocks.includes(broken) && lineStart === undefined && !lineEnd ? '\n' : '';
     })
@@ -107,4 +108,21 @@ it('removes the line of only the first comment', () => {
   expect(strip.first('  /* a */\nb', { language: 'c' })).toBe('b');
   expect(strip.first('/* a */ /* b */\nc', { language: 'c' })).toBe(' /* b */\nc');
   expect(strip.first('/* a */ /* b */\nc')).toBe(' /* b */\nc');
+});
+
+// The line break after the backslash alone would continue the line with the code.
+it.each([
+  ['#define X \\\r\n/**/\r\nint x;', '#define X \\\r\n\r\nint x;'],
+  ['#define X \\\n/**/ \nint x;', '#define X \\\n \nint x;'],
+  ['#define X \\ \n  /* a */\nint x;', '#define X \\ \n  \nint x;'],
+])('keeps the line after a backslash in %j', (input, output) => {
+  for (const preserveNewlines of [false, true]) {
+    const options = { language: 'c', preserveNewlines };
+    expect(strip(input, options)).toBe(output);
+    expect(strip.block(input, options)).toBe(output);
+    expect(strip.first(input, options)).toBe(output);
+    expect(strip.line(input, options)).toBe(input);
+    expect(strip.block(`//\\\n${input}`, options)).toBe(`//\\\n${output}`);
+  }
+  expect(strip.block('//\\\r\n/**/\r\nint x;', { language: 'c' })).toBe('//\\\r\n\r\nint x;');
 });
