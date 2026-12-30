@@ -1,4 +1,4 @@
-import type { Scan } from './profile';
+import type { Scan } from './profile.js';
 
 const endLine = /[\r\n]/g;
 const here = /@(["'])[ \t]*\r?\n/y;

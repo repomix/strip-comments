@@ -9,7 +9,7 @@ import { entryPoint, frozenLanguages, type Method, methods, result } from './res
 const args = process.argv.slice(2);
 if (args.length !== 1) throw new Error('Expected a module path or --update');
 const update = args[0] === '--update';
-const { default: strip }: { default: typeof import('../../index.js') } = await import(
+const { default: strip }: { default: typeof import('../../index.js').default } = await import(
   update ? 'strip-comments-baseline' : entryPoint().href
 );
 

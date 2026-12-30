@@ -1,4 +1,4 @@
-import type { Scan } from './profile';
+import type { Scan } from './profile.js';
 
 const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
 const operator = /(?<![\w$@%&:-]|->)(?:q[qwxr]?|tr|[msy])\b(?!\s*(?:=>|\)))/y;

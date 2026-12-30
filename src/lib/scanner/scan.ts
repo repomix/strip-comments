@@ -1,14 +1,14 @@
 // Scan for comment ranges and filter ambiguous matches.
-import type { StripOptions } from '../../..';
-import { lastMarker } from '../search';
-import { scanGreaterThan, scanLessThan } from './angles';
-import { closeBrace, closeBracket, closeParen, openBrace, openBracket, openParen } from './brackets';
-import { Char, isIdStart, isLineTerminator, isSpace, isUnicodeSpace, Mode } from './chars';
-import { filterComments } from './filter';
-import { endConciseArrow } from './functions';
-import { scanJsxChildren, scanJsxTag } from './jsx';
-import { scanAnnexBComment, scanString, scanTemplate } from './literals';
-import { prevToken } from './lookahead';
+import type { StripOptions } from '../../../index.js';
+import { lastMarker } from '../search.js';
+import { scanGreaterThan, scanLessThan } from './angles.js';
+import { closeBrace, closeBracket, closeParen, openBrace, openBracket, openParen } from './brackets.js';
+import { Char, isIdStart, isLineTerminator, isSpace, isUnicodeSpace, Mode } from './chars.js';
+import { filterComments } from './filter.js';
+import { endConciseArrow } from './functions.js';
+import { scanJsxChildren, scanJsxTag } from './jsx.js';
+import { scanAnnexBComment, scanString, scanTemplate } from './literals.js';
+import { prevToken } from './lookahead.js';
 import {
   scanAsterisk,
   scanColon,
@@ -19,13 +19,13 @@ import {
   scanPlusOrMinus,
   scanQuestion,
   scanSemicolon,
-} from './punctuation';
-import { skim } from './skim';
-import { scanSlash } from './slash';
-import { State } from './state';
-import type { ScanMetadata } from './types';
-import { endTypeBeforePunctuation } from './typescript';
-import { scanNumber, scanPrivateName, scanWord } from './words';
+} from './punctuation.js';
+import { skim } from './skim.js';
+import { scanSlash } from './slash.js';
+import { State } from './state.js';
+import type { ScanMetadata } from './types.js';
+import { endTypeBeforePunctuation } from './typescript.js';
+import { scanNumber, scanPrivateName, scanWord } from './words.js';
 
 export interface ScanResult extends ScanMetadata {
   ranges: number[];

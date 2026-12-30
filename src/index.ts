@@ -4,18 +4,13 @@
  * Released under the MIT License.
  */
 
-import type { StripOptions } from '..';
-
-import compile = require('./lib/compile');
-
-import { emit } from './lib/regex/emit';
-import { profile } from './lib/regex/profile';
-import { stripSfc } from './lib/sfc';
-
-import parse = require('./lib/parse');
-import scanner = require('./lib/scanner');
-
-const { stripScanner } = scanner;
+import type { StripOptions } from '../index.js';
+import { compile } from './lib/compile.js';
+import { parse } from './lib/parse.js';
+import { emit } from './lib/regex/emit.js';
+import { profile } from './lib/regex/profile.js';
+import { stripScanner } from './lib/scanner.js';
+import { stripSfc } from './lib/sfc.js';
 
 function stripRegex(input: string, options: StripOptions) {
   if (typeof input === 'string') {
@@ -26,44 +21,11 @@ function stripRegex(input: string, options: StripOptions) {
   return compile(parse(input, options), options);
 }
 
-type Strip = (input: string, options?: StripOptions) => string;
-declare const module: { exports: Strip };
-
-/**
- * Strip all code comments from the given `input`, including protected
- * comments that start with `!`, unless disabled by setting `options.keepProtected`
- * to true.
- *
- * ```js
- * const str = strip('const foo = "bar";// this is a comment\n /* me too *\/');
- * console.log(str);
- * // => 'const foo = "bar";\n '
- * ```
- * @name  strip
- * @param  {String} `input` string from which to strip comments
- * @param  {Object} `options` optional options, passed to [extract-comments][extract-comments]
- * @option {Boolean} [options] `line` Enable line comments in `strip.block()` and `strip.parse()` (off by default)
- * @option {Boolean} [options] `block` Enable block comments in `strip.line()` and `strip.parse()` (off by default)
- * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
- * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
- * @option {Boolean} [options] `jsx` With `language: 'js-scanner'`, recognize JSX (default `true`)
- * @option {Boolean} [options] `typescript` With `language: 'js-scanner'`, apply TypeScript-only readings (default `!jsx`)
- * @return {String} modified input
- * @api public
- */
-
-// Assign through module.exports to preserve the anonymous function's empty name.
-const strip = (module.exports = (input: string, options?: StripOptions): string => {
-  const opts = { ...options, block: true, line: true };
-  if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
-  return stripRegex(input, opts);
-}) as Strip & { block: Strip; line: Strip; first: Strip; parse: typeof parse };
-
 /**
  * Strip only block comments.
  *
  * ```js
- * const strip = require('..');
+ * import strip from '@repomix/strip-comments';
  * const str = strip.block('const foo = "bar";// this is a comment\n /* me too *\/');
  * console.log(str);
  * // => 'const foo = "bar";// this is a comment\n '
@@ -75,7 +37,7 @@ const strip = (module.exports = (input: string, options?: StripOptions): string 
  * @api public
  */
 
-strip.block = (input: string, options?: StripOptions): string => {
+const block = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true };
   return stripRegex(input, opts);
 };
@@ -95,7 +57,7 @@ strip.block = (input: string, options?: StripOptions): string => {
  * @api public
  */
 
-strip.line = (input: string, options?: StripOptions): string => {
+const line = (input: string, options?: StripOptions): string => {
   const opts = { ...options, line: true };
   return stripRegex(input, opts);
 };
@@ -117,26 +79,43 @@ strip.line = (input: string, options?: StripOptions): string => {
  * @api public
  */
 
-strip.first = (input: string, options?: StripOptions): string => {
+const first = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true, first: true };
   return stripRegex(input, opts);
 };
 
 /**
- * Parse a string and return the root of its concrete syntax tree (CST).
+ * Strip all code comments from the given `input`, including protected
+ * comments that start with `!`, unless disabled by setting `options.keepProtected`
+ * to true.
  *
  * ```js
- * const tree = strip.parse('/* a *\/run();// b', { line: true, block: true });
- * console.log(tree.nodes.map(node => node.type));
- * // => ['block', 'text', 'line']
+ * const str = strip('const foo = "bar";// this is a comment\n /* me too *\/');
+ * console.log(str);
+ * // => 'const foo = "bar";\n '
  * ```
- * @name  .parse
- * @param  {String} `input` string to parse
- * @param  {Object} `options` enable `line`, `block` or both to recognize comments (both off by default)
- * @return {Block} root node of the CST
+ * @name  strip
+ * @param  {String} `input` string from which to strip comments
+ * @param  {Object} `options` optional settings
+ * @option {Boolean} [options] `line` Enable line comments in `strip.block()` and `strip.parse()` (off by default)
+ * @option {Boolean} [options] `block` Enable block comments in `strip.line()` and `strip.parse()` (off by default)
+ * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
+ * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
+ * @option {Boolean} [options] `jsx` With `language: 'js-scanner'`, recognize JSX (default `true`)
+ * @option {Boolean} [options] `typescript` With `language: 'js-scanner'`, apply TypeScript-only readings (default `!jsx`)
+ * @return {String} modified input
  * @api public
  */
 
-strip.parse = parse;
+const strip = Object.assign(
+  (input: string, options?: StripOptions): string => {
+    const opts = { ...options, block: true, line: true };
+    if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
+    return stripRegex(input, opts);
+  },
+  { block, line, first, parse },
+) satisfies typeof import('../index.js').default;
 
-export = strip satisfies typeof import('..');
+export default strip;
+// The value that require() returns.
+export { strip as 'module.exports' };

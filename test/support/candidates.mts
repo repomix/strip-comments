@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { scanComments } from '../../lib/scanner.js';
+import { scanComments } from '../../build/lib/scanner.js';
 
 // The original scanner should still find exactly the same candidates. The
 // final check may only drop whole pairs, preserving their order and offsets.

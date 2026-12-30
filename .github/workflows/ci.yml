@@ -72,9 +72,7 @@ jobs:
           name: package-tests
           path: |
             package.tgz
-            test/package/smoke.js
-            test/package/import.mjs
-            test/package/consumer.ts
+            test/package/
           if-no-files-found: error
           retention-days: 1
 
@@ -89,11 +87,7 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
-      - run: npm install --ignore-scripts --no-save ./package.tgz publint@0.3.25 esbuild@0.28.2 typescript@7.0.2
-      - run: node_modules/.bin/publint --strict --pack false node_modules/@repomix/strip-comments
-      - run: node_modules/.bin/tsc --strict --noEmit --module nodenext test/package/consumer.ts
-      - run: node_modules/.bin/esbuild test/package/consumer.ts --bundle --platform=node --format=cjs --outfile=bundle.cjs
-      - run: node bundle.cjs
+      - run: bash test/package/consumer.sh
 
   smoke:
     needs: pack
@@ -123,10 +117,6 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: matrix.runtime == 'bun'
       - if: matrix.runtime != 'bun'
-        run: node test/package/smoke.js
-      - if: matrix.runtime != 'bun'
-        run: node test/package/import.mjs
+        run: node test/package/smoke.mjs
       - if: matrix.runtime == 'bun'
-        run: |
-          bun test/package/smoke.js
-          bun test/package/import.mjs
+        run: bun test/package/smoke.mjs

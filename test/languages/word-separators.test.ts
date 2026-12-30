@@ -1,12 +1,8 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
-import compile from '../../lib/compile.js';
-
-const parse = strip.parse as (
-  input: string,
-  options: import('../../index.js').StripOptions,
-) => Parameters<typeof compile>[0];
+import { compile } from '../../src/lib/compile.ts';
+import { parse } from '../../src/lib/parse.ts';
 
 const languages = [
   'c',

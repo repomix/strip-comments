@@ -1,15 +1,14 @@
-import type { StripOptions } from '../../..';
-import { scanBatch } from './batch';
-import { scanDockerfile } from './dockerfile';
-import { scanMakefile } from './makefile';
-import { scanMatlab } from './matlab';
-import { scanPerl } from './perl';
-import { scanPowershell } from './powershell';
-import { scanShell } from './shell';
-import { type Strings, strings } from './strings';
-import { scanYaml } from './yaml';
-
-import languages = require('../languages');
+import type { StripOptions } from '../../../index.js';
+import { languages } from '../languages.js';
+import { scanBatch } from './batch.js';
+import { scanDockerfile } from './dockerfile.js';
+import { scanMakefile } from './makefile.js';
+import { scanMatlab } from './matlab.js';
+import { scanPerl } from './perl.js';
+import { scanPowershell } from './powershell.js';
+import { scanShell } from './shell.js';
+import { type Strings, strings } from './strings.js';
+import { scanYaml } from './yaml.js';
 
 type Language = (typeof languages)[string];
 interface Rules {

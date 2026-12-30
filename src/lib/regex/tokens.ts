@@ -1,7 +1,7 @@
-import type { StripOptions } from '../../..';
-import { Char } from '../scanner/chars';
-import { MASK, type Profile } from './profile';
-import { strings as literals, skipString } from './strings';
+import type { StripOptions } from '../../../index.js';
+import { Char } from '../scanner/chars.js';
+import { MASK, type Profile } from './profile.js';
+import { strings as literals, skipString } from './strings.js';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 export const QUOTED = /(['"`])((?:\\\1|[^\x01])+?)(\1)/y;

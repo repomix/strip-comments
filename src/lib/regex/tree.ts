@@ -1,11 +1,8 @@
-import type { StripOptions } from '../../..';
+import type { StripOptions } from '../../../index.js';
+import { Block, Node } from '../Node.js';
+import type { Profile } from './profile.js';
+import { Kind, QUOTED, tokenize } from './tokens.js';
 
-import nodes = require('../Node');
-
-import type { Profile } from './profile';
-import { Kind, QUOTED, tokenize } from './tokens';
-
-const { Node, Block } = nodes;
 // Remember the parsing profile without adding properties to the public CST.
 export const separateWords = new WeakSet<InstanceType<typeof Block>>();
 export const respectBlockOptions = new WeakSet<InstanceType<typeof Block>>();

@@ -1,4 +1,4 @@
-import { jinjaBlock } from './templates';
+import { jinjaBlock } from './templates.js';
 
 // BuildKit checks whole words, optionally prefixed by a file descriptor.
 // A shift inside a word or a here-string (<<<) does not open a body.

@@ -4,10 +4,10 @@ import baseline from 'strip-comments-baseline';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
 import { entryPoint, methods, profiles, result, unchanged } from './results.mts';
 
-const { default: strip }: { default: typeof import('../../index.js') } = await import(entryPoint().href);
+const { default: strip }: { default: typeof import('../../index.js').default } = await import(entryPoint().href);
 const {
-  default: compile,
-}: { default: (tree: import('../../index.js').Block, options: import('../../index.js').StripOptions) => string } =
+  compile,
+}: { compile: (tree: import('../../index.js').Block, options: import('../../index.js').StripOptions) => string } =
   await import(new URL('./lib/compile.js', entryPoint()).href);
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
 assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');

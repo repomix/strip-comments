@@ -1,8 +1,8 @@
-import { Char, ID_CODES, isIdPart, isSpace } from './chars';
-import { ambiguousSlash } from './filter';
-import { blockComment, lineComment } from './literals';
-import { identifierEnd, skipTrivia } from './lookahead';
-import { expectExpression, type State } from './state';
+import { Char, ID_CODES, isIdPart, isSpace } from './chars.js';
+import { ambiguousSlash } from './filter.js';
+import { blockComment, lineComment } from './literals.js';
+import { identifierEnd, skipTrivia } from './lookahead.js';
+import { expectExpression, type State } from './state.js';
 
 // A regex literal must close on the same line. If it does not, treat
 // the `/` as division.

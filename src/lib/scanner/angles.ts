@@ -1,8 +1,8 @@
-import { Bracket, Char, isIdPart, Mode } from './chars';
-import { jsxTagNameEnd, scanTagEnd } from './jsx';
-import { prevToken, skipTrivia } from './lookahead';
-import { expectExpression, last, push, type State } from './state';
-import { looksLikeTypeArguments, typeEnd } from './typescript';
+import { Bracket, Char, isIdPart, Mode } from './chars.js';
+import { jsxTagNameEnd, scanTagEnd } from './jsx.js';
+import { prevToken, skipTrivia } from './lookahead.js';
+import { expectExpression, last, push, type State } from './state.js';
+import { looksLikeTypeArguments, typeEnd } from './typescript.js';
 
 export const scanGreaterThan = (s: State) => {
   // `fn<T> / n` and `x as Box<T> / d`: in TypeScript a `>` closing type

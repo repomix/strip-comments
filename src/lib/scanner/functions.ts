@@ -1,7 +1,7 @@
 // Recognize block braces, member lists and function headers.
-import { Bracket, Char, ID_CODES, isIdPart, isIdStart, KEYWORDS_BEFORE_OBJECT } from './chars';
-import { findBody, identifierEnd, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead';
-import type { State } from './state';
+import { Bracket, Char, ID_CODES, isIdPart, isIdStart, KEYWORDS_BEFORE_OBJECT } from './chars.js';
+import { findBody, identifierEnd, prevToken, skipGroup, skipLiteral, skipTrivia } from './lookahead.js';
+import type { State } from './state.js';
 
 // Decides whether a `{` at `at` opens a block or an object literal, from the
 // token before it (skipping whitespace and comments). The same test tells a

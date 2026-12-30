@@ -41,4 +41,4 @@ class Block extends Node<'root' | 'block'> {
   }
 }
 
-export = { Node, Block };
+export { Block, Node };

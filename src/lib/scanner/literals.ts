@@ -1,6 +1,6 @@
 // Advance the scan through strings, templates and comments.
-import { Bracket, Char, isLineTerminator, Mode } from './chars';
-import { expectExpression, pop, push, type State } from './state';
+import { Bracket, Char, isLineTerminator, Mode } from './chars.js';
+import { expectExpression, pop, push, type State } from './state.js';
 
 // Scans a template literal body from `i` (after the opening backtick or a `}`
 // closing an expression). Stops after the closing backtick, or after `${`.

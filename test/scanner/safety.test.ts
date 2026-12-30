@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'vitest';
+import { scanComments } from '../../build/lib/scanner.js';
 import strip from '../../index.js';
-import { scanComments } from '../../lib/scanner.js';
 import { babelRanges } from '../support/differential.mts';
 import { scan } from '../support/scanner.mts';
 

@@ -1,6 +1,6 @@
-import { Char } from '../scanner/chars';
-import type { Profile } from './profile';
-import { jinjaComment } from './templates';
+import { Char } from '../scanner/chars.js';
+import type { Profile } from './profile.js';
+import { jinjaComment } from './templates.js';
 
 /**
  * String rules for the languages whose literals the shared QUOTED pattern

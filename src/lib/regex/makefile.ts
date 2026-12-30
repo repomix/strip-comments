@@ -1,4 +1,4 @@
-import { jinjaBlock } from './templates';
+import { jinjaBlock } from './templates.js';
 
 // Recipes, define bodies and function arguments can contain shell code.
 // Leave these regions verbatim, including any comments in them.

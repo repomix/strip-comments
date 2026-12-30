@@ -9,29 +9,30 @@ interface Language {
   NESTED_BLOCK_COMMENTS?: boolean;
 }
 
-declare const exports: Record<string, Language>;
+// A plain object: names such as `constructor` resolve to inherited values.
+export const languages: Record<string, Language> = {};
 
-exports.ada = { LINE_REGEX: /^--.*/ };
-exports.apl = { LINE_REGEX: /^⍝.*/ };
+languages.ada = { LINE_REGEX: /^--.*/ };
+languages.apl = { LINE_REGEX: /^⍝.*/ };
 
-exports.applescript = {
+languages.applescript = {
   BLOCK_OPEN_REGEX: /^\(\*/,
   BLOCK_CLOSE_REGEX: /^\*\)/,
   NESTED_BLOCK_COMMENTS: true,
 };
 
-exports.csharp = {
+languages.csharp = {
   LINE_REGEX: /^\/\/.*/,
 };
 
-exports.haskell = {
+languages.haskell = {
   BLOCK_OPEN_REGEX: /^\{-/,
   BLOCK_CLOSE_REGEX: /^-\}/,
   LINE_REGEX: /^--[^\r\n]*/,
   NESTED_BLOCK_COMMENTS: true,
 };
 
-exports.html = {
+languages.html = {
   BLOCK_OPEN_REGEX: /^\n*<!--(?!-?>)/,
   BLOCK_CLOSE_REGEX: /^(?<!(?:<!-))-->/,
   BLOCK_CLOSE_LOOSE_REGEX: /^(?<!(?:<!-))--\s*>/,
@@ -39,7 +40,7 @@ exports.html = {
   BLOCK_CLOSE_STRICT_LOOSE_REGEX: /^(?<!(?:<!-))--\s*>(\s*\n+|\n*)/,
 };
 
-exports.javascript = {
+languages.javascript = {
   // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
   // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
   BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
@@ -47,130 +48,129 @@ exports.javascript = {
   LINE_REGEX: /^\/\/(!?).*/,
 };
 
-exports.lua = {
+languages.lua = {
   BLOCK_OPEN_REGEX: /^--\[={0,16}\[/,
   BLOCK_CLOSE_REGEX: /^\]={0,16}\]/,
   LINE_REGEX: /^--[^\r\n]*/,
 };
 
-exports.matlab = {
+languages.matlab = {
   BLOCK_OPEN_REGEX: /^%{/,
   BLOCK_CLOSE_REGEX: /^%}/,
   LINE_REGEX: /^(?:%|(?<=\.\.\.))(!?)[^\r\n]*/,
   NESTED_BLOCK_COMMENTS: true,
 };
 
-exports.perl = {
+languages.perl = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
   BLOCK_OPEN_REGEX: /^=[a-zA-Z]\w*/,
   BLOCK_CLOSE_REGEX: /^(?:=cut\b[^\r\n]*|$)/,
 };
 
-exports.php = {
-  ...exports.javascript,
+languages.php = {
+  ...languages.javascript,
   // Attributes begin with #[. A closing tag also ends a line comment.
   LINE_REGEX: /^(#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
 };
 
-exports.python = {
+languages.python = {
   BLOCK_OPEN_REGEX: /^(?:"""|''')/,
   BLOCK_CLOSE_REGEX: /^(?:"""|''')/,
   BLOCK_REQUIRES_LINE_START: true,
   LINE_REGEX: /^#.*/,
 };
 
-exports.ruby = {
+languages.ruby = {
   // Check the literal before looking back: most equals signs are assignments.
   BLOCK_OPEN_REGEX: /^=begin(?<![^\n]=begin)/,
   BLOCK_CLOSE_REGEX: /^=end(?<![^\n]=end)/,
   LINE_REGEX: /^#.*/,
 };
 
-exports.shebang = exports.hashbang = {
+languages.shebang = languages.hashbang = {
   LINE_REGEX: /^#!.*/,
 };
 
-exports.go = {
+languages.go = {
   BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
   LINE_REGEX: /^\/\/(?!go:)(!?).*/,
 };
 
-exports.c = { ...exports.javascript };
-exports.cpp = exports.c;
-exports.cxx = exports.c;
-exports.cc = exports.c;
-exports.csharp = { ...exports.javascript };
-exports.css = {
-  BLOCK_OPEN_REGEX: exports.javascript.BLOCK_OPEN_REGEX,
-  BLOCK_CLOSE_REGEX: exports.javascript.BLOCK_CLOSE_REGEX,
+languages.c = { ...languages.javascript };
+languages.cpp = languages.c;
+languages.cxx = languages.c;
+languages.cc = languages.c;
+languages.csharp = { ...languages.javascript };
+languages.css = {
+  BLOCK_OPEN_REGEX: languages.javascript.BLOCK_OPEN_REGEX,
+  BLOCK_CLOSE_REGEX: languages.javascript.BLOCK_CLOSE_REGEX,
 };
-exports.java = { ...exports.javascript };
-exports.js = exports.javascript;
-exports.less = { ...exports.javascript };
-exports.pascal = exports.applescript;
-exports.ocaml = exports.applescript;
-exports.sass = { ...exports.javascript };
-exports.sql = { ...exports.ada };
-exports.swift = {
-  ...exports.javascript,
+languages.java = { ...languages.javascript };
+languages.js = languages.javascript;
+languages.less = { ...languages.javascript };
+languages.pascal = languages.applescript;
+languages.ocaml = languages.applescript;
+languages.sass = { ...languages.javascript };
+languages.sql = { ...languages.ada };
+languages.swift = {
+  ...languages.javascript,
   NESTED_BLOCK_COMMENTS: true,
 };
-exports.ts = exports.javascript;
-exports.typscript = exports.javascript;
-exports.xml = { ...exports.html };
+languages.ts = languages.javascript;
+languages.typscript = languages.javascript;
+languages.xml = { ...languages.html };
 
-exports.rust = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
-exports.kotlin = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
-exports.dart = { ...exports.javascript, NESTED_BLOCK_COMMENTS: true };
+languages.rust = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
+languages.kotlin = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
+languages.dart = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
 
-exports.shell = { LINE_REGEX: /^#[^\r\n]*/ };
-exports.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
+languages.shell = { LINE_REGEX: /^#[^\r\n]*/ };
+languages.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
 
-exports.elixir = { LINE_REGEX: exports.python.LINE_REGEX };
+languages.elixir = { LINE_REGEX: languages.python.LINE_REGEX };
 
-exports.vue = {};
-exports.svelte = exports.vue;
+languages.vue = {};
+languages.svelte = languages.vue;
 
-exports.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
-exports.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
-exports.makefile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.makefile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
-exports.cmake = {
+languages.cmake = {
   BLOCK_OPEN_REGEX: /^#\[=*\[(!?)/,
   BLOCK_CLOSE_REGEX: /^\]=*\]/,
   LINE_REGEX: /^#(!?)[^\r\n]*/,
 };
 
-exports.hcl = {
+languages.hcl = {
   BLOCK_OPEN_REGEX: /^\/\*(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\//,
   LINE_REGEX: /^(?:#|\/\/)(!?)[^\r\n]*/,
 };
 
-exports.nix = {
+languages.nix = {
   BLOCK_OPEN_REGEX: /^\/\*(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\//,
   LINE_REGEX: /^#(!?)[^\r\n]*/,
 };
 
-exports.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
+languages.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
 
-exports.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
+languages.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
 
-exports.scala = { ...exports.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
+languages.scala = { ...languages.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
 
-exports.groovy = { ...exports.javascript };
+languages.groovy = { ...languages.javascript };
 
-exports.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
-exports.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
+languages.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
 
-exports.powershell = {
+languages.powershell = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
   BLOCK_OPEN_REGEX: /^<#(?=(!?))/,
   BLOCK_CLOSE_REGEX: /^#>/,
 };
-export = exports;

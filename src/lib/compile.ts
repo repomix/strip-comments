@@ -1,11 +1,11 @@
-import type { StripOptions } from '../..';
-import type { Block } from './Node';
-import { isWord } from './regex/tokens';
-import { respectBlockOptions, separateWords } from './regex/tree';
+import type { StripOptions } from '../../index.js';
+import type { Block } from './Node.js';
+import { isWord } from './regex/tokens.js';
+import { respectBlockOptions, separateWords } from './regex/tree.js';
 
 type Tree = InstanceType<typeof Block> & { compileScanner?: (options: StripOptions) => string };
 
-const compile = (cst: Tree, options: StripOptions = {}) => {
+export const compile = (cst: Tree, options: StripOptions = {}) => {
   // `language: 'js-scanner'` compiles from its own comment ranges (lib/scanner.js)
   if (typeof cst.compileScanner === 'function') return cst.compileScanner(options);
   const keepProtected = options.safe === true || options.keepProtected === true;
@@ -61,5 +61,3 @@ const compile = (cst: Tree, options: StripOptions = {}) => {
   }
   return output;
 };
-
-export = compile;

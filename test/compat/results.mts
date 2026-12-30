@@ -134,7 +134,7 @@ function treeValue(_key: string, value: unknown) {
 }
 
 export function result(
-  strip: typeof import('../../index.js'),
+  strip: typeof import('../../index.js').default,
   method: Method,
   input: string,
   options: import('../../index.js').StripOptions,

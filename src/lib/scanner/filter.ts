@@ -1,5 +1,5 @@
-import { AMBIGUOUS_WORDS, Char, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars';
-import type { ScanMetadata, Slashes } from './types';
+import { AMBIGUOUS_WORDS, Char, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars.js';
+import type { ScanMetadata, Slashes } from './types.js';
 
 export const ambiguousSlash = (input: string, pos: number, regex: boolean) => {
   let k = pos - 1;

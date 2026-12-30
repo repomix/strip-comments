@@ -8,8 +8,8 @@ import {
   isUnicodeSpace,
   KEYWORDS_BEFORE_EXPRESSION,
   REGEX_AFTER,
-} from './chars';
-import { last, type State, type TypeArgument } from './state';
+} from './chars.js';
+import { last, type State, type TypeArgument } from './state.js';
 
 // Returns the end of the identifier at `k`, including `\uXXXX` and
 // `\u{X}` escapes.
