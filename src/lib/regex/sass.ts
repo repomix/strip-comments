@@ -1,29 +1,39 @@
+import { skipBlanks } from '../lines.js';
 import { skipString, strings } from './strings.js';
 
 const special = /[\n\r"'(){}[\]/\\]/g;
 const inExpression = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
-const blank = (c: string) => c === ' ' || c === '\t';
+// Code that goes on after a line break, as in `a: 1 +` or `@return`.
+const unfinished =
+  /(?:[-+*/<>=:!~|]|(?<!\d)%|(?<![\w-])(?:@(?:for|each)\s+(?:\$[\w-]+,\s*)*\$[\w-]+(?:\s+from\s+\S+)?|@[\w-]+|and|or|not|in|from|through|to|if|as|with))$/;
 
-// The end of the last line below `pos` that is indented deeper than `indent`.
-function indentedEnd(input: string, pos: number, indent: number) {
-  let end = -1;
-  for (let line = pos; line <= input.length; ) {
-    let i = line;
-    if (end >= 0) while (blank(input[i])) i++;
-    let stop = i;
-    while (stop < input.length && input[stop] !== '\n' && input[stop] !== '\r') stop++;
-    if (end < 0 || (stop > i && i - line > indent)) end = stop;
-    else if (stop > i) break;
+function lineEndAt(input: string, pos: number, limit: number) {
+  while (pos < limit && input[pos] !== '\n' && input[pos] !== '\r') pos++;
+  return pos;
+}
+
+// The end of a comment that starts a line, at most `limit`. It takes the deeper
+// lines below it, and a bare opener also takes the next line of any indentation.
+function ownEnd(input: string, pos: number, indent: number, limit: number) {
+  let end = lineEndAt(input, pos, limit);
+  let any = input[pos + 1] === '*' && skipBlanks(input, pos + 2) === end;
+  for (let line = end + 1; line < limit; ) {
+    const start = skipBlanks(input, line);
+    const stop = lineEndAt(input, start, limit);
+    if (stop > start) {
+      if (!any && start - line <= indent) break;
+      any = false;
+      end = stop;
+    }
     line = stop + 1;
   }
   return end;
 }
 
 /**
- * Finds the comments of the indented syntax. A comment that starts a line takes
- * the deeper lines below it, and a block comment ends at its closing marker or
- * with those lines. After code, `//` ends with its line and a block comment has
- * to be closed, since `@import dir/*` is no comment.
+ * Finds the comments of the indented syntax. A comment that starts a line ends
+ * with the deeper lines below it or at its closing marker. After code, `//` ends
+ * with its line and a block comment at its closing marker, or is no comment.
  */
 export function scanSass(
   input: string,
@@ -33,18 +43,18 @@ export function scanSass(
   let line = offset;
   let lineEnd = offset; // where the search for code on this line continues
   let code = false; // before `lineEnd` on this line
+  let codeEnd = offset; // after the last character of code
+  let indent = -1; // of this line, once a comment starts it
+  let path = false; // whether this line can hold a path without quotes
   let brackets = 0;
-  let last = ''; // the last character of code
-  // Search once per line and once per closing marker, however many openers there are.
-  let measured = -1;
-  let indented = 0;
-  let close = 0;
+  let close = 0; // search once per closing marker, however many openers there are
   const visit = (end: number) => {
-    let i = end - 1;
-    while (i >= lineEnd && /\s/.test(input[i])) i--;
-    if (i >= lineEnd) {
+    let i = end;
+    while (i > lineEnd && /\s/.test(input[i - 1])) i--;
+    if (i > lineEnd) {
+      if (!code) path = input.startsWith('@import', skipBlanks(input, lineEnd));
       code = true;
-      last = input[i];
+      codeEnd = i;
     }
     lineEnd = end;
   };
@@ -57,6 +67,7 @@ export function scanSass(
       visit(pos);
       line = lineEnd = ++pos;
       code = false;
+      indent = -1;
       continue;
     }
     if (c === '\\') {
@@ -66,30 +77,28 @@ export function scanSass(
     const block = input[pos + 1] === '*';
     if (c === '/' && (block || input[pos + 1] === '/')) {
       visit(pos);
-      const ownLine = !code && !brackets && last !== ',';
-      if ((ownLine || block) && measured !== line) {
-        let indent = line;
-        while (blank(input[indent])) indent++;
-        indented = indentedEnd(input, pos, indent - line);
-        measured = line;
-      }
-      let end = indented;
+      let end = block ? -1 : lineEndAt(input, pos, input.length);
       if (block) {
         if (close >= 0 && close < pos + 2) close = input.indexOf('*/', pos + 2);
-        if (close >= 0 && close + 2 <= indented) end = close + 2;
-        else if (!ownLine) end = -1;
-      } else if (!ownLine) {
-        end = pos;
-        while (end < input.length && input[end] !== '\n' && input[end] !== '\r') end++;
+        // `@import dir/*` is no comment.
+        if (close >= 0 && !(path && /[^\s"'),]/.test(input[pos - 1]))) end = close + 2;
+      }
+      if (!code && !brackets && input[codeEnd - 1] !== ',') {
+        if (indent < 0) indent = skipBlanks(input, line) - line;
+        const own = ownEnd(input, pos, indent, block && end >= 0 ? end : input.length);
+        // In an expression the comment ends elsewhere. Leave what either reading takes.
+        if (end >= 0 && own !== end && unfinished.test(input.slice(Math.max(offset, codeEnd - 40), codeEnd))) {
+          pos = Math.max(own, end);
+          visit(pos);
+          continue;
+        }
+        end = own;
       }
       if (end < 0) {
         pos += 2;
         continue;
       }
       comment(pos, end, block);
-      const lines = input.slice(pos, end);
-      const lineBreak = Math.max(lines.lastIndexOf('\n'), lines.lastIndexOf('\r'));
-      if (lineBreak >= 0) line = pos + lineBreak + 1;
       pos = lineEnd = end;
       continue;
     }
