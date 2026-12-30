@@ -19,12 +19,25 @@ const sameAsBabel = (input: string, file: string, jsx: boolean, typescript = tru
 };
 
 describe('js-scanner property tests against @babel/parser', { timeout: 120000 }, () => {
-  it('should return an ordered subset even for incomplete or ambiguous input', async () => {
+  it('should return an ordered subset and keep uncertain text on incomplete input', async () => {
     const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);
+    // Babel cannot supply ranges for an invalid regex continuation or a
+    // truncated block. Keep both sides of a known, unambiguous comment.
+    const ambiguous = fc.constantFrom('const r = /a\\\r\n// keep', 'const r = /a\\\n// keep', 'https://host');
     await fc.assert(
-      fc.property(source, fc.boolean(), fc.boolean(), (input, jsx, typescript) => {
-        candidates(input, jsx, typescript);
-      }),
+      fc.property(
+        source,
+        fc.boolean(),
+        fc.boolean(),
+        ambiguous,
+        fc.boolean(),
+        (input, jsx, typescript, prefix, cut) => {
+          candidates(input, jsx, typescript);
+          const tail = cut ? '/* ' + input.replaceAll('*/', '* /') : JSON.stringify(input);
+          const options = { language: 'js-scanner', jsx, typescript };
+          assert.strictEqual(strip(prefix + '\n// drop\n' + tail, options), prefix + '\n\n' + tail);
+        },
+      ),
       { numRuns },
     );
   });
@@ -41,6 +54,11 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     await fc.assert(
       fc.property(source, flags, (input, flags) => {
         const options = { ...flags, language: 'js-scanner', first: true };
+        // An ambiguous first candidate may be kept. An explicit leading
+        // comment must be removed, leaving the arbitrary suffix untouched.
+        const header = flags.keepProtected ? '/*! keep */' : '';
+        const comment = flags.block ? '/* drop */' : '// drop';
+        assert.strictEqual(strip.first(header + comment + '\n' + input, options), header + '\n' + input);
         const before = candidates(input, flags.jsx, flags.typescript);
         const output = (strip.parse(input, options) as ScannerTree).compileScanner(options);
         if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
@@ -159,6 +177,16 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       fc.property(program(true), (input) => sameAsBabel(input, 'generated.tsx', true)),
       { numRuns },
     );
+  });
+
+  it('regularly generates TSX signatures followed by nested templates', async () => {
+    // These signatures used to compete with dozens of unrelated review cases.
+    const { counts } = await fc.statistics(
+      program(true),
+      (source) => (source.includes('interface F {') && source.includes('${`') ? 'signature' : 'other'),
+      { seed: 83, numRuns: 100 },
+    );
+    assert.ok((counts.get('signature') ?? 0) >= 5);
   });
 
   it('should match Babel before filtering and only drop whole ranges in generated TypeScript', async () => {
