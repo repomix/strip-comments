@@ -23,8 +23,8 @@ describe('GraphQL', () => {
     expect(strip(text + '# end', options)).toBe(text);
   });
 
-  it('keeps hashes in quoted arguments', () => {
-    fc.assert(
+  it('keeps hashes in quoted arguments', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const text = JSON.stringify(s + '#');
         expect(strip(text + '# comment', options)).toBe(text);

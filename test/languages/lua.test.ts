@@ -34,8 +34,8 @@ describe('Lua', () => {
     expect(strip('--' + deep, options)).toBe('--' + deep);
   });
 
-  it('preserves comment markers at each bracket level', () => {
-    fc.assert(
+  it('preserves comment markers at each bracket level', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 16 }), fc.string(), (level, body) => {
         const eq = '='.repeat(level);
         const value = `[${eq}[--${body.replace(/\]/g, '')} ]${eq}]`;

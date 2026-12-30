@@ -41,8 +41,8 @@ it('scans nested templates in linear time', () => {
   assert.equal(strip(code + '# c', options), code);
 });
 
-it('keeps hashes in heredocs', () => {
-  fc.assert(
+it('keeps hashes in heredocs', async () => {
+  await fc.assert(
     fc.property(fc.stringMatching(/^[a-z#/* ]*$/), (s) => {
       const code = `<<END\n#${s}\nEND\n`;
       assert.equal(strip(code + '# c', options), code);

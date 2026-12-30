@@ -31,8 +31,8 @@ it.each([
   assert.equal(strip(code + '\n# remove', options), code + '\n');
 });
 
-it('keeps escaped hashes', () => {
-  fc.assert(
+it('keeps escaped hashes', async () => {
+  await fc.assert(
     fc.property(fc.nat(100), (n) => {
       const code = 'x = ' + '\\'.repeat(2 * n + 1) + '# text ';
       assert.equal(strip(code + '# c', options), code);

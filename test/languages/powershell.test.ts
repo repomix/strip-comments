@@ -40,8 +40,8 @@ it('scans nested expressions without recursion', () => {
   const code = '"$('.repeat(30000) + '"#"' + ')"'.repeat(30000);
   assert.equal(strip(code + ' # drop', options), code + ' ');
 });
-it('keeps quoted hashes', () => {
-  fc.assert(
+it('keeps quoted hashes', async () => {
+  await fc.assert(
     fc.property(fc.string(), (s) => {
       const code = "'" + s.replace(/'/g, "''") + " #'";
       return strip(code + ' # drop', options) === code + ' ';

@@ -35,8 +35,8 @@ describe('Haskell', () => {
     expect(strip(op + ' -- end', options)).toBe(op + ' ');
   });
 
-  it('preserves string contents', () => {
-    fc.assert(
+  it('preserves string contents', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const text = JSON.stringify(s + '-- {-');
         expect(strip(text, options)).toBe(text);

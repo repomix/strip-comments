@@ -100,8 +100,8 @@ it('scans deep quote nesting in linear time', () => {
   const code = 'q' + '{'.repeat(50000) + '#' + '}'.repeat(50000);
   assert.equal(strip(code + ' # drop', options), code + ' ');
 });
-it('keeps hashes in quoted text', () => {
-  fc.assert(
+it('keeps hashes in quoted text', async () => {
+  await fc.assert(
     fc.property(fc.string(), (s) => {
       const code = 'q{' + s.replace(/[{}\\$]/g, 'x') + ' #}';
       return strip(code + ' # drop', options) === code + ' ';

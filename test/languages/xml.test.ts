@@ -24,8 +24,8 @@ describe('XML', () => {
     expect(strip(src, options)).toBe(src);
   });
 
-  it('keeps arbitrary CDATA contents until the first closing delimiter', () => {
-    fc.assert(
+  it('keeps arbitrary CDATA contents until the first closing delimiter', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const text = '<![CDATA[' + s.replace(/>/g, '') + '<!-- x -->]]>';
         expect(strip(text + '<!--remove-->', options)).toBe(text);

@@ -52,8 +52,8 @@ it('reads several bodies in order', () => {
   assert.equal(strip(code + '# c', options), code);
 });
 
-it('keeps inline hashes', () => {
-  fc.assert(
+it('keeps inline hashes', async () => {
+  await fc.assert(
     fc.property(fc.stringMatching(/^[a-z# ]*$/), (s) => {
       const code = `ENV A=b#${s}\n`;
       assert.equal(strip(code + '# c', options), code);

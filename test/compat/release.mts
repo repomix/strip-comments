@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto';
 import { closeSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import * as fc from 'fast-check';
 import release from 'strip-comments-release';
 import { checkGrowth } from '../support/growth.mts';
-import { inputs, modes } from '../support/release-inputs.mts';
+import { fragments, inputs, modes } from '../support/release-inputs.mts';
 import { entryPoint } from './results.mts';
 
 const { default: strip }: { default: typeof release } = await import(entryPoint().href);
@@ -30,7 +31,9 @@ let comparisons = 0;
 let differences = 0;
 for (const mode of modes()) {
   const options = { ...mode.options, preserveNewlines: true };
-  for (const { group, input } of inputs(mode)) {
+  // Keep the order and the group hash reproducible for reviewed changes.
+  const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
+  for (const { group, input } of inputs(mode, samples)) {
     const before = release(input, options);
     const head = strip(input, options);
     comparisons++;

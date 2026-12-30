@@ -29,8 +29,8 @@ it('keeps disabled comment kinds opaque', () => {
   assert.equal(strip('#[[!keep]]' + line, { ...options, safe: true, preserveNewlines: true }), '#[[!keep]]');
 });
 
-it('matches bracket levels', () => {
-  fc.assert(
+it('matches bracket levels', async () => {
+  await fc.assert(
     fc.property(fc.nat(50), (n) => {
       const eq = '='.repeat(n);
       const code = `message([${eq}[# value]${eq}])`;

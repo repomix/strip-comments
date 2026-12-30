@@ -39,7 +39,7 @@ for (const language of Object.keys(profiles)) {
 }
 
 for (const [name, source] of Object.entries(sources)) {
-  fc.assert(
+  await fc.assert(
     fc.property(source, flags, ({ input, ...mode }, options) => {
       for (const method of methods) {
         const opts = { ...mode, ...options };

@@ -88,11 +88,20 @@ it('scans deep substitutions and many short heredoc lines in linear time', () =>
   assert.equal(strip(input, options), input);
 });
 
-it('leaves hash-free shell text alone', () => {
-  fc.assert(
+it('keeps shell text and heredoc data while removing real comments', async () => {
+  await fc.assert(
     fc.property(
       fc.string().filter((s) => !s.includes('#')),
-      (s) => strip(s, options) === s,
+      fc.constantFrom("<<'END'", '<<END', '<<-END', '<<E\\\nND'),
+      fc.constantFrom('\n', '\r\n'),
+      (s, opener, eol) => {
+        assert.equal(strip(s, options), s);
+        const word = 'echo "$(printf \'%s\' " # keep")" ${x#prefix} ';
+        const header = '#!/bin/sh' + eol + word;
+        const end = opener === '<<-END' ? '\tEND' : 'END';
+        const body = ['', 'cat ' + opener.replace('\n', eol), 'ENDx', '# ' + s + ' data', end, 'echo ok '].join(eol);
+        assert.equal(strip(header + '# drop' + body + '# end', options), header + body);
+      },
     ),
   );
 });

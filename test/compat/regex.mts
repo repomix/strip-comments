@@ -5,6 +5,7 @@ import baseline from 'strip-comments-baseline';
 import type { Block, StripOptions } from '../../index.js';
 import { corpus } from '../support/corpus.mts';
 import { markers } from '../support/generators.mts';
+import { fragments, modes } from '../support/release-inputs.mts';
 import { entryPoint, languages, result, unchanged } from './results.mts';
 
 const entry = entryPoint();
@@ -13,16 +14,16 @@ type Compile = (tree: Block, options: StripOptions) => string;
 const { default: compile }: { default: Compile } = await import(new URL('./lib/compile.js', entry).href);
 let comparisons = 0;
 
-function compare(input: string, language: string, preserveNewlines: boolean) {
+function compare(input: string, language: string, preserveNewlines: boolean, historical = unchanged(language, input)) {
   const options = { language, preserveNewlines };
   const both = { ...options, block: true, line: true };
-  if (unchanged(language, input))
+  if (historical)
     assert.equal(result(strip, 'parse', input, both), result(baseline, 'parse', input, both), language + ' tree');
   for (const method of ['strip', 'block', 'line'] as const) {
     const fn = method === 'strip' ? strip : strip[method];
     const flags = method === 'strip' ? both : { ...options, [method]: true };
     const output = fn(input, options);
-    if (unchanged(language, input))
+    if (historical)
       assert.equal(JSON.stringify(output), result(baseline, method, input, options), language + ' ' + method);
     assert.equal(output, compile(strip.parse(input, flags), flags), language + ' ' + method + ' vs tree');
   }
@@ -30,9 +31,17 @@ function compare(input: string, language: string, preserveNewlines: boolean) {
 }
 
 for (const language of languages) {
-  fc.assert(
+  await fc.assert(
     fc.property(markers, fc.boolean(), (input, preserve) => compare(input, language, preserve)),
     { numRuns: 300 },
+  );
+}
+// Fresh fragments exercise the direct and tree paths even for syntax added
+// after 2.6.0. The release check independently compares a stable sample.
+for (const mode of modes()) {
+  if (mode.options.language === 'js-scanner') continue;
+  await fc.assert(
+    fc.property(fragments(mode), fc.boolean(), (input, preserve) => compare(input, mode.name, preserve, false)),
   );
 }
 // Exercise each opener in isolation so another marker cannot extend the scan bound.

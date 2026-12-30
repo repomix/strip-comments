@@ -1,10 +1,53 @@
 import assert from 'node:assert/strict';
+import * as fc from 'fast-check';
 import { it } from 'vitest';
 import strip from '../../index.js';
 
 const command = String.raw`<%= "tmpfile=$(#{"TMPDIR=\"#{tmpdir}\" " if tmpdir}mktemp)" `;
 const mutation = 'mutation<%= "(#{ args.map {|name| "$#{name}" }.join(", ") })" ';
 const dependency = "pod '{{this.name}}'{{#if this.version";
+
+// A real comment after each tag checks that the host scanner resumed.
+const hosts: [string, string, string[]][] = [
+  [
+    'yaml',
+    '#',
+    [
+      'key: <%= "Category #{NAME}" %>',
+      "key: {{ 'NAME }} # data' }}",
+      "{% set NAME = '%} # data' %}",
+      '{{- /* # {{ NAME }}\n# data */ -}}',
+    ],
+  ],
+  ['sql', '--', ["{# don't -- NAME #}", '{% if NAME %}{#-- NAME --#}', '{{ NAME }}{# -- NAME #}']],
+  ['toml', '#', ['{# NAME #}{# NAME #}', '<%# NAME %>']],
+  ['hcl', '#', ['{# NAME #}', '{% set NAME = "http://x" %}', '{{- /* NAME */ -}}', 'x = "<%= "#{NAME}" %>/a"']],
+  ['shell', '#', ['<%= "$(#{NAME})" %>', '<%= "x=$(#{"NAME=1 "}cmd)" %>']],
+  ['ruby', '#', ["pod 'NAME'{{~#if NAME}}, 'v'{{/if}}", '{{#unless NAME}}{{#if NAME}}{{/if}}{{/unless}}']],
+  ['graphql', '#', ['{{~#if NAME}}{{#NAME}}', 'mutation<%= "(#{NAME.map {|n| "$#{n}" }})" %>']],
+  ['scala', '//', ['<NAME>https://host/NAME</NAME>', '<NAME>scm:git:ssh://host/NAME</NAME>']],
+  ['makefile', '#', ['{# NAME\n# data\n#}']],
+  ['dockerfile', '#', ['{# NAME\n# data\n#}']],
+];
+
+it.each(hosts)('keeps template data between real %s comments', async (language, marker, forms) => {
+  const tag = fc.tuple(fc.constantFrom(...forms), fc.stringMatching(/^[a-z][a-z0-9_]{0,8}$/));
+  await fc.assert(
+    fc.property(
+      fc.array(tag, { minLength: 1, maxLength: 4 }),
+      fc.constantFrom('\n', '\r\n'),
+      fc.constantFrom(' ', '\t'),
+      (tags, eol, space) => {
+        const lines = tags.map(([form, name]) => form.replaceAll('NAME', name).replaceAll('\n', eol));
+        // Dockerfile comments start on a new line. In Make a tab can start a recipe.
+        const gap = language === 'dockerfile' || language === 'makefile' ? eol : space;
+        const input = lines.map((line) => line + gap + marker + ' "drop').join(eol);
+        const expected = lines.map((line) => line + gap).join(eol);
+        assert.equal(strip(input, { language, preserveNewlines: true }), expected);
+      },
+    ),
+  );
+});
 
 // The last column is the host-language reading without the closing delimiter.
 it.each([

@@ -19,17 +19,30 @@ const sameAsBabel = (input: string, file: string, jsx: boolean, typescript = tru
 };
 
 describe('js-scanner property tests against @babel/parser', { timeout: 120000 }, () => {
-  it('should return an ordered subset even for incomplete or ambiguous input', () => {
+  it('should return an ordered subset and keep uncertain text on incomplete input', async () => {
     const source = pieces([...TRICKY, 'await ', '<p>', '</p>', 'as T', '>', '{}', '/[//]/', '\n', '\r', '\u2028'], 80);
-    fc.assert(
-      fc.property(source, fc.boolean(), fc.boolean(), (input, jsx, typescript) => {
-        candidates(input, jsx, typescript);
-      }),
+    // Babel cannot supply ranges for an invalid regex continuation or a
+    // truncated block. Keep both sides of a known, unambiguous comment.
+    const ambiguous = fc.constantFrom('const r = /a\\\r\n// keep', 'const r = /a\\\n// keep', 'https://host');
+    await fc.assert(
+      fc.property(
+        source,
+        fc.boolean(),
+        fc.boolean(),
+        ambiguous,
+        fc.boolean(),
+        (input, jsx, typescript, prefix, cut) => {
+          candidates(input, jsx, typescript);
+          const tail = cut ? '/* ' + input.replaceAll('*/', '* /') : JSON.stringify(input);
+          const options = { language: 'js-scanner', jsx, typescript };
+          assert.strictEqual(strip(prefix + '\n// drop\n' + tail, options), prefix + '\n\n' + tail);
+        },
+      ),
       { numRuns },
     );
   });
 
-  it('should remove only the original first eligible range or leave the input intact', () => {
+  it('should remove only the original first eligible range or leave the input intact', async () => {
     const source = pieces([...TRICKY, 'x://host', '//! note', '/* c */', '/**! doc */', '{} / 2 ', '\n'], 80);
     const flags = fc.record({
       jsx: fc.boolean(),
@@ -38,9 +51,14 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       block: fc.boolean(),
       keepProtected: fc.boolean(),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(source, flags, (input, flags) => {
         const options = { ...flags, language: 'js-scanner', first: true };
+        // An ambiguous first candidate may be kept. An explicit leading
+        // comment must be removed, leaving the arbitrary suffix untouched.
+        const header = flags.keepProtected ? '/*! keep */' : '';
+        const comment = flags.block ? '/* drop */' : '// drop';
+        assert.strictEqual(strip.first(header + comment + '\n' + input, options), header + '\n' + input);
         const before = candidates(input, flags.jsx, flags.typescript);
         const output = (strip.parse(input, options) as ScannerTree).compileScanner(options);
         if (flags.block && flags.line) assert.strictEqual(strip(input, options), output);
@@ -68,7 +86,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     );
   });
 
-  it('should preserve the Babel AST across multiline block comments', () => {
+  it('should preserve the Babel AST across multiline block comments', async () => {
     const shape = fc.constantFrom(
       'function f(){ return$Cx; }',
       'function* g(){ yield$Cx; }',
@@ -83,7 +101,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       JSON.stringify(parse(code, { attachComment: false }).program, (key, value) =>
         key === 'start' || key === 'end' || key === 'loc' ? undefined : value,
       );
-    fc.assert(
+    await fc.assert(
       fc.property(shape, lines, (source, breaks) => {
         const input = source.replace('$C', '/*' + breaks.join('text') + '*/');
         const expected = ast(input);
@@ -95,7 +113,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     );
   });
 
-  it('should separate tokens only where removing a block comment would merge them', () => {
+  it('should separate tokens only where removing a block comment would merge them', async () => {
     const boundary = fc.constantFrom(
       ['typeof', 'value', ' '],
       ['a +', '+b', ' '],
@@ -104,7 +122,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
       ['obj', '.name', ''],
       ['typeof', '(x)', ''],
     );
-    fc.assert(
+    await fc.assert(
       fc.property(boundary, blockComment, fc.boolean(), ([a, b, space], comment, template) => {
         const wrap = (text: string) => (template ? '`${' + text + '}`' : text);
         const input = wrap(a + comment + b);
@@ -117,7 +135,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     );
   });
 
-  it('should preserve plain JavaScript in script and module mode', () => {
+  it('should preserve plain JavaScript in script and module mode', async () => {
     const shapes = fc.constantFrom(
       'async function f(){x=>x\nawait /[//]/;}',
       'function* f(){x=>x\nyield /[//]/;}',
@@ -141,7 +159,7 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
         }).program,
         (key, value) => (['start', 'end', 'loc', 'extra'].includes(key) ? undefined : value),
       );
-    fc.assert(
+    await fc.assert(
       fc.property(shapes, gap, leaf, (shape, space, value) => {
         const input = shape + space + 'use(' + value + '); // tail';
         sameAsBabel(input, 'generated.js', true, false);
@@ -154,22 +172,32 @@ describe('js-scanner property tests against @babel/parser', { timeout: 120000 },
     );
   });
 
-  it('should match Babel before filtering and only drop whole ranges in generated TSX', () => {
-    fc.assert(
+  it('should match Babel before filtering and only drop whole ranges in generated TSX', async () => {
+    await fc.assert(
       fc.property(program(true), (input) => sameAsBabel(input, 'generated.tsx', true)),
       { numRuns },
     );
   });
 
-  it('should match Babel before filtering and only drop whole ranges in generated TypeScript', () => {
-    fc.assert(
+  it('regularly generates TSX signatures followed by nested templates', async () => {
+    // These signatures used to compete with dozens of unrelated review cases.
+    const { counts } = await fc.statistics(
+      program(true),
+      (source) => (source.includes('interface F {') && source.includes('${`') ? 'signature' : 'other'),
+      { seed: 83, numRuns: 100 },
+    );
+    assert.ok((counts.get('signature') ?? 0) >= 5);
+  });
+
+  it('should match Babel before filtering and only drop whole ranges in generated TypeScript', async () => {
+    await fc.assert(
       fc.property(program(false), (input) => sameAsBabel(input, 'generated.mts', false)),
       { numRuns },
     );
   });
 
-  it('should match Babel before filtering and only drop whole ranges in scripts that use contextual keywords as names', () => {
-    fc.assert(
+  it('should match Babel before filtering and only drop whole ranges in scripts that use contextual keywords as names', async () => {
+    await fc.assert(
       fc.property(namedKeywordProgram, (input) => {
         const expected = babelRanges(input, 'generated.js');
         assert.ok(expected, `the generator produced code Babel cannot parse:\n${input}`);

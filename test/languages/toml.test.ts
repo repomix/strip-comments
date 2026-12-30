@@ -19,8 +19,8 @@ it.each([String.raw`"x \" # y"`, "'\\'", "'''a\n#b''''", '"""a"""""'])('keeps %s
   assert.equal(strip(value + ' # c', options), value + ' ');
 });
 
-it('keeps hashes in literal strings', () => {
-  fc.assert(
+it('keeps hashes in literal strings', async () => {
+  await fc.assert(
     fc.property(fc.stringMatching(/^[a-z#\\]*$/), (s) => {
       const code = `x = '#${s}' `;
       assert.equal(strip(code + '# c', options), code);

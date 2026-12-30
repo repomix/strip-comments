@@ -32,8 +32,8 @@ it('scans long continued commands in linear time', () => {
   const code = 'echo x^\nREM ^\n'.repeat(50000);
   assert.equal(strip(code, options), code);
 });
-it('leaves echo arguments alone', () => {
-  fc.assert(fc.property(fc.string(), (s) => strip('echo REM :: ' + s, options) === 'echo REM :: ' + s));
+it('leaves echo arguments alone', async () => {
+  await fc.assert(fc.property(fc.string(), (s) => strip('echo REM :: ' + s, options) === 'echo REM :: ' + s));
 });
 
 it.each([

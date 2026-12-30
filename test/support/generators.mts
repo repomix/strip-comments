@@ -203,6 +203,15 @@ const program = (jsx: boolean) =>
           .map(([c, g]) => `switch (a) { case 1: z = ${c} ? b : {}${g}/ 2; break; case 2: {} /[//]/.test(s); }\n`),
         fc.tuple(expression(jsx), gap).map(([c, g]) => `{ ${c} ? a : {} / 2; lbl: {}${g}/[/*]/.test(s); }\n`),
         fc.tuple(expression(jsx), gap).map(([e, g]) => `const v = ${e};${g}\n`),
+        // A generic signature can leave the scanner in JSX mode. A nested
+        // template then has literal markers on either side of a real comment.
+        fc
+          .tuple(fc.constantFrom('<T>', 'new <T>', '<T extends {}>'), gap, fc.constantFrom('\n', '\r\n', '\r'), leaf)
+          .map(([head, g, eol, value]) => {
+            const signature = `interface F { ${head}${g}(x: T): T }`;
+            const nested = 'use(`😀//${`nested ${/* drop */ ' + value + '}` }/* keep */`);';
+            return `{ ${signature}${eol}${nested} }\n`;
+          }),
         fc.tuple(regex, gap).map(([r, g]) => `if (a) ${r}.test(s);${g}\n`),
         // a block `}` followed by a regex
         fc

@@ -28,8 +28,8 @@ describe('Zig', () => {
     expect(strip(text + '// end', options)).toBe(text);
   });
 
-  it('keeps the rest of each multiline string line', () => {
-    fc.assert(
+  it('keeps the rest of each multiline string line', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const text = '  \\\\' + s.replace(/[\r\n]/g, '') + '//';
         expect(strip(text, options)).toBe(text);
