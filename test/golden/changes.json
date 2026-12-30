@@ -2507,7 +2507,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "banner.js",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2516,7 +2516,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "banner.js#crlf",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2557,7 +2557,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "other/c.txt",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2565,7 +2565,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "other/c.txt#crlf",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2653,7 +2653,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "strip-all.js",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2662,7 +2662,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "strip-all.js#crlf",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2671,7 +2671,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "strip-keep-line.js",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2687,7 +2687,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "css", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "css", "java", "less", "sass", "swift"],
     "fixture": "strip-keep-line.js#crlf",
     "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
     "outputs": {
@@ -2703,7 +2703,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
     "fixture": "banner.js",
     "reason": "Keep URLs in the banner intact when stripping line comments.",
     "outputs": {
@@ -2711,22 +2711,11 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "php", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "php", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
     "fixture": "banner.js#crlf",
     "reason": "Keep URLs in the banner intact when stripping line comments.",
     "outputs": {
       "qZQkhIzEBnv7xX7DB3pet/C8cs6Rmib14Y//GJJLR9k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected"]
-    }
-  },
-  {
-    "profiles": ["default", "javascript", "js", "ts", "typscript"],
-    "fixture": "scanner/adversarial.txt",
-    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
-    "outputs": {
-      "MHfyB2b4GnJI5R/Tj2Y6UFkKlYgtSU60coC9EXceuDA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "ENu1j/DoDPqvjxi19F2jnBwRkZxguMwF4S4dg23/SHI=": ["block", "block keepProtected", "block safe"],
-      "bJZNOPjNnW1nTjnJ8u3LCvlZW9VlTh9SjPmnjWbpfEo=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
-      "kDIv8k5BFCe5Eh5C2OY2AQwERcxUrjIT52ksH7oo8xA=": ["block first", "block first keepProtected"]
     }
   },
   {
@@ -2755,17 +2744,6 @@
     "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
     "outputs": {
       "6RYW6UXRRJA9EOGdxj9u/deMMyzylJdyGjkRcpxWVGw=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
-    }
-  },
-  {
-    "profiles": ["default", "javascript", "js", "ts", "typscript"],
-    "fixture": "scanner/adversarial.txt#crlf",
-    "reason": "Select only the requested ranges from the full scan. This mixed fixture also inherits its handling of regex literals and JSX.",
-    "outputs": {
-      "U0uuoawxDmSLqBr6ESeRWZcQwx0iE8No+KkYolKwukc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"],
-      "fP9ZwvT4eACnpWr4DW/IkEFLNRlWR1Wcv/G3fN5tR8I=": ["block", "block keepProtected", "block safe"],
-      "0+Xw8ttX1k7DND5sMdjJ+JQfpLVTUQZeGQSUArm7DKY=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
-      "sfOJEsKgwbW7gUheJEdEluD7B6OseOkdg856L4Lt2rE=": ["block first", "block first keepProtected"]
     }
   },
   {
@@ -2815,7 +2793,7 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
     "fixture": "strip-keep-line.js",
     "reason": "Skip protected lines and remove only the first ordinary line comment.",
     "outputs": {
@@ -2823,11 +2801,1217 @@
     }
   },
   {
-    "profiles": ["default", "csharp", "javascript", "go", "c", "cpp", "cxx", "cc", "java", "js", "less", "sass", "swift", "ts", "typscript"],
+    "profiles": ["csharp", "go", "c", "cpp", "cxx", "cc", "java", "less", "sass", "swift"],
     "fixture": "strip-keep-line.js#crlf",
     "reason": "Skip protected lines and remove only the first ordinary line comment.",
     "outputs": {
       "cV9Ex4fQ8vzsBnuaUoELu+Rs38+H8WsSCI67LM9KOm0=": ["line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "yOAcKjWP8jOqNjYvL+671LaQ4infSfwAexjARNaDQG0=": ["strip preserveNewlines keepProtected"],
+      "Pab79tgHq6uJHR5SyjprJ3HZ0JjxYNpbxA82rZBqCt0=": ["block preserveNewlines keepProtected"],
+      "A3pvEJWMHFbps7g2CbWFn/VAmhUsNGYrRHd51vog/So=": ["line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js",
+    "reason": "Keep URLs in the banner intact when stripping line comments.",
+    "outputs": {
+      "A3pvEJWMHFbps7g2CbWFn/VAmhUsNGYrRHd51vog/So=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "+fK5K5pxT7tD0M+mnuc/lKTJbi47henBM/16nOPz/84=": ["first preserveNewlines"],
+      "Pab79tgHq6uJHR5SyjprJ3HZ0JjxYNpbxA82rZBqCt0=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "J4AAS/ShUNT6Nh5Szx/jCD15JmoO9mxkxbVyOxwWqpY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "banner.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "kvXd+K2Chfqn36/YIiqL8hwGx24J+ymuCvLti2lfY6M=": ["strip preserveNewlines"],
+      "+lJB5x9akZby7fs4DtafRuzkU5TLpr6ZOXHUd4hFF+A=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "GdDjayta3ME4d3EokFm9sp6QyYBdJFOT/UC/8FT0wmk=": ["strip preserveNewlines keepProtected"],
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["block preserveNewlines keepProtected"],
+      "qZQkhIzEBnv7xX7DB3pet/C8cs6Rmib14Y//GJJLR9k=": ["line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "Keep URLs in the banner intact when stripping line comments.",
+    "outputs": {
+      "qZQkhIzEBnv7xX7DB3pet/C8cs6Rmib14Y//GJJLR9k=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "2FycheyuPXUixkzutsUfbvoOshWv1NipPj/bis3s+Fo=": ["first preserveNewlines"],
+      "mGzS7hHK/66lJR7ckfvNkwNJWCb0DEZ9R8oyKJWxjMg=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "banner.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "56ziVmQwD2HVwHizfcBc8Wg+mvIhDzljruId8rrh4RY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "banner.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/dashes.html",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "Ms0opviq09i411Mp3iJ+12MIBFyMEh00jt8i4Z2scaw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/dashes.html",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/dashes.html#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "Is08Bj/B6JTR5A22L5B58mLA50OEF4A0RIz/E7YGb1g=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/dashes.html#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/index.html",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "SzRsmvQas0RSgRV3VnRZeziylDx+0TwvopnqZmA9E+Y=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/index.html",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/index.html#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "vsKTENUevSPTjhzBffyxsATWrEjpb22QnUQp83iKGwQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/index.html#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/multiline.html",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "eAQdH/r0YBdLu8v6xpC/bGCAF3VXEXSiy+bgegil0/c=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/multiline.html",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "LGsxHgUJtQVXBgovQwbboG8yiw5gD9ZIOQf8933vnTQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/multiline.html#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/quoted.html",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "ZgcqtcWzd8vgqdQzTmambqcI3NFBTVnnsBttCVAJXs8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/quoted.html",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "html/quoted.html#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "gP0XsalHo/uib3Xl+h9xFfSFVJ7vIL9CfrhnYbpsCQo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "html/quoted.html#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "line.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "H75iU0yPIuHMT4uRwXPJ0nvEU5wOwRrTHB0XiX0u3rk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "line.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "line.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "/hLPGJuCi0V0Cbddc2KT2boP1QDdV+1/a0BVdB3efkk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "line.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "no-comment.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "oOzyUFNG1ZBq05ht1nSZzCm0FT8UK+GRFw6euZ9i8jY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "no-comment.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "+heuan0YUrLbc+UcNNJ5Mv5iPgkEDbyde5vEvBKLZI8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "no-comment.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/AppleScript.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "J4bQwfGF0DC+93gE2HoSjinErHzp+RicOxIJP0y7/sk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/AppleScript.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/AppleScript.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "nAIZpCDEbABRQcRZVe9jX3Q0kdgD1IH5ctS42Did0qY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/AppleScript.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ada.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "D2TNZm60AQo19hktb8Be9UiAd60W79r/31HuHXUi2Bw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ada.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ada.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "5lViS1ySPu7gIYOHw/7QckAg21FSYYBEmglhOj7HyLE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ada.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/apl.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "ra3WOGEGaaObXtFsdBge0XQ+3whD9X4fvYAwMnRNbH0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/apl.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/apl.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "feiQhk/PbCp46LrNye7teaIfzG0E3fJQnXwXzeCcdpw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/apl.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "Tu+SdemE+qdGcibToKlRCbXSy9TJiPU3WE8bXyZpl7g=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "35milmlJQCsmR7bx3JnKY0rq5I5XNie04PncbYTryK8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/c.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "kFYP7bISK/SwJZ4jMIxHRcIjiyGHR1Y5Tf0XwRKqNuc=": ["strip preserveNewlines", "block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "kFYP7bISK/SwJZ4jMIxHRcIjiyGHR1Y5Tf0XwRKqNuc=": ["strip preserveNewlines keepProtected", "block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "zBtYzltF6NJvP8tPg4ATfpr9vlnHGx0VCxSTwP3iXL8=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "2rBg6MhO/EkFOwhQ4rDXJBweV7F+RJ2ISr7SUC5xa5I=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/c.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/go.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "r1jKGg0D+Dmh6dX180gKtDvBJFvXvrFAVu2NzfrHzes=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/go.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "r60kFchwz84SYcA8QTqZtc+wJQHKI+6q4+qG8bOYObA=": ["strip preserveNewlines"],
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "r60kFchwz84SYcA8QTqZtc+wJQHKI+6q4+qG8bOYObA=": ["strip preserveNewlines keepProtected"],
+      "njkkzc8BT2IYDm6x9XOmtAkZNouyyy4UBbH5RTOKG/k=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "7znocrfzx9/m8I5WoeNwNJBQ2/Pnx2bcV5daO8KE+vc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/go.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/haskell.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "/WSjZcjKdPcN4z711JcXKhOD92LaalpcKf5j+rXuCro=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/haskell.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/haskell.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "GUDreLIEoUrEyUxdT32ekh45aD7gF5jaJiRU/8EUnCI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/haskell.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/lua.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "PsPT7XGN0RRrVH4BMLGZRc5VeNEJVjewf/J487lNzto=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/lua.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "Ecs6fqJD3d4OUN5DRIAn5riltHa7j0NX4at5CXQQMGI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/lua.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/matlab.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "kReTsjbPloTwuYQp/frFieW9wntzqwUVEnnyh5m0I4U=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/matlab.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "vdTp3aSgxH3YDJIkMdxhaJuOm60wysorW26Bkrd3PsE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/matlab.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ocaml.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "ag9RtHxoscx9ILP9UdC1p0iahs6DZlgK7bmZe14xT3E=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ocaml.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ocaml.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "CaqsbnDNrqkfTKBQMefHYdtDGtRPsXeNkcspeDtM1NE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ocaml.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/pascal.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "J4bQwfGF0DC+93gE2HoSjinErHzp+RicOxIJP0y7/sk=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/pascal.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/pascal.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "nAIZpCDEbABRQcRZVe9jX3Q0kdgD1IH5ctS42Did0qY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/pascal.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/perl.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "9bZ3VKprTAvlObr5PkSQWIhgJKpNypgjRzVBB5p+XTQ=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/perl.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/perl.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "B9/HJafLGakh8F63UbwRFzF8WAm5AjxoK39m3m1SKqY=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/perl.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/php.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "80X5yUXD2HePxIPxMSrQ672f5Pk5A8vjtlqyitSdNkc=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/php.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "dAUDQghnRkTJ3tSk5zmLcCHzdJU4XDRoNUD+g71UdRc=": ["strip preserveNewlines"],
+      "z15PN/BFMbdVEJTtR5Tb6WCRG270v4o0l48QUCfgscw=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "dAUDQghnRkTJ3tSk5zmLcCHzdJU4XDRoNUD+g71UdRc=": ["strip preserveNewlines keepProtected"],
+      "z15PN/BFMbdVEJTtR5Tb6WCRG270v4o0l48QUCfgscw=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "9MMmpvD/4vdESNS97Z6Mqvp/ca9koE4POD21LDRtf38=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/php.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/python.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "OiPuVqnalntAuuzCJghdBn+jyKnjaIRMbbVUAu16Nc0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/python.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "6MY/eOsKEojkQFvxMosY42/G+1svwvlNbKY2e94mwf8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/python.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ruby.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "+NX3BU7HCkJOwkA7N/ZouE6aaULpFDsd8uD/RUnD3R0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ruby.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "YD0rPds3W+6wD1nCZfBaQuBoFDdq/Tjw9/9xPvZtzGg=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/ruby.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/shebang.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "7hQBZkII3l0evj/ar53a0EcJAMMEEIAhaW7RU8vq0Vo=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/shebang.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/shebang.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "Xco4tf1auH9496eM3EKUiBnx0c1zAEJHyPC33zsg+W4=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/shebang.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/sql.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "JZpzukGBu4y2wgB0Bu9eWA0ZM3NI3dI5TO2f/9G7eJE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/sql.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/sql.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "T5Kkb4X+8lOfr1juAOkZn4i/vx9/7e9DnjvD4qZw+Cw=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/sql.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/swift.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "Aa5iovnY42235hQP0nR62uECU6WZxAYlgYI3BQkWmzE=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/swift.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "K7c6sp5Jd+LMNlTZ8yChmL6+LIJwSzrrY6uDVXxr4kE=": ["strip preserveNewlines"],
+      "XOsz31C/JCZsW4RNQe0gEwyHhma+5AeIUkInGMoCFHY=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "K7c6sp5Jd+LMNlTZ8yChmL6+LIJwSzrrY6uDVXxr4kE=": ["strip preserveNewlines keepProtected"],
+      "XOsz31C/JCZsW4RNQe0gEwyHhma+5AeIUkInGMoCFHY=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "CnHlMz0EhftrOh+QPWa6tUj7ISkKppQEdMCWX+rxrzU=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "other/swift.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "quoted-strings.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "WA+1OOv+oouQxdUEW+/7TijDmV+5MRbM/di60Oluo+0=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "quoted-strings.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "quoted-strings.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "q9DQhb81s45YGXznCtg05tftabdNLbGLw2JAJrTm/dI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "quoted-strings.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
+    "outputs": {
+      "YEAahgqzaXop2iagE0pF6V7yUYfrSAZOAbhIMxDFyBc=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
+      "q0zlVqlInBjpA9QEVMCVpPaaFXXeIYFaVUyFxYYbCaw=": ["block", "block preserveNewlines", "block keepProtected", "block safe", "block preserveNewlines keepProtected"],
+      "ijLjWOTfsWJ1sAwhSwuaPrHtvsreTIQK1MHAEjJofvY=": ["block first", "block first keepProtected"],
+      "WQ8FMu8puuE73cskOTJxzo8JT8LsO1yeaOJteLvK/gc=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "4dnXPbSa0Td4DQFab+/+asLDjFSdpG3M88cVQSpEz6c=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
+    "outputs": {
+      "AbRM3sNYHnr996n4H1BArJOifiFWGBruy6Hk4Hq2zJM=": ["strip", "strip keepProtected", "strip safe"],
+      "j5KU+LwxlxR/wmLpgsilQ5cNXYUMSRUZhhnx70KhVh0=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "E9B9+IRFLdAkFQlpxgfjML9hID9wD/645o0638wltmQ=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
+      "kDIv8k5BFCe5Eh5C2OY2AQwERcxUrjIT52ksH7oo8xA=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "FxZJmtBESGO8Ts9PGqLm3naMeImA4XMaunPCdkwLSLQ=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "EUyk4oLs4YnbMNyUwt/dm/axJxi54GiUTYl26CXwgWA=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "l3jpM2TTdNsRgXfD30djtlEKqsxP4XLX6a9BD0KGcb8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "scanner/adversarial.txt",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
+    "outputs": {
+      "o5/Oxff6ZhpX1ei9gle0u0j1DTKhf+uZPZhMezaWA3w=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
+      "nAzAf460xbisg04sw3K+nVJaHFqsmFLvFsApq/gYNIQ=": ["block", "block preserveNewlines", "block keepProtected", "block safe", "block preserveNewlines keepProtected"],
+      "dztxYqFbXVhtgHHJOt+wwC7uaJmZwkE593uZYLYLLC8=": ["block first", "block first keepProtected"],
+      "klcdFWFs5JnTD9sNod2F+V4I0lW4fpj9VDjv5rnSp6A=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "ozyq7PmcxwTt1usIBAUBBuQOPc6+RuhMoG+Ydzykut8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "This fixture is not JavaScript. The scanner reads its quotes, slashes and tags by JavaScript rules.",
+    "outputs": {
+      "ZUrNfUqZEX5issAn5oeMPC59RqOrvKK9b5PBwqLS9EE=": ["strip", "strip keepProtected", "strip safe"],
+      "9EabJitZpjhxU+hX3AvOfcQvYW5luptGwZcT25x8I6k=": ["strip preserveNewlines", "strip preserveNewlines keepProtected"],
+      "HzsC88ABytrQSXKilBssPUpHVQQ5DHHaKVJmhAC8seU=": ["strip first", "strip first keepProtected", "line first", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected"],
+      "sfOJEsKgwbW7gUheJEdEluD7B6OseOkdg856L4Lt2rE=": ["block", "block keepProtected", "block safe", "block first", "block first keepProtected"],
+      "+uCs6OgLRULedhZDOUZKwFdlPVRWIFNLM/G5JMAEcVI=": ["block preserveNewlines", "block preserveNewlines keepProtected"],
+      "P9LgiqnZukPGsxRMbQGykk+/7Sn/HcBjWYIBTO53g90=": ["line", "line preserveNewlines", "line keepProtected", "line safe", "line preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["ts"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "NpbkU/7+M4JTjjwLKGHLAiIILvKGTmyG2xxxt6SkyeM=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "scanner/adversarial.txt#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "HG9n7A0f3XUHxnlAG5fgCg7hYA+gHodW8vJSmIy9BqM=": ["strip preserveNewlines keepProtected"],
+      "ysyGlU8NC/KHEMR6E/D9bG4MlfXMeMHeyG8Bklnzw+o=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "81LlfXSivUq/qbaG78/0xTdHTjHPTMv+X7YERRl+Qwg=": ["first preserveNewlines"],
+      "X6Y/zzF0r3YVqZWLDRTr5YKvKOaR5Em9WtQh6BqnVTI=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "JuKk60f44OgXsMUcWA2bmtl9wOVCX0XfJ5etBU7jkw8=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "strip-all.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "E6hWCagVxgJ7NwrYtvuc6tKEjp0Yx6U4HYb8xRbJVXA=": ["strip preserveNewlines"],
+      "58yuI7bT+KGncs9A6NH4yN5sXfeWCHM0Ul4dh0BkWZ8=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "Fe6+cRCE41mthf6qYC7tn+h+7Q2uGLPPY7EqqD/JFLQ=": ["strip preserveNewlines keepProtected"],
+      "U/vehp82X87zzPC9vyQTLbZ105XjcBMJFToegpEUNRQ=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "eLPpHCIQXI2Sc2b99a/5nGaUS4aPkoNTHM192B/1Lzk=": ["first preserveNewlines"],
+      "PO893Vno+uP9O4no+qBvJOlfKH0SodslYS2hX0sGbns=": ["first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "2B16kyJdhunlPrP/5qVFIIQhSmpBruRq82CfGHZdnOI=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "strip-all.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "vojAhMnXYrVBzehZhvYjGeT2cBoGxlQPZwr2RsUGcUk=": ["line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "LHEaD2j4CNCNoMQ58pWFaz5zjoqgCnthKHKxQ7K7k/I=": ["first preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "PxE8jTpyc5jPvprsLBIkQhnoxEtN4UrERV3ldyyPsis=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "strip-keep-line.js",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep the CRLF line breaks of a removed block comment. 2.x turned them into LF.",
+    "outputs": {
+      "eQLqAR/vIJOSGW41OSckiwf9Dtq7rReQHdahv8Gx4MA=": ["strip preserveNewlines"],
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["block preserveNewlines"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Keep protected comments together with preserveNewlines. 2.x removed protected blocks.",
+    "outputs": {
+      "YBi0778L8laFzji+7ntKGS9Xo3pJPbIiHDQlctwb45I=": ["strip preserveNewlines keepProtected"],
+      "Ty9LaEIXnV76PektC3Hn0pJcpgathWyYPjScmqaWQuY=": ["block preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Skip protected lines and remove only the first ordinary line comment.",
+    "outputs": {
+      "cV9Ex4fQ8vzsBnuaUoELu+Rs38+H8WsSCI67LM9KOm0=": ["line first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "Preserve newlines from only the first removable comment and keep the remaining comments intact.",
+    "outputs": {
+      "SLa83xs6Im5oObLJFUTQhOQ+PYsm78pLyiOLyYlwcT0=": ["first preserveNewlines", "first preserveNewlines keepProtected"]
+    }
+  },
+  {
+    "profiles": ["default", "javascript", "js", "ts"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "The scanner builds the tree. Line breaks are part of the text nodes, and only comment nodes have a match.",
+    "outputs": {
+      "clGyQyFPX5+ZCmoN5uv3xrmmae3vnJ4PVUfzebYSf9g=": ["parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
+    }
+  },
+  {
+    "profiles": ["typscript"],
+    "fixture": "strip-keep-line.js#crlf",
+    "reason": "The misspelled alias is gone, so the call throws.",
+    "outputs": {
+      "73s+OcDtCIc0mkOSNR0suHlGtPBL7SKFq/Zgd5Na6KY=": ["strip", "strip preserveNewlines", "strip keepProtected", "strip safe", "strip first", "strip preserveNewlines keepProtected", "strip first keepProtected", "block", "block preserveNewlines", "block keepProtected", "block safe", "block first", "block preserveNewlines keepProtected", "block first keepProtected", "line", "line preserveNewlines", "line keepProtected", "line safe", "line first", "line preserveNewlines keepProtected", "line first keepProtected", "first", "first preserveNewlines", "first keepProtected", "first safe", "first first", "first preserveNewlines keepProtected", "first first keepProtected", "parse", "parse preserveNewlines", "parse keepProtected", "parse safe", "parse first", "parse preserveNewlines keepProtected", "parse first keepProtected"]
     }
   }
 ]

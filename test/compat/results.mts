@@ -17,7 +17,6 @@ export const profiles = {
   sql: [],
   apl: [],
   applescript: ['pascal', 'ocaml'],
-  javascript: ['js', 'ts', 'typscript'],
   haskell: [],
   html: [],
   xml: [],
@@ -110,7 +109,10 @@ export const addedLanguages = [
   'batch',
   'powershell',
 ];
-export const languages = [...frozenLanguages, ...addedLanguages];
+// These names read their input with the scanner and have no regex profile.
+export const scannerLanguages = ['javascript', 'js', 'jsx', 'ts', 'typescript', 'tsx'];
+const removed = ['typscript', ...scannerLanguages];
+export const languages = [...frozenLanguages, ...addedLanguages].filter((name) => !removed.includes(name));
 
 export const methods = ['strip', 'block', 'line', 'first', 'parse'] as const;
 export type Method = (typeof methods)[number];
@@ -154,10 +156,6 @@ export function result(
 const blockOpeners: Record<string, string> = {
   html: '<!--',
   xml: '<!--',
-  javascript: '/*',
-  js: '/*',
-  ts: '/*',
-  typscript: '/*',
   applescript: '(*',
   pascal: '(*',
   ocaml: '(*',
@@ -167,6 +165,7 @@ const blockOpeners: Record<string, string> = {
 
 // Only compare against 2.6.0 where the syntax under test has not changed.
 export function unchanged(language: string, input: string) {
+  if (scannerLanguages.includes(language)) return false;
   if (language === 'html' && /<(?:script|style|textarea|title|xmp)(?=[\s/>])/i.test(input)) return false;
   if (language === 'xml' && input.includes('<![CDATA[')) return false;
   if (language === 'haskell' || addedLanguages.includes(language)) return false;

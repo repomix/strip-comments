@@ -44,7 +44,7 @@ for (const language of languages) {
 // Fresh fragments exercise the direct and tree paths even for syntax added
 // after 2.6.0. The release check independently compares a stable sample.
 for (const mode of modes()) {
-  if (mode.options.language === 'js-scanner') continue;
+  if (!languages.includes(mode.name)) continue;
   await fc.assert(
     fc.property(fragments(mode), fc.boolean(), (input, preserve) => compare(input, mode.name, preserve, false)),
   );

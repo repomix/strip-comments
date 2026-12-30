@@ -5,20 +5,17 @@
  */
 
 import type { StripOptions } from '../index.js';
-import { compile } from './lib/compile.js';
 import { parse } from './lib/parse.js';
 import { emit } from './lib/regex/emit.js';
 import { profile } from './lib/regex/profile.js';
 import { stripScanner } from './lib/scanner.js';
 import { stripSfc } from './lib/sfc.js';
 
-function stripRegex(input: string, options: StripOptions) {
-  if (typeof input === 'string') {
-    const language = profile(options);
-    if (language?.sfc) return stripSfc(input, options);
-    if (language) return emit(input, language, options);
-  }
-  return compile(parse(input, options), options);
+function run(input: string, options: StripOptions) {
+  if (typeof input !== 'string') throw new TypeError('Expected input to be a string');
+  const language = profile(options);
+  if (!language) return stripScanner(input, options);
+  return language.sfc ? stripSfc(input, options) : emit(input, language, options);
 }
 
 /**
@@ -39,7 +36,7 @@ function stripRegex(input: string, options: StripOptions) {
 
 const block = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true };
-  return stripRegex(input, opts);
+  return run(input, opts);
 };
 
 /**
@@ -59,7 +56,7 @@ const block = (input: string, options?: StripOptions): string => {
 
 const line = (input: string, options?: StripOptions): string => {
   const opts = { ...options, line: true };
-  return stripRegex(input, opts);
+  return run(input, opts);
 };
 
 /**
@@ -81,7 +78,7 @@ const line = (input: string, options?: StripOptions): string => {
 
 const first = (input: string, options?: StripOptions): string => {
   const opts = { ...options, block: true, line: true, first: true };
-  return stripRegex(input, opts);
+  return run(input, opts);
 };
 
 /**
@@ -101,8 +98,8 @@ const first = (input: string, options?: StripOptions): string => {
  * @option {Boolean} [options] `block` Enable block comments in `strip.line()` and `strip.parse()` (off by default)
  * @option {Boolean} [options] `keepProtected` Keep ignored comments (e.g. `/*!` and `//!`)
  * @option {Boolean} [options] `preserveNewlines` Preserve newlines after comments are stripped
- * @option {Boolean} [options] `jsx` With `language: 'js-scanner'`, recognize JSX (default `true`)
- * @option {Boolean} [options] `typescript` With `language: 'js-scanner'`, apply TypeScript-only readings (default `!jsx`)
+ * @option {Boolean} [options] `jsx` For JavaScript and TypeScript, recognize JSX (default `false` for `ts` and `typescript`, otherwise `true`)
+ * @option {Boolean} [options] `typescript` For JavaScript and TypeScript, apply TypeScript-only readings (default `true`, or `!jsx` with `js-scanner`)
  * @return {String} modified input
  * @api public
  */
@@ -110,8 +107,7 @@ const first = (input: string, options?: StripOptions): string => {
 const strip = Object.assign(
   (input: string, options?: StripOptions): string => {
     const opts = { ...options, block: true, line: true };
-    if (opts.language === 'js-scanner' && typeof input === 'string') return stripScanner(input, opts);
-    return stripRegex(input, opts);
+    return run(input, opts);
   },
   { block, line, first, parse },
 ) satisfies typeof import('../index.js').default;

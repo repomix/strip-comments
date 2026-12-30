@@ -57,29 +57,38 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
+The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
+
+- Text that looks like a comment in a string, template, regular expression or JSX stays. Version 2 could cut it.
+- Files with `<T>value` type assertions need `language: 'ts'`. With the default, comments can remain.
+- `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks.
+- An unclosed block comment is no longer removed.
+- The misspelled language name `typscript` is gone. Use `ts` or `typescript`.
+
 ## JavaScript and TypeScript
 
-Use `js-scanner` to distinguish comments from similar text in regular expressions, template literals and JSX. The default `javascript` profile can mistake these for comments.
+JavaScript and TypeScript are read by a scanner that distinguishes comments from similar text in regular expressions, template literals and JSX.
 
 ```js
-strip('const re = /[/*]/;// example', { language: 'js-scanner' }); // => 'const re = /[/*]/;'
+strip('const re = /[/*]/;// example'); // => 'const re = /[/*]/;'
 ```
 
-The scanner recognizes JSX by default. Set `jsx: false` for TypeScript files that allow angle-bracket type assertions. The `typescript` option enables TypeScript syntax and defaults to `!jsx`.
+| Files | `language` |
+| --- | --- |
+| .js, .jsx, .mjs, .cjs, .tsx | `javascript` (default), `js`, `jsx` or `tsx` |
+| .ts, .mts, .cts | `ts` or `typescript` |
 
-| Files | `jsx` | `typescript` |
-| --- | --- | --- |
-| .js, .jsx, .mjs, .cjs | true | false |
-| .tsx | true | true |
-| .ts, .mts, .cts | false | true |
+All six names read TypeScript syntax. Only `ts` and `typescript` read `<T>value` as a type assertion instead of JSX. The `jsx` and `typescript` options override what a name implies.
 
-The scanner inserts a space when removing a comment would join tokens. It keeps the first line break inside a block comment for automatic semicolon insertion, or all line breaks with `preserveNewlines: true`. It leaves unclosed block comments intact.
+The scanner inserts a space when removing a comment would join tokens. It drops the line breaks in and directly after a removed block comment, except where one could end a statement. `preserveNewlines: true` keeps them all. Where a slash has more than one reading, it leaves the comment in place instead of risking code.
+
+`js-scanner` is the same scanner with every line break after a block comment kept, as well as the first one inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
 
 ## Language names
 
-The `language` option is case-insensitive. In 2.x, `ts` and `typscript` are aliases for `javascript`. The spelling `typescript` is not accepted as a language name.
+The `language` option is case-insensitive.
 
-`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `typscript`, `vue`, `xml`, `yaml`, `zig`.
+`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 

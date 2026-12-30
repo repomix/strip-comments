@@ -27,6 +27,8 @@ const groups = new Map<
   string,
   { count: number; hash: ReturnType<typeof createHash>; examples: Map<number, Example> }
 >();
+// 2.x has no names for these. Compare with the closest alias.
+const aliases: Record<string, string> = { jsx: 'js', tsx: 'ts', typescript: 'ts' };
 let comparisons = 0;
 let differences = 0;
 for (const mode of modes()) {
@@ -35,7 +37,8 @@ for (const mode of modes()) {
   const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
   for (const { group, input, flags, method } of inputs(mode, samples)) {
     const opts = flags ? { ...options, ...flags } : options;
-    const before = method ? release[method](input, opts) : release(input, opts);
+    const old = { ...opts, language: aliases[mode.name] ?? opts.language };
+    const before = method ? release[method](input, old) : release(input, old);
     const head = method ? strip[method](input, opts) : strip(input, opts);
     comparisons++;
     if (before === head) continue;

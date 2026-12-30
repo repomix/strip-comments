@@ -4,12 +4,12 @@ import strip from '../../index.js';
 
 describe('regex parser', () => {
   it('should scan a run of carriage returns without a line feed once', { timeout: 10000 }, () => {
-    const input = '\r'.repeat(100000) + '// comment';
+    const input = '\r'.repeat(100000) + '/* comment */';
     const start = Date.now();
-    const tree = strip.parse(input, { line: true });
+    const tree = strip.parse(input, { language: 'css', block: true });
     assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
     assert.strictEqual(tree.nodes[0].value, input.slice(0, 100000));
-    assert.strictEqual(tree.nodes[1].type, 'line');
+    assert.strictEqual(tree.nodes[1].type, 'block');
   });
 
   it('should validate the input before resolving the language', () => {
@@ -32,8 +32,8 @@ describe('regex parser', () => {
     });
   }
 
-  it('should ignore a quote after a word character in the legacy JavaScript profile', () => {
-    assert.strictEqual(strip("don't /*remove*/'", { language: 'javascript' }), "don't '");
+  it('should ignore a quote after a word character in the legacy quote pattern', () => {
+    assert.strictEqual(strip("don't (*remove*)'", { language: 'ocaml' }), "don't '");
   });
 
   it('should recognize a string at the start of input, after a newline or after a block comment', () => {

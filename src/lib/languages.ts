@@ -12,6 +12,14 @@ interface Language {
 // A plain object: names such as `constructor` resolve to inherited values.
 export const languages: Record<string, Language> = {};
 
+const slashComments: Language = {
+  // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
+  // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
+  BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
+  BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
+  LINE_REGEX: /^\/\/(!?).*/,
+};
+
 languages.ada = { LINE_REGEX: /^--.*/ };
 languages.apl = { LINE_REGEX: /^⍝.*/ };
 
@@ -40,14 +48,6 @@ languages.html = {
   BLOCK_CLOSE_STRICT_LOOSE_REGEX: /^(?<!(?:<!-))--\s*>(\s*\n+|\n*)/,
 };
 
-languages.javascript = {
-  // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
-  // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
-  BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
-  BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
-  LINE_REGEX: /^\/\/(!?).*/,
-};
-
 languages.lua = {
   BLOCK_OPEN_REGEX: /^--\[={0,16}\[/,
   BLOCK_CLOSE_REGEX: /^\]={0,16}\]/,
@@ -68,7 +68,7 @@ languages.perl = {
 };
 
 languages.php = {
-  ...languages.javascript,
+  ...slashComments,
   // Attributes begin with #[. A closing tag also ends a line comment.
   LINE_REGEX: /^(#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
 };
@@ -97,33 +97,30 @@ languages.go = {
   LINE_REGEX: /^\/\/(?!go:)(!?).*/,
 };
 
-languages.c = { ...languages.javascript };
+languages.c = { ...slashComments };
 languages.cpp = languages.c;
 languages.cxx = languages.c;
 languages.cc = languages.c;
-languages.csharp = { ...languages.javascript };
+languages.csharp = { ...slashComments };
 languages.css = {
-  BLOCK_OPEN_REGEX: languages.javascript.BLOCK_OPEN_REGEX,
-  BLOCK_CLOSE_REGEX: languages.javascript.BLOCK_CLOSE_REGEX,
+  BLOCK_OPEN_REGEX: slashComments.BLOCK_OPEN_REGEX,
+  BLOCK_CLOSE_REGEX: slashComments.BLOCK_CLOSE_REGEX,
 };
-languages.java = { ...languages.javascript };
-languages.js = languages.javascript;
-languages.less = { ...languages.javascript };
+languages.java = { ...slashComments };
+languages.less = { ...slashComments };
 languages.pascal = languages.applescript;
 languages.ocaml = languages.applescript;
-languages.sass = { ...languages.javascript };
+languages.sass = { ...slashComments };
 languages.sql = { ...languages.ada };
 languages.swift = {
-  ...languages.javascript,
+  ...slashComments,
   NESTED_BLOCK_COMMENTS: true,
 };
-languages.ts = languages.javascript;
-languages.typscript = languages.javascript;
 languages.xml = { ...languages.html };
 
-languages.rust = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
-languages.kotlin = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
-languages.dart = { ...languages.javascript, NESTED_BLOCK_COMMENTS: true };
+languages.rust = { ...slashComments, NESTED_BLOCK_COMMENTS: true };
+languages.kotlin = { ...slashComments, NESTED_BLOCK_COMMENTS: true };
+languages.dart = { ...slashComments, NESTED_BLOCK_COMMENTS: true };
 
 languages.shell = { LINE_REGEX: /^#[^\r\n]*/ };
 languages.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
@@ -161,9 +158,9 @@ languages.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
 
 languages.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
 
-languages.scala = { ...languages.javascript, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
+languages.scala = { ...slashComments, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
 
-languages.groovy = { ...languages.javascript };
+languages.groovy = { ...slashComments };
 
 languages.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 

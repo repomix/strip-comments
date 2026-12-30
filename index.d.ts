@@ -3,23 +3,23 @@
  */
 export interface StripOptions {
   /**
-   * The programming language of the input string. Use `'js-scanner'` for
-   * JavaScript, TypeScript and JSX to scan strings, template literals, regex
-   * literals and JSX text instead of using the shared regex patterns.
+   * The programming language of the input string. Use `'ts'` or `'typescript'`
+   * for `.ts`, `.mts` and `.cts` sources. The default reads JavaScript, JSX and
+   * TSX, like `'js'`, `'jsx'` and `'tsx'`. `'js-scanner'` keeps every line break
+   * next to a removed block comment.
    * @default 'javascript'
    */
   language?: string;
   /**
-   * With `language: 'js-scanner'`, recognize JSX. Set to `false` for `.ts`,
-   * `.mts` and `.cts` sources, where `<T>value` is a type assertion.
-   * @default true
+   * For JavaScript and TypeScript, recognize JSX. Without it, `<T>value` is a
+   * type assertion.
+   * @default false for `'ts'` and `'typescript'`, true otherwise
    */
   jsx?: boolean;
   /**
-   * With `language: 'js-scanner'`, apply TypeScript-only readings, such as
-   * `f<T>/x` being type arguments and a division. Set to `true` for `.ts`,
-   * `.tsx`, `.mts` and `.cts` sources. Independent of `jsx`.
-   * @default !jsx
+   * For JavaScript and TypeScript, apply TypeScript-only readings, such as
+   * `f<T>/x` being type arguments and a division. Independent of `jsx`.
+   * @default true, or !jsx with `'js-scanner'`
    */
   typescript?: boolean;
   /**

@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
 import { scanComments } from '../../build/lib/scanner.js';
+import strip from '../../index.js';
 
 describe('linear scanning', () => {
   for (const [name, unit] of [
@@ -32,6 +33,12 @@ describe('linear scanning', () => {
     const input = 'await / a + "["; "x";'.repeat(16000) + '"]"; /x/;';
     const start = Date.now();
     assert.deepStrictEqual(scanComments(input), []);
+    assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
+  });
+
+  it('should stay linear on many comments between runs of spaces', { timeout: 10000 }, () => {
+    const start = Date.now();
+    assert.ok(strip('a' + '/**/ '.repeat(64000) + '\nb').endsWith(' \nb'));
     assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
   });
 

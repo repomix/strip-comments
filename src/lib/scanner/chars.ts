@@ -77,7 +77,6 @@ export const enum Mode {
   JsxChildren = 2,
 }
 
-// Same as the javascript profile in `lib/languages.js`.
 export const BLOCK_OPEN_REGEX = /^\/\*(?:\*(?!\/))?(!?)/;
 export const LINE_PROTECTED_REGEX = /^\/\/(!?)/;
 

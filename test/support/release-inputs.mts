@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import type { StripOptions } from '../../index.js';
-import { profiles } from '../compat/results.mts';
+import { profiles, scannerLanguages } from '../compat/results.mts';
 
 // Keep these independent of what the current scanner recognizes. A deleted
 // or narrowed rule must still be exercised. Strings close with the same text.
@@ -50,7 +50,7 @@ function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra
   return { comments, groups: { ...literals, comments } as Groups, interpolation, extra };
 }
 
-const syntax: Record<keyof typeof profiles, ReturnType<typeof rules>> = {
+const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rules>> = {
   ada: rules(dash, { quotes }),
   apl: rules([line('⍝')], { quotes }),
   applescript: rules([['(*', '*)']], { quotes: backtick }),
@@ -270,6 +270,7 @@ export function* modes(): Generator<Mode> {
       yield { name: language, rules: syntax[name as keyof typeof profiles], options: { language } };
     }
   }
+  for (const language of scannerLanguages) yield { name: language, rules: syntax.javascript, options: { language } };
   for (const jsx of [true, false]) {
     for (const typescript of [true, false]) {
       yield {

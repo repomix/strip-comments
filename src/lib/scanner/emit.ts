@@ -6,6 +6,7 @@ import {
   ID_CODES,
   isIdPart,
   isIdStart,
+  isLineTerminator,
   isSpace,
   LINE_BREAKS_REGEX,
 } from './chars.js';
@@ -72,12 +73,28 @@ const needsSeparator = (input: string, left: number, right: number) => {
   return JOINED_OPERATORS.has(a + b);
 };
 
+// Punctuation next to a line break that shows it cannot end a statement.
+const OPEN_BEFORE = '(,=:[&|;{*%~^<';
+const OPEN_AFTER = /\s*(?:[)\]},;:?]|\.(?!\d))/y;
+
+// Whether a line break in place of the comment could end a statement. Only
+// spaces since the last removal leave the answer to the code before them.
+const breakMatters = (input: string, last: number, start: number, end: number, before: boolean) => {
+  let k = start - 1;
+  while (k >= last && (input[k] === ' ' || input[k] === '\t')) k--;
+  if (k < last ? !before : isLineTerminator(input.charCodeAt(k)) || OPEN_BEFORE.includes(input[k])) return false;
+  OPEN_AFTER.lastIndex = end;
+  return !OPEN_AFTER.test(input);
+};
+
 /**
  * Removes the comments found by `scanComments`, so that:
  * - text after a block comment is kept as is, including its line break, so
  *   LF and CRLF sources give the same result;
  * - a multiline block comment counts as a line terminator for semicolon
  *   insertion, so keep its first line break even in the default mode;
+ * - `compact` drops both of those line breaks where they have no meaning, as
+ *   2.x did for `javascript`;
  * - `preserveNewlines` keeps the line breaks inside a removed block comment,
  *   as they were (`\r\n` stays `\r\n`);
  * - `keepProtected` keeps `/*!` and `//!` comments, also with `preserveNewlines`;
@@ -86,7 +103,7 @@ const needsSeparator = (input: string, left: number, right: number) => {
 
 export const compileScanner = (
   input: string,
-  { ranges, tagComments, kept }: ScanResult,
+  { ranges, tagComments, kept, compact }: ScanResult,
   options: StripOptions = {},
 ) => {
   const keepProtected = options.safe === true || options.keepProtected === true;
@@ -99,9 +116,10 @@ export const compileScanner = (
   let last = 0;
   let removed = false;
   let left = -1;
+  let matters = false;
   for (let k = 0; k < ranges.length; k += 2) {
     const start = ranges[k];
-    const end = ranges[k + 1];
+    let end = ranges[k + 1];
     const isBlock = input.charCodeAt(start + 1) === Char.Asterisk;
     if (!removable(start)) continue;
     // A veto must not promote a later comment to first, even when the
@@ -110,7 +128,14 @@ export const compileScanner = (
     const value = input.slice(start, end);
     if (start > last) left = start - 1;
     out += input.slice(last, start);
-    const breaks = isBlock && value.match(options.preserveNewlines === true ? LINE_BREAKS_REGEX : FIRST_LINE_BREAK);
+    let keepBreak = true;
+    if (compact && isBlock && options.preserveNewlines !== true) {
+      matters = breakMatters(input, last, start, end, matters);
+      keepBreak = matters && !isLineTerminator(input.charCodeAt(end));
+      if (!matters && input[end] === '\n') end++;
+    }
+    const breaks =
+      isBlock && keepBreak && value.match(options.preserveNewlines === true ? LINE_BREAKS_REGEX : FIRST_LINE_BREAK);
     if (breaks) {
       out += breaks.join('');
       left = -1;
