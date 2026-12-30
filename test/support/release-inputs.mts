@@ -96,6 +96,7 @@ const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rul
   ),
   css: rules(blocks, { quotes, url: [['url(', ')']] }),
   sass: rules(slash, { quotes, url: [['url(', ')']] }, '#{x}'),
+  scss: rules(slash, { quotes, url: [['url(', ')']] }, '#{x}'),
   less: rules(slash, { quotes: backtick, url: [['url(', ')']] }, '@{x}'),
   html: rules(markup, { quotes: backtick, raw: tags('script', 'style', 'textarea', 'title', 'xmp') }),
   xml: rules(markup, { quotes: backtick, raw: [['<![CDATA[', ']]>']] }),
@@ -105,6 +106,7 @@ const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rul
       ...tags('script', 'style', 'textarea'),
       ['<script lang="ts">', '</script>'],
       ['<style lang="scss">', '</style>'],
+      ['<style lang="sass">', '</style>'],
     ],
   }),
   haskell: rules([...dash, ['{-', '-}']], {
@@ -540,7 +542,7 @@ function* expressions(language: string) {
       }
     }
   }
-  if (language === 'sass' || language === 'less') {
+  if (language === 'sass' || language === 'scss' || language === 'less') {
     for (const space of ['', ' ']) {
       for (const text of ['x', ' x', 'a/*b', ' a/*b', 'https://a', ' https://a', ' "']) {
         for (const tail of ['', '/* end */']) {

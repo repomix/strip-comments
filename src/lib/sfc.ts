@@ -63,7 +63,7 @@ export function* sections(input: string): Generator<[value: string, mode?: Strip
       const ts = lang === 'ts' || lang === 'typescript';
       yield [value, { language: 'javascript', jsx: !ts, typescript: ts || lang === 'tsx' }];
     } else {
-      yield [value, { language: lang === 'scss' || lang === 'sass' ? 'sass' : lang === 'less' ? 'less' : 'css' }];
+      yield [value, { language: lang === 'scss' || lang === 'sass' || lang === 'less' ? lang : 'css' }];
     }
     yield [tail[0]];
     last = start.lastIndex = close.lastIndex;

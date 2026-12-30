@@ -157,3 +157,5 @@ languages.powershell = {
   LINE_REGEX: /^#(!?)[^\r\n]*/,
   BLOCK_OPEN_REGEX: /^<#(?=(!?))/,
 };
+
+languages.scss = { ...slashComments };

@@ -527,7 +527,10 @@ function stopMask(literal: Literal, strings: Strings) {
 }
 
 /** Returns the end of a literal, or -1 if none opens at pos. */
-export function skipString(input: string, pos: number, strings: Strings, profile: Profile): number {
+// The comments that can hide a quote or bracket in an expression.
+type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested' | 'triple'>>;
+
+export function skipString(input: string, pos: number, strings: Strings, profile: Comments): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
   if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal, strings);

@@ -235,6 +235,6 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
   }
-  if (depth && remove && !profile.keepUnclosed) tokens.push(Kind.Block, blockStart, len);
+  if (depth && remove) tokens.push(Kind.Block, blockStart, len);
   return tokens;
 }

@@ -9,11 +9,11 @@ const lines = { preserveNewlines: true };
 
 it.each<[Method, string, strip.StripOptions, string]>([
   ['strip', '"/*!*/ /*"', { language: 'sass', ...safe, ...lines }, '"/*!*/ /*"'],
-  ['strip', '/*!*//go:/*', { language: 'sass', ...safe, ...lines }, '/*!*//go:/*'],
+  ['strip', '/*!*//go:/*', { language: 'scss', ...safe, ...lines }, '/*!*//go:'],
   ['strip', 'a/*\r*/a', { language: 'c', ...lines }, 'a\ra'],
   ['strip', 'a/*!*//*\r\n*/a', { language: 'c', ...safe, ...lines }, 'a/*!*/\r\na'],
-  ['strip', '<style lang=sass>/*</style>', { language: 'vue' }, '<style lang=sass>/*</style>'],
-  ['strip', '<style lang=sass>/*</style>', { language: 'svelte' }, '<style lang=sass>/*</style>'],
+  ['strip', '<style lang=scss>/*</style>', { language: 'vue' }, '<style lang=scss></style>'],
+  ['strip', '<style lang=scss>/*</style>', { language: 'svelte' }, '<style lang=scss></style>'],
   ['strip', '/*! /* a */ */ /* b */', { language: 'rust', ...safe }, '/*! /* a */ */ '],
   ['first', '/*!*///!\n/*', { language: 'c', ...safe }, '/*!*///!\n'],
 ])('accepts the output of %s for %j with %o', (method, input, options, output) => {
@@ -40,6 +40,6 @@ it.each<[Method, string, strip.StripOptions, string]>([
 });
 
 it('compares repeated Sass openers in linear time', () => {
-  const options = { language: 'sass', ...safe, ...lines };
+  const options = { language: 'scss', ...safe, ...lines };
   checkRepeated(options, '/*', '', (input) => compareOutput(strip, 'strip', `"${input}"/*`, options, false));
 });

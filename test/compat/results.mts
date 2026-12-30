@@ -49,6 +49,7 @@ export const profiles = {
   r: [],
   batch: [],
   powershell: [],
+  scss: [],
 };
 
 export const frozenLanguages = [
@@ -108,11 +109,15 @@ export const addedLanguages = [
   'r',
   'batch',
   'powershell',
+  'scss',
 ];
 // These names read their input with the scanner and have no regex profile.
 export const scannerLanguages = ['javascript', 'js', 'jsx', 'ts', 'typescript', 'tsx'];
 const removed = ['typscript', ...scannerLanguages];
 export const languages = [...frozenLanguages, ...addedLanguages].filter((name) => !removed.includes(name));
+
+// 2.x has no names for these. Compare with the closest one.
+export const releaseNames: Record<string, string> = { jsx: 'js', tsx: 'ts', typescript: 'ts', scss: 'sass' };
 
 export const methods = ['strip', 'block', 'line', 'first'] as const;
 export type Method = (typeof methods)[number];

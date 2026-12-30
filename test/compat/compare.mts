@@ -14,9 +14,8 @@ const kinds = {
 // Whether 2.6.0 has the same rules for this call with preserveNewlines.
 function comparable(method: Method, input: string, options: strip.StripOptions) {
   const { language, line, block } = options;
-  // 2.6.0 turned CRLF in a comment into LF, and 2.x removed protected blocks and unclosed ones in Sass.
+  // 2.6.0 turned CRLF in a comment into LF and removed protected blocks.
   if (input.includes('\r') || ((options.keepProtected || options.safe) && input.includes('!'))) return false;
-  if (language === 'sass' && input.lastIndexOf('/*') > input.lastIndexOf('*/') - 2) return false;
   // 2.6.0 could expose a marker inside a retained comment or remove multiple blocks.
   if (method === 'line' && !block && baseline.block(input, { language }) !== input) return false;
   if (method === 'block' && !line && baseline.line(input, { language }) !== input) return false;
@@ -45,7 +44,10 @@ export function compareOutput(
     assert.equal(run(input, options), expected(input, options), label);
     return;
   }
-  assert.equal(run(input, options), expectedOutput(input, { ...options, ...syntax, ...kinds[method] }), label);
+  const output = expectedOutput(input, { ...options, ...syntax, ...kinds[method] });
+  // The tests for Sass cover the input where its comments changed.
+  if (output === undefined) return;
+  assert.equal(run(input, options), output, label);
   // Also check each name against the default with both syntax flags explicit.
   if (syntax) assert.equal(run(input, options), run(input, { ...options, language: 'javascript', ...syntax }), label);
   if (!historical || !comparable(method, input, options)) return;

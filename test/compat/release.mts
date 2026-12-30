@@ -6,7 +6,7 @@ import * as fc from 'fast-check';
 import release from 'strip-comments-release';
 import { checkGrowth } from '../support/growth.mts';
 import { fragments, inputs, modes } from '../support/release-inputs.mts';
-import { entryPoint } from './results.mts';
+import { entryPoint, releaseNames } from './results.mts';
 
 const { default: strip }: { default: typeof release } = await import(entryPoint().href);
 const changes = new URL('./release-changes.json', import.meta.url);
@@ -27,8 +27,6 @@ const groups = new Map<
   string,
   { count: number; hash: ReturnType<typeof createHash>; examples: Map<number, Example> }
 >();
-// 2.x has no names for these. Compare with the closest alias.
-const aliases: Record<string, string> = { jsx: 'js', tsx: 'ts', typescript: 'ts' };
 let comparisons = 0;
 let differences = 0;
 for (const mode of modes()) {
@@ -37,7 +35,7 @@ for (const mode of modes()) {
   const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
   for (const { group, input, flags, method } of inputs(mode, samples)) {
     const opts = flags ? { ...options, ...flags } : options;
-    const old = { ...opts, language: aliases[mode.name] ?? opts.language };
+    const old = { ...opts, language: releaseNames[mode.name] ?? opts.language };
     const before = method ? release[method](input, old) : release(input, old);
     const head = method ? strip[method](input, opts) : strip(input, opts);
     comparisons++;

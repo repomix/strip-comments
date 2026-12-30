@@ -22,11 +22,31 @@ const profiles = new Map<string | undefined, Profile>();
 function rules(options: StripOptions) {
   let value = profiles.get(options.language);
   if (!value) {
-    const { close, ...rest } = profile({ language: options.language }) as Profile;
+    // 2.x has one name for both syntaxes of Sass.
+    const language = options.language === 'scss' ? 'sass' : options.language;
+    const { close, ...rest } = profile({ language }) as Profile;
     value = { ...rest, close: close && new RegExp(close.source.replace('\\n?', ''), close.flags) };
     profiles.set(options.language, value);
   }
   return value;
+}
+
+// Whether 2.9.5 finds the same comments in the indented syntax: each block is
+// closed on its line, and no line comment has a deeper line below it.
+function sameInSass(input: string, comments: Comment[]) {
+  // Only 2.x ends a line comment here.
+  if (/[\u2028\u2029]/.test(input)) return false;
+  return comments.every(({ start, end, block }) => {
+    const text = input.slice(start, end);
+    if (block) return text.length > 3 && text.endsWith('*/') && !/[\r\n]/.test(text);
+    const line = Math.max(input.lastIndexOf('\n', start - 1), input.lastIndexOf('\r', start - 1)) + 1;
+    const indent = (at: number) => /^[ \t]*/.exec(input.slice(at))?.[0].length ?? 0;
+    const next = input.slice(end).search(/[^\s]/);
+    if (next < 0) return true;
+    let below = end + next;
+    while (below > end && (input[below - 1] === ' ' || input[below - 1] === '\t')) below--;
+    return indent(below) <= indent(line);
+  });
 }
 
 function regexComments(input: string, language: Profile, options: StripOptions, sass: boolean) {
@@ -39,8 +59,7 @@ function regexComments(input: string, language: Profile, options: StripOptions, 
     else if (kind === 2 && depth++ === 0) comments.push({ start, end: input.length, block: true });
     else if (kind === 3 && --depth === 0) comments[comments.length - 1].end = end;
   }
-  // An unclosed comment in Sass stays.
-  if (depth && sass) comments.pop();
+  if (sass && !sameInSass(input, comments)) return;
   return comments.filter(selected(options)).filter(({ start, block }) => {
     const pattern = block ? language.open : language.line;
     if (!pattern || !keeps(options)) return true;
@@ -75,7 +94,8 @@ function groups(input: string, comments: Comment[], [startsLine, endsLine]: Edge
 
 function expectedRegex(input: string, language: Profile, options: StripOptions, edges: Edges, sass: boolean) {
   const preserve = options.preserveNewlines === true;
-  const comments = regexComments(input, language, options, sass).slice(0, options.first ? 1 : undefined);
+  const comments = regexComments(input, language, options, sass)?.slice(0, options.first ? 1 : undefined);
+  if (!comments) return;
   const word = (at: number) => language.separateWords && /\w/.test(input[at] ?? '');
   let output = '';
   let last = 0;
@@ -157,7 +177,7 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
     yield [input.slice(last, match.index), { language: 'html' }];
     yield [input.slice(match.index, start)];
     const ts = lang === 'ts' || lang === 'typescript';
-    const style = { scss: 'sass', sass: 'sass', less: 'less' }[lang] ?? 'css';
+    const style = ['scss', 'sass', 'less'].includes(lang) ? lang : 'css';
     const script = name.toLowerCase() === 'script' && { jsx: !ts, typescript: ts || lang === 'tsx' };
     yield [input.slice(start, end.index), script || { language: style }];
     yield [end[0]];
@@ -166,8 +186,11 @@ function* sections(input: string): Generator<[value: string, mode?: StripOptions
   yield [input.slice(last), { language: 'html' }];
 }
 
-/** The output of `strip` with `line` and `block` selecting the kinds. */
-export function expectedOutput(input: string, options: StripOptions): string {
+/**
+ * The output of `strip` with `line` and `block` selecting the kinds. Nothing for
+ * the indented syntax of Sass where its comments differ from 2.x.
+ */
+export function expectedOutput(input: string, options: StripOptions): string | undefined {
   if (options.jsx !== undefined) return expectedScanner(input, options, [true, true]);
   const language = options.language?.toLowerCase();
   if (language !== 'vue' && language !== 'svelte') {
@@ -179,7 +202,7 @@ export function expectedOutput(input: string, options: StripOptions): string {
   for (const [value, mode] of sections(input)) {
     const edges: Edges = [at === 0, at + value.length === input.length];
     at += value.length;
-    let result = value;
+    let result: string | undefined = value;
     if (value && mode && !(options.first && removed)) {
       const markup = mode.language === 'html';
       result =
@@ -192,6 +215,7 @@ export function expectedOutput(input: string, options: StripOptions): string {
               mode.language === 'sass',
             )
           : expectedScanner(value, { ...options, ...mode }, edges);
+      if (result === undefined) return;
       removed = result !== value;
     }
     output += result;

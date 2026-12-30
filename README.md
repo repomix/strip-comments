@@ -58,7 +58,7 @@ Without `preserveNewlines`, line breaks next to a removed block comment follow [
 
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
-In `sass`, an unclosed `/*` stays with the text after it. Indented `.sass` files can end a comment without `*/`.
+`.scss` files need `language: 'scss'` now. `sass` reads the indented syntax of `.sass` files, where indentation can end a comment, and gives no error for SCSS.
 
 The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
 
@@ -90,7 +90,7 @@ The scanner inserts a space when removing a comment would join tokens. Between c
 
 The `language` option is case-insensitive.
 
-`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
+`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `scss`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 

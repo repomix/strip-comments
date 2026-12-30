@@ -69,6 +69,11 @@ async function checkout([language, repo, sha, ...patterns]) {
   return files;
 }
 
+// 2.x reads SCSS as sass.
+function headOptions(options, file) {
+  return options.language === 'sass' && file.endsWith('.scss') ? { ...options, language: 'scss' } : options;
+}
+
 function options(language, file) {
   if (language !== 'javascript' && language !== 'typescript') return { language, preserveNewlines: true };
   const typescript = language === 'typescript';
@@ -108,7 +113,7 @@ for (const row of rows) {
     files++;
     const opts = options(language, file);
     const before = release(source, opts);
-    const after = head(source, opts);
+    const after = head(source, headOptions(opts, file));
     if (before === after) continue;
     const id = String(++changed).padStart(6, '0');
     writeFileSync(

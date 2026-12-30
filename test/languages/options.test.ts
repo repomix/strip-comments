@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import release from 'strip-comments-release';
 import { it } from 'vitest';
 import strip from '../../index.js';
-import { scannerLanguages } from '../compat/results.mts';
+import { releaseNames, scannerLanguages } from '../compat/results.mts';
 import { modes } from '../support/release-inputs.mts';
 
 // Cover every method and flag combination on a few comments per mode. The
 // full release corpus is much larger and includes deliberate syntax changes.
 it.each([...modes()])('matches the release on comment options in $name', ({ name, rules, options }) => {
   // Use the 2.x scanner for the new scanner defaults. CRLF stays in both modes.
-  const language = scannerLanguages.includes(name) ? 'js-scanner' : options.language;
+  const language = scannerLanguages.includes(name) ? 'js-scanner' : (releaseNames[name] ?? options.language);
   for (const [open, close] of rules.comments) {
     const protect = `${open}!a${close}`;
     const input = `\r\n${protect}\r\n${open}b${close}\r\n${open}c${close}`;

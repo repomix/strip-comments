@@ -83,7 +83,7 @@ With `first` it stops after the first removal.
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
-Dedicated scanners such as `regex/shell.ts` and `regex/yaml.ts` supply ranges directly to the tokenizer.
+Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts` (indented syntax, `scss` is a plain profile) supply ranges directly to the tokenizer.
 
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
