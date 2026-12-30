@@ -11,6 +11,7 @@ describe('ambiguous tokens that currently cause code loss', () => {
       'x as () => {} < typeof /[//]/; run()',
       'the scanner misses the regex after a function type and comparison',
     ],
+    ['tsx', 'a<b>/\\//`\n//`', 'the scanner reads the comparisons as type arguments and cuts the template'],
   ]) {
     it.skip(`should keep ${mode} code: ${input} (${reason})`, () => {
       const options = { language: 'js-scanner', jsx: mode !== 'ts', typescript: mode !== 'js' };
