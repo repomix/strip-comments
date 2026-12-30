@@ -385,9 +385,9 @@
       ]
     },
     "sass / fragments": {
-      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed. Keep the CRLF line breaks of a removed comment, and end a line comment only at CR or LF.",
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed. Keep the CRLF line breaks of a removed comment, and end a line comment only at CR or LF. What could be read in two ways stays.",
       "count": 23,
-      "sha256": "d5f9919127c58c21cfd9d23a71a28da4bf9164879632c9c53a18c4de8b8ecca3",
+      "sha256": "c6a3902325f6c7bd7128ee838cc0bfcfbf3d75570a09c8fd72912e432b857e08",
       "examples": [
         {
           "input": "x = //x//\" \\",
@@ -726,9 +726,9 @@
       ]
     },
     "sass / comments": {
-      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed.",
-      "count": 10,
-      "sha256": "59789e764bd368f4c01b5af31e3cb61fd5c04c8498594e11146e8a5b7cf848b0",
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed. What could be read in two ways stays.",
+      "count": 106,
+      "sha256": "a3df359ff6a98b4ab7841413b4e8bff36d8cbcfc80884f03b669d54bc33a985d",
       "examples": [
         {
           "input": "/*\n#{x} // x\n*/",

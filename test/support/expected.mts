@@ -35,13 +35,16 @@ function rules(options: StripOptions) {
 }
 
 // Whether 2.9.5 finds the same comments in the indented syntax: each block is
-// closed on its line, and no line comment has a deeper line below it.
+// closed on its line with no comment after it or @import before it, and no line
+// comment has a deeper line below it.
 function sameInSass(input: string, comments: Comment[]) {
   // Only 2.x ends a line comment here.
-  if (/[\u2028\u2029]/.test(input)) return false;
+  if (/[\u2028\u2029]|@import/.test(input)) return false;
   return comments.every(({ start, end, block }) => {
     const text = input.slice(start, end);
-    if (block) return text.length > 3 && text.endsWith('*/') && !/[\r\n]/.test(text);
+    if (block) {
+      return text.length > 3 && text.endsWith('*/') && !/[\r\n]/.test(text) && !/^[ \t]*\//.test(input.slice(end));
+    }
     const line = Math.max(input.lastIndexOf('\n', start - 1), input.lastIndexOf('\r', start - 1)) + 1;
     const indent = (at: number) => /^[ \t]*/.exec(input.slice(at))?.[0].length ?? 0;
     const next = input.slice(end).search(/[^\s]/);

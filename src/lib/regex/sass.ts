@@ -1,11 +1,10 @@
-import { skipBlanks } from '../lines.js';
+import { blankAfter, skipBlanks, wholeInput } from '../lines.js';
 import { skipString, strings } from './strings.js';
 
-const special = /[\n\r"'(){}[\]/\\]/g;
+const special = /[\n\r"'(){}[\]/\\:]/g;
 const inExpression = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
-// Code that goes on after a line break, as in `a: 1 +` or `@return`.
-const unfinished =
-  /(?:[-+*/<>=:!~|]|(?<!\d)%|(?<![\w-])(?:@(?:for|each)\s+(?:\$[\w-]+,\s*)*\$[\w-]+(?:\s+from\s+\S+)?|@[\w-]+|and|or|not|in|from|through|to|if|as|with))$/;
+// The end of code that goes on after a line break, as in `a: 1 +`.
+const unfinished = /(?:[-+*/%<>=:!~|,]|(?<![\w-])(?:and|or|not))$/i;
 
 function lineEndAt(input: string, pos: number, limit: number) {
   while (pos < limit && input[pos] !== '\n' && input[pos] !== '\r') pos++;
@@ -34,6 +33,7 @@ function ownEnd(input: string, pos: number, indent: number, limit: number) {
  * Finds the comments of the indented syntax. A comment that starts a line ends
  * with the deeper lines below it or at its closing marker. After code, `//` ends
  * with its line and a block comment at its closing marker, or is no comment.
+ * What could be read in two ways stays, up to the later end.
  */
 export function scanSass(
   input: string,
@@ -42,19 +42,17 @@ export function scanSass(
 ) {
   let line = offset;
   let lineEnd = offset; // where the search for code on this line continues
-  let code = false; // before `lineEnd` on this line
+  let head = -1; // the first code or comment on this line
   let codeEnd = offset; // after the last character of code
-  let indent = -1; // of this line, once a comment starts it
-  let path = false; // whether this line can hold a path without quotes
+  let rule = false; // whether an at-rule above can go on
   let brackets = 0;
   let close = 0; // search once per closing marker, however many openers there are
   const visit = (end: number) => {
-    let i = end;
-    while (i > lineEnd && /\s/.test(input[i - 1])) i--;
-    if (i > lineEnd) {
-      if (!code) path = input.startsWith('@import', skipBlanks(input, lineEnd));
-      code = true;
-      codeEnd = i;
+    const text = input.slice(lineEnd, end).trimEnd();
+    if (text) {
+      if (head < 0) head = lineEnd + text.search(/\S/);
+      rule ||= input[head] === '@';
+      codeEnd = lineEnd + text.length;
     }
     lineEnd = end;
   };
@@ -66,39 +64,41 @@ export function scanSass(
     if (c === '\n' || c === '\r') {
       visit(pos);
       line = lineEnd = ++pos;
-      code = false;
-      indent = -1;
+      head = -1;
       continue;
     }
     if (c === '\\') {
       pos += input[pos + 1] === '\n' || input[pos + 1] === '\r' ? 1 : 2;
       continue;
     }
+    if (c === ':') {
+      visit(++pos);
+      // A declaration or a selector is a new statement.
+      if (!brackets && input[head] !== '@') rule = false;
+      continue;
+    }
     const block = input[pos + 1] === '*';
     if (c === '/' && (block || input[pos + 1] === '/')) {
       visit(pos);
-      let end = block ? -1 : lineEndAt(input, pos, input.length);
-      if (block) {
-        if (close >= 0 && close < pos + 2) close = input.indexOf('*/', pos + 2);
-        // `@import dir/*` is no comment.
-        if (close >= 0 && !(path && /[^\s"'),]/.test(input[pos - 1]))) end = close + 2;
+      if (block && close >= 0 && close < pos + 2) close = input.indexOf('*/', pos + 2);
+      const closed = block && close >= 0;
+      let end = closed ? close + 2 : lineEndAt(input, pos, input.length);
+      let stays: boolean;
+      const first = head < 0 && !brackets;
+      if (head < 0) head = pos;
+      if (first) {
+        const own = ownEnd(input, pos, skipBlanks(input, line) - line, closed ? end : input.length);
+        stays = own !== end && (rule || unfinished.test(input.slice(Math.max(offset, codeEnd - 4), codeEnd)));
+        end = stays ? Math.max(own, end) : own;
+        // Without this comment, the next one would start the line.
+        stays ||= input[skipBlanks(input, end)] === '/';
+      } else {
+        // The path in `@import dir/*` has no quotes.
+        stays = block && (!closed || input.startsWith('@import', head));
+        // Without this comment, code after its line break would start a line.
+        if (block && lineEndAt(input, pos, end) < end) stays ||= blankAfter(input, end, wholeInput) < 0;
       }
-      if (!code && !brackets && input[codeEnd - 1] !== ',') {
-        if (indent < 0) indent = skipBlanks(input, line) - line;
-        const own = ownEnd(input, pos, indent, block && end >= 0 ? end : input.length);
-        // In an expression the comment ends elsewhere. Leave what either reading takes.
-        if (end >= 0 && own !== end && unfinished.test(input.slice(Math.max(offset, codeEnd - 40), codeEnd))) {
-          pos = Math.max(own, end);
-          visit(pos);
-          continue;
-        }
-        end = own;
-      }
-      if (end < 0) {
-        pos += 2;
-        continue;
-      }
-      comment(pos, end, block);
+      if (!stays) comment(pos, end, block);
       pos = lineEnd = end;
       continue;
     }

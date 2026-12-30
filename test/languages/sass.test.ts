@@ -16,17 +16,16 @@ it.each([
   ['/* a\r  b\rx\r  y: 1', '\r\rx\r  y: 1'],
   ['a\n\t/* b\n\t\tc */\n\ty: 1', 'a\n\t\n\n\ty: 1'],
   ['// a */\n  /* b\nx\n  y: 1', '\n\nx\n  y: 1'],
-  ['/* a */ // b\nx', ' \nx'],
+  ['/* a */ // b\nx', '/* a */ \nx'],
   ['/* a\n  b', '\n'],
   // Not after code.
   ['x\n  y: 1 // b\n    k: 1', 'x\n  y: 1 \n    k: 1'],
   ['x // c\n  y: 1', 'x \n  y: 1'],
-  ['x\n  y: (1 /* c\n    d */ + 2)', 'x\n  y: (1 \n + 2)'],
+  ['x\n  y: (1 /* c\n    d */\n + 2)', 'x\n  y: (1 \n\n + 2)'],
   ['x /* c\n  y: 1', 'x /* c\n  y: 1'],
-  ['@import a/*\n@import b/* // c', '@import a/*\n@import b/* '],
-  // Not in brackets or after a comma.
+  ['@import a/*\n@import b/* // c', '@import a/*\n@import b/* // c'],
+  // Not in brackets.
   ['$m: (\n  // c\n    a: 1\n)', '$m: (\n  \n    a: 1\n)'],
-  ['a,\n  // c\n    b\n  y: 1', 'a,\n  \n    b\n  y: 1'],
   ['a\n  b: "(" "// c" "/*"\n  // d\n    e', 'a\n  b: "(" "// c" "/*"\n  \n'],
   ['a\\"b // c"', 'a\\"b '],
 ])('strips %j', (input, output) => {
@@ -51,7 +50,22 @@ it.each<[Method[], string, string, string?]>([
   [all, 'a: 1 +\n  /* b\n// c */ 2', 'a: 1 +\n  /* b\n// c */ 2'],
   [lines, 'a\n  x: 1 +\n  // b\n  2', 'a\n  x: 1 +\n  \n  2'],
   [lines, 'a\n  font:\n    // b\n    size: 1', 'a\n  font:\n    \n    size: 1'],
-  [lines, 'a\n  x: 50%\n  // b\n    y: 1', 'a\n  x: 50%\n  \n', 'a\n  x: 50%\n  '],
+  [all, 'a\n  x: 50%\n  // b\n    y: 1', 'a\n  x: 50%\n  // b\n    y: 1'],
+  [all, 'a,\n  // b\n    c\n  y: 1', 'a,\n  // b\n    c\n  y: 1'],
+  [all, '@for $i from 1 + 1\n//\n to 3\n a\n  x: $i', '@for $i from 1 + 1\n//\n to 3\n a\n  x: $i'],
+  [all, '@for $i from\n  max(1, 2)\n  // a\n    to 3', '@for $i from\n  max(1, 2)\n  // a\n    to 3'],
+  [all, '@each $é , $b\n//\n in 1', '@each $é , $b\n//\n in 1'],
+  [all, '\uFEFF@each $a\n//\n in 1', '\uFEFF@each $a\n//\n in 1'],
+  [all, '@if a==a anD\n//\n 1', '@if a==a anD\n//\n 1'],
+  [all, '$a: b OR\n//\n 1', '$a: b OR\n//\n 1'],
+  [all, 'a: 1 +\n // b\n  // and so\n // c\n  2', 'a: 1 +\n // b\n  // and so\n // c\n  2'],
+  // Not after a statement inside the at-rule.
+  [
+    lines,
+    '@media a\n  b\n    c: d\n    // e\n      f: g',
+    '@media a\n  b\n    c: d\n    \n',
+    '@media a\n  b\n    c: d\n    ',
+  ],
   [blocks, 'a: 1 +\n  /* b\n    c */ 2', 'a: 1 +\n  \n 2', 'a: 1 +\n   2'],
   // A bare opener takes the next line.
   [blocks, '/*\n*/', '\n', ''],
@@ -65,9 +79,25 @@ it.each<[Method[], string, string, string?]>([
   [blocks, 'a/*\n//*/', 'a\n', 'a'],
   [blocks, 'a/*\n//*/\n x: 1', 'a\n\n x: 1', 'a\n x: 1'],
   [['line'], 'a/*\n//*/\n x: 1', 'a/*\n//*/\n x: 1'],
-  [blocks, 'x\n  y: 1 /* b\nc */ + 2', 'x\n  y: 1 \n + 2', 'x\n  y: 1  + 2'],
-  [blocks, '@import "a" /* b\n*/', '@import "a" \n', '@import "a" '],
-  [blocks, '@import "a",/* b\n*/"c"', '@import "a",\n"c"', '@import "a","c"'],
+  [blocks, 'x\n  y: 1 /* b\nc */ \n  z: 2', 'x\n  y: 1 \n \n  z: 2', 'x\n  y: 1  \n  z: 2'],
+  // Not if anything follows a block with a line break.
+  [all, 'x\n  y: 1/* b\n  */+2', 'x\n  y: 1/* b\n  */+2'],
+  [['block'], 'a/*\r*/ //\r  x: 1', 'a/*\r*/ //\r  x: 1'],
+  [lines, 'a/*\r*/ //\r  x: 1', 'a/*\r*/ \r  x: 1'],
+  // A comment after another one does not start the line.
+  [['strip', 'block'], '/**//*x\na\n x: 1//*/', '/**/\n\n', '/**/'],
+  [['strip', 'block'], 'a\n /**//*x\n//*/\n x: 1', 'a\n /**/\n\n x: 1', 'a\n /**/\n x: 1'],
+  [['strip', 'block'], '/* a */ /* b\n.a\n  c: d // e */', '/* a */ \n\n', '/* a */ '],
+  [['block'], '/* a */ // b\nc', '/* a */ // b\nc'],
+  // Nothing on a line with @import.
+  [all, '@import "a" /* b\n*/', '@import "a" /* b\n*/'],
+  [all, '@import"x"a/*//*/', '@import"x"a/*//*/'],
+  [
+    ['strip', 'block'],
+    '@import "a" b/* http://x */\na\n x: 1\n/**/',
+    '@import "a" b/* http://x */\na\n x: 1\n',
+    '@import "a" b/* http://x */\na\n x: 1\n',
+  ],
   [all, '@import a/*\n@import b/**/*', '@import a/*\n@import b/**/*'],
 ])('%o ends the comments of %j', (methods, input, preserved, compact = preserved) => {
   for (const method of methods) {
@@ -83,6 +113,20 @@ it('keeps a protected block after code whole', () => {
     expect(method(input, { ...options, safe: true })).toBe('a/*!\n//*/\n x: 1 ');
   }
   expect(strip.block(input, { ...options, safe: true })).toBe(input);
+});
+
+it.each([
+  ['@import "a" b/*!//*/', '@import "a" b/*!//*/'],
+  ['a/*\n*/ /*!*/\n  x: 1', 'a/*\n*/ /*!*/\n  x: 1'],
+  ['/*!*/ /*x\na\n x: 1//*/', '/*!*/ \n\n'],
+  ['a\n  /*x*//*!\n*/\n  y: 1', 'a\n  /*x*//*!\n*/\n  y: 1'],
+])('keeps the reading of a protected comment in %j', (input, output) => {
+  for (const flags of [{ safe: true }, { keepProtected: true }]) {
+    for (const method of [strip, strip.block, strip.first]) {
+      expect(method(input, { ...options, ...flags })).toBe(output);
+    }
+    expect(strip.line(input, { ...options, ...flags })).toBe(input);
+  }
 });
 
 it('removes a comment without a closing marker with its lines', () => {

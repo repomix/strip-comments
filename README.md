@@ -58,7 +58,7 @@ Without `preserveNewlines`, line breaks next to a removed block comment follow [
 
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
-`.scss` files need `language: 'scss'` now. `sass` reads the indented syntax of `.sass` files, where indentation can end a comment, and gives no error for SCSS.
+`.scss` files need `language: 'scss'` now. `sass` reads the indented syntax of `.sass` files, where indentation can end a comment, and gives no error for SCSS. A comment stays where its end is unclear.
 
 The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
 
