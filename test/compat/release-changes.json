@@ -209,6 +209,33 @@
           "head": "@x/*--x*/"
         }
       ]
+    },
+    "sql / drive paths": {
+      "reason": "Preserve dashes inside SQL Server strings after a Windows path ends in a backslash. The closing quote may be escaped in MySQL.",
+      "count": 2,
+      "sha256": "98ba3ff1abf6f77c856860eeb46a1eb7dd08345cb5785b88b0771aebf4bd0c84",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "sql",
+            "preserveNewlines": true
+          },
+          "input": "PRINT 'C:\\logs\\';\nPRINT '--- ready';",
+          "release": "PRINT 'C:\\logs\\';\nPRINT '",
+          "head": "PRINT 'C:\\logs\\';\nPRINT '--- ready';"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "sql",
+            "preserveNewlines": true
+          },
+          "input": "/* x */ PRINT 'dir ''D:\\Backup\\''\n-- data\nend';",
+          "release": "/* x */ PRINT 'dir ''D:\\Backup\\''\n\nend';",
+          "head": " PRINT 'dir ''D:\\Backup\\''\n-- data\nend';"
+        }
+      ]
     }
   },
   "known tradeoffs": {

@@ -429,6 +429,8 @@ function* expressions(language: string) {
     for (const prefix of ['!', 'M!', '+']) {
       yield { group: 'executable SQL', input: `/*${prefix} SELECT 1 -- keep\n */ /* remove */` };
     }
+    yield { group: 'drive paths', input: "PRINT 'C:\\logs\\';\nPRINT '--- ready';" };
+    yield { group: 'drive paths', input: "/* x */ PRINT 'dir ''D:\\Backup\\''\n-- data\nend';" };
     yield { group: 'client paths', input: "PUT file://dir/* @stage;\nSELECT '*/';" };
     for (const prefix of ['\\copy t from ', 'SPOOL ', 'HOST ls ', '!ls ', 'GET @']) {
       yield { group: 'client paths', input: prefix + 'stage/dir/*\nSELECT /* x */ 1' };

@@ -164,28 +164,43 @@ function sqlBlocks(input: string) {
 }
 
 const closingLine = /^(?:(?!\/\*).)*?\*\//;
+const drivePath = /'[a-z]:\\(?:[^'\r\n]*\\)?'/i;
+
+function lineStarts(ranges: number[]) {
+  const starts = new Set<number>();
+  for (let i = 1; i < ranges.length; i += 3) starts.add(ranges[i]);
+  return starts;
+}
 
 export function tokenizeSql(input: string, profile: Profile, outerEnd: number, table: TableReader): number[] {
-  if (!input.includes('/*')) return table(input, profile, outerEnd);
+  const hasBlocks = input.includes('/*');
+  const hasPath = input.includes('\\') && drivePath.test(input);
+  if (!hasBlocks && !hasPath) return table(input, profile, outerEnd);
   // Read line comments in the gaps, including the tail after any doubtful
   // block. Quotes or dashes inside retained blocks cannot affect the table.
-  const blocks = sqlBlocks(input);
+  const blocks = hasBlocks ? sqlBlocks(input) : [];
   const lineProfile = { ...profile, open: undefined };
-  const gapProfile = { ...lineProfile, strings: strings.sqlGaps };
+  const gapProfile = hasBlocks ? { ...lineProfile, strings: strings.sqlGaps } : profile;
   // A quote inside a block can change the meaning of a later --. In
   // that case only trust line starts also seen in the unmasked source.
   const original =
     input.includes('--') && blocks.some(({ start, end }) => /['"`]/.test(input.slice(start, end)))
-      ? table(input, lineProfile, outerEnd)
+      ? lineStarts(table(input, lineProfile, outerEnd))
       : undefined;
-  let index = 0;
   const found: number[] = [];
   let last = 0;
+  let disputed = false;
   function lines(end: number) {
     const gap = input.slice(last, end);
     const limit = gap.lastIndexOf('--') + 1;
     if (!limit) return;
     const ranges = table(gap, gapProfile, limit);
+    // SQL Server paths like 'C:\logs\' end at the quote. In MySQL the
+    // same quote may be escaped. Keep -- inside a value in either reading.
+    const standard =
+      hasPath && drivePath.test(gap)
+        ? lineStarts(table(gap, { ...gapProfile, strings: strings.sqlStandard }, limit))
+        : undefined;
     const opener = gap.indexOf('/*');
     for (let i = 0; i < ranges.length; i += 3) {
       // Never let a line erase a possible closing delimiter in a retained
@@ -193,10 +208,15 @@ export function tokenizeSql(input: string, profile: Profile, outerEnd: number, t
       const at = ranges[i + 1];
       if (opener >= 0 && opener < at && closingLine.test(gap.slice(at, ranges[i + 2]))) continue;
       const start = last + at;
-      if (original) {
-        while (index < original.length && original[index + 1] < start) index += 3;
-        if (original[index + 1] !== start) continue;
+      if (original && !original.has(start)) continue;
+      if (standard && !standard.has(at)) {
+        disputed = true;
+        continue;
       }
+      // After skipping a disputed line, first must not advance to MySQL
+      // subtraction (2--1). Resume at a line both dialects recognize.
+      if (disputed && /\S/.test(input[start + 2] ?? '')) continue;
+      disputed = false;
       found.push(ranges[i], start, last + ranges[i + 2]);
     }
   }

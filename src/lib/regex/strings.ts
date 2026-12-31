@@ -310,6 +310,13 @@ const sqlGaps: Strings = {
   '/': [[/\/\*(?:[!+]|M!)/y, { close: '*/', multiline }]],
 };
 
+// A trailing backslash does not escape the quote in standard SQL.
+// E strings and Oracle q strings still use their own escaping rules.
+const sqlStandard: Strings = {
+  ...sqlGaps,
+  "'": [[/(?<!\w)'|(?<=(?<!\w)[NBX])'/iy, { close: "'", doubled: true, multiline }], ...sql["'"]],
+};
+
 // The last three quotes close the value. One or two more belong to its text.
 const toml: Strings = {
   '{': [[jinjaComment, { close: '' }]],
@@ -449,6 +456,7 @@ export const strings = {
   lua,
   sql,
   sqlGaps,
+  sqlStandard,
   css,
   sass,
   less,
