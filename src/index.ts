@@ -5,8 +5,8 @@
  */
 
 import type { StripOptions } from '../index.js';
-import { emit } from './lib/regex/emit.js';
 import { profile } from './lib/regex/profile.js';
+import { stripRegex } from './lib/regex.js';
 import { stripScanner } from './lib/scanner.js';
 import { stripSfc } from './lib/sfc.js';
 
@@ -19,7 +19,7 @@ function run(input: string, given: StripOptions | undefined, flags: StripOptions
   const options = { ...given, ...flags };
   const language = profile(options);
   if (!language) return stripScanner(input, options);
-  return language.sfc ? stripSfc(input, options) : emit(input, language, options);
+  return language.sfc ? stripSfc(input, options) : stripRegex(input, language, options);
 }
 
 /**

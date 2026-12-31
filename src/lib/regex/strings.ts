@@ -466,7 +466,11 @@ export const strings = {
 };
 
 function open(input: string, pos: number, strings: Strings): { literal: Literal; end: number } | null {
-  for (const [regex, literal] of strings[input[pos]] || []) {
+  const rules = strings[input[pos]];
+  if (!rules) return null;
+  for (const rule of rules) {
+    const regex = rule[0];
+    const literal = rule[1];
     regex.lastIndex = pos;
     if (typeof literal === 'function') {
       const match = regex.exec(input);

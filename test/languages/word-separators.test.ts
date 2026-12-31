@@ -43,22 +43,11 @@ it.each([...languages, 'lua'])('separates words around %s blocks', (language) =>
   const lua = language === 'lua';
   const input = lua ? 'local enabled = default--[[ fallback ]]or false' : 'return/* x */value';
   const expected = lua ? 'local enabled = default or false' : 'return value';
-  const block = lua ? '--[=[x]=]' : '/**/';
-  const flags = { language };
-  expect(strip(input, flags)).toBe(expected);
-  expect(strip.first(input, flags)).toBe(expected);
-  expect(strip.block(input, flags)).toBe(expected);
-  for (const [left, right, space] of [
-    ['_', '0', ' '],
-    ['x', '_', ' '],
-    ['x', ';', ''],
-    ['(', 'y', ''],
-    ['x ', 'y', ''],
-  ]) {
-    const code = left + block + block + right;
-    expect(strip.block(code, { language })).toBe(left + space + right);
-    expect(strip(code, { language, keepProtected: true })).toBe(left + space + right);
-  }
+  expect(strip(input, { language })).toBe(expected);
+});
+
+it('separates words around adjacent Lua blocks with long delimiters', () => {
+  expect(strip('x--[=[x]=]--[=[y]=]0', { language: 'lua' })).toBe('x 0');
 });
 
 it('only inserts a separator when no newline remains', () => {

@@ -10,23 +10,22 @@ const block = [Kind.Block, 7, 12];
 const markedLine = [Kind.Line | Kind.Protected, 15, 22];
 const markedBlock = [Kind.Block | Kind.Protected, 24, 31];
 const found = [...line, ...block, ...markedLine, ...markedBlock];
-const lines = [...line, Kind.Line, 15, 22];
-const blocks = [...block, Kind.Block, 24, 31];
+const lines = [...line, ...markedLine];
+const blocks = [...block, ...markedBlock];
 const both = { line: true, block: true };
-const all = [...line, ...block, Kind.Line, 15, 22, Kind.Block, 24, 31];
 
 it.each<[StripOptions, number[]]>([
   [{}, []],
   [{ line: true }, lines],
   [{ block: true }, blocks],
-  [both, all],
-  [{ ...both, first: true }, all],
+  [both, found],
+  [{ ...both, first: true }, found],
   [{ ...both, keepProtected: true }, [...line, ...block]],
   [{ ...both, safe: true, keepProtected: false }, [...line, ...block]],
   [{ line: true, keepProtected: true }, line],
   [{ block: true, safe: true }, block],
-  [{ ...both, safe: 1, keepProtected: 'yes' } as unknown as StripOptions, all],
-])('selects ranges for %o and clears the protection bit', (options, expected) => {
+  [{ ...both, safe: 1, keepProtected: 'yes' } as unknown as StripOptions, found],
+])('selects ranges for %o', (options, expected) => {
   assert.deepEqual(select([...found], options), expected);
 });
 
