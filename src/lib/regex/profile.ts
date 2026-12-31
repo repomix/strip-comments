@@ -7,6 +7,7 @@ import { scanMakefile } from './makefile.js';
 import { scanMatlab } from './matlab.js';
 import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
+import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
 import { type Strings, strings } from './strings.js';
 import { scanYaml } from './yaml.js';
@@ -17,8 +18,6 @@ interface Rules {
   escapeOutside?: boolean;
   longBrackets?: string;
   multilineLine?: boolean;
-  // Indented Sass ends a comment without a delimiter.
-  keepUnclosed?: boolean;
 }
 type Markers = Rules & { outside: string[]; inside: string[]; strings?: Strings };
 
@@ -50,7 +49,8 @@ register(languages.shebang, ['#!']);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.css, ['/*'], ['*/'], strings.css);
-register(languages.sass, ['//', '/*'], ['*/'], strings.sass, { keepUnclosed: true });
+register(languages.sass, ['//', '/*'], ['*/'], strings.sass, { multilineLine: true });
+register(languages.scss, ['//', '/*'], ['*/'], strings.sass);
 register(languages.less, ['//', '/*'], ['*/'], strings.less);
 register(languages.java, ['//', '/*'], ['*/'], strings.java);
 register(languages.csharp, ['//', '/*'], ['*/'], strings.csharp);
@@ -99,6 +99,7 @@ const scanners = new Map<Language, Scan>([
   [languages.powershell, scanPowershell],
   [languages.matlab, scanMatlab],
   [languages.batch, scanBatch],
+  [languages.sass, scanSass],
 ]);
 
 const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
@@ -161,7 +162,6 @@ function setup(lang: Language) {
     sfc: lang === languages.vue,
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
-    keepUnclosed: known?.keepUnclosed,
     scan: scanners.get(lang),
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
@@ -171,6 +171,7 @@ function setup(lang: Language) {
     strings: known?.strings,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
+    customProperties: lang === languages.scss || lang === languages.less,
     rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
@@ -184,8 +185,14 @@ function setup(lang: Language) {
 export type Profile = ReturnType<typeof setup>;
 const cache = new Map<Language, Profile>();
 
+export function languageName({ language }: StripOptions) {
+  if (language === undefined || language === null) return 'javascript';
+  if (typeof language !== 'string') throw new TypeError('Expected options.language to be a string');
+  return language.toLowerCase();
+}
+
 export function profile(options: StripOptions) {
-  const name = (options.language || 'javascript').toLowerCase();
+  const name = languageName(options);
   if (jsxByName.has(name)) return null;
   const lang = languages[name];
   if (typeof lang === 'undefined') throw new Error(`Language "${name}" is not supported by strip-comments`);

@@ -176,9 +176,10 @@ it.skip('recognizes Unicode PHP heredoc labels', () => {
   assert.equal(strip(s, { language: 'php' }), s);
 });
 
-it.skip('keeps bare URLs in Sass and Less custom properties', () => {
-  const s = '--cdn:https://cdn.test';
-  for (const language of ['sass', 'less']) assert.equal(strip(s, { language }), s);
+it.skip('keeps // without a scheme and URLs below the name in custom properties', () => {
+  const keeps = (s: string, language: string) => assert.equal(strip(s, { language }), s);
+  for (const language of ['sass', 'scss']) keeps('--cdn: //cdn.test/a', language);
+  for (const language of ['scss', 'less']) keeps('--cdn: a,\n  https://cdn.test', language);
 });
 
 it.skip('ignores slashes inside interpolation when finding a Ruby regex flag', () => {

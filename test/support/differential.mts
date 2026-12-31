@@ -128,5 +128,4 @@ if (process.argv[1] === import.meta.filename) {
       }
     };
   bench('javascript', run('javascript'));
-  bench('js-scanner', run('js-scanner'));
 }

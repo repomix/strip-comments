@@ -65,7 +65,7 @@ it('only inserts a separator when no newline remains', () => {
   for (const preserveNewlines of [false, true]) {
     const flags = { language: 'c', line: true, block: true, preserveNewlines };
     for (const input of ['a/*\n*/b', 'a/**/\nb', 'a/**//*\n*//**/b']) {
-      const expected = preserveNewlines ? 'a\nb' : 'a b';
+      const expected = preserveNewlines || input.endsWith('\nb') ? 'a\nb' : 'a b';
       expect(strip(input, flags)).toBe(expected);
       expect(strip.block(input, { ...flags, safe: true })).toBe(expected);
     }

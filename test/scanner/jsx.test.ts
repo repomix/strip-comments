@@ -90,7 +90,7 @@ describe('URLs in JSX text', () => {
     ]) {
       it(`should keep URLs in ${head} with ${body.includes('\n') ? 'multiline' : 'inline'} children`, () => {
         const input = head + ' {' + body + '}' + (head.startsWith('class') ? ' }' : '');
-        assert.strictEqual(strip(input, { language: 'js-scanner', typescript: true }), input);
+        assert.strictEqual(strip(input, { language: 'javascript', typescript: true }), input);
       });
     }
   }

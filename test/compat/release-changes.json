@@ -385,14 +385,19 @@
       ]
     },
     "sass / fragments": {
-      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF. Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
-      "count": 18,
-      "sha256": "23798ff64869ee556b800ae9fc469564a9acbdc0f49465090fe85b5887f07bb9",
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed. Keep the CRLF line breaks of a removed comment, and end a line comment only at CR or LF. What could be read in two ways stays.",
+      "count": 23,
+      "sha256": "c6a3902325f6c7bd7128ee838cc0bfcfbf3d75570a09c8fd72912e432b857e08",
       "examples": [
         {
-          "input": "/*x//😀",
+          "input": "x = //x//\" \\",
+          "release": "x =  \\",
+          "head": "x = "
+        },
+        {
+          "input": "/*\r//꽴*/",
           "release": "",
-          "head": "/*x//😀"
+          "head": "\r"
         }
       ]
     },
@@ -590,8 +595,8 @@
     },
     "vue / fragments": {
       "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
-      "count": 18,
-      "sha256": "b3c231c5c1b773fa0828d86504fe76f1dd7a0681880ee24bc548e421b6e2f571",
+      "count": 11,
+      "sha256": "2c0b5aadd015acdec544d15a669f9305a4310f8e0496c2f7175006449b69d865",
       "examples": [
         {
           "input": "<!--\r<!--꽴-->",
@@ -602,8 +607,8 @@
     },
     "svelte / fragments": {
       "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
-      "count": 18,
-      "sha256": "b3c231c5c1b773fa0828d86504fe76f1dd7a0681880ee24bc548e421b6e2f571",
+      "count": 11,
+      "sha256": "2c0b5aadd015acdec544d15a669f9305a4310f8e0496c2f7175006449b69d865",
       "examples": [
         {
           "input": "<!--\r<!--꽴-->",
@@ -697,26 +702,50 @@
       ]
     },
     "sass / indentation": {
-      "reason": "Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
-      "count": 2,
-      "sha256": "0e5d723aae765ae9ec3744d5063e4e614bd39599b530ab430fb6d675015ee76c",
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. After code, a block comment has to be closed.",
+      "count": 4,
+      "sha256": "afd4ab7e80be2c132bd998374d618ebe9046fda9c67a0a52d9e8a064d4b236c9",
       "examples": [
         {
           "input": "/* start\n.x\n\twidth: 1em\n// end",
           "release": "\n\n\n",
-          "head": "/* start\n.x\n\twidth: 1em\n// end"
+          "head": "\n.x\n\twidth: 1em\n"
         }
       ]
     },
     "sass / url": {
-      "reason": "Keep an unclosed comment in Sass. Indented files can end it without a delimiter.",
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. After code, a block comment has to be closed.",
       "count": 30,
-      "sha256": "07cbf0cfe3400ec5486de209e8fb6b479e3dc1c67003bf988476c901a3d97aec",
+      "sha256": "39c3247e77e739c6c998b68ccddcc58122dcc16277748670a6e2e5430c5c7d6d",
       "examples": [
         {
           "input": "xurl(a /* b)",
           "release": "xurl(a ",
           "head": "xurl(a /* b)"
+        }
+      ]
+    },
+    "sass / comments": {
+      "reason": "Read the indented syntax. A comment that starts a line takes the deeper lines below it and needs no closing marker. A bare opener also takes the next line. After code, a block comment has to be closed. What could be read in two ways stays.",
+      "count": 106,
+      "sha256": "a3df359ff6a98b4ab7841413b4e8bff36d8cbcfc80884f03b669d54bc33a985d",
+      "examples": [
+        {
+          "input": "/*\n#{x} // x\n*/",
+          "release": "\n\n",
+          "head": "\n\n*/"
+        }
+      ]
+    },
+    "scss / fragments": {
+      "reason": "Keep the CRLF line breaks of a removed comment. 2.x turned them into LF.",
+      "count": 12,
+      "sha256": "44b6b1ec313da93cb27d32cf0ae368a33197f4b16334c9b7d35ac246ed082fbc",
+      "examples": [
+        {
+          "input": "/*\r//꽴*/",
+          "release": "",
+          "head": "\r"
         }
       ]
     }

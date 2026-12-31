@@ -80,7 +80,7 @@ it.each(['format NAME =', 'format ='])('keeps the body of %s through its termina
 it('keeps POD in __DATA__ and removes it in __END__', () => {
   const tail = '\n# data\n=pod\nbody\n=cut\n# more';
   assert.equal(strip('__DATA__' + tail, options), '__DATA__' + tail);
-  assert.equal(strip('__END__' + tail, options), '__END__\n# data\n\n# more');
+  assert.equal(strip('__END__' + tail, options), '__END__\n# data\n# more');
 });
 
 it.each(['', '__END__\n# data\n'])('ends unclosed POD at EOF after %s', (prefix) => {
@@ -94,7 +94,7 @@ it.each(['', '__END__\n# data\n'])('ends unclosed POD at EOF after %s', (prefix)
 it('treats POD starting in column one as a block', () => {
   const doc = '=head1 Title\n# text\n=cut';
   assert.equal(strip.line(doc, options), doc);
-  assert.equal(strip.block(doc + '\n# keep', options), '\n# keep');
+  assert.equal(strip.block(doc + '\n# keep', options), '# keep');
   assert.equal(strip(doc, { ...options, preserveNewlines: true }), '\n\n');
 });
 it('scans deep quote nesting in linear time', () => {

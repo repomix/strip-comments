@@ -5,7 +5,7 @@ assert.equal(typeof strip, 'function');
 assert.equal(strip.name, '');
 assert.deepEqual(Object.keys(strip), ['block', 'line', 'first']);
 assert.equal(strip('run();// comment'), 'run();');
-assert.equal(strip('a/* comment */b', { language: 'js-scanner' }), 'a b');
+assert.equal(strip('a/* comment */b', { language: 'typescript' }), 'a b');
 const manifest = require('@repomix/strip-comments/package.json');
 assert.equal(manifest.type, 'module');
 assert.deepEqual(Object.keys(manifest.exports), ['.', './package.json']);

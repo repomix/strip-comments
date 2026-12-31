@@ -5,8 +5,7 @@ export interface StripOptions {
   /**
    * The programming language of the input string. Use `'ts'` or `'typescript'`
    * for `.ts`, `.mts` and `.cts` sources. The default reads JavaScript, JSX and
-   * TSX, like `'js'`, `'jsx'` and `'tsx'`. `'js-scanner'` keeps every line break
-   * next to a removed block comment.
+   * TSX, like `'js'`, `'jsx'` and `'tsx'`.
    * @default 'javascript'
    */
   language?: string;
@@ -19,7 +18,7 @@ export interface StripOptions {
   /**
    * For JavaScript and TypeScript, apply TypeScript-only readings, such as
    * `f<T>/x` being type arguments and a division. Independent of `jsx`.
-   * @default true, or !jsx with `'js-scanner'`
+   * @default true
    */
   typescript?: boolean;
   /**

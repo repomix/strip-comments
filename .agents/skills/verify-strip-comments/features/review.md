@@ -6,7 +6,8 @@ independent search before showing it the generated differences.
 > Compare the published package installed as `strip-comments-release` with
 > this checkout's freshly built `./index.js`. Read the version from the
 > alias. Use identical options with `preserveNewlines: true`. For JS and TS
-> also exercise `js-scanner` with the corresponding JSX and TypeScript flags.
+> compare `js-scanner` in the release with `javascript` in head, with the
+> corresponding JSX and TypeScript flags, and `sass` with `scss` for SCSS.
 >
 > Find valid inputs where head is worse. Start from the language grammar,
 > try both readings of ambiguous punctuation, vary whitespace and identifier

@@ -32,11 +32,17 @@ inputs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 const modes: Record<string, StripOptions> = { default: {} };
 for (const language of frozenLanguages) modes[language] = { language };
+// 2.6.0 read SCSS as sass and had the scanner under its own name.
+const renamed: Record<string, StripOptions> = { sass: { language: 'scss' } };
 for (const jsx of [true, false]) {
   for (const typescript of [true, false, undefined]) {
     const mode: StripOptions = { language: 'js-scanner', jsx };
     if (typescript !== undefined) mode.typescript = typescript;
     modes[`js-scanner jsx=${jsx} typescript=${typescript ?? 'auto'}`] = mode;
+    renamed[`js-scanner jsx=${jsx} typescript=${typescript ?? 'auto'}`] = {
+      language: 'javascript',
+      typescript: typescript ?? !jsx,
+    };
   }
 }
 const options = [
@@ -106,7 +112,7 @@ for (const [name, mode] of Object.entries(modes)) {
       const outputs = [];
       const hash = createHash('sha256');
       for (const [file, input] of inputs) {
-        let output = result(strip, method, input, opts);
+        let output = result(strip, method, input, update ? opts : { ...opts, ...renamed[name] });
         const id = [name, file, label].join(' / ');
         if (!update && pending.has(id)) {
           const before = result(baseline, method, input, opts);

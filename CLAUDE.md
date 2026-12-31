@@ -47,8 +47,9 @@ types in `index.d.ts` in sync with both exports. Avoid top-level await so
 Node.js 22.18.0 can load the module synchronously with `require()`.
 
 The output checks load the bundle. Only the scanner check needs `build/index.js`
-to access private modules. The generated and regex checks compare with 2.6.0
-where the syntax is unchanged and use the pinned release for newer syntax.
+to access private modules. The generated and regex checks work out the
+exact output from the comments that the pinned release finds (`test/support/expected.mts`).
+They also compare with 2.6.0 where the syntax is unchanged.
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
 `strip`. The directory resolves to `index.js` for both CommonJS and ESM.
@@ -76,18 +77,18 @@ For most languages, `src/lib/regex/tokens.ts` matches the patterns in
 `src/lib/languages.ts`. It recognizes both comment kinds even when only one is
 selected. It records non-overlapping `[kind, start, end]` ranges for removal.
 `regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
+`src/lib/lines.ts` finds the lines of a block comment that stands alone. Both writers use it.
 With `first` it stops after the first removal.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
-Dedicated scanners such as `regex/shell.ts` and `regex/yaml.ts` supply ranges directly to the tokenizer.
+Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts` (indented syntax, `scss` is a plain profile) supply ranges directly to the tokenizer.
 
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
 JavaScript and TypeScript have no regex profile. `jsxByName` in `scanner/scan.ts` lists the
-names that go to the scanner. All but `js-scanner` keep the 2.x line breaks, where `emit.ts`
-drops a break that cannot end a statement. `src/lib/scanner.ts` exports `scanComments`
+names that go to the scanner. `src/lib/scanner.ts` exports `scanComments`
 and `stripScanner`. The following files live in `src/lib/scanner/`.
 
 - `scan.ts` dispatches tokens using `chars.ts`. Handlers share one `State` from

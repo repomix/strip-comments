@@ -38,11 +38,11 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
     );
   });
 
-  it('treats a style body exactly like standalone Sass', () => {
+  it('treats a style body exactly like standalone SCSS', () => {
     const body = '/*!keep*///!keep\n/* // */x// /*\ny';
     for (const run of [strip, strip.line, strip.block, strip.first]) {
       for (const flags of [{}, { safe: true }, { keepProtected: true }, { first: true, preserveNewlines: true }]) {
-        const expected = run(body, { language: 'sass', ...flags });
+        const expected = run(body, { language: 'scss', ...flags });
         expect(run(`<style lang=scss>${body}</style>`, { language, ...flags })).toBe(
           `<style lang=scss>${expected}</style>`,
         );

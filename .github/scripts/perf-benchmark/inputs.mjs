@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 // Snapshot the mix of constructs, independent of npm updates. Treat changes to
 // these inputs (including the selected fixtures and sizes) as history breaks.
-const scanner = (jsx, typescript) => ({ language: 'js-scanner', jsx, typescript });
+const scanner = (jsx, typescript) => ({ language: 'javascript', jsx, typescript });
 const defaultJavaScript = 'JavaScript (default)';
 export const cases = {
   JavaScript: scanner(true, false),
@@ -28,7 +28,7 @@ export function inputFor(label) {
       .trim();
   const blocks = read(`corpus/${name.toLowerCase()}.txt`).split('\n\n');
   const fixture = (file) => read(`../../../test/fixtures/${file}`);
-  if (cases[name].language === 'js-scanner') {
+  if ('jsx' in cases[name]) {
     if (name !== 'JavaScript') blocks.push(...read('corpus/javascript.txt').split('\n\n'));
     blocks.push(
       fixture('no-comment.js'),
@@ -43,7 +43,7 @@ export function inputFor(label) {
   const parts = [];
   let seed = 42;
   let size = 0;
-  const mib = cases[name].language === 'js-scanner' ? 2 : 3;
+  const mib = 'jsx' in cases[name] ? 2 : 3;
   while (size < mib * 1024 * 1024) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const block = blocks[Math.floor((seed / 2 ** 32) * blocks.length)].replaceAll('_ID', `_${parts.length}`);

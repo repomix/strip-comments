@@ -37,13 +37,7 @@ function scan(fn: typeof scanComments, input: string, jsx: boolean, typescript: 
   }
 }
 
-const flags = [
-  {},
-  { safe: true },
-  { keepProtected: true, preserveNewlines: true },
-  { first: true },
-  { typescript: undefined },
-];
+const flags = [{}, { safe: true }, { keepProtected: true }, { first: true }, { typescript: undefined }];
 // Every file goes through strip() once per mode. Only some try the other options.
 const defaults = flags.slice(0, 1);
 let comparisons = 0;
@@ -69,8 +63,10 @@ function compare(input: string, mode: number, seed: number, optionSets: typeof f
   }
   for (const options of optionSets) {
     if ('typescript' in options && typescript !== !jsx) continue;
-    const opts = { language: 'js-scanner', jsx, typescript, ...options };
-    if (result(baseline, 'strip', input, opts) !== result(strip, 'strip', input, opts)) {
+    // The name is new, and only this option keeps the lines of 2.x.
+    const opts = { language: 'js-scanner', jsx, typescript, ...options, preserveNewlines: true };
+    const now = { ...opts, language: 'javascript', typescript };
+    if (result(baseline, 'strip', input, opts) !== result(strip, 'strip', input, now)) {
       shortest = { input, seed, jsx, typescript, field: 'strip ' + JSON.stringify(opts) };
       return;
     }

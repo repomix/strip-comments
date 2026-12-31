@@ -25,7 +25,9 @@ strip.first(input); // => 'run()/* b */;// c'
 
 In CommonJS on Node.js or Bun, `const strip = require('@repomix/strip-comments')` returns the same function.
 
-All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!`, or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
+All four functions take an optional second argument. Set `keepProtected: true` to keep comments starting with `/*!` or `//!` (in PHP only `/*!`), or `preserveNewlines: true` to retain line breaks in removed block comments. Use `language` to select a comment syntax (default `javascript`).
+
+A block comment alone on its lines goes with those lines. After code, only the comment goes.
 
 `strip()` targets both comment kinds and `strip.first()` targets the first of either kind. Both ignore `line` and `block`. `strip.block()` always targets block comments and includes line comments only with `line: true`. `strip.line()` always targets line comments and includes block comments only with `block: true`.
 
@@ -50,15 +52,20 @@ In TypeScript, prefer the default import with either `NodeNext` or `Bundler` res
 
 Import from `@repomix/strip-comments` or `@repomix/strip-comments/package.json` only. Deep imports such as `@repomix/strip-comments/lib/languages` no longer work. There is no public API for registering custom languages.
 
+A string as the second argument throws a `TypeError`, and so does a `language` that is not a string. Without a `language`, or with `null` or `undefined`, the input is read as JavaScript. An empty string is not supported.
+
+Without `preserveNewlines`, line breaks next to a removed block comment follow [one rule](#usage) in every language. Version 2 kept the indentation and, in most languages with `/* */` comments, removed a line feed right after the comment, even after code. It kept CRLF, and the line break in other languages such as HTML and Python.
+
 In every language, `preserveNewlines` no longer overrides `keepProtected`, and it keeps CRLF line breaks. A protected block stays whole, including comments nested in it.
 
-In `sass`, an unclosed `/*` stays with the text after it. Indented `.sass` files can end a comment without `*/`.
+`.scss` files need `language: 'scss'` now. `sass` reads the indented syntax of `.sass` files, where indentation can end a comment, and gives no error for SCSS. A comment stays where its end is unclear.
 
 The default `javascript`, `js` and `ts` now use the scanner [described below](#javascript-and-typescript):
 
 - Text that looks like a comment in a string, template, regular expression or JSX stays. Version 2 could cut it.
 - Files with `<T>value` type assertions need `language: 'ts'`. With the default, comments can remain.
 - An unclosed block comment is no longer removed.
+- The language name `js-scanner` is gone. For its reading of plain JavaScript, use `javascript` with `typescript: false`. For TypeScript, use `ts` for .ts files and `tsx` for .tsx files.
 - The misspelled language name `typscript` is gone. Use `ts` or `typescript`.
 
 ## JavaScript and TypeScript
@@ -76,15 +83,13 @@ strip('const re = /[/*]/;// example'); // => 'const re = /[/*]/;'
 
 All six names read TypeScript syntax. Only `ts` and `typescript` read `<T>value` as a type assertion instead of JSX. The `jsx` and `typescript` options override what a name implies.
 
-The scanner inserts a space when removing a comment would join tokens. It can drop the line breaks in a removed block comment and one line feed directly after it, but keeps a break where dropping it might change the code. Any other line break after it stays, including CRLF. `preserveNewlines: true` keeps them all. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
-
-`js-scanner` is the same scanner with every line break after a block comment kept, as well as the first one inside it. Its `jsx` option defaults to `true` and `typescript` to `!jsx`.
+The scanner inserts a space when removing a comment would join tokens. Between code on both sides, it keeps the first line break inside a block comment because it can end a statement. Where a slash has more than one reading, it usually leaves the comment in place, but rare ambiguous code can still be cut.
 
 ## Language names
 
 The `language` option is case-insensitive.
 
-`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `js-scanner`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
+`ada`, `apl`, `applescript`, `batch`, `c`, `cc`, `cmake`, `cpp`, `csharp`, `css`, `cxx`, `dart`, `dockerfile`, `elixir`, `go`, `graphql`, `groovy`, `hashbang`, `haskell`, `hcl`, `html`, `java`, `javascript`, `js`, `jsx`, `kotlin`, `less`, `lua`, `makefile`, `matlab`, `nix`, `ocaml`, `pascal`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `rust`, `sass`, `scala`, `scss`, `shebang`, `shell`, `sql`, `svelte`, `swift`, `toml`, `ts`, `tsx`, `typescript`, `vue`, `xml`, `yaml`, `zig`.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 

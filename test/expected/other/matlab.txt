@@ -4,7 +4,6 @@ In MATLAB's programming language, the '%' character indicates a single-line comm
 
 d = [0 -1 0];
 
-
 seq = d .* (x - c).^n ./(factorial(n))
 
 

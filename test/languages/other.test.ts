@@ -41,7 +41,7 @@ describe('other languages', () => {
 describe('Python docstrings and string literals', () => {
   it('should strip Python single-quote docstrings', () => {
     const input = "def test():\n    '''docstring'''\n    return True";
-    const output = 'def test():\n    \n    return True';
+    const output = 'def test():\n    return True';
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });
@@ -60,7 +60,7 @@ describe('Python docstrings and string literals', () => {
 
   it('should handle Python docstrings with mixed quotes inside', () => {
     const input = "def test():\n    '''docstring with \"\"\" inside'''\n    return True";
-    const output = 'def test():\n    \n    return True';
+    const output = 'def test():\n    return True';
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });
@@ -72,11 +72,10 @@ describe('Python docstrings and string literals', () => {
         """
         docstring
         """`;
-    // After stripping docstring, the newline and indentation before it remain
     const output = `        var = """
         string variable
         """
-        `;
+`;
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });
@@ -88,11 +87,10 @@ describe('Python docstrings and string literals', () => {
         '''
         docstring
         '''`;
-    // After stripping docstring, the newline and indentation before it remain
     const output = `        var = '''
         string variable
         '''
-        `;
+`;
     const actual = strip(input, { language: 'python' });
     assert.strictEqual(actual, output);
   });

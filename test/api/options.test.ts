@@ -44,58 +44,71 @@ describe('preserveNewlines', () => {
   });
 });
 
-describe('js-scanner options', () => {
+describe('JavaScript options', () => {
   const input = 'a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n';
 
   it('should strip all comments', () => {
-    assert.strictEqual(scan(input), 'a(); \n\nb(); \n\nc();\n');
+    assert.strictEqual(scan(input), 'a(); \nb(); \nc();\n');
   });
 
   it('should strip only block comments with .block', () => {
-    assert.strictEqual(strip.block(input, { language: 'js-scanner' }), 'a(); // line\n\nb(); //! line\n\nc();\n');
+    assert.strictEqual(
+      strip.block(input, { language: 'javascript', typescript: false }),
+      'a(); // line\nb(); //! line\nc();\n',
+    );
   });
 
   it('should strip only line comments with .line', () => {
     assert.strictEqual(
-      strip.line(input, { language: 'js-scanner' }),
+      strip.line(input, { language: 'javascript', typescript: false }),
       'a(); \n/* block */\nb(); \n/*! block */\nc();\n',
     );
   });
 
   it('should not treat // inside a line-kept comment as anything else', () => {
-    assert.strictEqual(strip.block('a(); // x /* y */\nb();', { language: 'js-scanner' }), 'a(); // x /* y */\nb();');
+    assert.strictEqual(
+      strip.block('a(); // x /* y */\nb();', { language: 'javascript', typescript: false }),
+      'a(); // x /* y */\nb();',
+    );
   });
 
   it('should strip only the first removable comment with .first', () => {
     assert.strictEqual(
-      strip.first('//! keep\nx(); // remove\ny(); // stay', { language: 'js-scanner', keepProtected: true }),
+      strip.first('//! keep\nx(); // remove\ny(); // stay', {
+        language: 'javascript',
+        typescript: false,
+        keepProtected: true,
+      }),
       '//! keep\nx(); \ny(); // stay',
     );
-    assert.strictEqual(strip.first('/*a*/x();/*b*/', { language: 'js-scanner', preserveNewlines: true }), 'x();/*b*/');
+    assert.strictEqual(
+      strip.first('/*a*/x();/*b*/', { language: 'javascript', typescript: false, preserveNewlines: true }),
+      'x();/*b*/',
+    );
   });
 
   it('should strip only the first comment', () => {
     assert.strictEqual(
-      strip.first(input, { language: 'js-scanner' }),
+      strip.first(input, { language: 'javascript', typescript: false }),
       'a(); \n/* block */\nb(); //! line\n/*! block */\nc();\n',
     );
   });
 
   it('should apply TypeScript-only readings only with the typescript option', () => {
     assert.strictEqual(
-      strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true, typescript: true }),
+      strip('const v = f<T>/2; // c', { language: 'javascript', jsx: true, typescript: true }),
       'const v = f<T>/2; // c',
     );
     assert.deepStrictEqual(candidates('const v = f<T>/2; // c', true, true), [18, 22]);
     // JavaScript: `f < T > /2; // c` holds a regex, not a comment
     assert.strictEqual(
-      strip('const v = f<T>/2; // c', { language: 'js-scanner', jsx: true }),
+      strip('const v = f<T>/2; // c', { language: 'javascript', typescript: false, jsx: true }),
       'const v = f<T>/2; // c',
     );
-    assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'js-scanner' }), 'a<b>/[//]/; ');
+    assert.strictEqual(strip('a<b>/[//]/; // c', { language: 'javascript', typescript: false }), 'a<b>/[//]/; ');
     // jsx: false keeps defaulting to TypeScript
     assert.strictEqual(
-      strip('const v = f<T> / n; "//"; // c', { language: 'js-scanner', jsx: false }),
+      strip('const v = f<T> / n; "//"; // c', { language: 'javascript', jsx: false }),
       'const v = f<T> / n; "//"; ',
     );
   });

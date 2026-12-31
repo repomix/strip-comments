@@ -36,11 +36,11 @@ describe('token boundaries and retained comments', () => {
   it('should respect retained comments and newlines', () => {
     assert.strictEqual(scan('a/*\r\n*/b', { preserveNewlines: true }), 'a\r\nb');
     assert.strictEqual(scan('a/**//*!b*/c', { keepProtected: true }), 'a/*!b*/c');
-    assert.strictEqual(strip.first('a/**//**/b', { language: 'js-scanner' }), 'a/**/b');
+    assert.strictEqual(strip.first('a/**//**/b', { language: 'javascript', typescript: false }), 'a/**/b');
   });
   const input = 'a(); // line\n/* block */\nb(); //! line\n/*! block */\nc();\n';
   it('should keep protected comments', () => {
-    assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \n\nb(); //! line\n/*! block */\nc();\n');
+    assert.strictEqual(scan(input, { keepProtected: true }), 'a(); \nb(); //! line\n/*! block */\nc();\n');
     assert.strictEqual(
       scan('/*! keep */x(); // end', { keepProtected: true, preserveNewlines: true }),
       '/*! keep */x(); ',
@@ -60,8 +60,8 @@ describe('token boundaries and retained comments', () => {
   ]);
 });
 
-describe('js-scanner first removable comment', () => {
-  const options = { language: 'js-scanner', typescript: true, first: true };
+describe('JavaScript first removable comment', () => {
+  const options = { language: 'javascript', typescript: true, first: true };
   const quote = `const isQuote = s => /["']/.test(s); // check\n`;
   for (const tail of [
     'async function Page(): Promise<JSX.Element> { return <p>{name} https://example.org</p>; }',

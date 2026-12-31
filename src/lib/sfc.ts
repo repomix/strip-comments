@@ -61,9 +61,9 @@ export function* sections(input: string): Generator<[value: string, mode?: Strip
     const lang = language(input.slice(attrStart, end));
     if (close === script) {
       const ts = lang === 'ts' || lang === 'typescript';
-      yield [value, { language: 'js-scanner', jsx: !ts, typescript: ts || lang === 'tsx' }];
+      yield [value, { language: 'javascript', jsx: !ts, typescript: ts || lang === 'tsx' }];
     } else {
-      yield [value, { language: lang === 'scss' || lang === 'sass' ? 'sass' : lang === 'less' ? 'less' : 'css' }];
+      yield [value, { language: lang === 'scss' || lang === 'sass' || lang === 'less' ? lang : 'css' }];
     }
     yield [tail[0]];
     last = start.lastIndex = close.lastIndex;
@@ -74,13 +74,16 @@ export function* sections(input: string): Generator<[value: string, mode?: Strip
 export function stripSfc(input: string, options: StripOptions) {
   let output = '';
   let removed = false;
+  let pos = 0;
   for (const [value, mode] of sections(input)) {
+    const edges = { start: pos === 0, end: pos + value.length === input.length };
+    pos += value.length;
     if (!value || !mode || (options.first && removed)) {
       output += value;
       continue;
     }
     const regex = mode.language === 'html' ? markup : profile(mode);
-    const result = regex ? emit(value, regex, options) : stripScanner(value, { ...options, ...mode });
+    const result = regex ? emit(value, regex, options, edges) : stripScanner(value, { ...options, ...mode }, edges);
     removed = result !== value;
     output += result;
   }

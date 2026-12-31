@@ -1,4 +1,3 @@
-
 print q{#}, $#items;
 
 __DATA__

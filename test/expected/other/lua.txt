@@ -3,10 +3,8 @@ The Lua programming language uses double-hyphens, `--`, for single line comments
 
 For example:
 
-
 print(20)   
 A common technique to comment out a piece of code,[44] is to enclose the code between `--[[` and `--]]`, as below:
-
 
 
 In this case, it's possible to reactivate the code by adding a single hyphen to the first line:
