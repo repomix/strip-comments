@@ -1,4 +1,4 @@
-import { isWord, Kind, mark } from '../comments.js';
+import { hashbangEnd, isWord, Kind, mark } from '../comments.js';
 import { Char } from '../scanner/chars.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
@@ -22,8 +22,7 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
 function table(input: string, profile: Profile, outerEnd: number) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
   const found: number[] = [];
-  // Leave the interpreter directive as text and let the tokenizer handle its newline.
-  const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;
+  const offset = profile.hashbang ? hashbangEnd(input) : 0;
   if (profile.scan) {
     if (profile.markers?.some((marker) => input.includes(marker))) profile.scan(input, offset, found);
     return found;
@@ -43,9 +42,6 @@ function table(input: string, profile: Profile, outerEnd: number) {
   let delimiter = '';
   let lastQuasiquote: number | undefined;
   let atLineStart = true;
-  const docstring = profile.isDocstring;
-  let brackets = 0;
-  let continued = false;
   while (pos < end) {
     const from = pos;
     if (!special.chars[input.charCodeAt(pos) & MASK]) {
@@ -54,21 +50,6 @@ function table(input: string, profile: Profile, outerEnd: number) {
       pos = special.next.lastIndex - 1;
     }
     const c = input.charCodeAt(pos);
-    // Brackets in strings and comments never reach this branch.
-    if (docstring && depth === 0) {
-      if (c === Char.ParenOpen || c === Char.BracketOpen || c === Char.BraceOpen) {
-        brackets++;
-        atLineStart = false;
-        pos++;
-        continue;
-      }
-      if (c === Char.ParenClose || c === Char.BracketClose || c === Char.BraceClose) {
-        if (brackets > 0) brackets--;
-        atLineStart = false;
-        pos++;
-        continue;
-      }
-    }
     if (lineStart && atLineStart && pos > from && /\S/.test(input.slice(from, pos))) atLineStart = false;
     // Custom patterns can match arbitrary characters. Ignore table collisions.
     if (profile.legacy && !profile.legacy.has(input[pos])) {
@@ -78,8 +59,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
     }
     if (c === Char.LineFeed) {
       pos++;
-      atLineStart = !continued;
-      continued = false;
+      atLineStart = true;
       continue;
     }
     if (c === Char.CarriageReturn) {
@@ -88,8 +68,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
       while (input.charCodeAt(k) === Char.CarriageReturn) k++;
       if (input.charCodeAt(k) === Char.LineFeed) {
         k++;
-        atLineStart = !continued;
-        continued = false;
+        atLineStart = true;
       }
       pos = k;
       continue;
@@ -106,7 +85,6 @@ function table(input: string, profile: Profile, outerEnd: number) {
     // Backslash escapes use the same line terminator exclusions as /\\./.
     if (c === Char.Backslash && profile.escapeOutside && (depth === 0 || triple)) {
       const n = input.charCodeAt(pos + 1);
-      if (docstring && depth === 0 && (n === Char.LineFeed || n === Char.CarriageReturn)) continued = true;
       if (
         pos + 1 < len &&
         n !== Char.LineFeed &&
@@ -136,9 +114,8 @@ function table(input: string, profile: Profile, outerEnd: number) {
           }
         }
         const at = skipString(input, pos, strings, profile);
-        if (at !== -1 && !(atLineStart && brackets === 0 && docstring?.(input, pos, at))) {
+        if (at !== -1) {
           pos = at;
-          atLineStart = false;
           continue;
         }
       }
