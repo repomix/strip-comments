@@ -10,6 +10,7 @@ import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
 import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
+import { scanSql } from './sql.js';
 import { type Strings, strings } from './strings.js';
 import { scanYaml } from './yaml.js';
 
@@ -28,7 +29,7 @@ const markers = new Map<Language, Markers>();
 function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings, rules: Rules = {}) {
   markers.set(language, { outside, inside, strings, hashbang: outside.includes('#'), ...rules });
 }
-register(languages.sql, ['--'], [], strings.sql);
+register(languages.sql, ['--', '/*'], [], strings.sql);
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
 register(languages.applescript, ['(*'], ['*)', '(*']);
@@ -159,6 +160,7 @@ function setup(lang: Language) {
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
+    alternate: lang === languages.sql ? { marker: '/*', scan: scanSql } : undefined,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
@@ -166,6 +168,7 @@ function setup(lang: Language) {
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,
+    separateTokens: lang === languages.sql,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
     customProperties: lang === languages.scss || lang === languages.less,

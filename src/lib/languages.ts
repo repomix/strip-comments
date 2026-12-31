@@ -106,7 +106,7 @@ languages.less = { ...slashComments };
 languages.pascal = languages.applescript;
 languages.ocaml = languages.applescript;
 languages.sass = { ...slashComments };
-languages.sql = { ...languages.ada };
+languages.sql = { ...languages.ada, ...slashBlocks };
 languages.swift = {
   ...slashComments,
   NESTED_BLOCK_COMMENTS: true,

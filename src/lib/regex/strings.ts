@@ -287,8 +287,6 @@ const sql: Strings = {
   // Without -- there is no SQL line comment to protect. Skipping quotes
   // in such a tag could change how a later line is stripped.
   '{': [[/(?<=^[ \t]*|[%#}]\}[ \t]*)\{#(?:(?!\{#|#\}|--)[\s\S])*?--(?:(?!\{#)[\s\S])*?#\}/my, { close: '' }]],
-  // Protect -- in simple headers without crossing a quote, nested opener or line break.
-  '/': [[/(?<=(?:^|\n)[ \t]*)\/\*[^*'"`$\r\n]*\*\/(?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.

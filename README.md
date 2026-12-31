@@ -93,6 +93,8 @@ The `language` option is case-insensitive.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 
+In `sql`, `--` starts a line comment and `/* ... */` marks a block comment. MySQL `/*! ... */`, MariaDB `/*M! ... */` and optimizer hints `/*+ ... */` always stay. `strip.first` skips them. The reader removes comments inside recognized SQL and PL/pgSQL dollar-quoted bodies and keeps dollar-quoted values. Nested and unclosed blocks stay. When dialects disagree about a boundary, other comments can stay too.
+
 In `html`, comments inside `<script>` and `<style>` stay. `vue` and `svelte` remove them too.
 
 A minor release can find more or fewer comments, because the rules for a language follow what real files need. Pin an exact version if you need the same output every time.

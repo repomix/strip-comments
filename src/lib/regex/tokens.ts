@@ -14,8 +14,12 @@ function markedKind(input: string, start: number, pattern: RegExp, kind: Kind) {
 }
 
 // Recognize both kinds so a retained comment cannot expose or hide a marker.
-export function tokenize(input: string, profile: Profile, outerEnd = input.length) {
+export function tokenize(input: string, profile: Profile, outerEnd = input.length): number[] {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
+  const alternate = profile.alternate;
+  if (alternate && input.includes(alternate.marker)) {
+    return alternate.scan(input, outerEnd, (text) => tokenize(text, profile));
+  }
   const found: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.
   const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;

@@ -36,7 +36,7 @@ const literals: [string, string, string[]][] = [
       "SELECT N'--DATA''--'",
       "SELECT q'[It's DATA -- text]'",
       "SELECT x LIKE 'DATA' ESCAPE '\\'",
-      '/* DATA-- */\nSELECT 1',
+      "SELECT 'DATA-- text'",
     ],
   ],
   ['ruby', '# "', ['x = %q(DATA (x) #)', 'x = %q#DATA#', 'x = n / 2', "a.gsub /'DATA/, '_'", 's.split /DATA#x/']],
@@ -379,12 +379,12 @@ examples('css', [['a{b:url(data:,#{)} /* c */', 'a{b:url(data:,#{)} ']]);
 
 trailingComment('sql', '--');
 examples('sql', [
-  ["/* tools--1.0.sql */ /* Added in '24\n */\nSELECT '--help';", "/* tools\n */\nSELECT '--help';"],
+  ["/* tools--1.0.sql */ /* Added in '24\n */\nSELECT '--help';", "SELECT '--help';"],
   [
     "SELECT /* id,\n path */* FROM files -- src/*/test (since '24)\nWHERE name LIKE '%--%';",
-    "SELECT /* id,\n path */* FROM files \nWHERE name LIKE '%--%';",
+    "SELECT * FROM files \nWHERE name LIKE '%--%';",
   ],
-  [' \t/* tools--1.0.sql */ \t\r\nSELECT 1; -- c', ' \t/* tools--1.0.sql */ \t\r\nSELECT 1; '],
+  [' \t/* tools--1.0.sql */ \t\r\nSELECT 1; -- c', 'SELECT 1; '],
   ['SELECT $$/*$$; -- */', 'SELECT $$/*$$; '],
   ['SELECT $$\n/*$$; -- */', 'SELECT $$\n/*$$; '],
   ["/* SELECT 'old', '/* note */'; */\nSELECT '--help';", "/* SELECT 'old', '/* note */'; */\nSELECT '--help';"],
@@ -401,7 +401,7 @@ examples('sql', [
   ['SELECT "", "an""--id"; -- c', 'SELECT "", "an""--id"; '],
   ['SELECT $$a /*keep*/ b$$; -- c', 'SELECT $$a /*keep*/ b$$; '],
   ['SELECT [a/*b] FROM t; -- c', 'SELECT [a/*b] FROM t; '],
-  ['SELECT/*comment*/1; -- c', 'SELECT/*comment*/1; '],
+  ['SELECT/*comment*/1; -- c', 'SELECT 1; '],
   ["SELECT a LIKE b ESCAPE '\\', '--'; -- c", "SELECT a LIKE b ESCAPE '\\', '--'; "],
   ["SELECT a LIKE b ESCAPE\n          N'\\', '--'; -- c", "SELECT a LIKE b ESCAPE\n          N'\\', '--'; "],
   ["SELECT q'[It's -- text]', nq'!a'b!', '--'; -- c", "SELECT q'[It's -- text]', nq'!a'b!', '--'; "],

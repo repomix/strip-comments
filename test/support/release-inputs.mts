@@ -179,7 +179,7 @@ const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rul
   sql: rules(
     [...dash, ...blocks],
     {
-      template: [jinja, ['{#--', '--#}'], ["{# don't -- ", '#}']],
+      template: [jinja, ['{{', '}}'], ['{%', '%}'], ['{#--', '--#}'], ["{# don't -- ", '#}']],
       quotes: [...backtick, ...prefixed(['N', 'E', 'B', 'X', 'R'], ["'"]), ["r'''", "'''"], ["ESCAPE '", "'"]],
       bracket: [['[', ']']],
       oracle: prefixed(["q'", "NQ'"], punctuation, "'"),
@@ -408,6 +408,35 @@ function* expressions(language: string) {
     yield { group: 'ERB or comment', input: 'x = "<%= "#{foo}" %>" "\ny = "#" # tail' };
   }
   if (language === 'sql') {
+    for (const input of [
+      'SELECT/**/a',
+      'SELECT 1-/**/-1',
+      'SELECT 1//**/*ptr',
+      'a/**//**/b',
+      'SELECT /* a /* b */ 1; */',
+      'SELECT /* unclosed -- x\nSELECT 1',
+      'SELECT /* a -- b */ 1; -- x',
+      'SELECT 1 -- /* x\nSELECT 2; /* y */',
+    ])
+      yield { group: 'block boundaries', input };
+    for (const prefix of ['!', 'M!', '+']) {
+      yield { group: 'executable SQL', input: `/*${prefix} SELECT 1 -- keep\n */ /* remove */` };
+    }
+    yield { group: 'client paths', input: "PUT file://dir/* @stage;\nSELECT '*/';" };
+    for (const prefix of ['\\copy t from ', 'SPOOL ', 'HOST ls ', '!ls ', 'GET @']) {
+      yield { group: 'client paths', input: prefix + 'stage/dir/*\nSELECT /* x */ 1' };
+    }
+    for (const input of [
+      "SELECT 's3://b/*', 'it''s /* text */', N'/*', E'\\'/*'; /* x */",
+      "SELECT 'a\\', '/* data */';",
+      "SELECT q'[it's /* data */]'; /* x */",
+      'SELECT [a/*b], "/* data */", `/* data */`; /* x */',
+      'SELECT $$/* data */$$, $tag$/* data */$tag$; /* x */',
+      'DO $$ BEGIN /* note */ END $$;',
+      'CREATE FUNCTION f() RETURNS int AS $tag$ SELECT /* x */ 1 $tag$ LANGUAGE sql;',
+      '{{ "/* data */" }} {% set s = "/*" %} {# /* data */ #} /* x */',
+    ])
+      yield { group: 'block or literal', input };
     yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#'--#} --'$$; -- tail" };
     yield { group: 'dbt or dollar quoting', input: "SELECT $$\n{#\n'--\n#}\n--'\n$$; -- tail" };
   }
