@@ -24,16 +24,6 @@ it.each([...modes()])('matches the release on comment options in $name', ({ rule
     const input = `\r\n${open}!a${close}\r\n${open}b${close}\r\n${open}c${close}`;
     for (const flags of commentOptions()) {
       const opts = { ...options, ...flags };
-      if (options.language === 'sql' && open === '/*') {
-        // Executable SQL never counts for first, even without keepProtected.
-        const kept = '\r\n/*!a*/\r\n';
-        const all = kept + (opts.preserveNewlines ? '\r\n' : '');
-        assert.equal(strip(input, opts), all);
-        assert.equal(strip.block(input, opts), all);
-        assert.equal(strip.line(input, opts), 'block' in opts && opts.block ? all : input);
-        assert.equal(strip.first(input, opts), all + '/*c*/');
-        continue;
-      }
       assert.equal(strip(input, opts), release(input, opts));
       for (const method of ['line', 'block', 'first'] as const) {
         assert.equal(strip[method](input, opts), release[method](input, opts), method);

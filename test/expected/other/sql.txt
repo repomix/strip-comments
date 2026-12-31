@@ -1,5 +1,5 @@
 SQL
-Comments in SQL are in single-line-only form, when using two dashes:
+SQL supports block comments and single-line comments that start with two dashes.
 
 
 
