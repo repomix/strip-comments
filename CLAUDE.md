@@ -18,11 +18,13 @@ npm run lint
 # Compare the scanner with @babel/parser on any directory, with timings
 node test/support/differential.mts <dir>
 
-# Compare the build with the published 2.6.0 baseline
+# Check the public API and the frozen 2.6.0 outputs
 npm run test:api
 npm run test:golden
+# Compare public outputs with the last release and check unchanged syntax against 2.6.0
 npm run test:generated
 npm run test:regex
+# Compare scanner internals with 2.6.0
 npm run test:scanner
 # Replay the printed random seed or increase random inputs per seed
 SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
@@ -47,9 +49,11 @@ types in `index.d.ts` in sync with both exports. Avoid top-level await so
 Node.js 22.18.0 can load the module synchronously with `require()`.
 
 The output checks load the bundle. Only the scanner check needs `build/index.js`
-to access private modules. The generated and regex checks work out the
-exact output from the comments that the pinned release finds (`test/support/expected.mts`).
-They also compare with 2.6.0 where the syntax is unchanged.
+to access private modules. Compare the same public call with `strip-comments-release`
+using the same method, input and options. Compare the returned strings exactly,
+including spaces and line breaks. The generated and regex checks also compare
+with 2.6.0 where the syntax is unchanged. Only the historical checks translate
+names such as `js-scanner` and the old `sass`.
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
 `strip`. The directory resolves to `index.js` for both CommonJS and ESM.
@@ -132,10 +136,11 @@ Add the corresponding forms to `test/support/release-inputs.mts`.
 
 ## Publishing
 
-After publishing a stable release, bump the exact `strip-comments-release` dev alias
+After publishing a new stable release on the main line, bump the exact `strip-comments-release` dev alias
 and lockfile with `npm install -D -E strip-comments-release@npm:@repomix/strip-comments@<version>`.
-Reset `test/compat/release-changes.json` to `{}` and run `npm run build && npm run test:release`
-on the released sources. Leave `strip-comments-baseline` at 2.6.0.
+Reset `test/compat/release-changes.json` to `{}`. Run `npm test` and the compatibility
+commands on the released sources. Expect zero differences from `npm run test:release`.
+Leave `strip-comments-baseline` at 2.6.0 and keep `test/golden/` unchanged.
 
 The build job checks the tarball against `test/package/files.txt` with `bash test/package/pack.sh`.
 CI runs `test/package/consumer.sh` and `test/package/smoke.mjs` in clean directories

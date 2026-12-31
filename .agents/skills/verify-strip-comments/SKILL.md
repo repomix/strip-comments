@@ -22,11 +22,17 @@ npm test
 npm run test:release
 ```
 
+In `npm test`, the option tests compare all four functions with the release
+for combinations of `preserveNewlines`, `keepProtected`, `safe`, `line` and
+`block`. The line-break examples specify the layout independently of both builds.
+
 ## Review the changes
 
-The fast check compares `strip(input, { language, preserveNewlines: true })`
-with `strip-comments-release` across all profiles and aliases, including the
-four JS scanner modes. It also times repeated and unclosed delimiters.
+The fast check compares the exact strings returned by the bundle and
+`strip-comments-release` for the same public calls. It covers every profile
+and alias, including the four combinations of `jsx` and `typescript`. It uses
+`preserveNewlines: true` throughout, with targeted cases for `strip.line`,
+`strip.block` and `strip.first`. It also times repeated and unclosed delimiters.
 A changed group, a stale entry or excessive time growth fails the check.
 
 ```sh
@@ -69,7 +75,7 @@ review the full differences manually before merge.
 ```sh
 V=.agents/skills/verify-strip-comments/scripts/verify.mjs
 RUNNER_TEMP="$out" node "$V" --ci  # cached comparison without parsers
-node "$V" ruby sql             # affected languages while iterating
+node "$V" scss sass            # affected languages while iterating
 node "$V"                      # full sample before merge
 ```
 

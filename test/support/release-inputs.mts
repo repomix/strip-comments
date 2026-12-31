@@ -333,8 +333,10 @@ export function fragments({ rules: { comments, groups, interpolation } }: Mode) 
 export function* inputs(
   { name, rules: { comments, groups, interpolation, extra } }: Mode,
   samples: string[] = [],
-): Generator<{ group: string; input: string; flags?: StripOptions; method?: 'line' | 'block' }> {
-  if (name === 'javascript') {
+): Generator<{ group: string; input: string; flags?: StripOptions; method?: 'line' | 'block' | 'first' }> {
+  if (name === 'go') yield { group: 'quotes', input: '"\\\r\n//"' };
+  if (name === 'rust') yield { group: 'word boundary', input: 'a/**/b' };
+  if (name === 'javascript' || name === 'c') {
     yield { group: 'line', method: 'line', input: '/* // */run()' };
     yield { group: 'line', method: 'line', input: '/*a*///b' };
     yield { group: 'block', method: 'block', input: '// /*\nrun()' };
@@ -356,6 +358,7 @@ export function* inputs(
   }
   if (name === 'vue' || name === 'svelte') {
     yield { group: 'first', input: '<style>/*! a */</style><script>/* b *//* c */</script>', flags };
+    yield { group: 'first', method: 'first', input: '<!----><script>//</script>' };
   }
   for (const input of samples) yield { group: 'fragments', input };
   yield* expressions(name);

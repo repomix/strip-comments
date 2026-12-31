@@ -69,16 +69,10 @@ async function checkout([language, repo, sha, ...patterns]) {
   return files;
 }
 
-// 2.x reads SCSS as sass and uses its scanner only as js-scanner.
-function headOptions(options, file) {
-  if (options.language === 'js-scanner') return { ...options, language: 'javascript' };
-  return options.language === 'sass' && file.endsWith('.scss') ? { ...options, language: 'scss' } : options;
-}
-
 function options(language, file) {
   if (language !== 'javascript' && language !== 'typescript') return { language, preserveNewlines: true };
   const typescript = language === 'typescript';
-  return { language: 'js-scanner', typescript, jsx: !typescript || file.endsWith('.tsx'), preserveNewlines: true };
+  return { language, typescript, jsx: !typescript || file.endsWith('.tsx'), preserveNewlines: true };
 }
 
 // Cache data only, never Git configuration or a working tree. Each checkout
@@ -114,7 +108,7 @@ for (const row of rows) {
     files++;
     const opts = options(language, file);
     const before = release(source, opts);
-    const after = head(source, headOptions(opts, file));
+    const after = head(source, opts);
     if (before === after) continue;
     const id = String(++changed).padStart(6, '0');
     writeFileSync(

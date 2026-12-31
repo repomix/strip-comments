@@ -2,9 +2,6 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
-import { scannerLanguages } from '../compat/results.mts';
-import { comments } from '../support/comments.mts';
-import { startOfLine } from '../support/expected.mts';
 import { fragments, modes } from '../support/release-inputs.mts';
 
 it.each([
@@ -30,42 +27,15 @@ it.each([...modes()])('gives the same result for LF and CRLF with preserveNewlin
   );
 });
 
-// Work out the layout from the comment ranges with one regular expression over
-// the whole input, unlike the package, which walks the comments.
-function layout(input: string, options: strip.StripOptions, keepsBreak: boolean) {
-  const [plain, broken, line] = ['\uE000', '\uE001', '\uE002'];
-  let marked = '';
-  let last = 0;
-  for (const { type, start, end } of comments(input, { ...options, line: true, block: true })) {
-    const mark = /[\r\n\u2028\u2029]/.test(input.slice(start, end)) ? broken : plain;
-    marked += input.slice(last, start) + (type === 'block' ? mark : line);
-    last = end;
-  }
-  marked += input.slice(last);
-  const run = `[${plain}${broken}](?:[ \\t]*[${plain}${broken}])*`;
-  return marked
-    .replace(new RegExp(`(?<=^\\uFEFF?|${startOfLine.source})[ \\t]*${run}[ \\t]*(?:\\r\\n?|\\n|$)`, 'g'), '')
-    .replace(new RegExp(`(?<=(^\\uFEFF?|${startOfLine.source})[ \\t]*|)${run}`, 'g'), (blocks, lineStart, at, text) => {
-      const lineEnd = /^[ \t]*(?:$|[\r\n\u2028\u2029])/.test(text.slice(at + blocks.length));
-      return keepsBreak && blocks.includes(broken) && lineStart === undefined && !lineEnd ? '\n' : '';
-    })
-    .replaceAll(line, '');
-}
-// The spaces that keep words apart have their own tests.
-const lines = (text: string) => text.split(/\r\n|[\r\n\u2028\u2029]/).map((line) => line.replace(/[ \t]/g, ''));
-
-it.each([...modes()])('removes the lines of blocks that stand alone in $name', async ({ name, ...mode }) => {
-  const keepsBreak = scannerLanguages.includes(mode.options.language ?? '');
-  const [open, close] = mode.rules.comments.at(-1) as [string, string];
-  const piece = fc.constantFrom(open + 'a' + close, `${open}a\nb${close}`, 'x', ' ', '\t', '\n', '\r\n', '"y"', ';');
-  const layouts = fc.array(piece, { maxLength: 24 }).map((pieces) => pieces.join(''));
+it.each(['c', 'javascript'])('removes a line of adjacent blocks only when it stands alone in %s', async (language) => {
+  const newline = fc.constantFrom('\n', '\r\n', '\r');
+  const blocks = fc.array(fc.constantFrom('/**/', '/*a\nb*/', '/*a\r\nb*/'), { minLength: 1 });
   await fc.assert(
-    fc.property(fc.oneof(fragments({ name, ...mode }), layouts), (input) => {
-      fc.pre(!/[\uE000-\uE002]/.test(input));
-      const { options } = mode;
-      assert.deepEqual(lines(strip(input, options)), lines(layout(input, options, keepsBreak)));
+    fc.property(newline, newline, blocks, (before, after, comments) => {
+      const row = ' \t' + comments.join('') + '\t';
+      assert.equal(strip('a;' + before + row + after + 'b;', { language }), 'a;' + before + 'b;');
+      assert.equal(strip('a;' + row + after + 'b;', { language }), 'a; \t\t' + after + 'b;');
     }),
-    { numRuns: 500 },
   );
 });
 
