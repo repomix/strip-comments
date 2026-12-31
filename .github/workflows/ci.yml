@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
@@ -31,13 +32,27 @@ jobs:
       - run: npm run build
       - run: npx vitest run
       - run: npm run test:api
-      - run: npm run test:golden
-      - run: npm run test:generated
-      - run: npm run test:regex
+      - run: bash test/compat/check-scanner.sh
       - run: npm run test:release
-        if: matrix.os == 'ubuntu-latest' && matrix.node == 26
+        if: matrix.node != 26
+        env:
+          RELEASE_SUITE: corpus
+
+  # Run the full output comparison, including the corpus, once on Node 26.
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run test:release
         timeout-minutes: 2
-      - run: npm run test:scanner
 
   lint:
     runs-on: ubuntu-latest

@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { corpus } from '../support/corpus.mts';
 import { scannerInputs } from '../support/scanner-inputs.mts';
-import { entryPoint } from './results.mts';
+import { entryPoint, referenceScanner } from './results.mts';
 
 const entry = entryPoint();
 const { Kind }: typeof import('../../src/lib/comments') = await import(new URL('./lib/comments.js', entry).href);
@@ -17,11 +15,7 @@ const { skim }: typeof import('../../src/lib/scanner/skim') = await import(
 
 // Published packages expose only public functions. CI builds the base revision
 // to detect changed candidates, uncertainty or JSX tags even when output agrees.
-const base = process.env.SCANNER_REFERENCE;
-const reference: typeof scanComments | undefined = base
-  ? (await import(new URL('./lib/scanner.js', pathToFileURL(resolve(base))).href)).scanComments
-  : undefined;
-if (base) assert.equal(typeof reference, 'function');
+const reference = await referenceScanner();
 
 function checkRanges(input: string, found: number[]) {
   assert.equal(found.length % 3, 0);

@@ -33,14 +33,8 @@ const groups = new Map<
 let comparisons = 0;
 let differences = 0;
 function compare(key: string, input: string, options: release.StripOptions, method: Method = 'strip') {
-  // Fixtures include an invalid language name. Compare the error class and message too.
-  const invalid = options.language === 'typscript';
-  const before = invalid
-    ? result(release, method, input, options)
-    : (method === 'strip' ? release : release[method])(input, options);
-  const head = invalid
-    ? result(strip, method, input, options)
-    : (method === 'strip' ? strip : strip[method])(input, options);
+  const before = result(release, method, input, options);
+  const head = result(strip, method, input, options);
   comparisons++;
   if (before === head) return;
   differences++;
@@ -72,12 +66,15 @@ function calls(options: release.StripOptions, method: Method = 'strip') {
   return texts;
 }
 
+// Keep fresh random inputs on ordinary runs. Reviewing or replaying a
+// manifest needs the same samples and group digests on every run.
+const reviewing = log !== undefined || Object.keys(sections).length > 0;
 await compareCorpus((group, input, options, method) => {
   const texts = calls(options, method);
   if (texts.has(input)) return;
   texts.add(input);
   compare((options.language ?? 'default') + ' / corpus / ' + group, input, options, method);
-});
+}, reviewing);
 console.log(comparisons + ' corpus calls');
 if (!corpusOnly) {
   console.log('Fragment seed: 83');

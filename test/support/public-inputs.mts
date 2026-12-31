@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as fc from 'fast-check';
 import type { StripOptions } from '../../index.js';
-import { languages, type Method, methods, scannerLanguages } from '../compat/results.mts';
+import { explicitSyntax, languages, type Method, methods, scannerLanguages } from '../compat/results.mts';
 import { corpus } from './corpus.mts';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from './generators.mts';
 import { fragments, modes } from './release-inputs.mts';
@@ -56,7 +56,7 @@ const flags = fc.record({
 
 type Compare = (group: string, input: string, options: StripOptions, method: Method) => void;
 
-export async function compareCorpus(compare: Compare) {
+export async function compareCorpus(compare: Compare, reviewing: boolean) {
   function check(group: string, input: string, options: StripOptions) {
     for (const method of methods) compare(group, input, options, method);
   }
@@ -77,7 +77,7 @@ export async function compareCorpus(compare: Compare) {
     }
   }
 
-  let seed = Number(process.env.FC_SEED ?? randomInt(2 ** 32));
+  let seed = Number(process.env.FC_SEED ?? (reviewing ? 106 : randomInt(2 ** 32)));
   const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
   assert.ok(seed === seed >>> 0, 'FC_SEED must be a uint32');
   assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
@@ -91,15 +91,8 @@ export async function compareCorpus(compare: Compare) {
     for (const [{ input, ...mode }, options] of await fc.sample(fc.tuple(source, flags), { seed: seed++, numRuns })) {
       const opts = { ...mode, ...options };
       generated('generated', input, opts);
-      const name = mode.language;
-      if (scannerLanguages.includes(name)) {
-        check('explicit syntax', input, {
-          ...opts,
-          language: 'javascript',
-          jsx: mode.jsx ?? (name !== 'ts' && name !== 'typescript'),
-          typescript: mode.typescript ?? true,
-        });
-      }
+      const syntax = explicitSyntax(opts);
+      if (syntax) check('explicit syntax', input, syntax);
     }
   }
 
@@ -122,11 +115,11 @@ export async function compareCorpus(compare: Compare) {
   }
   for (const quote of ["'''doc'''", '"""doc"""']) excerpt(quote, 'python', false);
   const files = corpus();
-  for (const [i, file] of files.entries()) {
-    excerpt(readFileSync(file, 'utf8').slice(0, 1024), languages[i % languages.length], i % 2 === 0);
+  for (const [i, { input }] of files.entries()) {
+    excerpt(input.slice(0, 1024), languages[i % languages.length], i % 2 === 0);
   }
 
-  for (const { input, jsx, typescript, group, extra } of scannerInputs(files)) {
+  for (const { input, jsx, typescript, group, extra } of scannerInputs(files, reviewing)) {
     const options = { language: 'javascript', jsx, typescript, preserveNewlines: true };
     compare(group, input, options, 'strip');
     if (extra) {

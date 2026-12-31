@@ -19,6 +19,8 @@ Run from the repository root. Rebuild after every edit. Only run trusted builds.
 ```sh
 npm ci --ignore-scripts
 npm test
+npm run test:api
+npm run test:scanner
 npm run test:release
 ```
 
@@ -28,12 +30,18 @@ for combinations of `preserveNewlines`, `keepProtected`, `safe`, `line` and
 
 ## Review the changes
 
-The fast check compares the exact strings returned by the bundle and
-`strip-comments-release` for the same public calls. It covers every profile
-and alias, including the four combinations of `jsx` and `typescript`. It uses
-`preserveNewlines: true` throughout, with targeted cases for `strip.line`,
-`strip.block` and `strip.first`. It also times repeated and unclosed delimiters.
+The release comparison checks exact public outputs on LF and CRLF fixtures,
+generated calls, corpus excerpts, scanner mutations and language syntax.
+It exercises all four methods, both newline modes and every combination
+of `jsx` and `typescript`. It also checks repeated and unclosed delimiters.
 A changed group, a stale entry or excessive time growth fails the check.
+
+Use the printed `FC_SEED` and `SCANNER_SEED` values to replay a random run.
+When writing a diff or checking reviewed groups, the public comparison uses
+fixed seeds by default so the complete group hashes can be reproduced.
+The scanner check separately compares skim and full ranges. For private
+changes, also run `bash test/compat/check-scanner.sh origin/main` to compare
+candidate offsets, uncertainty and JSX tag marks with the base build.
 
 ```sh
 out=$(mktemp -d)
@@ -46,7 +54,7 @@ Inspect the full JSONL, especially any line that loses text. Reduce valid
 regressions and add tests. For reviewed changes, copy the reported group
 into `test/compat/release-changes.json` with a specific reason. Keep
 `known tradeoffs` separate from `intended improvements`. The hash covers
-every input and both outputs. The shortest examples alone cannot justify it.
+each method, option set, input and both outputs. The shortest examples alone cannot justify it.
 
 ## For every Ruby rule change
 
@@ -58,11 +66,11 @@ ruby "$scripts/ripper.rb" "$out/diff.jsonl" "$out/worse.jsonl"
 
 The first command checks 126 statements alone, in every ordered pair and
 in 20,000 seeded groups of four. The second checks the Ruby differences
-from the fast run above. Use a current Ruby with Ripper. Neither runs in CI.
+from the release comparison above. Use a current Ruby with Ripper. Neither runs in CI.
 
 Ripper compares non-comment tokens with the original for changed outputs
 only. Inspect each `worse.jsonl` where the release kept code and head lost
-it. The statement command fails on any such program. The fast run includes
+it. The statement command fails on any such program. The release comparison includes
 known tradeoffs. `both_lose` and `unreadable` need separate review.
 
 ## Check real files

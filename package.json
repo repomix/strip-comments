@@ -40,12 +40,9 @@
     "lint:fix": "biome check --write",
     "test": "npm run build && vitest run",
     "cover": "npm run build && vitest run --coverage",
-    "test:generated": "node test/compat/generated.mts ./index.js",
-    "test:regex": "node test/compat/regex.mts ./index.js",
     "test:release": "node test/compat/release.mts ./index.js",
     "test:scanner": "node test/compat/scanner.mts ./build/index.js",
-    "test:api": "node test/compat/api.mts ./index.js",
-    "test:golden": "node test/compat/golden.mts ./index.js"
+    "test:api": "node test/compat/api.mts ./index.js"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.9",
@@ -55,7 +52,6 @@
     "fast-check": "5.0.1",
     "rollup": "4.71.1",
     "scanner-corpus": "npm:lodash@4.18.1",
-    "strip-comments-baseline": "npm:@repomix/strip-comments@2.6.0",
     "strip-comments-release": "npm:@repomix/strip-comments@3.0.0",
     "typescript": "7.1.2",
     "vitest": "^5.1.2"

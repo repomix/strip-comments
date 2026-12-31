@@ -1,3 +1,2 @@
 * text=auto
-test/golden/** text eol=lf
 test/fixtures/** text eol=lf

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import strip from '../../index.js';
 import { compareOutput } from '../compat/compare.mts';
-import { type Method, unchanged } from '../compat/results.mts';
+import type { Method } from '../compat/results.mts';
 import { checkRepeated } from './growth.mts';
 
 const safe = { safe: true };
@@ -22,7 +22,7 @@ it.each<[Method, string, strip.StripOptions, string]>([
   ['first', '/*!*///!\n/*', { language: 'c', ...safe }, '/*!*///!\n'],
 ])('accepts the output of %s for %j with %o', (method, input, options, output) => {
   expect(method === 'strip' ? strip(input, options) : strip[method](input, options)).toBe(output);
-  compareOutput(strip, method, input, options, unchanged(options.language ?? '', input));
+  compareOutput(strip, method, input, options);
 });
 
 it.each<[Method, string, strip.StripOptions, string]>([
@@ -39,12 +39,10 @@ it.each<[Method, string, strip.StripOptions, string]>([
   ['strip', '/**/\n" "', { language: 'javascript' }, '""'],
 ])('rejects a wrong output of %s for %j with %o', (method, input, options, output) => {
   const broken = Object.assign(() => output, { block: () => output, line: () => output, first: () => output });
-  for (const historical of [true, false]) {
-    expect(() => compareOutput(broken, method, input, options, historical)).toThrow();
-  }
+  expect(() => compareOutput(broken, method, input, options)).toThrow();
 });
 
 it('compares repeated Sass openers in linear time', () => {
   const options = { language: 'scss', ...safe, ...lines };
-  checkRepeated(options, '/*', '', (input) => compareOutput(strip, 'strip', `"${input}"/*`, options, false));
+  checkRepeated(options, '/*', '', (input) => compareOutput(strip, 'strip', `"${input}"/*`, options));
 });

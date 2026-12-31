@@ -1,14 +1,14 @@
 // node test/support/bench.mts ./build/index.js
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
-import { scanComments } from 'strip-comments-baseline/lib/scanner.js';
-import { entryPoint } from '../compat/results.mts';
+import { entryPoint, referenceScanner } from '../compat/results.mts';
 import { corpus } from './corpus.mts';
 
 const entry = entryPoint();
+const reference = await referenceScanner();
+const order: ('base' | 'candidate')[] = reference ? ['base', 'candidate'] : ['candidate'];
 const groups = ['small', 'large', 'tsx'] as const;
 type Group = (typeof groups)[number];
-type Times = { baseline: number[]; candidate: number[] };
+type Times = { base: number[]; candidate: number[] };
 
 function documents(group: Group) {
   if (group === 'tsx') {
@@ -24,12 +24,12 @@ function documents(group: Group) {
     }));
   }
   return corpus()
-    .filter((file) => {
-      const small = statSync(file).size < 16 * 1024;
+    .filter(({ input }) => {
+      const small = Buffer.byteLength(input) < 16 * 1024;
       return group === 'small' ? small : !small;
     })
-    .map((file) => ({
-      input: readFileSync(file, 'utf8'),
+    .map(({ file, input }) => ({
+      input,
       jsx: !/\.[cm]?ts$/.test(file),
       typescript: /\.[cm]?tsx?$/.test(file),
     }));
@@ -38,16 +38,13 @@ function documents(group: Group) {
 async function measure(group: Group, trial: number) {
   const candidate = await import(new URL('./lib/scanner.js', entry).href);
   const docs = documents(group);
-  const times: Times = { baseline: [], candidate: [] };
-  const order = ['baseline', 'candidate'] as const;
+  const times: Times = { base: [], candidate: [] };
   for (let pass = 0; pass < 5; pass++) {
     for (const name of (pass + trial) % 2 ? [...order].reverse() : order) {
-      const fn: typeof scanComments = name === 'baseline' ? scanComments : candidate.scanComments;
+      const fn = name === 'base' ? reference : candidate.scanComments;
+      if (!fn) throw new Error('Missing reference scanner');
       const start = performance.now();
-      for (const doc of docs) {
-        if (name === 'baseline') fn(doc.input, doc.jsx, doc.typescript, {});
-        else fn(doc.input, doc.jsx, doc.typescript);
-      }
+      for (const doc of docs) fn(doc.input, doc.jsx, doc.typescript);
       times[name].push(performance.now() - start);
     }
   }
@@ -75,7 +72,7 @@ if (process.env.BENCH_GROUP) {
       });
       trials.push(JSON.parse(output));
     }
-    for (const name of ['baseline', 'candidate'] as const) {
+    for (const name of order) {
       rows.push({ group, name, pass: 'first', ...stats(trials.map((t) => t[name][0])) });
       rows.push({ group, name, pass: 'warm', ...stats(trials.flatMap((t) => t[name].slice(1))) });
     }
