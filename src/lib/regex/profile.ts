@@ -171,6 +171,7 @@ function setup(lang: Language) {
     strings: known?.strings,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
+    customProperties: lang === languages.scss || lang === languages.less,
     rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
     isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),

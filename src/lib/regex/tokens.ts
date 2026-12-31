@@ -2,6 +2,7 @@ import type { StripOptions } from '../../../index.js';
 import { Char } from '../scanner/chars.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
+import { lineComment } from './url.js';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 const QUOTED = /(['"`])(?:\\\1|[^\x01])+?\1/y;
@@ -32,13 +33,14 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const tokens: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.
   const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;
+  const comment = (start: number, end: number, block?: boolean) => {
+    if (block) {
+      if (options.block && !(keep && protectedAt(input, start, open))) tokens.push(Kind.Block, start, end);
+    } else if (options.line && !(keep && protectedAt(input, start, line))) tokens.push(Kind.Line, start, end);
+  };
   if (profile.scan) {
     if ((options.line || (options.block && open)) && profile.markers?.some((marker) => input.includes(marker))) {
-      profile.scan(input, offset, (start, end, block) => {
-        if (block) {
-          if (options.block && !(keep && protectedAt(input, start, open))) tokens.push(Kind.Block, start, end);
-        } else if (options.line && !(keep && protectedAt(input, start, line))) tokens.push(Kind.Line, start, end);
-      });
+      profile.scan(input, offset, comment);
     }
     return tokens;
   }
@@ -227,8 +229,10 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     if (line && depth === 0) {
       line.lastIndex = pos;
       if (line.test(input)) {
-        if (options.line && !(keep && protectedAt(input, pos, line))) tokens.push(Kind.Line, pos, line.lastIndex);
-        pos = line.lastIndex;
+        const lineEnd = line.lastIndex;
+        if (profile.customProperties && strings) lineComment(input, pos, lineEnd, strings, comment);
+        else comment(pos, lineEnd);
+        pos = lineEnd;
         continue;
       }
     }

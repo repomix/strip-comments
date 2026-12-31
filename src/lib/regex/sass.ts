@@ -1,5 +1,6 @@
 import { blankAfter, skipBlanks, wholeInput } from '../lines.js';
 import { skipString, strings } from './strings.js';
+import { lineComment } from './url.js';
 
 const special = /[\n\r"'(){}[\]/\\:]/g;
 const inExpression = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
@@ -98,7 +99,9 @@ export function scanSass(
         // Without this comment, code after its line break would start a line.
         if (block && lineEndAt(input, pos, end) < end) stays ||= blankAfter(input, end, wholeInput) < 0;
       }
-      if (!stays) comment(pos, end, block);
+      if (first || block) {
+        if (!stays) comment(pos, end, block);
+      } else lineComment(input, pos, end, strings.sass, comment);
       pos = lineEnd = end;
       continue;
     }
