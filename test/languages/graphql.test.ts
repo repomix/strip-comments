@@ -16,7 +16,7 @@ describe('GraphQL', () => {
     expect(strip.first(src, options)).toBe('#!graphql\n"#" \n# last');
     expect(strip.block(src, options)).toBe(src);
     expect(strip.line(src, { ...options, safe: true })).toBe('#!graphql\n"#" \n');
-    expect(comments(src, { ...options, line: true })).toHaveLength(2);
+    expect(comments(src, options)).toHaveLength(2);
   });
 
   it('scans many escaped block delimiters', () => {

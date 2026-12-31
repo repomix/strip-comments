@@ -1,10 +1,10 @@
-import type { Scan } from './profile.js';
+import { Kind, mark, type Scan } from './comments.js';
 
 const expressionStart = /(?<=@\s*\([\w,~\s]*\)|\b(?:case|switch|if|elseif|while|return|disp))'/y;
 
 // A quote touching an expression transposes it. Whitespace can start a new
 // string in a matrix or command, even after a variable name.
-export const scanMatlab: Scan = (input, offset, comment) => {
+export const scanMatlab: Scan = (input, offset, found) => {
   let depth = 0;
   let open = 0;
   const rows = /([^\r\n]*)(?:\r\n?|\n|$)/g;
@@ -21,7 +21,7 @@ export const scanMatlab: Scan = (input, offset, comment) => {
     } else if (depth) {
       if (text.length === 2 && text[0] === input[open] && text[1] === '}' && !--depth && input[open] === '%') {
         const close = start + row.indexOf('%');
-        comment(open, close + 2, true);
+        found.push(Kind.Block, open, close + 2);
       }
     } else {
       for (let i = 0; i < row.length; i++) {
@@ -29,7 +29,10 @@ export const scanMatlab: Scan = (input, offset, comment) => {
         if (c === '#' || c === '`' || c === '!') break; // Octave comments or embedded prose
         if (c === '%' || row.startsWith('...', i)) {
           if (c === '.') i += 3;
-          if (i < row.length) comment(start + i, start + row.length);
+          if (i < row.length) {
+            const marker = row[i] === '%' ? i + 1 : i;
+            found.push(mark(Kind.Line, row[marker]), start + i, start + row.length);
+          }
           break;
         }
         expressionStart.lastIndex = i;

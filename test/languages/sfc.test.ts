@@ -36,6 +36,9 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
     expect(strip.first('<style>/*!keep*/</style>' + rest, { language, safe: true })).toBe(
       '<style>/*!keep*/</style><script></script>',
     );
+    // A URL veto ends the search in the script without removing anything.
+    const script = '<script>https://a\n// next\nx()</script>';
+    expect(strip.first(script + '<style>/*drop*/a</style>', options)).toBe(script + '<style>a</style>');
   });
 
   it('treats a style body exactly like standalone SCSS', () => {
@@ -52,9 +55,12 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
 
   it('selects comment kinds across sections and preserves JS separators', () => {
     const input = '<!--m--><script>let/**/x;//c</script><style>/*s*/</style>';
-    expect(
-      comments(input, { ...options, line: true, block: true }).map(({ start, end }) => input.slice(start, end)),
-    ).toEqual(['<!--m-->', '/**/', '//c', '/*s*/']);
+    expect(comments(input, options).map(({ start, end }) => input.slice(start, end))).toEqual([
+      '<!--m-->',
+      '/**/',
+      '//c',
+      '/*s*/',
+    ]);
     expect(strip(input, options)).toBe('<script>let x;</script><style></style>');
     expect(strip.line(input, options)).toBe('<!--m--><script>let/**/x;</script><style>/*s*/</style>');
     expect(strip.block(input, options)).toBe('<script>let x;//c</script><style></style>');

@@ -21,11 +21,11 @@ it.each([
   assert.equal(strip.block(input, { language }), block);
 });
 
-it.each([...modes()])('selects the same ranges as the full scan in $name', async (mode) => {
+it.each([...modes()])('reports disjoint ranges and matches line and block output in $name', async (mode) => {
   const { options } = mode;
   await fc.assert(
     fc.property(fragments(mode), fc.boolean(), (input, preserveNewlines) => {
-      const all = comments(input, { ...options, line: true, block: true });
+      const all = comments(input, options);
       let last = 0;
       for (const { start, end } of all) {
         assert.ok(last <= start && start < end && end <= input.length);
@@ -33,10 +33,6 @@ it.each([...modes()])('selects the same ranges as the full scan in $name', async
       }
       for (const kind of ['line', 'block'] as const) {
         const flags = { ...options, [kind]: true, preserveNewlines };
-        assert.deepEqual(
-          comments(input, flags),
-          all.filter(({ type }) => type === kind),
-        );
         compareOutput(strip, kind, input, flags, false);
       }
     }),

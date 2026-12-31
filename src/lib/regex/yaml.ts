@@ -1,3 +1,5 @@
+import { Kind, type Scan } from './comments.js';
+
 const space = (c: string) => c === ' ' || c === '\t';
 // An unmatched apostrophe is literal. Escaped apostrophes cannot restart
 // a failed search, so each run is scanned at most twice.
@@ -68,7 +70,7 @@ function skipBody(input: string, line: number, parent: number) {
   return line;
 }
 
-export function scanYaml(input: string, offset: number, comment: (start: number, end: number) => void) {
+export const scanYaml: Scan = (input, offset, found) => {
   // A failed search rules out that closer for the rest of the input.
   const missing = new Set<string>();
   let flow = 0;
@@ -100,7 +102,7 @@ export function scanYaml(input: string, offset: number, comment: (start: number,
       if (c === '#' && (i === line || space(input[i - 1]) || input[i - 1] === '\ufeff')) {
         let end = i + 1;
         while (end < input.length && input[end] !== '\n' && input[end] !== '\r') end++;
-        comment(i, end);
+        found.push(Kind.Line, i, end);
         i = end - 1;
       } else if (c === '{' && '{%#'.includes(input[i + 1])) {
         // Treat Helm and Jinja actions as opaque, including their quotes.
@@ -162,4 +164,4 @@ export function scanYaml(input: string, offset: number, comment: (start: number,
     }
     line = block ? skipBody(input, i + 1, parent) : i + 1;
   }
-}
+};

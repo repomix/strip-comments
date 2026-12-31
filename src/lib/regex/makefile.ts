@@ -1,8 +1,9 @@
+import { Kind, mark, type Scan } from './comments.js';
 import { jinjaBlock } from './templates.js';
 
 // Recipes, define bodies and function arguments can contain shell code.
 // Leave these regions verbatim, including any comments in them.
-export function scanMakefile(input: string, offset: number, comment: (start: number, end: number) => void) {
+export const scanMakefile: Scan = (input, offset, found) => {
   const prefixes = new Set(['\t']);
   let defines = 0;
   for (let start = offset; start < input.length; ) {
@@ -52,9 +53,9 @@ export function scanMakefile(input: string, offset: number, comment: (start: num
         let k = i;
         while (k && line[k - 1] === '\\') k--;
         if ((i - k) % 2) continue;
-        comment(pos + i, end);
+        found.push(mark(Kind.Line, line[i + 1]), pos + i, end);
         break;
       }
     }
   }
-}
+};

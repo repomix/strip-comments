@@ -1,4 +1,4 @@
-import type { Scan } from './profile.js';
+import { Kind, mark, type Scan } from './comments.js';
 
 const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
 const operator = /(?<![\w$@%&:-]|->)(?:q[qwxr]?|tr|[msy])\b(?!\s*(?:=>|\)))/y;
@@ -43,7 +43,7 @@ function quoted(input: string, i: number, open: string, pattern = false) {
   return i;
 }
 
-function literal(input: string, i: number, name: string, comment: Parameters<Scan>[2]) {
+function literal(input: string, i: number, name: string, found: number[]) {
   while (i < input.length && /\s/.test(input[i])) i++;
   const open = input[i++];
   i = quoted(input, i, open, name === 's' || name === 'm' || name === 'qr');
@@ -56,7 +56,7 @@ function literal(input: string, i: number, name: string, comment: Parameters<Sca
         if (input[i] === '#') {
           newline.lastIndex = i;
           const end = newline.exec(input)?.index ?? input.length;
-          comment(i, end);
+          found.push(mark(Kind.Line, input[i + 1]), i, end);
           i = end;
         }
       }
@@ -86,7 +86,7 @@ function bodies(input: string, i: number, tags: RegExpExecArray[]) {
   return i;
 }
 
-export const scanPerl: Scan = (input, offset, comment) => {
+export const scanPerl: Scan = (input, offset, found) => {
   const tags: RegExpExecArray[] = [];
   let prev = '';
   let afterEnd = false;
@@ -115,10 +115,10 @@ export const scanPerl: Scan = (input, offset, comment) => {
         cut.lastIndex = pod.lastIndex;
         const end = cut.exec(input);
         if (!end) {
-          comment(i, input.length, true);
+          found.push(Kind.Block, i, input.length);
           return;
         }
-        comment(i, cut.lastIndex, true);
+        found.push(Kind.Block, i, cut.lastIndex);
         i = cut.lastIndex;
         continue;
       }
@@ -142,7 +142,7 @@ export const scanPerl: Scan = (input, offset, comment) => {
     if (c === '#') {
       newline.lastIndex = i;
       const end = newline.exec(input)?.index ?? input.length;
-      comment(i, end);
+      found.push(mark(Kind.Line, input[i + 1]), i, end);
       i = end;
       continue;
     }
@@ -224,7 +224,7 @@ export const scanPerl: Scan = (input, offset, comment) => {
       ) {
         spacedHash.lastIndex = operator.lastIndex;
         if (spacedHash.test(input)) return;
-        i = literal(input, operator.lastIndex, op[0], comment);
+        i = literal(input, operator.lastIndex, op[0], found);
       } else {
         word.lastIndex = i;
         const name = word.exec(input);

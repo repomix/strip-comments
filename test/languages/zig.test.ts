@@ -21,7 +21,7 @@ describe('Zig', () => {
     expect(strip.first(src, options)).toBe('#!zig // option\n\n/// more');
     expect(strip.block(src, options)).toBe(src);
     expect(strip.line(src, { ...options, safe: true })).toBe('#!zig // option\n//! doc\n');
-    expect(comments(src, { ...options, line: true })).toHaveLength(2);
+    expect(comments(src, options)).toHaveLength(2);
   });
 
   it('handles many multiline string lines', () => {

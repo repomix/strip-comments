@@ -78,16 +78,19 @@ Only the package root and `./package.json` are public. The callable strips both
 comment kinds. Its methods are `block`, `line` and `first`.
 
 For most languages, `src/lib/regex/tokens.ts` matches the patterns in
-`src/lib/languages.ts`. It recognizes both comment kinds even when only one is
-selected. It records non-overlapping `[kind, start, end]` ranges for removal.
-`regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
-`src/lib/lines.ts` finds the lines of a block comment that stands alone. Both writers use it.
+`src/lib/languages.ts`. The tokenizer and dedicated scanners report both kinds
+in source order, without options. Each `[kind, start, end]` triple covers one
+outer comment. The `Kind.Protected` bit records the language's protection mark.
+`regex/select.ts` applies `line`, `block`, `keepProtected` and `safe` to these ranges
+in place. `regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
 With `first` it stops after the first removal.
+`src/lib/lines.ts` finds the lines of a block comment that stands alone. Both writers use it.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
-Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts` (indented syntax, `scss` is a plain profile) supply ranges directly to the tokenizer.
+Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts`
+(indented syntax, `scss` is a plain profile) append ranges to the tokenizer's array.
 
 `src/lib/sfc.ts` splits Vue and Svelte components into markup, scripts and styles and delegates each to its language profile.
 
