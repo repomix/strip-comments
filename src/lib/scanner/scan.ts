@@ -1,10 +1,8 @@
-// Scan for comment ranges and filter ambiguous matches.
-import type { StripOptions } from '../../../index.js';
 import { lastMarker } from '../search.js';
 import { scanGreaterThan, scanLessThan } from './angles.js';
 import { closeBrace, closeBracket, closeParen, openBrace, openBracket, openParen } from './brackets.js';
 import { Char, isIdStart, isLineTerminator, isSpace, isUnicodeSpace, Mode } from './chars.js';
-import { filterComments } from './filter.js';
+import { markUncertain } from './filter.js';
 import { endConciseArrow } from './functions.js';
 import { scanJsxChildren, scanJsxTag } from './jsx.js';
 import { scanAnnexBComment, scanString, scanTemplate } from './literals.js';
@@ -23,13 +21,8 @@ import {
 import { skim } from './skim.js';
 import { scanSlash } from './slash.js';
 import { State } from './state.js';
-import type { ScanMetadata } from './types.js';
 import { endTypeBeforePunctuation } from './typescript.js';
 import { scanNumber, scanPrivateName, scanWord } from './words.js';
-
-export interface ScanResult extends ScanMetadata {
-  ranges: number[];
-}
 
 // The language names the scanner reads, with their default for the jsx option.
 export const jsxByName: ReadonlyMap<string, boolean> = new Map([
@@ -41,24 +34,12 @@ export const jsxByName: ReadonlyMap<string, boolean> = new Map([
   ['typescript', false],
 ]);
 
-/**
- * Returns the comment ranges in `input` as a flat array:
- * `[start, end, start, end, ...]`, with `end` exclusive.
- *
- * @param {String} input
- * @param {Boolean} jsx Recognize JSX. Turn this off for `.ts` sources, where
- *   `<T>value` is a type assertion.
- * @param {Boolean} typescript Apply TypeScript-only readings, such as `f<T> / x`
- *   being type arguments and a division. Defaults to `!jsx`.
- * @return {Number[]}
- */
-export const scanComments = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) =>
-  scan(input, jsx, typescript, metadata, true);
+// Both paths return [kind, start, end] triples, including uncertain comments.
+export const scanComments = (input: string, jsx = true, typescript = !jsx) => scan(input, jsx, typescript, true);
 
-export const scanFull = (input: string, jsx = true, typescript = !jsx, metadata?: ScanMetadata) =>
-  scan(input, jsx, typescript, metadata, false);
+export const scanFull = (input: string, jsx = true, typescript = !jsx) => scan(input, jsx, typescript, false);
 
-const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMetadata | undefined, fast: boolean) => {
+const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) => {
   const len = input.length;
   let i = 0;
   // A hashbang line is not a comment.
@@ -72,12 +53,9 @@ const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMe
   const last = lastMarker(input, ['//', '/*']);
   if (fast) {
     const ranges = i > last ? [] : skim(input, jsx, typescript, last, i);
-    if (ranges) {
-      if (metadata?.captureCandidates) metadata.candidates = ranges.slice();
-      return ranges;
-    }
+    if (ranges) return ranges;
   }
-  const s = new State(input, len, jsx, typescript, i, metadata);
+  const s = new State(input, len, jsx, typescript, i);
   while (s.i <= last) {
     const c = input.charCodeAt(s.i);
 
@@ -126,16 +104,8 @@ const scan = (input: string, jsx: boolean, typescript: boolean, metadata: ScanMe
     scanSymbol(s, c);
   }
 
-  return filterComments(s.input, s.ranges, s.slashes, s.jsx, s.metadata);
-};
-
-export const scannerRanges = (input: string, options: StripOptions) => {
-  const name = (options.language ?? 'javascript').toLowerCase();
-  const jsx = options.jsx === undefined ? jsxByName.get(name) !== false : options.jsx !== false;
-  const result = {} as ScanResult;
-  // Every name reads TypeScript syntax unless the option turns it off.
-  result.ranges = scanComments(input, jsx, options.typescript === undefined || options.typescript === true, result);
-  return result;
+  markUncertain(s.input, s.ranges, s.slashes, s.jsx);
+  return s.ranges;
 };
 
 const scanSymbol = (s: State, c: number) => {

@@ -1,3 +1,5 @@
+import { removableBlock } from './comments.js';
+
 // Whether the edges of a piece of input are also the edges of a line. A style
 // section starts after its tag, so its first line already holds code.
 export interface Edges {
@@ -39,23 +41,15 @@ function nextLine(input: string, pos: number, edges: Edges) {
   return pos + (input.startsWith('\r\n', pos) ? 2 : 1);
 }
 
-// The index points at start in [start, end] or [kind, start, end].
-// Only blocks separated by spaces or tabs can join. With first, none can.
-// A nonnegative to removes the entire line range [from, to). Otherwise
-// the scanner uses from and the next nonblank position for statement breaks.
-export function blockRun(
-  input: string,
-  ranges: number[],
-  index: number,
-  width: 2 | 3,
-  edges: Edges,
-  canJoin?: (index: number) => boolean,
-) {
-  const start = ranges[index];
-  let after = skipBlanks(input, ranges[index + 1]);
-  while (canJoin && index + width < ranges.length && ranges[index + width] <= after && canJoin(index + width)) {
-    index += width;
-    after = skipBlanks(input, ranges[index + 1]);
+// Stop at the writer's limit or a retained comment. Only spaces and tabs
+// can separate blocks. A nonnegative to means the whole run stands alone.
+export function blockRun(input: string, ranges: number[], index: number, limit: number, edges: Edges) {
+  const start = ranges[index + 1];
+  let after = skipBlanks(input, ranges[index + 2]);
+  for (let next = index + 3; next < limit; next += 3) {
+    if (ranges[next + 1] > after || !removableBlock(ranges[next])) break;
+    index = next;
+    after = skipBlanks(input, ranges[index + 2]);
   }
   const from = blankBefore(input, start, edges);
   const to = from < 0 ? -1 : nextLine(input, after, edges);

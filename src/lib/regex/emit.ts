@@ -1,6 +1,6 @@
 import type { StripOptions } from '../../../index.js';
+import { isWord, Kind } from '../comments.js';
 import { blockRun, type Edges, wholeInput } from '../lines.js';
-import { isWord, Kind } from './comments.js';
 
 interface Traits {
   separateWords?: boolean;
@@ -34,22 +34,21 @@ export function emit(
   edges: Edges = wholeInput,
 ) {
   if (!ranges.length) return input;
-  const isBlock = (index: number) => (ranges[index - 1] & ~Kind.Protected) === Kind.Block;
+  const limit = first ? 3 : ranges.length;
   let output = '';
   let last = 0;
   let wordBefore = false;
   let checked = -1; // last block in a run that shares a line with code
-  for (let i = 1; i < ranges.length; i += 3) {
-    const block = isBlock(i);
-    const start = ranges[i];
-    const end = ranges[i + 1];
+  for (let i = 0; i < limit; i += 3) {
+    const block = !(ranges[i] & Kind.Line);
+    const start = ranges[i + 1];
+    const end = ranges[i + 2];
     if (block && !preserveBlocks && i > checked) {
-      const run = blockRun(input, ranges, i, 3, edges, first ? undefined : isBlock);
+      const run = blockRun(input, ranges, i, limit, edges);
       if (run.to >= 0) {
         output += input.slice(last, run.from);
         last = run.to;
         wordBefore = false;
-        if (first) break;
         i = run.index;
         continue;
       }
@@ -66,7 +65,6 @@ export function emit(
       } else if (wordBefore && isWord(input.charCodeAt(end))) output += ' ';
     } else if (traits.multilineLine && preserveLines) output += breaks(input, start, end);
     last = end;
-    if (first) break;
   }
   return output + input.slice(last);
 }

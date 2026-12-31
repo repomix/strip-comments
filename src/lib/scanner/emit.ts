@@ -1,8 +1,7 @@
 import type { StripOptions } from '../../../index.js';
+import { Kind, removableBlock } from '../comments.js';
 import { blockRun, type Edges, wholeInput } from '../lines.js';
 import {
-  BLOCK_OPEN_REGEX,
-  Char,
   FIRST_LINE_BREAK,
   ID_CODES,
   isIdPart,
@@ -11,7 +10,6 @@ import {
   isSpace,
   LINE_BREAKS_REGEX,
 } from './chars.js';
-import type { ScanResult } from './scan.js';
 
 // Punctuators that can span the gap left by a block comment.
 const JOINED_OPERATORS = new Set([
@@ -74,51 +72,33 @@ const needsSeparator = (input: string, left: number, right: number) => {
   return JOINED_OPERATORS.has(a + b);
 };
 
-/**
- * Removes the comments found by `scanComments`, so that:
- * - a block comment alone on its lines goes with those lines, as in other
- *   languages. After code, its line break stays;
- * - a multiline block comment counts as a line terminator for semicolon
- *   insertion, so its first line break stays between code on both sides;
- * - `preserveNewlines` keeps the line breaks inside a removed block comment,
- *   as they were (`\r\n` stays `\r\n`);
- * - `keepProtected` keeps `/*!` and `//!` comments, also with `preserveNewlines`;
- * - `first` removes only the first comment that would be removed.
- */
-
+// Uncertain comments stay in the input, but a selected one still counts
+// for first. Limit look-ahead and block runs to that same selection.
 export const emitScanner = (
   input: string,
-  { ranges, tagComments, kept }: ScanResult,
-  options: StripOptions,
+  ranges: number[],
+  options: Pick<StripOptions, 'first' | 'preserveNewlines'>,
   edges: Edges = wholeInput,
 ) => {
-  const keepProtected = options.safe === true || options.keepProtected === true;
-  const removable = (start: number) => {
-    if (input[start + 1] !== '*') return options.line && !(keepProtected && input[start + 2] === '!');
-    // biome-ignore lint/style/noNonNullAssertion: The scanner recorded a block opening at start.
-    return options.block && !(keepProtected && BLOCK_OPEN_REGEX.exec(input.slice(start, start + 4))![1] === '!');
-  };
-  const canJoin = (index: number) => input[ranges[index] + 1] === '*' && !!removable(ranges[index]);
+  if (!ranges.length) return input;
+  const limit = options.first ? 3 : ranges.length;
   let out = '';
   let last = 0;
-  let removed = false;
   let left = -1;
   let checked = -1; // last block in a run that shares a line with code
   let keepBreak = true;
-  for (let k = 0; k < ranges.length; k += 2) {
-    const start = ranges[k];
-    const end = ranges[k + 1];
-    const isBlock = input.charCodeAt(start + 1) === Char.Asterisk;
-    if (!removable(start)) continue;
-    // A vetoed comment of the selected kind still counts as first.
-    if (options.first && (removed || (kept && kept.some((p) => p < start && removable(p))))) break;
+  for (let k = 0; k < limit; k += 3) {
+    const kind = ranges[k];
+    if (kind & Kind.Uncertain) continue;
+    const start = ranges[k + 1];
+    const end = ranges[k + 2];
+    const isBlock = !(kind & Kind.Line);
     if (isBlock && options.preserveNewlines !== true && k > checked) {
-      const run = blockRun(input, ranges, k, 2, edges, options.first ? undefined : canJoin);
+      const run = blockRun(input, ranges, k, limit, edges);
       if (run.to >= 0) {
         out += input.slice(last, run.from);
         last = run.to;
         left = -1;
-        removed = true;
         k = run.index;
         continue;
       }
@@ -141,20 +121,17 @@ export const emitScanner = (
       let html = false;
       if (input[left] === '<' && input[end] === '!') {
         let right = end + 1;
-        for (let j = k + 2; !options.first && ranges[j] === right && input[right + 1] === '*'; j += 2) {
-          if (keepProtected && (BLOCK_OPEN_REGEX.exec(input.slice(right, ranges[j + 1])) as RegExpExecArray)[1] === '!')
-            break;
-          right = ranges[j + 1];
+        for (let j = k + 3; j < limit && ranges[j + 1] === right && removableBlock(ranges[j]); j += 3) {
+          right = ranges[j + 2];
         }
         html = input.startsWith('--', right);
       }
-      const hyphen = tagComments && tagComments.has(start) && input[left] === '-' && isIdPart(input.charCodeAt(end));
+      const hyphen = kind & Kind.JsxTag && input[left] === '-' && isIdPart(input.charCodeAt(end));
       if (html || hyphen || needsSeparator(input, left, end)) {
         out += ' ';
         left = -1;
       }
     }
-    removed = true;
     last = end;
   }
   return out + input.slice(last);

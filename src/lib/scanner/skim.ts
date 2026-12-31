@@ -1,5 +1,6 @@
+import { slashKind } from '../comments.js';
 import { AMBIGUOUS_WORDS, Char, ID_CODES, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars.js';
-import { filterComments } from './filter.js';
+import { markUncertain } from './filter.js';
 
 // Never guess. If a decision needs token history, give the entire file back
 // to the full scanner. Nothing escapes this pass until all ranges are known.
@@ -99,7 +100,7 @@ const slashEnd = (input: string, pos: number, start: number) => {
 };
 
 const previous = (input: string, i: number, ranges: number[], start: number) => {
-  for (let n = ranges.length; ; n -= 2) {
+  for (let n = ranges.length; ; n -= 3) {
     while (i >= start && (isSpace(input.charCodeAt(i)) || isUnicodeSpace(input.charCodeAt(i)))) i--;
     if (n && i < ranges[n - 2]) continue;
     if (!n || ranges[n - 1] <= i) return i;
@@ -209,7 +210,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
           if (i < 0) return;
           continue;
         }
-        // Leave possible URL schemes and JSX text to filterComments.
+        // Leave possible URL schemes and JSX text to markUncertain.
         // Cache both searches so many block comments on one line stay linear.
         if (input.charCodeAt(pos - 1) === Char.Colon) return;
         if (jsx && pos > end) {
@@ -222,7 +223,7 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
           if (close < 0) return;
           i = close + 2;
         }
-        ranges.push(pos, i);
+        ranges.push(slashKind(input, pos, next === Char.Asterisk), pos, i);
         continue;
       }
       if (c === Char.Backtick) mode = Mode.Template;
@@ -306,11 +307,11 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
       i = TYPE_ARGUMENT.lastIndex;
       continue;
     } else if (c === Char.Slash && next === Char.Slash) {
-      // Only block comments in tags need tagComments metadata.
+      // Only block comments in tags need the JSX mark.
       if (input[pos - 1] === ':') return;
       i = lineEnd(input, pos);
       if (input.slice(pos, i).includes('</')) checkJsx = true;
-      ranges.push(pos, i);
+      ranges.push(slashKind(input, pos, false), pos, i);
       continue;
     } else if (c === Char.GreaterThan) mode = Mode.Children;
     else if (c === Char.Slash && next === Char.GreaterThan) {
@@ -321,8 +322,6 @@ export const skim = (input: string, jsx: boolean, typescript: boolean, last: num
     i = pos + 1;
   }
   // A closing tag later on a comment line can make the filter keep a range.
-  // In that case the full pass must also supply the original candidates.
-  const count = ranges.length;
-  if (checkJsx) filterComments(input, ranges, [], true);
-  return ranges.length === count ? ranges : undefined;
+  if (checkJsx && markUncertain(input, ranges, [], true)) return;
+  return ranges;
 };

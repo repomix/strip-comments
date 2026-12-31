@@ -9,8 +9,11 @@ import { entryPoint, result } from './results.mts';
 
 const entry = entryPoint();
 const { default: strip }: { default: typeof baseline } = await import(entry.href);
-const candidate: { scanComments: typeof scanComments } = await import(new URL('./lib/scanner.js', entry).href);
-const { scanFull }: { scanFull: typeof scanComments } = await import(new URL('./lib/scanner/scan.js', entry).href);
+const { Kind }: typeof import('../../src/lib/comments') = await import(new URL('./lib/comments.js', entry).href);
+const candidate: typeof import('../../src/lib/scanner') = await import(new URL('./lib/scanner.js', entry).href);
+const { scanFull }: typeof import('../../src/lib/scanner/scan') = await import(
+  new URL('./lib/scanner/scan.js', entry).href
+);
 const { skim }: typeof import('../../src/lib/scanner/skim') = await import(
   new URL('./lib/scanner/skim.js', entry).href
 );
@@ -26,7 +29,33 @@ console.log('Scanner seeds:', seeds.join(', '));
 function scan(fn: typeof scanComments, input: string, jsx: boolean, typescript: boolean) {
   const metadata: NonNullable<Parameters<typeof scanComments>[3]> = { captureCandidates: true };
   try {
-    const ranges = fn(input, jsx, typescript, metadata);
+    if (fn === scanComments) {
+      const ranges = fn(input, jsx, typescript, metadata);
+      return { ranges, error: undefined, ...metadata };
+    }
+    // Project the triples back to all four fields compared against 2.6.0.
+    // That scanner returned before capturing candidates for a hashbang alone.
+    const found = fn(input, jsx, typescript);
+    const ranges: number[] = [];
+    if (!/^#![^\n\r\u2028\u2029]*$/.test(input)) metadata.candidates = [];
+    for (let i = 0; i < found.length; i += 3) {
+      const kind = found[i];
+      const start = found[i + 1];
+      const end = found[i + 2];
+      const block = input[start + 1] === '*';
+      const protectedMark = /^(?:\/\/|\/\*\*?)!/.test(input.slice(start, start + 4));
+      assert.equal(!!(kind & Kind.Line), !block);
+      assert.equal(!!(kind & Kind.Protected), protectedMark);
+      metadata.candidates?.push(start, end);
+      if (kind & Kind.Uncertain) {
+        metadata.kept ??= [];
+        metadata.kept.push(start);
+      } else ranges.push(start, end);
+      if (kind & Kind.JsxTag) {
+        metadata.tagComments ??= new Set();
+        metadata.tagComments.add(start);
+      }
+    }
     return { ranges, error: undefined, ...metadata };
   } catch (error) {
     return {
@@ -210,6 +239,9 @@ function* mutations(source: string, random: (n: number) => number) {
 
 const files = corpus();
 assert.ok(files.length >= 1000, `Only ${files.length} scanner corpus files`);
+// The historical candidates field is empty for division and absent for a hashbang alone.
+compare('a / b', 1, seeds[0], flags);
+compare('#!/bin/node', 1, seeds[0], flags);
 // The probe would close this unterminated Unicode escape.
 compare('\\u{', 0, seeds[0], flags);
 for (const prefix of boundaries()) {

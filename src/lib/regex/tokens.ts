@@ -1,5 +1,5 @@
+import { isWord, Kind, mark } from '../comments.js';
 import { Char } from '../scanner/chars.js';
-import { isWord, Kind, mark } from './comments.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
 import { lineComment } from './url.js';
@@ -29,7 +29,7 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
   const text = input.slice(0, end);
   let special = profile.text;
   let depth = 0;
-  let blockKind = Kind.Block;
+  let blockKind: number = Kind.Block;
   let blockStart = 0;
   const { markup, rawText: raw } = profile;
   const firstTag = markup ? input.indexOf(markup.start, offset) : -1;

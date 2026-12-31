@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
-import { scanComments } from '../../build/lib/scanner.js';
+import { certainComments } from '../support/candidates.mts';
 import { babelRanges } from '../support/differential.mts';
 import { checkCandidates, checkOutput, checkSyntax, scan } from '../support/scanner.mts';
 
@@ -245,7 +245,7 @@ describe('nested type arguments before division', () => {
     for (const type of types) {
       it(`should recognize Size<${type}> in ${file}`, () => {
         const input = `const n = value as Size<${type}> / 2; const glob = 'src/foo/*';\nrun(); /* end */`;
-        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        assert.deepStrictEqual(certainComments(input, jsx, true), babelRanges(input, file));
         assert.ok(scan(input, { jsx, typescript: true }).endsWith("'src/foo/*';\nrun(); "));
       });
     }
@@ -263,12 +263,12 @@ describe('nested type arguments before division', () => {
     ]) {
       it(`should preserve a regex after ${expr} in ${file}`, () => {
         const input = `${expr} /[//]/.test(s); // real`;
-        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        assert.deepStrictEqual(certainComments(input, jsx, true), babelRanges(input, file));
       });
     }
     it(`should recognize an async arrow between comparisons in ${file}`, () => {
       const input = 'function f(){ a < (async x => await /[//]/.test(s)) > 1; } // real';
-      assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+      assert.deepStrictEqual(certainComments(input, jsx, true), babelRanges(input, file));
     });
     for (const [fn, divisor] of [
       ['async function', 'await /[//]/.test(s)'],
@@ -276,7 +276,7 @@ describe('nested type arguments before division', () => {
     ]) {
       it(`should preserve the ${fn} scope through a function type in ${file}`, () => {
         const input = `${fn} f(){ const n = value as Size<<T>()=>T> / ${divisor}; } // real`;
-        assert.deepStrictEqual(scanComments(input, jsx, true), babelRanges(input, file));
+        assert.deepStrictEqual(certainComments(input, jsx, true), babelRanges(input, file));
       });
     }
   }

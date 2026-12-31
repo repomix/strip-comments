@@ -1,4 +1,4 @@
-import { Kind, mark, type Scan } from './comments.js';
+import { Kind, mark, type Scan } from '../comments.js';
 import { jinjaBlock } from './templates.js';
 
 // BuildKit checks whole words, optionally prefixed by a file descriptor.

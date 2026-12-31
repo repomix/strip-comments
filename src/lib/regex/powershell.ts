@@ -1,4 +1,4 @@
-import { Kind, mark, type Scan } from './comments.js';
+import { Kind, mark, type Scan } from '../comments.js';
 
 const endLine = /[\r\n]/g;
 const here = /@(["'])[ \t]*\r?\n/y;

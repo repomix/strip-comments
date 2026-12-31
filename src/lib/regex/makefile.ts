@@ -1,4 +1,4 @@
-import { Kind, mark, type Scan } from './comments.js';
+import { Kind, mark, type Scan } from '../comments.js';
 import { jinjaBlock } from './templates.js';
 
 // Recipes, define bodies and function arguments can contain shell code.

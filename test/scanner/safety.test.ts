@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'vitest';
-import { scanComments } from '../../build/lib/scanner.js';
 import strip from '../../index.js';
+import { certainComments } from '../support/candidates.mts';
 import { babelRanges } from '../support/differential.mts';
 import { scan } from '../support/scanner.mts';
 
@@ -11,7 +11,7 @@ describe('uncertain comment markers', () => {
   it('should keep an unclosed block comment and everything after it', () => {
     const tail = '/* no close\r\nkeep(); // still here';
     assert.strictEqual(scan('/* strip */' + tail), tail);
-    assert.deepStrictEqual(scanComments(tail), []);
+    assert.deepStrictEqual(certainComments(tail), []);
     assert.strictEqual(scan('/*/'), '/*/');
     assert.strictEqual(scan('x(); // EOF'), 'x(); ');
   });
@@ -86,7 +86,7 @@ describe('uncertain comment markers', () => {
   it('should keep uncertain markers when the line budget runs out and reset at a newline', () => {
     const line = 'if (x) /a/.test(y);'.repeat(256) + ' /* keep */';
     const input = line + '\n// remove';
-    assert.deepStrictEqual(scanComments(input), [line.length + 1, input.length]);
+    assert.deepStrictEqual(certainComments(input), [line.length + 1, input.length]);
   });
 
   it('should check schemes in every mode without keeping spaced comments or empty markers', () => {
@@ -114,7 +114,7 @@ describe('adversarial cases', () => {
 
     it(`should not cut code in ${name}`, () => {
       const expected = babelRanges(input, name);
-      const actual = scanComments(input, !/\.ts$/.test(name), /\.tsx?$/.test(name));
+      const actual = certainComments(input, !/\.ts$/.test(name), /\.tsx?$/.test(name));
       assert.ok(expected, 'Babel should parse the case');
       for (let k = 0; k < actual.length; k += 2) {
         const found = expected.some(

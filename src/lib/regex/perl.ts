@@ -1,4 +1,4 @@
-import { Kind, mark, type Scan } from './comments.js';
+import { Kind, mark, type Scan } from '../comments.js';
 
 const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
 const operator = /(?<![\w$@%&:-]|->)(?:q[qwxr]?|tr|[msy])\b(?!\s*(?:=>|\)))/y;

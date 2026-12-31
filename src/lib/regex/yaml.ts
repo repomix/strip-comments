@@ -1,4 +1,4 @@
-import { Kind, type Scan } from './comments.js';
+import { Kind, type Scan } from '../comments.js';
 
 const space = (c: string) => c === ' ' || c === '\t';
 // An unmatched apostrophe is literal. Escaped apostrophes cannot restart

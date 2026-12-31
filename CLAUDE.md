@@ -79,9 +79,10 @@ comment kinds. Its methods are `block`, `line` and `first`.
 
 For most languages, `src/lib/regex/tokens.ts` matches the patterns in
 `src/lib/languages.ts`. The tokenizer and dedicated scanners report both kinds
-in source order, without options. Each `[kind, start, end]` triple covers one
-outer comment. The `Kind.Protected` bit records the language's protection mark.
-`regex/select.ts` applies `line`, `block`, `keepProtected` and `safe` to these ranges
+in source order, without output options. All readers use `[kind, start, end]`
+triples for outer comments. In `src/lib/comments.ts`, the low bit distinguishes
+lines from blocks and `Kind.Protected` records the language's protection mark.
+`src/lib/select.ts` applies `line`, `block`, `keepProtected` and `safe` to these ranges
 in place. It returns the ranges unchanged when all comments go.
 `src/lib/regex.ts` passes the selection to `regex/emit.ts`, which copies the gaps,
 preserves word boundaries and line breaks, and stops after the first removal with `first`.
@@ -112,8 +113,10 @@ and `stripScanner`. The following files live in `src/lib/scanner/`.
 - `angles.ts` handles comparisons, arrows, type arguments and JSX entry. `jsx.ts`
   handles tag and child modes. `typescript.ts` probes types and generic arrows.
   `lookahead.ts` probes without advancing `s.i`. Its `prevToken` sets `s.prevNewline`.
-- `filter.ts` removes uncertain ranges using slash records defined in `types.ts`.
-  `stripScanner` sends the remaining ranges to `emit.ts`.
+- `filter.ts` marks doubtful ranges with `Kind.Uncertain` using slash records from
+  `types.ts`. Blocks inside JSX tags carry `Kind.JsxTag` for hyphen handling.
+  `stripScanner` passes the selection to `emit.ts`. An uncertain range stays in
+  the source but still counts for `first` within its section.
 
 For every rule change and before merge, follow [verify-strip-comments](.agents/skills/verify-strip-comments/SKILL.md).
 Run `npm test` and the compatibility commands above. Keep the historical 2.6.0

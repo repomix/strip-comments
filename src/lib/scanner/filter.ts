@@ -1,5 +1,6 @@
+import { Kind } from '../comments.js';
 import { AMBIGUOUS_WORDS, Char, isIdPart, isLineTerminator, isSpace, isUnicodeSpace } from './chars.js';
-import type { ScanMetadata, Slashes } from './types.js';
+import type { Slashes } from './types.js';
 
 export const ambiguousSlash = (input: string, pos: number, regex: boolean) => {
   let k = pos - 1;
@@ -33,22 +34,16 @@ const followsScheme = (input: string, pos: number) => {
   return false;
 };
 
-// Filter only after scanning: even a discarded range can affect later tokens.
-export const filterComments = (
-  input: string,
-  ranges: number[],
-  slashes: Slashes,
-  jsx: boolean,
-  metadata?: ScanMetadata,
-) => {
-  if (metadata && metadata.captureCandidates) metadata.candidates = ranges.slice();
-  if (!ranges.length) return ranges;
+// Decide only after scanning. A doubtful marker can affect later tokens.
+// Return whether anything was marked so skim can defer to the full scan.
+export const markUncertain = (input: string, ranges: number[], slashes: Slashes, jsx: boolean) => {
+  if (!ranges.length) return false;
   let start = 0;
   let end = -1;
   let budget = 0;
   let closingTag = -1;
   let next = 0;
-  let write = 0;
+  let marked = false;
 
   const uncertain = (pos: number) => {
     if (followsScheme(input, pos)) return true;
@@ -102,17 +97,11 @@ export const filterComments = (
     return false;
   };
 
-  for (let r = 0; r < ranges.length; r += 2) {
-    if (uncertain(ranges[r])) {
-      if (metadata) {
-        if (!metadata.kept) metadata.kept = [];
-        metadata.kept.push(ranges[r]);
-      }
-      continue;
+  for (let r = 0; r < ranges.length; r += 3) {
+    if (uncertain(ranges[r + 1])) {
+      ranges[r] |= Kind.Uncertain;
+      marked = true;
     }
-    ranges[write++] = ranges[r];
-    ranges[write++] = ranges[r + 1];
   }
-  ranges.length = write;
-  return ranges;
+  return marked;
 };

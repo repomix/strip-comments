@@ -1,4 +1,4 @@
-import { Kind, type Scan } from './comments.js';
+import { Kind, type Scan } from '../comments.js';
 
 interface Heredoc {
   tag: string;
