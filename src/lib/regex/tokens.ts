@@ -1,5 +1,5 @@
-import type { StripOptions } from '../../../index.js';
 import { Char } from '../scanner/chars.js';
+import { Kind, mark } from './comments.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
 import { lineComment } from './url.js';
@@ -7,42 +7,28 @@ import { lineComment } from './url.js';
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 const QUOTED = /(['"`])(?:\\\1|[^\x01])+?\1/y;
 
-// biome-ignore lint/suspicious/noConstEnum: Inline token kinds with tsc.
-export const enum Kind {
-  Block,
-  Line,
-}
-
 export const isWord = (c: number) =>
   (c >= Char.LowerA && c <= Char.LowerZ) ||
   (c >= Char.UpperA && c <= Char.UpperZ) ||
   (c >= Char.Digit0 && c <= Char.Digit9) ||
   c === Char.Underscore;
 
-// Only a ! in the first capture protects a comment. Some languages treat it as text.
-function protectedAt(input: string, start: number, pattern?: RegExp) {
-  if (!pattern) return false;
+// Only a ! in the first capture protects a comment. Probe it only for
+// possible marks, so ordinary comments need no match array.
+function markedKind(input: string, start: number, pattern: RegExp, kind: Kind) {
   pattern.lastIndex = start;
-  return pattern.exec(input)?.[1] === '!';
+  return mark(kind, pattern.exec(input)?.[1]);
 }
 
-// Flat [kind, start, end, ...] ranges for the selected comments, without overlaps.
-export function tokenize(input: string, profile: Profile, options: StripOptions, outerEnd = input.length) {
+// Recognize both kinds so a retained comment cannot expose or hide a marker.
+export function tokenize(input: string, profile: Profile, outerEnd = input.length) {
   const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
-  const keep = options.safe === true || options.keepProtected === true;
-  const tokens: number[] = [];
+  const found: number[] = [];
   // Leave the interpreter directive as text and let the tokenizer handle its newline.
   const offset = profile.hashbang ? (/^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0) : 0;
-  const comment = (start: number, end: number, block?: boolean) => {
-    if (block) {
-      if (options.block && !(keep && protectedAt(input, start, open))) tokens.push(Kind.Block, start, end);
-    } else if (options.line && !(keep && protectedAt(input, start, line))) tokens.push(Kind.Line, start, end);
-  };
   if (profile.scan) {
-    if ((options.line || (options.block && open)) && profile.markers?.some((marker) => input.includes(marker))) {
-      profile.scan(input, offset, comment);
-    }
-    return tokens;
+    if (profile.markers?.some((marker) => input.includes(marker))) profile.scan(input, offset, found);
+    return found;
   }
   const len = input.length;
   // A block may extend past the last opener. Restore this bound when it closes.
@@ -50,7 +36,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
   const text = input.slice(0, end);
   let special = profile.text;
   let depth = 0;
-  let remove = false;
+  let blockKind = Kind.Block;
   let blockStart = 0;
   const { markup, rawText: raw } = profile;
   const firstTag = markup ? input.indexOf(markup.start, offset) : -1;
@@ -191,14 +177,13 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       /^(?:--)?\[={17,}\[/.test(input.slice(pos))
     )
       break;
-    // Recognize both kinds so a retained comment cannot expose or hide a marker.
-    // Only emit tokens for the requested kinds.
     if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
       open.lastIndex = pos;
       if (open.test(input)) {
         if (depth++ === 0) {
           // The outermost block decides for the comments nested in it.
-          remove = !!options.block && !(keep && protectedAt(input, pos, open));
+          blockKind =
+            profile.legacy || input[open.lastIndex - 1] === '!' ? markedKind(input, pos, open, Kind.Block) : Kind.Block;
           blockStart = pos;
           if (longBrackets) {
             const start = pos + longBrackets.length + 1;
@@ -217,7 +202,7 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       close.lastIndex = pos;
       if (close.test(input)) {
         if (--depth === 0) {
-          if (remove) tokens.push(Kind.Block, blockStart, close.lastIndex);
+          found.push(blockKind, blockStart, close.lastIndex);
           special = profile.text;
           end = outerEnd;
         }
@@ -230,8 +215,13 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
       line.lastIndex = pos;
       if (line.test(input)) {
         const lineEnd = line.lastIndex;
-        if (profile.customProperties && strings) lineComment(input, pos, lineEnd, strings, comment);
-        else comment(pos, lineEnd);
+        if (profile.customProperties && strings) lineComment(input, pos, lineEnd, strings, found);
+        else {
+          // Built-in line marks follow a one- or two-character opener.
+          const probe =
+            profile.legacy || (profile.lineMayCapture && (input[pos + 1] === '!' || input[pos + 2] === '!'));
+          found.push(probe ? markedKind(input, pos, line, Kind.Line) : Kind.Line, pos, lineEnd);
+        }
         pos = lineEnd;
         continue;
       }
@@ -239,6 +229,6 @@ export function tokenize(input: string, profile: Profile, options: StripOptions,
     if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
   }
-  if (depth && remove) tokens.push(Kind.Block, blockStart, len);
-  return tokens;
+  if (depth) found.push(blockKind, blockStart, len);
+  return found;
 }

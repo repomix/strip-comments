@@ -1,3 +1,4 @@
+import { Kind, mark, type Scan } from './comments.js';
 import { jinjaBlock } from './templates.js';
 
 // BuildKit checks whole words, optionally prefixed by a file descriptor.
@@ -6,7 +7,7 @@ const opener = /(?:^|[ \t])\d*<<(-?)([^< \t]*)(?=[ \t]|$)/g;
 const shift = /[ \t]*(?:\d+(?=[ \t)]|$)|$)/y;
 const delimiter = /^(["']?)([\w.-]+)\1$/;
 
-export function scanDockerfile(input: string, offset: number, comment: (start: number, end: number) => void) {
+export const scanDockerfile: Scan = (input, offset, found) => {
   let directives = offset === 0;
   let continuation = '\\';
   const pending: { tag: string; tabs: boolean }[] = [];
@@ -34,7 +35,9 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
     }
     directives = false;
     if (text.startsWith('#')) {
-      if (pos === 0 || input[pos - 1] === '\n') comment(pos + line.length - text.length, end);
+      if (pos === 0 || input[pos - 1] === '\n') {
+        found.push(mark(Kind.Line, text[1]), pos + line.length - text.length, end);
+      }
       continue;
     }
     if (text.startsWith('{#') && !pending.length && !line.includes('<<')) {
@@ -67,4 +70,4 @@ export function scanDockerfile(input: string, offset: number, comment: (start: n
     // A delimiter split across physical lines cannot be read in isolation.
     if (continued && /(?:^|[ \t])\d*<$/.test(tail.slice(0, -1))) return;
   }
-}
+};

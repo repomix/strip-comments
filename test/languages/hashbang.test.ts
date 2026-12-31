@@ -24,7 +24,7 @@ it.each([
   expect(strip.line(input, { ...options, preserveNewlines: true })).toBe(header + '\r\n\r\n');
   expect(strip.block(input, options)).toBe(input);
   expect(strip.first(input, options)).toBe(header + '\r\n\r\n# last');
-  expect(comments(input, { ...options, line: true })).toEqual([
+  expect(comments(input, options)).toEqual([
     { type: 'line', start: header.length + 2, end: input.indexOf('\r\n# last') },
     { type: 'line', start: input.indexOf('# last'), end: input.length },
   ]);

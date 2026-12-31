@@ -1,6 +1,7 @@
 import { blankAfter, skipBlanks, wholeInput } from '../lines.js';
+import type { Scan } from './comments.js';
 import { skipString, strings } from './strings.js';
-import { lineComment } from './url.js';
+import { lineComment, slashKind } from './url.js';
 
 const special = /[\n\r"'(){}[\]/\\:]/g;
 const inExpression = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
@@ -36,11 +37,7 @@ function ownEnd(input: string, pos: number, indent: number, limit: number) {
  * with its line and a block comment at its closing marker, or is no comment.
  * What could be read in two ways stays, up to the later end.
  */
-export function scanSass(
-  input: string,
-  offset: number,
-  comment: (start: number, end: number, block?: boolean) => void,
-) {
+export const scanSass: Scan = (input, offset, found) => {
   let line = offset;
   let lineEnd = offset; // where the search for code on this line continues
   let head = -1; // the first code or comment on this line
@@ -100,8 +97,8 @@ export function scanSass(
         if (block && lineEndAt(input, pos, end) < end) stays ||= blankAfter(input, end, wholeInput) < 0;
       }
       if (first || block) {
-        if (!stays) comment(pos, end, block);
-      } else lineComment(input, pos, end, strings.sass, comment);
+        if (!stays) found.push(slashKind(input, pos, block), pos, end);
+      } else lineComment(input, pos, end, strings.sass, found);
       pos = lineEnd = end;
       continue;
     }
@@ -113,4 +110,4 @@ export function scanSass(
       pos++;
     }
   }
-}
+};

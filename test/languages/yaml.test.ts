@@ -87,7 +87,7 @@ it('matches Python line options and ranges for hash comments', () => {
     const flags = { safe: true, keepProtected: true, preserveNewlines: true };
     assert.equal(fn(input, { ...options, ...flags }), fn(input, { language: 'python', ...flags }));
   }
-  assert.deepEqual(comments(input, { ...options, line: true }), comments(input, { language: 'python', line: true }));
+  assert.deepEqual(comments(input, options), comments(input, { language: 'python' }));
 });
 
 it.each(['{{- if .Values.x }}', '{% if x %}'])('keeps block text across %s', (start) => {

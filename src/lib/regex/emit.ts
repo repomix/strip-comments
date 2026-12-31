@@ -1,8 +1,9 @@
 import type { StripOptions } from '../../../index.js';
 import { blankAfter, blankBefore, type Edges, skipBlanks, wholeInput } from '../lines.js';
-import { lastMarker } from '../search.js';
+import { Kind } from './comments.js';
 import type { Profile } from './profile.js';
-import { isWord, Kind, tokenize } from './tokens.js';
+import { selectedComments } from './select.js';
+import { isWord } from './tokens.js';
 
 // The line breaks of a removed comment, as they were.
 function breaks(input: string, start: number, end: number) {
@@ -20,8 +21,7 @@ function breaks(input: string, start: number, end: number) {
  * `preserveNewlines` the line breaks inside a comment stay as they were.
  */
 export function emit(input: string, profile: Profile, options: StripOptions, edges: Edges = wholeInput) {
-  const end = !profile.scan && profile.markers ? lastMarker(input, profile.markers) + 1 : input.length;
-  const tokens = tokenize(input, profile, options, end);
+  const tokens = selectedComments(input, profile, options);
   if (!tokens.length) return input;
   const preserve = options.preserveNewlines === true;
   // Continued Makefile comments historically accept truthy preserveNewlines

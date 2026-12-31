@@ -64,7 +64,7 @@ describe('HTML raw text', () => {
     assert.equal(strip(src, options), body);
     assert.equal(strip.first(src, options), body);
     assert.equal(strip(src, { ...options, preserveNewlines: true }), body);
-    assert.equal(comments(src, { ...options, block: true }).length, 1);
+    assert.equal(comments(src, options).length, 1);
   });
 
   it('checks tag boundaries and ignores tags in comments', () => {

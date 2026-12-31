@@ -1,6 +1,8 @@
+import { Kind, mark, type Scan } from './comments.js';
+
 // Labels inside compound commands can change cmd.exe's control flow.
 // Leave those, redirection, and continued commands alone.
-export function scanBatch(input: string, offset: number, line: (start: number, end: number) => void) {
+export const scanBatch: Scan = (input, offset, found) => {
   // A script can read back its own labels or REM lines as help or data.
   // Check before reporting any ranges, since the reader can come last.
   if (/^\uFEFF?[ \t]*(?::[ \t]*<<|@?rem[ \t]+=|::\[Bat To Exe Converter\])/i.test(input)) return;
@@ -24,7 +26,8 @@ export function scanBatch(input: string, offset: number, line: (start: number, e
       !/[&|<>]/.test(row) &&
       (!depth || (!marker[1].includes(':') && !/[()]/.test(row)))
     ) {
-      line(start + marker[0].length - marker[1].length, start + row.length);
+      const end = marker[0].length;
+      found.push(mark(Kind.Line, row[end]), start + end - marker[1].length, start + row.length);
     } else {
       let quoted = false;
       for (let i = 0; i < row.length; i++) {
@@ -37,4 +40,4 @@ export function scanBatch(input: string, offset: number, line: (start: number, e
     }
     continued = next;
   }
-}
+};

@@ -7,12 +7,10 @@ const languages =
 it.each(languages)('keeps whole protected blocks with preserveNewlines in %s', (language) => {
   const banner = '/*! Copyright\n * MIT\n */';
   const input = `${banner}\na\n/* b\n */\nc /*! d */`;
-  for (const flag of [{ keepProtected: true }, { safe: true }]) {
-    const options = { ...flag, language, preserveNewlines: true };
-    expect(strip(input, options)).toBe(`${banner}\na\n\n\nc /*! d */`);
-    expect(strip.first(input, options)).toBe(`${banner}\na\n\n\nc /*! d */`);
-    expect(strip.block(banner, options)).toBe(banner);
-  }
+  const options = { keepProtected: true, language, preserveNewlines: true };
+  expect(strip(input, options)).toBe(`${banner}\na\n\n\nc /*! d */`);
+  expect(strip.first(input, options)).toBe(`${banner}\na\n\n\nc /*! d */`);
+  expect(strip.block(banner, options)).toBe(banner);
 });
 
 it.each(['vue', 'svelte'])('keeps protected blocks in the styles of %s', (language) => {

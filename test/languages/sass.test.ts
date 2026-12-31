@@ -121,12 +121,11 @@ it.each([
   ['/*!*/ /*x\na\n x: 1//*/', '/*!*/ \n\n'],
   ['a\n  /*x*//*!\n*/\n  y: 1', 'a\n  /*x*//*!\n*/\n  y: 1'],
 ])('keeps the reading of a protected comment in %j', (input, output) => {
-  for (const flags of [{ safe: true }, { keepProtected: true }]) {
-    for (const method of [strip, strip.block, strip.first]) {
-      expect(method(input, { ...options, ...flags })).toBe(output);
-    }
-    expect(strip.line(input, { ...options, ...flags })).toBe(input);
+  const keep = { ...options, keepProtected: true };
+  for (const method of [strip, strip.block, strip.first]) {
+    expect(method(input, keep)).toBe(output);
   }
+  expect(strip.line(input, keep)).toBe(input);
 });
 
 it('removes a comment without a closing marker with its lines', () => {

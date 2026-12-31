@@ -1,3 +1,5 @@
+import { Kind, type Scan } from './comments.js';
+
 interface Heredoc {
   tag: string;
   tabs: boolean;
@@ -76,7 +78,7 @@ interface Frame {
   first: number;
 }
 
-export function scanShell(input: string, offset: number, comment: (start: number, end: number) => void) {
+export const scanShell: Scan = (input, offset, found) => {
   const pending: Heredoc[] = [];
   const stack: Frame[] = [{ open: '', first: 0 }];
   let boundary = true;
@@ -141,7 +143,7 @@ export function scanShell(input: string, offset: number, comment: (start: number
       const stop = open === '`' ? backtickEnd : lineEnd;
       stop.lastIndex = i + 1;
       const end = stop.test(input) ? stop.lastIndex - 1 : input.length;
-      comment(i, end);
+      found.push(Kind.Line, i, end);
       i = end - 1;
     } else if (c === '[' && next === '[' && boundary && /\s/.test(input[i + 2])) {
       // An argument like echo [[ must not hide a following heredoc.
@@ -182,4 +184,4 @@ export function scanShell(input: string, offset: number, comment: (start: number
       boundary = '\r\n;&'.includes(c);
     }
   }
-}
+};

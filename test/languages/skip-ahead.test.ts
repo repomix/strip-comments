@@ -14,7 +14,7 @@ it('bounds each token search even with a long suffix', () => {
   const unit = 'a'.repeat(64);
   checkRepeated(options, unit, '', (input) => {
     // Isolate the tokenizer from the cost of finding the last marker.
-    for (let i = 0; i < input.length; i += unit.length) tokenize(input, c, options, unit.length);
+    for (let i = 0; i < input.length; i += unit.length) tokenize(input, c, unit.length);
   });
 });
 

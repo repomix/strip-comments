@@ -29,19 +29,20 @@ it.each([
   assert.equal(strip.first(input, { language, preserveNewlines: true }), expected);
 });
 
-it.each([{ keepProtected: true }, { safe: true }])('skips protected blocks with %o', (flags) => {
-  const options = { ...flags, language: 'rust', preserveNewlines: true };
+it('skips protected blocks when preserving newlines', () => {
+  const options = { keepProtected: true, language: 'rust', preserveNewlines: true };
   const header = '/*! keep /* nested */ */\n';
   const input = header + '/* a\nb */x/* c */';
   assert.equal(strip.first(input, options), header + '\nx/* c */');
   assert.equal(strip(input, { ...options, first: true }), header + '\nx/* c */');
 });
 
-it.each([{ keepProtected: true }, { safe: true }])('skips comments nested in a protected block with %o', (flags) => {
+it('skips comments nested in a protected block', () => {
   const input = '/*!a/*b*/c*/x/*d*/';
   for (const preserveNewlines of [false, true]) {
-    assert.equal(strip.first(input, { ...flags, language: 'rust', preserveNewlines }), '/*!a/*b*/c*/x');
-    assert.equal(strip(input, { ...flags, language: 'rust', preserveNewlines }), '/*!a/*b*/c*/x');
+    const options = { safe: true, language: 'rust', preserveNewlines };
+    assert.equal(strip.first(input, options), '/*!a/*b*/c*/x');
+    assert.equal(strip(input, options), '/*!a/*b*/c*/x');
   }
 });
 

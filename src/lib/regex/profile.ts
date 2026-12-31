@@ -2,6 +2,7 @@ import type { StripOptions } from '../../../index.js';
 import { languages } from '../languages.js';
 import { jsxByName } from '../scanner/scan.js';
 import { scanBatch } from './batch.js';
+import type { Scan } from './comments.js';
 import { scanDockerfile } from './dockerfile.js';
 import { scanMakefile } from './makefile.js';
 import { scanMatlab } from './matlab.js';
@@ -85,11 +86,6 @@ register(languages.r, ['#'], [], strings.r);
 register(languages.batch, ['R', 'r', '::'], [], undefined, { hashbang: true });
 register(languages.powershell, ['#']);
 
-export type Scan = (
-  input: string,
-  offset: number,
-  comment: (start: number, end: number, block?: boolean) => void,
-) => void;
 const scanners = new Map<Language, Scan>([
   [languages.shell, scanShell],
   [languages.yaml, scanYaml],
@@ -166,6 +162,8 @@ function setup(lang: Language) {
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
+    // Without a group the line pattern cannot capture a protection mark.
+    lineMayCapture: lang.LINE_REGEX?.source.includes('('),
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,

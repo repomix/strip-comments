@@ -39,7 +39,7 @@ describe('Elixir', () => {
     expect(strip.block(input, options)).toBe(input);
     expect(strip.line(input, { ...options, safe: true })).toBe('#!/usr/bin/env elixir\n\n');
     expect(strip(input, { ...options, keepProtected: true })).toBe('#!/usr/bin/env elixir\n\n');
-    expect(comments(input, { ...options, line: true })).toHaveLength(2);
+    expect(comments(input, options)).toHaveLength(2);
   });
 
   it('handles deep interpolation without recursion', () => {

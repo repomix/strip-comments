@@ -1,11 +1,11 @@
-import type { Scan } from './profile.js';
+import { Kind, mark, type Scan } from './comments.js';
 
 const endLine = /[\r\n]/g;
 const here = /@(["'])[ \t]*\r?\n/y;
 const directive = /#requires\b/iy;
 
 // Each $(...) suspends an expandable string until its matching parenthesis.
-export const scanPowershell: Scan = (input, offset, comment) => {
+export const scanPowershell: Scan = (input, offset, found) => {
   // PowerShell accepts typographic quotes as delimiters too. Keep offsets unchanged.
   input = input.replace(/[‘’‚‛]/g, "'").replace(/[“”„‟]/g, '"');
   const stack: number[] = [];
@@ -68,7 +68,7 @@ export const scanPowershell: Scan = (input, offset, comment) => {
     else if (c === '<' && input[i] === '#') {
       const end = input.indexOf('#>', i + 1);
       if (end < 0) return;
-      if (boundary && !stack.length) comment(i - 1, end + 2, true);
+      if (boundary && !stack.length) found.push(mark(Kind.Block, input[i + 1]), i - 1, end + 2);
       i = end + 2;
       boundary = true;
       continue;
@@ -79,7 +79,7 @@ export const scanPowershell: Scan = (input, offset, comment) => {
       const end = endLine.exec(input)?.index ?? input.length;
       directive.lastIndex = i - 1;
       if (input.startsWith('# SIG # Begin signature block', i - 1)) return;
-      if (boundary && !stack.length && !directive.test(input)) comment(i - 1, end);
+      if (boundary && !stack.length && !directive.test(input)) found.push(mark(Kind.Line, input[i]), i - 1, end);
       i = end;
       continue;
     } else if (c === '(') depth++;
