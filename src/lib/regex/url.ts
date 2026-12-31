@@ -4,7 +4,7 @@ const reach = 1000;
 const scheme = /(?<=[a-z][\d+.-]*:)/iy;
 // The name of a custom property where a declaration can start, up to the colon of the scheme.
 const property = /(?:[\n\r;{}]|\*\/)[ \t]*--(?:[\w\u0080-\uffff-]|\\.|[#@]\{[^\n\r{}]*\})*[ \t]*:[^\n\r;{}]*:$/;
-const url = /[^\s;"'`)\]}]*/y;
+const urlEnd = /[\s;"'`)\]}]|\/\*/g;
 const special = /["'`(\\]|\/[/*]/g;
 const comments = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
 
@@ -33,9 +33,8 @@ export function lineComment(
   for (let i = pos; i < end; ) {
     if (text.startsWith('//', i)) {
       if (!isUrl(text, i)) return comment(i, end);
-      url.lastIndex = i;
-      url.test(text);
-      i = url.lastIndex;
+      urlEnd.lastIndex = i;
+      i = urlEnd.exec(text)?.index ?? end;
     } else if (text.startsWith('/*', i)) {
       const close = text.indexOf('*/', i + 2) + 2;
       if (close < 2) return;

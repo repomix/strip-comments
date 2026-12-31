@@ -44,6 +44,15 @@ describe.each(['scss', 'less', 'sass'])('%s', (language) => {
     expect(strip.first('--x: u://a // b\ny: 1 // c', { language })).toBe('--x: u://a \ny: 1 // c');
   });
 
+  it('ends a URL before a block comment', () => {
+    const lines = (value: string) => rule(`--x: u://a.b${value}`, 'y: 1');
+    const input = lines('/* c/*.svg */');
+    check(language, input, lines(''));
+    for (const method of [strip, strip.block, strip.first]) expect(method(input, { language })).toBe(lines(''));
+    expect(strip.line(input, { language })).toBe(input);
+    expect(strip.block(lines('/*.svg; /* c */ d'), { language })).toBe(lines(' d'));
+  });
+
   // Reading goes on with the next line as if a comment had ended the line with the URL.
   it.each(['/* b', '"', '`', 'url(', '('])('leaves the next lines alone after a URL and %j', (rest) => {
     const lines = (url: string) => `a\n  --x: ${url} ${rest}\n  y: 1 // c\nb\n  /* d */ z: 1`;
