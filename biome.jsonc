@@ -5,7 +5,7 @@
       "src/**", "index.d.ts", "tsconfig.json", "tsconfig.test.json", "test/**", "vitest.config.mts", "package.json", "biome.jsonc", "renovate.json",
       ".agents/skills/verify-strip-comments/scripts/**/*.{js,cjs,mjs,ts,cts,mts}",
       ".github/scripts/**/*.{js,cjs,mjs,ts,cts,mts}",
-      "!!test/fixtures", "!!test/expected", "!!test/golden", "!!test/actual"
+      "!!test/fixtures", "!!test/expected", "!!test/actual"
     ]
   },
   "formatter": {

@@ -7,14 +7,14 @@
  *   node test/support/differential.mts <dir> [<dir> ...]
  *
  * It prints the number of files compared, skipped (Babel could not parse
- * them) and mismatched, and the time the scanner and the regex profile take
- * on the same files.
+ * them) and mismatched, and the time to strip the same files.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import * as babel from '@babel/parser';
 import { certainComments } from './candidates.mts';
+import type { Source } from './corpus.mts';
 
 const EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts']);
 const NO_JSX = new Set(['.ts', '.mts', '.cts']);
@@ -72,11 +72,10 @@ const walk = (dir: string, files: string[] = []) => {
 
 type Doc = { input: string; jsx: boolean; typescript: boolean };
 
-const compareFiles = (files: string[]) => {
+const compareFiles = (files: Iterable<Source>) => {
   const result = { files: 0, skipped: 0, bytes: 0, comments: 0, mismatches: [] as string[], docs: [] as Doc[] };
-  for (const file of files) {
-    const input = fs.readFileSync(file, 'utf8');
-    if (input.length > MAX_SIZE) continue;
+  for (const { file, input } of files) {
+    if (!EXTENSIONS.has(path.extname(file)) || input.length > MAX_SIZE) continue;
     const expected = babelRanges(input, file);
     if (expected === null) {
       result.skipped++;
@@ -98,7 +97,13 @@ const compareFiles = (files: string[]) => {
  * Compares every JS-family file under `dirs`.
  */
 
-const compare = (dirs: string[]) => compareFiles(dirs.flatMap((dir) => walk(dir)));
+function* sources(dirs: string[]) {
+  for (const dir of dirs) {
+    for (const file of walk(dir)) yield { file, input: fs.readFileSync(file, 'utf8') };
+  }
+}
+
+const compare = (dirs: string[]) => compareFiles(sources(dirs));
 
 export { babelRanges, compare, compareFiles, isJsx };
 
@@ -118,14 +123,7 @@ if (process.argv[1] === import.meta.filename) {
     }
     console.log(`${name.padEnd(12)} ${best.toFixed(1)} ms  ${(stats.bytes / 1e3 / best).toFixed(0)} MB/s`);
   };
-  const run =
-    (language: string) =>
-    ({ input, jsx, typescript }: Doc) => {
-      try {
-        strip(input, { language, jsx, typescript, preserveNewlines: true });
-      } catch {
-        // the regex profile throws on some inputs; ignore for timing
-      }
-    };
-  bench('javascript', run('javascript'));
+  bench('javascript', ({ input, jsx, typescript }) => {
+    strip(input, { language: 'javascript', jsx, typescript, preserveNewlines: true });
+  });
 }

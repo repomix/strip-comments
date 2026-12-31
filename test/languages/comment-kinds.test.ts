@@ -33,7 +33,7 @@ it.each([...modes()])('reports disjoint ranges and matches line and block output
       }
       for (const kind of ['line', 'block'] as const) {
         const flags = { ...options, [kind]: true, preserveNewlines };
-        compareOutput(strip, kind, input, flags, false);
+        compareOutput(strip, kind, input, flags);
       }
     }),
   );

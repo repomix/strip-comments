@@ -18,19 +18,15 @@ npm run lint
 # Compare the scanner with @babel/parser on any directory, with timings
 node test/support/differential.mts <dir>
 
-# Check the public API and the frozen 2.6.0 outputs
+# Check the API, public output and scanner internals
 npm run test:api
-npm run test:golden
-# Compare public outputs with the last release and check unchanged syntax against 2.6.0
-npm run test:generated
-npm run test:regex
-# Compare scanner internals with 2.6.0
-npm run test:scanner
-# Replay the printed random seed or increase random inputs per seed
-SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
-
-# Compare all languages with the last published release
 npm run test:release
+npm run test:scanner
+# Also compare private ranges with a local base revision, as CI does
+bash test/compat/check-scanner.sh origin/main
+# Replay the printed seeds or increase FC_NUM_RUNS and SCANNER_RUNS
+FC_SEED=123 SCANNER_SEED=42 npm run test:release
+SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
 
 # Compare first and warm scanner passes locally
 node test/support/bench.mts ./build/index.js
@@ -48,12 +44,25 @@ the published `index.js` and preserves comments. Keep the handwritten public
 types in `index.d.ts` in sync with both exports. Avoid top-level await so
 Node.js 22.18.0 can load the module synchronously with `require()`.
 
-The output checks load the bundle. Only the scanner check needs `build/index.js`
-to access private modules. Compare the same public call with `strip-comments-release`
-using the same method, input and options. Compare the returned strings exactly,
-including spaces and line breaks. The generated and regex checks also compare
-with 2.6.0 where the syntax is unchanged. Only the historical checks translate
-names such as `js-scanner` and the old `sass`.
+Use `npm run test:release` to compare the bundle with `strip-comments-release`.
+Use identical methods, names and options. Compare strings exactly, including spaces
+and line breaks. This checks LF and CRLF fixtures, generated calls, corpus excerpts,
+scanner boundaries and mutations, then language syntax and growth. CI runs the full
+comparison on Node 26. Other matrix entries use `RELEASE_SUITE=corpus` for the
+fixture, generator and corpus checks.
+
+`npm run test:scanner` checks range order, bounds, marks, skim coverage and
+agreement with a full scan. Set `SCANNER_REFERENCE` to another checkout's
+`build/index.js` to compare all private ranges, including uncertain comments
+and JSX tag positions. The local scanner benchmark accepts the same variable.
+CI builds the first parent of the merge commit for this comparison. Differences
+fail unless a JavaScript, TypeScript, Vue or Svelte change is recorded, in which
+case CI warns with examples. Publishing runs the standalone scanner checks.
+
+If a new private range format makes comparison impossible, explain the break
+and replace the CI call to `check-scanner.sh` with `npm run test:scanner` for
+that transition. Restore it once both sides use the new format.
+
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
 `strip`. The directory resolves to `index.js` for both CommonJS and ESM.
@@ -119,10 +128,16 @@ and `stripScanner`. The following files live in `src/lib/scanner/`.
   the source but still counts for `first` within its section.
 
 For every rule change and before merge, follow [verify-strip-comments](.agents/skills/verify-strip-comments/SKILL.md).
-Run `npm test` and the compatibility commands above. Keep the historical 2.6.0
-checks and replay scanner failures with the printed seed. The release comparison
-also covers changed syntax and newer languages. Record reviewed differences in
-`test/compat/release-changes.json` with a reason per group.
+Run `npm test` and the compatibility commands above. Replay failures with
+the printed seeds. Review the full differences with `RELEASE_DIFF` before
+recording any group in `test/compat/release-changes.json`. Give each group
+a reason and keep intended improvements separate from known tradeoffs.
+
+Record only the groups from fixtures, fixed seeds, language syntax, scanner
+boundaries and the pinned `scanner-corpus` package. Other installed files and
+fresh samples always run. Their differences fail unless the same language
+profile has a recorded change. Review the count and shortest example even
+when the check passes. Seed and run-count overrides affect only fresh samples.
 
 ### Adding Language Support
 
@@ -139,16 +154,12 @@ languages.newlang = {
 Then add its literals to `src/lib/regex/strings.ts` and register both in `src/lib/regex/profile.ts`.
 Add the corresponding forms to `test/support/release-inputs.mts`.
 
-`test/golden/hashes.json` is frozen at 2.6.0. List outputs that change on purpose in
-`test/golden/changes.json`, with a reason and a hash of the new output.
-
 ## Publishing
 
 After publishing a new stable release on the main line, bump the exact `strip-comments-release` dev alias
 and lockfile with `npm install -D -E strip-comments-release@npm:@repomix/strip-comments@<version>`.
 Reset `test/compat/release-changes.json` to `{}`. Run `npm test` and the compatibility
 commands on the released sources. Expect zero differences from `npm run test:release`.
-Leave `strip-comments-baseline` at 2.6.0 and keep `test/golden/` unchanged.
 
 The build job checks the tarball against `test/package/files.txt` with `bash test/package/pack.sh`.
 CI runs `test/package/consumer.sh` and `test/package/smoke.mjs` in clean directories

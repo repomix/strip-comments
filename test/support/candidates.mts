@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { Kind } from '../../build/lib/comments.js';
 import { scanComments } from '../../build/lib/scanner.js';
 
-// Babel and the historical scanner compare pairs of offsets.
+// Babel reports pairs of offsets.
 export function certainComments(input: string, jsx?: boolean, typescript?: boolean) {
   return certainPairs(scanComments(input, jsx, typescript));
 }

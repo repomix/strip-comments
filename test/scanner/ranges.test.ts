@@ -12,6 +12,8 @@ it.each<[string, number[]]>([
   [script, [Line | Uncertain, 6, 9, Line, 10, 17]],
   ['x://!protected\n//drop', [Line | Protected | Uncertain, 2, 14, Line, 15, 21]],
   ['x = {} / 2 /* kept *//*drop*/b', [Block | Uncertain, 11, 21, Block, 21, 29]],
+  ['<A /* x */ />', [Block | JsxTag, 3, 10]],
+  ['<Input //! keep\n disabled />', [Line | Protected, 7, 15]],
   ['x=<A a-/**!*/b/>', [Block | Protected | JsxTag, 7, 13]],
   ['/**//*!x*///!y', [Block, 0, 4, Block | Protected, 4, 10, Line | Protected, 10, 14]],
 ])('reports comment kinds and marks in %j', (input, ranges) => {

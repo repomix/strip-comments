@@ -18,8 +18,8 @@ independent search before showing it the generated differences.
 > growth. Report retained comments separately. Never execute sample code.
 >
 > Then inspect `test/compat/release-changes.json`, the JSONL differences and
-> both `known-limitations.test.ts` files. The historical 2.6.0 checks skip
-> changed syntax. Agreement with the release can hide an existing bug.
+> both `known-limitations.test.ts` files. Replay the recorded methods and
+> options. Agreement with the release can hide an existing bug.
 > Deliberate choices include Python docstring removal and preserving
 > ambiguous text. Verify that each recorded reason covers the actual changes.
 >

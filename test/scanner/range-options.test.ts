@@ -30,8 +30,8 @@ const options = Array.from({ length: 2 ** keys.length }, (_, mask) =>
 
 it.each(['javascript', 'jsx', 'typescript', 'tsx', 'vue', 'svelte'])(
   'matches all comment options at %s gaps',
-  (language) => {
-    fc.assert(
+  async (language) => {
+    await fc.assert(
       fc.property(source, (code) => {
         const input =
           language === 'vue' || language === 'svelte' ? '<script>' + code + '</script><style>/*drop*/a</style>' : code;
