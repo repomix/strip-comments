@@ -1,3 +1,6 @@
+import { Kind } from '../comments.js';
+import type { Profile, TableReader } from './profile.js';
+import { strings } from './strings.js';
 import { actionEnd } from './templates.js';
 
 const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -131,7 +134,7 @@ function scan(input: string, offset: number, limit: number, mode: Reading, spans
 // Match ordinary blocks under standard SQL, MySQL (with and without
 // backslash escapes), SQLite, SQL Server and PostgreSQL. Skip readings
 // that cannot differ before the last ordinary opener.
-export function sqlBlocks(input: string) {
+function sqlBlocks(input: string) {
   // Simple directives, including backtick-quoted table names in dumps,
   // need only the line table. Other quotes or dashes can affect later SQL.
   const opener = /\/\*(?!(?:[!+]|M!)(?:[^*'"`\r\n-]|`\w+`)*\*\/)/g;
@@ -158,4 +161,50 @@ export function sqlBlocks(input: string) {
     });
   }
   return agreed;
+}
+
+const closingLine = /^(?:(?!\/\*).)*?\*\//;
+
+export function tokenizeSql(input: string, profile: Profile, outerEnd: number, table: TableReader): number[] {
+  if (!input.includes('/*')) return table(input, profile, outerEnd);
+  // Read line comments in the gaps, including the tail after any doubtful
+  // block. Quotes or dashes inside retained blocks cannot affect the table.
+  const blocks = sqlBlocks(input);
+  const lineProfile = { ...profile, open: undefined };
+  const gapProfile = { ...lineProfile, strings: strings.sqlGaps };
+  // A quote inside a block can change the meaning of a later --. In
+  // that case only trust line starts also seen in the unmasked source.
+  const original =
+    input.includes('--') && blocks.some(({ start, end }) => /['"`]/.test(input.slice(start, end)))
+      ? table(input, lineProfile, outerEnd)
+      : undefined;
+  let index = 0;
+  const found: number[] = [];
+  let last = 0;
+  function lines(end: number) {
+    const gap = input.slice(last, end);
+    const limit = gap.lastIndexOf('--') + 1;
+    if (!limit) return;
+    const ranges = table(gap, gapProfile, limit);
+    const opener = gap.indexOf('/*');
+    for (let i = 0; i < ranges.length; i += 3) {
+      // Never let a line erase a possible closing delimiter in a retained
+      // block. An opener in the line comment itself does not count.
+      const at = ranges[i + 1];
+      if (opener >= 0 && opener < at && closingLine.test(gap.slice(at, ranges[i + 2]))) continue;
+      const start = last + at;
+      if (original) {
+        while (index < original.length && original[index + 1] < start) index += 3;
+        if (original[index + 1] !== start) continue;
+      }
+      found.push(ranges[i], start, last + ranges[i + 2]);
+    }
+  }
+  for (const { start, end, remove } of blocks) {
+    lines(start);
+    if (remove) found.push(Kind.Block, start, end);
+    last = end;
+  }
+  lines(input.length);
+  return found;
 }
