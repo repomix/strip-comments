@@ -30,6 +30,25 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [3.1.0] - 2026-12-31
+
+`sql` now removes `/* ... */` comments, and Python files are read about 18% faster.
+
+### Improvements
+
+- `sql` removes block comments as well as `--` comments. MySQL `/*! ... */`, MariaDB `/*M! ... */` and optimizer hints `/*+ ... */` always stay. A block that is nested, or that SQL dialects would read differently, stays too (#108)
+
+### Fixes
+
+- In SQL, text after a Windows path such as `'C:\logs\'` stays. Before, a `--` in a later string could cut that string (#108)
+
+### Speed
+
+- Python: 29.1 to 23.8 ms for 3 MB on Linux in CI (#109)
+- SQL with many block comments takes longer, because they were not read before: 27.5 to 105.8 ms on Linux in CI, for 3 MB with 19,000 blocks. On 4,196 public files it was 4 to 6% longer in a local run (#108)
+
+On 93,473 public files, the output of every other language is the same as in 3.0.0.
+
 ## [3.0.0] - 2026-12-31
 
 JavaScript and TypeScript are now read by a real scanner by default, every language follows one rule for line breaks, and the package is a single ES module for Node.js 22.18.0 and later.
@@ -326,6 +345,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[3.1.0]: https://github.com/repomix/strip-comments/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/repomix/strip-comments/compare/v2.9.5...v3.0.0
 [2.9.5]: https://github.com/repomix/strip-comments/compare/v2.9.4...v2.9.5
 [2.9.4]: https://github.com/repomix/strip-comments/compare/v2.9.3...v2.9.4
