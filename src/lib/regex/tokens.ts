@@ -1,5 +1,5 @@
 import { Char } from '../scanner/chars.js';
-import { Kind, mark } from './comments.js';
+import { isWord, Kind, mark } from './comments.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
 import { lineComment } from './url.js';
@@ -7,14 +7,7 @@ import { lineComment } from './url.js';
 // biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
 const QUOTED = /(['"`])(?:\\\1|[^\x01])+?\1/y;
 
-export const isWord = (c: number) =>
-  (c >= Char.LowerA && c <= Char.LowerZ) ||
-  (c >= Char.UpperA && c <= Char.UpperZ) ||
-  (c >= Char.Digit0 && c <= Char.Digit9) ||
-  c === Char.Underscore;
-
-// Only a ! in the first capture protects a comment. Probe it only for
-// possible marks, so ordinary comments need no match array.
+// For custom patterns only the first capture determines protection.
 function markedKind(input: string, start: number, pattern: RegExp, kind: Kind) {
   pattern.lastIndex = start;
   return mark(kind, pattern.exec(input)?.[1]);
@@ -182,8 +175,10 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
       if (open.test(input)) {
         if (depth++ === 0) {
           // The outermost block decides for the comments nested in it.
-          blockKind =
-            profile.legacy || input[open.lastIndex - 1] === '!' ? markedKind(input, pos, open, Kind.Block) : Kind.Block;
+          // Built-in openers consume the optional ! as their last character.
+          blockKind = profile.legacy
+            ? markedKind(input, pos, open, Kind.Block)
+            : mark(Kind.Block, input[open.lastIndex - 1]);
           blockStart = pos;
           if (longBrackets) {
             const start = pos + longBrackets.length + 1;
@@ -216,11 +211,11 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
       if (line.test(input)) {
         const lineEnd = line.lastIndex;
         if (profile.customProperties && strings) lineComment(input, pos, lineEnd, strings, found);
+        else if (profile.legacy) found.push(markedKind(input, pos, line, Kind.Line), pos, lineEnd);
         else {
-          // Built-in line marks follow a one- or two-character opener.
-          const probe =
-            profile.legacy || (profile.lineMayCapture && (input[pos + 1] === '!' || input[pos + 2] === '!'));
-          found.push(probe ? markedKind(input, pos, line, Kind.Line) : Kind.Line, pos, lineEnd);
+          // A built-in line mark immediately follows # or // (HCL accepts both).
+          const kind = profile.protectedLines ? mark(Kind.Line, input[pos + (c === Char.Hash ? 1 : 2)]) : Kind.Line;
+          found.push(kind, pos, lineEnd);
         }
         pos = lineEnd;
         continue;

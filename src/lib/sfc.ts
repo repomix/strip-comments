@@ -1,6 +1,6 @@
 import type { StripOptions } from '../../index.js';
-import { emit } from './regex/emit.js';
 import { profile } from './regex/profile.js';
+import { stripRegex } from './regex.js';
 import { stripScanner } from './scanner.js';
 
 // sections() already separates script and style. Keep the original markup rules
@@ -83,7 +83,9 @@ export function stripSfc(input: string, options: StripOptions) {
       continue;
     }
     const regex = mode.language === 'html' ? markup : profile(mode);
-    const result = regex ? emit(value, regex, options, edges) : stripScanner(value, { ...options, ...mode }, edges);
+    const result = regex
+      ? stripRegex(value, regex, options, edges)
+      : stripScanner(value, { ...options, ...mode }, edges);
     removed = result !== value;
     output += result;
   }

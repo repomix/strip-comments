@@ -1,9 +1,19 @@
 import type { StripOptions } from '../../../index.js';
-import { blankAfter, blankBefore, type Edges, skipBlanks, wholeInput } from '../lines.js';
-import { Kind } from './comments.js';
-import type { Profile } from './profile.js';
-import { selectedComments } from './select.js';
-import { isWord } from './tokens.js';
+import { blockRun, type Edges, wholeInput } from '../lines.js';
+import { isWord, Kind } from './comments.js';
+
+interface Traits {
+  separateWords?: boolean;
+  multilineLine?: boolean;
+}
+
+// Continued Makefile and Sass comments historically accept truthy values
+// when first or protection is requested. Blocks always require true.
+export function layout({ first, preserveNewlines, safe, keepProtected }: StripOptions) {
+  const preserveBlocks = preserveNewlines === true;
+  const preserveLines = first || safe || keepProtected ? !!preserveNewlines : preserveBlocks;
+  return { first, preserveBlocks, preserveLines };
+}
 
 // The line breaks of a removed comment, as they were.
 function breaks(input: string, start: number, end: number) {
@@ -15,60 +25,48 @@ function breaks(input: string, start: number, end: number) {
   return '\n'.repeat(count);
 }
 
-/**
- * Removes the comments found by `tokenize`. A block comment alone on its lines
- * goes with those lines. After or before code only the comment goes. With
- * `preserveNewlines` the line breaks inside a comment stay as they were.
- */
-export function emit(input: string, profile: Profile, options: StripOptions, edges: Edges = wholeInput) {
-  const tokens = selectedComments(input, profile, options);
-  if (!tokens.length) return input;
-  const preserve = options.preserveNewlines === true;
-  // Continued Makefile comments historically accept truthy preserveNewlines
-  // when first or protection is requested. Blocks always require true.
-  const preserveLine =
-    profile.multilineLine &&
-    (options.first || options.safe || options.keepProtected ? options.preserveNewlines : preserve);
+/** Write the gaps between selected ranges, preserving word boundaries and requested line breaks. */
+export function emit(
+  input: string,
+  ranges: number[],
+  traits: Traits,
+  { first, preserveBlocks, preserveLines }: ReturnType<typeof layout>,
+  edges: Edges = wholeInput,
+) {
+  if (!ranges.length) return input;
+  const isBlock = (index: number) => (ranges[index - 1] & ~Kind.Protected) === Kind.Block;
   let output = '';
   let last = 0;
   let wordBefore = false;
-  let checked = 0; // the end of the last run of blocks that shares a line with code
-  for (let i = 0; i < tokens.length; i += 3) {
-    const kind = tokens[i],
-      start = tokens[i + 1],
-      end = tokens[i + 2];
-    if (kind === Kind.Block && !preserve && start >= checked) {
-      // Removed blocks with only spaces between them count as one.
-      let runEnd = end;
-      let next = i + 3;
-      while (!options.first && tokens[next] === Kind.Block && skipBlanks(input, runEnd) >= tokens[next + 1]) {
-        runEnd = tokens[next + 2];
-        next += 3;
-      }
-      const from = blankBefore(input, start, edges);
-      const to = from < 0 ? -1 : blankAfter(input, runEnd, edges);
-      if (to >= 0) {
-        output += input.slice(last, from);
-        last = to;
+  let checked = -1; // last block in a run that shares a line with code
+  for (let i = 1; i < ranges.length; i += 3) {
+    const block = isBlock(i);
+    const start = ranges[i];
+    const end = ranges[i + 1];
+    if (block && !preserveBlocks && i > checked) {
+      const run = blockRun(input, ranges, i, 3, edges, first ? undefined : isBlock);
+      if (run.to >= 0) {
+        output += input.slice(last, run.from);
+        last = run.to;
         wordBefore = false;
-        if (options.first) break;
-        i = next - 3;
+        if (first) break;
+        i = run.index;
         continue;
       }
-      checked = runEnd;
+      checked = run.index;
     }
     // Carry the left boundary across adjacent removed blocks.
-    if (profile.separateWords && start > last) wordBefore = isWord(input.charCodeAt(start - 1));
+    if (traits.separateWords && start > last) wordBefore = isWord(input.charCodeAt(start - 1));
     output += input.slice(last, start);
-    if (kind === Kind.Block) {
-      const lines = preserve ? breaks(input, start, end) : '';
+    if (block) {
+      const lines = preserveBlocks ? breaks(input, start, end) : '';
       if (lines) {
         output += lines;
         wordBefore = false;
       } else if (wordBefore && isWord(input.charCodeAt(end))) output += ' ';
-    } else if (preserveLine) output += breaks(input, start, end);
+    } else if (traits.multilineLine && preserveLines) output += breaks(input, start, end);
     last = end;
-    if (options.first) break;
+    if (first) break;
   }
   return output + input.slice(last);
 }

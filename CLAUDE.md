@@ -82,9 +82,11 @@ For most languages, `src/lib/regex/tokens.ts` matches the patterns in
 in source order, without options. Each `[kind, start, end]` triple covers one
 outer comment. The `Kind.Protected` bit records the language's protection mark.
 `regex/select.ts` applies `line`, `block`, `keepProtected` and `safe` to these ranges
-in place. `regex/emit.ts` copies the gaps and preserves word boundaries and line breaks.
-With `first` it stops after the first removal.
-`src/lib/lines.ts` finds the lines of a block comment that stands alone. Both writers use it.
+in place. It returns the ranges unchanged when all comments go.
+`src/lib/regex.ts` passes the selection to `regex/emit.ts`, which copies the gaps,
+preserves word boundaries and line breaks, and stops after the first removal with `first`.
+Both writers use `blockRun` in `src/lib/lines.ts` to remove the lines of one or more
+blocks that stand alone, respecting the edges of component sections.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.

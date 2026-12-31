@@ -162,8 +162,7 @@ function setup(lang: Language) {
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
-    // Without a group the line pattern cannot capture a protection mark.
-    lineMayCapture: lang.LINE_REGEX?.source.includes('('),
+    protectedLines: lang.PROTECTED_LINE_COMMENTS,
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,

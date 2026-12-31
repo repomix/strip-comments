@@ -1,5 +1,6 @@
 interface Language {
   LINE_REGEX?: RegExp;
+  PROTECTED_LINE_COMMENTS?: boolean;
   BLOCK_OPEN_REGEX?: RegExp;
   BLOCK_CLOSE_REGEX?: RegExp;
   BLOCK_REQUIRES_LINE_START?: boolean;
@@ -9,12 +10,22 @@ interface Language {
 // Without a prototype, names such as `constructor` are not languages.
 export const languages: Record<string, Language> = Object.create(null);
 
-const slashComments: Language = {
+const slashBlocks: Language = {
   // Use negative lookahead to avoid matching /** when followed by / (i.e., /**/)
   // This ensures /**/ is parsed as /* followed by */ instead of /** with no closing
   BLOCK_OPEN_REGEX: /^\/\*(?:\*(?!\/))?(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\//,
-  LINE_REGEX: /^\/\/(!?).*/,
+};
+
+const slashComments: Language = {
+  ...slashBlocks,
+  LINE_REGEX: /^\/\/.*/,
+  PROTECTED_LINE_COMMENTS: true,
+};
+
+const hashComments: Language = {
+  LINE_REGEX: /^#[^\r\n]*/,
+  PROTECTED_LINE_COMMENTS: true,
 };
 
 languages.ada = { LINE_REGEX: /^--.*/ };
@@ -57,7 +68,7 @@ languages.perl = {
 };
 
 languages.php = {
-  ...slashComments,
+  ...slashBlocks,
   // Attributes begin with #[. A closing tag also ends a line comment.
   LINE_REGEX: /^(?:#(?!\[)|\/\/)[^\r\n]*?(?=\?>|[\n\r]|$)/,
 };
@@ -82,17 +93,14 @@ languages.shebang = languages.hashbang = {
 
 languages.go = {
   ...slashComments,
-  LINE_REGEX: /^\/\/(?!go:)(!?).*/,
+  LINE_REGEX: /^\/\/(?!go:).*/,
 };
 
 languages.c = { ...slashComments };
 languages.cpp = languages.c;
 languages.cxx = languages.c;
 languages.cc = languages.c;
-languages.css = {
-  BLOCK_OPEN_REGEX: slashComments.BLOCK_OPEN_REGEX,
-  BLOCK_CLOSE_REGEX: slashComments.BLOCK_CLOSE_REGEX,
-};
+languages.css = slashBlocks;
 languages.java = { ...slashComments };
 languages.less = { ...slashComments };
 languages.pascal = languages.applescript;
@@ -117,7 +125,7 @@ languages.elixir = { LINE_REGEX: languages.python.LINE_REGEX };
 languages.vue = {};
 languages.svelte = languages.vue;
 
-languages.toml = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.toml = { ...hashComments };
 
 languages.dockerfile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 
@@ -126,30 +134,31 @@ languages.makefile = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
 languages.cmake = {
   BLOCK_OPEN_REGEX: /^#\[=*\[(!?)/,
   BLOCK_CLOSE_REGEX: /^\]=*\]/,
-  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  ...hashComments,
 };
 
 languages.hcl = {
   BLOCK_OPEN_REGEX: /^\/\*(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\//,
-  LINE_REGEX: /^(?:#|\/\/)(!?)[^\r\n]*/,
+  LINE_REGEX: /^(?:#|\/\/)[^\r\n]*/,
+  PROTECTED_LINE_COMMENTS: true,
 };
 
 languages.nix = {
   BLOCK_OPEN_REGEX: /^\/\*(!?)/,
   BLOCK_CLOSE_REGEX: /^\*\//,
-  LINE_REGEX: /^#(!?)[^\r\n]*/,
+  ...hashComments,
 };
 
 languages.graphql = { LINE_REGEX: /^#[^\r\n]*/ };
 
-languages.zig = { LINE_REGEX: /^\/\/(!?)[^\r\n]*/ };
+languages.zig = { LINE_REGEX: /^\/\/[^\r\n]*/, PROTECTED_LINE_COMMENTS: true };
 
 languages.scala = { ...slashComments, BLOCK_OPEN_REGEX: /^\/\*(!?)/, NESTED_BLOCK_COMMENTS: true };
 
 languages.groovy = { ...slashComments };
 
-languages.r = { LINE_REGEX: /^#(!?)[^\r\n]*/ };
+languages.r = { ...hashComments };
 
 languages.batch = { LINE_REGEX: /^@?(?:[Rr][Ee][Mm]|::)(!?)[^\r\n]*/ };
 

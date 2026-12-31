@@ -17,6 +17,8 @@ const markedHash = 'perl toml r cmake hcl nix powershell';
 it.each<[string, string, number[]]>([
   [slash, 'x /*!a*/ //!b', [protectedBlock, 2, 8, protectedLine, 9, 13]],
   [slash, 'x /* // */ // /*', [block, 2, 10, line, 11, 16]],
+  [`${slash} zig hcl`, '// !a\n///!b', [line, 0, 5, line, 6, 11]],
+  [markedHash, '# !a', [line, 0, 4]],
   [nested, '/*!/*x*/*/', [protectedBlock, 0, 10]],
   [nested, '/*/*!x*/*/', [block, 0, 10]],
   [nested, '/*!/*x*/', [protectedBlock, 0, 8]],
