@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
-import { corpus } from './corpus.mts';
+import type { Corpus, Source } from './corpus.mts';
 
 // A slash read as a regex can hide the comment marker in the probe.
 const probe = ' / 2; "a/b//c"; // end\n}';
@@ -157,19 +157,7 @@ function sample(input: string, mode: number, group: string, extra = false, file?
   return { input, jsx: Boolean(mode & 1), typescript: Boolean(mode & 2), group, extra, file };
 }
 
-// Both the public output comparison and the private range checks use these inputs.
-// Try extra output options on every boundary and one in a hundred larger inputs.
-export function* scannerInputs(files = corpus(), reviewing = false) {
-  const runs = Number(process.env.SCANNER_RUNS ?? 10000);
-  const seeds = [260, Number(process.env.SCANNER_SEED ?? (reviewing ? 20261231 : randomInt(2 ** 32)))];
-  assert.ok(Number.isSafeInteger(runs) && runs > 0, 'SCANNER_RUNS must be a positive integer');
-  assert.ok(
-    seeds.every((s) => s === s >>> 0),
-    'SCANNER_SEED must be a uint32',
-  );
-  console.log('Scanner seeds:', seeds.join(', '));
-
-  assert.ok(files.length >= 1000, 'Only ' + files.length + ' scanner corpus files');
+function* fixedCases() {
   yield sample('a / b', 1, 'boundary', true);
   yield sample('#!/bin/node', 1, 'boundary', true);
   // The probe would close this unterminated Unicode escape.
@@ -178,18 +166,41 @@ export function* scannerInputs(files = corpus(), reviewing = false) {
     for (let mode = 0; mode < 4; mode++) yield sample(prefix + probe, mode, 'boundary', true);
   }
   for (const code of tsxFixtures) yield sample(code + ' // end', 3, 'tsx', true);
-  const generators = seeds.map(generator);
-  for (const [index, { file, input }] of files.entries()) {
-    for (let mode = 0; mode < 4; mode++) yield sample(input, mode, 'file', index % 100 === 0, file);
-    for (const random of generators) {
-      for (const variant of mutations(input, random)) yield sample(variant, random(4), 'mutation');
-    }
+}
+
+function* randomCases(files: Source[], seed: number, runs: number) {
+  const random = generator(seed);
+  for (const { input } of files) {
+    for (const variant of mutations(input, random)) yield sample(variant, random(4), 'mutation');
   }
-  for (const random of generators) {
-    for (let i = 0; i < runs; i++) {
-      let input = '';
-      for (let n = random(32) + 3; n > 0; n--) input += tokens[random(tokens.length)] + (random(3) ? ' ' : '');
-      yield sample(input + probe, random(4), 'tokens', i % 100 === 0);
+  for (let i = 0; i < runs; i++) {
+    let input = '';
+    for (let n = random(32) + 3; n > 0; n--) input += tokens[random(tokens.length)] + (random(3) ? ' ' : '');
+    yield sample(input + probe, random(4), 'tokens', i % 100 === 0);
+  }
+}
+
+// Compare the same public outputs and private ranges. Try extra options
+// on every boundary and one in a hundred larger inputs.
+export function* scannerInputs(files: Corpus, part: keyof Corpus) {
+  assert.ok(files.pinned.length >= 1000, 'Only ' + files.pinned.length + ' pinned scanner corpus files');
+  if (part === 'pinned') yield* fixedCases();
+  for (const [index, { file, input }] of files[part].entries()) {
+    for (let mode = 0; mode < 4; mode++) yield sample(input, mode, 'file', index % 100 === 0, file);
+  }
+  if (part === 'pinned') {
+    for (const seed of [260, 20261231]) {
+      console.log('Pinned scanner seed:', seed);
+      yield* randomCases(files.pinned, seed, 10000);
     }
+  } else {
+    const seed = Number(process.env.SCANNER_SEED ?? randomInt(2 ** 32));
+    const runs = Number(process.env.SCANNER_RUNS ?? 10000);
+    assert.ok(Number.isSafeInteger(runs) && runs > 0, 'SCANNER_RUNS must be a positive integer');
+    assert.ok(seed === seed >>> 0, 'SCANNER_SEED must be a uint32');
+    console.log('SCANNER_SEED=' + seed);
+    // Also exercise new cuts of the pinned files on every run.
+    yield* randomCases(files.changing, 260, 0);
+    yield* randomCases([...files.pinned, ...files.changing], seed, runs);
   }
 }

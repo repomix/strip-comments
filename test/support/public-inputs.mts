@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import * as fc from 'fast-check';
 import type { StripOptions } from '../../index.js';
 import { explicitSyntax, languages, type Method, methods, scannerLanguages } from '../compat/results.mts';
-import { corpus } from './corpus.mts';
+import type { Corpus } from './corpus.mts';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from './generators.mts';
 import { fragments, modes } from './release-inputs.mts';
 import { scannerInputs } from './scanner-inputs.mts';
@@ -56,7 +56,7 @@ const flags = fc.record({
 
 type Compare = (group: string, input: string, options: StripOptions, method: Method) => void;
 
-export async function compareCorpus(compare: Compare, reviewing: boolean) {
+export async function compareCorpus(files: Corpus, part: keyof Corpus, compare: Compare) {
   function check(group: string, input: string, options: StripOptions) {
     for (const method of methods) compare(group, input, options, method);
   }
@@ -70,18 +70,20 @@ export async function compareCorpus(compare: Compare, reviewing: boolean) {
   }
 
   // Try the default and the unsupported spelling as well as every named mode.
-  const texts = fixtures();
-  for (const options of [{}, { language: 'typscript' }, ...Array.from(modes(), (mode) => mode.options)]) {
-    for (const flags of fixtureFlags) {
-      for (const input of texts) check('fixture', input, { ...options, ...flags });
+  const pinned = part === 'pinned';
+  if (pinned) {
+    const texts = fixtures();
+    for (const options of [{}, { language: 'typscript' }, ...Array.from(modes(), (mode) => mode.options)]) {
+      for (const flags of fixtureFlags) {
+        for (const input of texts) check('fixture', input, { ...options, ...flags });
+      }
     }
   }
-
-  let seed = Number(process.env.FC_SEED ?? (reviewing ? 106 : randomInt(2 ** 32)));
-  const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
+  let seed = pinned ? 106 : Number(process.env.FC_SEED ?? randomInt(2 ** 32));
+  const numRuns = pinned ? 300 : Number(process.env.FC_NUM_RUNS ?? 300);
   assert.ok(seed === seed >>> 0, 'FC_SEED must be a uint32');
   assert.ok(Number.isSafeInteger(numRuns) && numRuns > 0, 'FC_NUM_RUNS must be a positive integer');
-  console.log('Generator seed:', seed);
+  console.log(pinned ? 'Pinned generator seed: ' + seed : 'FC_SEED=' + seed);
   const sources: fc.Arbitrary<StripOptions & { language: string; input: string }>[] = [
     scanner,
     ...languages.map((language) => fc.record({ language: fc.constant(language), input: markers })),
@@ -113,13 +115,12 @@ export async function compareCorpus(compare: Compare, reviewing: boolean) {
       }
     }
   }
-  for (const quote of ["'''doc'''", '"""doc"""']) excerpt(quote, 'python', false);
-  const files = corpus();
-  for (const [i, { input }] of files.entries()) {
+  if (pinned) for (const quote of ["'''doc'''", '"""doc"""']) excerpt(quote, 'python', false);
+  for (const [i, { input }] of files[part].entries()) {
     excerpt(input.slice(0, 1024), languages[i % languages.length], i % 2 === 0);
   }
 
-  for (const { input, jsx, typescript, group, extra } of scannerInputs(files, reviewing)) {
+  for (const { input, jsx, typescript, group, extra } of scannerInputs(files, part)) {
     const options = { language: 'javascript', jsx, typescript, preserveNewlines: true };
     compare(group, input, options, 'strip');
     if (extra) {

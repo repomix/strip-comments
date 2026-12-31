@@ -1,30 +1,39 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
 
 export type Source = { file: string; input: string };
+export type Corpus = { pinned: Source[]; changing: Source[] };
 
-// Include non-JS fixtures too. Malformed input is part of the compatibility contract.
-export function corpus() {
-  const files: string[] = [];
-  function visit(dir: string, fixtures: boolean) {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+export function splitCorpus(): Corpus {
+  const files: Corpus = { pinned: [], changing: [] };
+  const modules = join(import.meta.dirname, '../../node_modules');
+  const pinned = join(modules, 'scanner-corpus');
+
+  // Sort each directory by name so path separators never affect the order
+  // of excerpts and seeded mutations. Include non-JS fixtures too.
+  function visit(dir: string, part: keyof Corpus | 'fixtures') {
+    const entries = readdirSync(dir, { withFileTypes: true });
+    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
       const file = join(dir, entry.name);
-      if (entry.isDirectory()) visit(file, fixtures);
-      else if (entry.isFile() && (fixtures || /\.[cm]?[jt]sx?$/.test(file))) files.push(file);
+      if (part === 'fixtures' && entry.name.startsWith('.')) continue;
+      if (entry.isDirectory()) {
+        // Nested dependencies are separate packages, even under scanner-corpus.
+        if (file === pinned) visit(file, 'pinned');
+        else if (entry.name === 'node_modules') visit(file, 'changing');
+        else visit(file, part);
+      } else if (entry.isFile() && (part === 'fixtures' || /\.[cm]?[jt]sx?$/.test(file))) {
+        const group = part === 'fixtures' ? 'pinned' : part;
+        files[group].push({ file, input: readFileSync(file, 'utf8') });
+      }
     }
   }
-  visit(join(import.meta.dirname, '../fixtures'), true);
-  visit(join(import.meta.dirname, '../../node_modules'), false);
-  const docs = files.sort().map((file) => ({ file, input: readFileSync(file, 'utf8') }));
+  visit(join(import.meta.dirname, '../fixtures'), 'fixtures');
+  visit(modules, 'changing');
+  return files;
+}
 
-  // Seven documents used to come from a removed dev dependency. Keep them
-  // as inert text in the same order for seeded mutations and excerpt rotation.
-  const archive = readFileSync(new URL('./sources.json.gz', import.meta.url));
-  const samples: { files: Source[] } = JSON.parse(gunzipSync(archive).toString());
-  const release = join(import.meta.dirname, '../../node_modules/strip-comments-release/');
-  const index = docs.findIndex(({ file }) => file.startsWith(release));
-  if (index < 0 || samples.files.length !== 7) throw new Error('Incomplete scanner corpus');
-  docs.splice(index, 0, ...samples.files);
-  return docs;
+export function corpus() {
+  const { pinned, changing } = splitCorpus();
+  return [...pinned, ...changing];
 }

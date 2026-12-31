@@ -25,7 +25,7 @@ npm run test:scanner
 # Also compare private ranges with a local base revision, as CI does
 bash test/compat/check-scanner.sh origin/main
 # Replay the printed seeds or increase FC_NUM_RUNS and SCANNER_RUNS
-FC_SEED=106 SCANNER_SEED=42 npm run test:release
+FC_SEED=123 SCANNER_SEED=42 npm run test:release
 SCANNER_SEED=42 SCANNER_RUNS=100000 npm run test:scanner
 
 # Compare first and warm scanner passes locally
@@ -55,7 +55,13 @@ fixture, generator and corpus checks.
 agreement with a full scan. Set `SCANNER_REFERENCE` to another checkout's
 `build/index.js` to compare all private ranges, including uncertain comments
 and JSX tag positions. The local scanner benchmark accepts the same variable.
-CI builds the first parent of the merge commit for this comparison.
+CI builds the first parent of the merge commit for this comparison. Differences
+fail unless a JavaScript, TypeScript, Vue or Svelte change is recorded, in which
+case CI warns with examples. Publishing runs the standalone scanner checks.
+
+If a new private range format makes comparison impossible, explain the break
+and replace the CI call to `check-scanner.sh` with `npm run test:scanner` for
+that transition. Restore it once both sides use the new format.
 
 The benchmark's `require` series times the first synchronous `require(directory)`
 in a fresh Node process, including resolution and evaluation, before calling
@@ -64,9 +70,7 @@ in a fresh Node process, including resolution and evaluation, before calling
 The scanner tests run serially to keep other files from competing with timed cases.
 The Babel comparison includes fixtures and installed dependencies. The pinned
 `scanner-corpus` alias supplies Lodash source files to keep the corpus above
-1,000 files as development tools change. `test/support/sources.json.gz` stores
-seven former dependency files as text so removing a dependency does not shift
-the seeded mutations or excerpt rotation. They are never imported or executed.
+1,000 files as development tools change.
 
 The history page is `.github/scripts/perf-benchmark-history/index.html`, plain HTML
 without a build. The history workflow publishes it next to `data.js`. Serve both from
@@ -128,6 +132,12 @@ Run `npm test` and the compatibility commands above. Replay failures with
 the printed seeds. Review the full differences with `RELEASE_DIFF` before
 recording any group in `test/compat/release-changes.json`. Give each group
 a reason and keep intended improvements separate from known tradeoffs.
+
+Record only the groups from fixtures, fixed seeds, language syntax, scanner
+boundaries and the pinned `scanner-corpus` package. Other installed files and
+fresh samples always run. Their differences fail unless the same language
+profile has a recorded change. Review the count and shortest example even
+when the check passes. Seed and run-count overrides affect only fresh samples.
 
 ### Adding Language Support
 

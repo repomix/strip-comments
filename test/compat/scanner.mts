@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { corpus } from '../support/corpus.mts';
+import { splitCorpus } from '../support/corpus.mts';
 import { scannerInputs } from '../support/scanner-inputs.mts';
+import { readChanges } from './changes.mts';
 import { entryPoint, referenceScanner } from './results.mts';
 
 const entry = entryPoint();
@@ -16,6 +17,25 @@ const { skim }: typeof import('../../src/lib/scanner/skim') = await import(
 // Published packages expose only public functions. CI builds the base revision
 // to detect changed candidates, uncertainty or JSX tags even when output agrees.
 const reference = await referenceScanner();
+let differences = 0;
+const examples = new Map<string, string>();
+
+function compareRanges(input: string, jsx: boolean, typescript: boolean, found: number[], base: number[]) {
+  let i = 0;
+  while (i < found.length && found[i] === base[i]) i++;
+  if (i === found.length && i === base.length) return;
+  differences++;
+  if (examples.size >= 3) return;
+
+  // Report the first differing triple and some context, once per snippet.
+  i -= i % 3;
+  const at = Math.min(found[i + 1] ?? Infinity, base[i + 1] ?? Infinity);
+  const text = input.slice(Math.max(0, at - 40), at + 60);
+  examples.set(
+    text,
+    JSON.stringify({ jsx, typescript, text, base: base.slice(i, i + 3), head: found.slice(i, i + 3) }),
+  );
+}
 
 function checkRanges(input: string, found: number[]) {
   assert.equal(found.length % 3, 0);
@@ -38,13 +58,18 @@ let marked = 0;
 let handled = 0;
 let tsx = 0;
 let tsxHandled = 0;
-const files = corpus();
-for (const { input, jsx, typescript, group, file } of scannerInputs(files)) {
+const files = splitCorpus();
+function* cases() {
+  yield* scannerInputs(files, 'pinned');
+  yield* scannerInputs(files, 'changing');
+}
+
+for (const { input, jsx, typescript, group, file } of cases()) {
   try {
     const found = scanComments(input, jsx, typescript);
     assert.deepEqual(found, scanFull(input, jsx, typescript), 'skim vs full');
     checkRanges(input, found);
-    if (reference) assert.deepEqual(found, reference(input, jsx, typescript), 'scanner vs base');
+    if (reference) compareRanges(input, jsx, typescript, found, reference(input, jsx, typescript));
     comparisons++;
     if (group === 'tsx') {
       tsx++;
@@ -64,7 +89,18 @@ for (const { input, jsx, typescript, group, file } of scannerInputs(files)) {
     throw error;
   }
 }
-console.log(files.length + ' files, ' + comparisons + ' range checks' + (reference ? ' against base' : ''));
+if (differences) {
+  const { recorded } = readChanges();
+  const message = [differences + ' scanner cases differ from base', ...examples.values()].join('\n');
+  if (recorded.has('javascript') || recorded.has('vue')) {
+    console.warn('::warning::' + message.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A'));
+  } else {
+    console.error(message);
+    process.exitCode = 1;
+  }
+}
+const total = files.pinned.length + files.changing.length;
+console.log(total + ' files, ' + comparisons + ' range checks' + (reference ? ' against base' : ''));
 console.log('Skim handled ' + handled + '/' + marked + ' files with markers');
 console.log('Skim handled ' + tsxHandled + '/' + tsx + ' TSX fixtures');
 assert.ok(tsxHandled / tsx >= 0.9, 'Too few TSX fixtures handled by skim');

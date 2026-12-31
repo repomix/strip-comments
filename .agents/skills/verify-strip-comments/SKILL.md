@@ -37,11 +37,15 @@ of `jsx` and `typescript`. It also checks repeated and unclosed delimiters.
 A changed group, a stale entry or excessive time growth fails the check.
 
 Use the printed `FC_SEED` and `SCANNER_SEED` values to replay a random run.
-When writing a diff or checking reviewed groups, the public comparison uses
-fixed seeds by default so the complete group hashes can be reproduced.
+Only fixtures, fixed seeds, syntax cases, scanner boundaries and the pinned
+`scanner-corpus` files contribute to recorded groups. Fresh samples and other
+dependencies run every time. Differences there fail unless a change is recorded
+for the same profile, including aliases. Review their count and shortest example.
 The scanner check separately compares skim and full ranges. For private
 changes, also run `bash test/compat/check-scanner.sh origin/main` to compare
 candidate offsets, uncertainty and JSX tag marks with the base build.
+Review the warning if a recorded JavaScript, TypeScript, Vue or Svelte
+change allows differences from the base. The standalone checks still apply.
 
 ```sh
 out=$(mktemp -d)
@@ -50,7 +54,8 @@ RELEASE_DIFF="$out/diff.jsonl" npm run test:release
 node test/compat/release.mts "$BUILD_DIR/index.js"
 ```
 
-Inspect the full JSONL, especially any line that loses text. Reduce valid
+Inspect both `group` and `changing` lines in the JSONL, especially any that
+lose text. Only `group` lines contribute to the recorded hash. Reduce valid
 regressions and add tests. For reviewed changes, copy the reported group
 into `test/compat/release-changes.json` with a specific reason. Keep
 `known tradeoffs` separate from `intended improvements`. The hash covers

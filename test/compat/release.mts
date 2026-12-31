@@ -1,81 +1,84 @@
 // node test/compat/release.mts ./index.js (or another built package)
 import { createHash } from 'node:crypto';
-import { closeSync, openSync, readFileSync, writeSync } from 'node:fs';
+import { closeSync, openSync, writeSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import * as fc from 'fast-check';
 import release from 'strip-comments-release';
+import { splitCorpus } from '../support/corpus.mts';
 import { checkGrowth } from '../support/growth.mts';
 import { compareCorpus } from '../support/public-inputs.mts';
 import { fragments, inputs, modes } from '../support/release-inputs.mts';
+import { type Example, profile, readChanges } from './changes.mts';
 import { entryPoint, type Method, result } from './results.mts';
 
 const { default: strip }: { default: typeof release } = await import(entryPoint().href);
 const corpusOnly = process.env.RELEASE_SUITE === 'corpus';
-const changes = new URL('./release-changes.json', import.meta.url);
-type Example = { input: string; method: Method; options: release.StripOptions; release: string; head: string };
-type Change = { reason: string; count: number; sha256: string; examples: Example[] };
-const sections: Record<string, Record<string, Change>> = JSON.parse(readFileSync(changes, 'utf8'));
-const pending = new Map<string, Change>();
-for (const [section, rows] of Object.entries(sections)) {
-  if (!['intended improvements', 'known tradeoffs'].includes(section)) throw new Error('Unknown section: ' + section);
-  for (const [key, row] of Object.entries(rows)) {
-    if (corpusOnly && !key.includes(' / corpus / ')) continue;
-    if (pending.has(key) || !row.reason.trim()) throw new Error('Duplicate or unexplained change: ' + key);
-    pending.set(key, row);
-  }
-}
-
+const { pending, recorded } = readChanges();
 const log = process.env.RELEASE_DIFF ? openSync(process.env.RELEASE_DIFF, 'wx') : undefined;
 const groups = new Map<
   string,
   { count: number; hash: ReturnType<typeof createHash>; examples: Map<number, Example> }
 >();
+const changingDiffs = new Map<string, { count: number; shortest: Example }>();
 let comparisons = 0;
 let differences = 0;
-function compare(key: string, input: string, options: release.StripOptions, method: Method = 'strip') {
+function compare(input: string, options: release.StripOptions, method: Method, group?: string) {
   const before = result(release, method, input, options);
   const head = result(strip, method, input, options);
   comparisons++;
   if (before === head) return;
   differences++;
-  let row = groups.get(key);
+  const example = { method, options, input, release: before, head };
+  if (!group) {
+    const name = profile(options.language);
+    const row = changingDiffs.get(name) ?? { count: 0, shortest: example };
+    row.count++;
+    if (input.length < row.shortest.input.length) row.shortest = example;
+    changingDiffs.set(name, row);
+    if (log !== undefined) writeSync(log, JSON.stringify({ changing: name, ...example }) + '\n');
+    return;
+  }
+  let row = groups.get(group);
   if (!row) {
     row = { count: 0, hash: createHash('sha256'), examples: new Map() };
-    groups.set(key, row);
+    groups.set(group, row);
   }
-  const example = { method, options, input, release: before, head };
   // Show the shortest example of each direction, including equal-length
   // changes. Hash the complete stream, even when examples stay the same.
   const direction = Math.sign(head.length - before.length);
   if (input.length < (row.examples.get(direction)?.input.length ?? Infinity)) row.examples.set(direction, example);
   row.count++;
   row.hash.update(JSON.stringify(example) + '\n');
-  if (log !== undefined) writeSync(log, JSON.stringify({ group: key, ...example }) + '\n');
+  if (log !== undefined) writeSync(log, JSON.stringify({ group, ...example }) + '\n');
 }
 
-// A fixture, a generated excerpt and a scanner mutation may be the same call.
 // Key by explicit options so an omitted flag stays distinct from false.
-const seen = new Map<string, Set<string>>();
+// Defer changing calls until we know which ones also occur in the pinned
+// syntax suite. They must never displace a call from a recorded group.
+type Calls = { options: release.StripOptions; method: Method; pinned: Set<string>; changing: Set<string> };
+const seen = new Map<string, Calls>();
 function calls(options: release.StripOptions, method: Method = 'strip') {
   const key = method + JSON.stringify(options, Object.keys(options).sort());
   let texts = seen.get(key);
   if (!texts) {
-    texts = new Set();
+    texts = { options, method, pinned: new Set(), changing: new Set() };
     seen.set(key, texts);
   }
   return texts;
 }
 
-// Keep fresh random inputs on ordinary runs. Reviewing or replaying a
-// manifest needs the same samples and group digests on every run.
-const reviewing = log !== undefined || Object.keys(sections).length > 0;
-await compareCorpus((group, input, options, method) => {
+const files = splitCorpus();
+await compareCorpus(files, 'pinned', (group, input, options, method) => {
+  const { pinned } = calls(options, method);
+  if (pinned.has(input)) return;
+  pinned.add(input);
+  compare(input, options, method, (options.language ?? 'default') + ' / corpus / ' + group);
+});
+console.log(comparisons + ' pinned corpus calls');
+await compareCorpus(files, 'changing', (_, input, options, method) => {
   const texts = calls(options, method);
-  if (texts.has(input)) return;
-  texts.add(input);
-  compare((options.language ?? 'default') + ' / corpus / ' + group, input, options, method);
-}, reviewing);
-console.log(comparisons + ' corpus calls');
+  if (!texts.pinned.has(input)) texts.changing.add(input);
+});
 if (!corpusOnly) {
   console.log('Fragment seed: 83');
   for (const mode of modes()) {
@@ -85,16 +88,30 @@ if (!corpusOnly) {
     for (const { group, input, flags, method } of inputs(mode, samples)) {
       const opts = flags ? { ...options, ...flags } : options;
       const texts = flags || method ? calls(opts, method) : defaults;
-      if (texts.has(input)) continue;
-      texts.add(input);
-      compare(mode.name + ' / ' + group, input, opts, method);
+      if (texts.pinned.has(input)) continue;
+      texts.pinned.add(input);
+      texts.changing.delete(input);
+      compare(input, opts, method ?? 'strip', mode.name + ' / ' + group);
     }
-    defaults.clear();
+    defaults.pinned.clear();
   }
+}
+console.log(comparisons + ' pinned calls, ' + differences + ' differences in ' + groups.size + ' groups');
+const pinnedCalls = comparisons;
+for (const { options, method, changing } of seen.values()) {
+  for (const input of changing) compare(input, options, method);
 }
 if (log !== undefined) closeSync(log);
 
-console.log(comparisons + ' inputs, ' + differences + ' differences in ' + groups.size + ' groups');
+console.log(comparisons - pinnedCalls + ' changing calls, ' + comparisons + ' total, ' + differences + ' differences');
+for (const [name, { count, shortest }] of changingDiffs) {
+  const allowed = recorded.has(name);
+  console.error(
+    name + ': ' + count + ' differences on changing inputs' + (allowed ? '' : ' without a recorded change'),
+    JSON.stringify(shortest),
+  );
+  if (!allowed) process.exitCode = 1;
+}
 for (const [key, { count, hash, examples }] of groups) {
   const expected = pending.get(key);
   const actual = {
@@ -110,6 +127,7 @@ for (const [key, { count, hash, examples }] of groups) {
   pending.delete(key);
 }
 for (const key of pending.keys()) {
+  if (corpusOnly && !key.includes(' / corpus / ')) continue;
   console.error('No longer differs: ' + key);
   process.exitCode = 1;
 }
