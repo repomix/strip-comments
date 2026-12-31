@@ -48,7 +48,8 @@ function quoted(input: string, start: number, mode: Reading) {
 }
 
 const special =
-  /--|\/\*|['"`[]|\{[{%#]|\$(?<![\w$\x80-\uffff]\$)(?:[a-z_\x80-\uffff][\w\x80-\uffff]*)?\$|\.check[ \t]+<<|:\/\/|@[^@\s;]*\/\*|[#\\!]|\b(?:spool|host|stdin)\b/gi;
+  /--|\/\*|['"`[]|\{[{%#]|\$(?<![\w$\x80-\uffff]\$)(?:[a-z_\x80-\uffff][\w\x80-\uffff]*)?\$|\.check[ \t]+<<|:\/\/|@[^@\s;]*\/\*|[#\\!]/gi;
+const commandWord = /\b(?:spool|host|stdin)\b/gi;
 const command = /(?<=^[ \t]*)(?:\\(?:\w+|!)|spool\b|host\b|!).*/imy;
 const stdin = /\bstdin\b/iy;
 const fromStdin = /(?<=\bfrom\s+)stdin/iy;
@@ -57,20 +58,39 @@ const terminator = /^\\\.$/gm;
 const line = /.*/y;
 const edge = /\*\/|\/\*|\{[{%#]/g;
 
-function scan(input: string, offset: number, limit: number, mode: Reading, spans: Span[]) {
-  special.lastIndex = offset;
-  while (special.lastIndex < limit) {
-    const match = special.exec(input);
+function next(pattern: RegExp, input: string, pos: number) {
+  pattern.lastIndex = pos;
+  return pattern.exec(input);
+}
+
+function scan(
+  input: string,
+  offset: number,
+  limit: number,
+  mode: Reading,
+  spans: Span[],
+  word = next(commandWord, input, offset),
+) {
+  // Keep words separate so the regex engine can skip ahead to punctuation.
+  // Reuse the later match until consumed, even on long runs of one kind.
+  let pos = offset;
+  let symbol = next(special, input, pos);
+  const prefix = input.slice(0, limit);
+  while (pos < limit) {
+    if (symbol && symbol.index < pos) symbol = next(special, input, pos);
+    if (word && word.index < pos) word = next(commandWord, prefix, pos);
+    const match = word && (!symbol || word.index < symbol.index) ? word : symbol;
     if (!match || match.index >= limit) return;
     const start = match.index;
     const token = match[0];
-    const end = special.lastIndex;
+    const end = start + token.length;
+    pos = end;
     // These markers only bound the search for blocks. The table owns lines.
     if (token === '--' || (token === '#' && mode.mysql)) {
       if (token === '--' && mode.mysql && /\S/.test(input[end])) continue;
       line.lastIndex = end;
       line.test(input);
-      special.lastIndex = line.lastIndex;
+      pos = line.lastIndex;
     } else if (token === '/*') {
       edge.lastIndex = end;
       let depth = 1;
@@ -85,14 +105,14 @@ function scan(input: string, offset: number, limit: number, mode: Reading, spans
           if (mode.nested) depth++;
         } else return; // A template can generate either delimiter.
       }
-      special.lastIndex = edge.lastIndex;
-      spans.push({ start, end: special.lastIndex, remove, nested });
+      pos = edge.lastIndex;
+      spans.push({ start, end: pos, remove, nested });
     } else if (token === '[') {
       if (!mode.brackets) continue;
       let i = input.indexOf(']', end);
       while (i !== -1 && input[i + 1] === ']') i = input.indexOf(']', i + 2);
       if (i < 0) return;
-      special.lastIndex = i + 1;
+      pos = i + 1;
     } else if (token[0] === '$') {
       delimiter.lastIndex = start;
       if (delimiter.test(input)) continue;
@@ -103,16 +123,16 @@ function scan(input: string, offset: number, limit: number, mode: Reading, spans
         scan(input.slice(0, close), end, close, mode, spans);
       }
       spans.push({ start: close, end: close + token.length, remove: false });
-      special.lastIndex = close + token.length;
+      pos = close + token.length;
     } else if (token[0] === '@' || token === '://' || token[0] === '.') {
       // Client path globs and SQLite shell expectations can contain SQL text.
       return;
     } else if (token[0] === '{') {
       const at = actionEnd(input, end, token[1] === '{' ? '}}' : `${token[1]}}`);
       if (at < 0) return;
-      special.lastIndex = at + 2;
+      pos = at + 2;
     } else if (token === "'" || token === '"' || token === '`') {
-      special.lastIndex = quoted(input, start, mode);
+      pos = quoted(input, start, mode);
     } else {
       command.lastIndex = stdin.lastIndex = fromStdin.lastIndex = start;
       const row = command.exec(input)?.[0];
@@ -120,12 +140,12 @@ function scan(input: string, offset: number, limit: number, mode: Reading, spans
         if (!row && !fromStdin.test(input)) return;
         terminator.lastIndex = end;
         if (!terminator.test(input)) return;
-        special.lastIndex = terminator.lastIndex;
-        const newline = input.slice(end, special.lastIndex).search(/[\r\n]/);
-        if (newline >= 0) spans.push({ start: end + newline, end: special.lastIndex, remove: false });
+        pos = terminator.lastIndex;
+        const newline = input.slice(end, pos).search(/[\r\n]/);
+        if (newline >= 0) spans.push({ start: end + newline, end: pos, remove: false });
       } else if (row) {
         if (!row.startsWith('\\') && (/['"`$[]/.test(row) || (token !== '!' && row.includes('/*')))) return;
-        special.lastIndex = command.lastIndex;
+        pos = command.lastIndex;
       }
     }
   }
@@ -141,19 +161,27 @@ function sqlBlocks(input: string) {
   let limit = 0;
   while (opener.test(input)) limit = opener.lastIndex;
   const spans: Span[] = [];
-  scan(input, 0, limit, {}, spans);
-  if (!spans.length) return spans;
+  if (!limit) return spans;
   const prefix = input.slice(0, limit);
+  // Most files have none of these words. Check once across all readings.
+  const firstWord = next(commandWord, prefix, 0);
+  scan(input, 0, limit, {}, spans, firstWord);
+  if (!spans.length) return spans;
   const readings: Reading[] = [];
   if (/[\\#]|--\S/.test(prefix)) readings.push({ mysql: true, escapes: true });
-  if (prefix.includes('\\') && /#|--\S/.test(prefix)) readings.push({ mysql: true });
+  // The two MySQL readings differ only if a backslash can escape a quote.
+  if (prefix.includes('\\') && /#|--\S/.test(prefix) && /\\['"`]/.test(input)) readings.push({ mysql: true });
   // A simple [name] contains no delimiter in either reading.
-  if (/\[(?![\w. ]*\](?!\]))/.test(prefix)) readings.push({ brackets: true }, { brackets: true, nested: true });
+  if (/\[(?![\w. ]*\](?!\]))/.test(prefix)) readings.push({ brackets: true });
   if (spans.some((s) => s.nested)) readings.push({ nested: true });
   let agreed = spans.filter((s) => !s.nested);
   for (const reading of readings) {
     const other: Span[] = [];
-    scan(input, 0, limit, reading, other);
+    scan(input, 0, limit, reading, other, firstWord);
+    // Bracketed names can hide or expose a nested opener.
+    if (reading.brackets && !reading.nested && other.some((s) => s.nested)) {
+      readings.push({ brackets: true, nested: true });
+    }
     let i = 0;
     agreed = agreed.filter((span) => {
       while (i < other.length && other[i].start < span.start) i++;

@@ -9,6 +9,14 @@ const sql = { language: 'sql' };
 it.each([
   ['DO $$set s {/*x*/}$$ /* note */ LANGUAGE pltcl;', 'DO $$set s {/*x*/}$$  LANGUAGE pltcl;'],
   ['SELECT/**/a', 'SELECT a'],
+  [
+    "SELECT 'stdin', host, spool; /* cut */ COPY t FROM stdin;\n/* data */\n\\.\n/* end */ SELECT 1;",
+    "SELECT 'stdin', host, spool;  COPY t FROM stdin;\n/* data */\n\\.\n SELECT 1;",
+  ],
+  [
+    'SELECT [a--b] /* outer /* inner */\nSELECT /* keep */ 2; */\nSELECT /* cut */3;',
+    'SELECT [a--b] /* outer /* inner */\nSELECT /* keep */ 2; */\nSELECT 3;',
+  ],
   ["SELECT 'C:\\' '; -- '\nSELECT 2--1;\n-- tail\nSELECT 1;", "SELECT 'C:\\' '; -- '\nSELECT 2--1;\n\nSELECT 1;"],
   ["/* x */ PRINT 'C:\\logs\\';\nPRINT '--- ready';", " PRINT 'C:\\logs\\';\nPRINT '--- ready';"],
   ['SELECT $expr$/* outer /* inner */ */ -- note$expr$, 1;', 'SELECT $expr$/* outer /* inner */ */ $expr$, 1;'],
