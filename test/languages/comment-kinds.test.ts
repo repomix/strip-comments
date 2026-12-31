@@ -37,16 +37,17 @@ it.each([...modes()])('reports disjoint ranges and matches line and block output
           // The release has no SQL blocks. Check the selected ranges directly.
           let expected = '';
           let pos = 0;
-          for (const { type, start, end } of all) {
+          for (const [i, { type, start, end }] of all.entries()) {
             if (type !== kind) continue;
             expected += input.slice(pos, start);
             const breaks = input.slice(start, end).replace(/[^\r\n]/g, '');
             if (breaks) expected += breaks;
             else if (
               kind === 'block' &&
-              /[^ \r\n\t]$/.test(expected) &&
+              !(all[i + 1]?.start === end && all[i + 1].type === 'block') &&
+              /[^\s(),;]$/.test(expected) &&
               end < input.length &&
-              /[^ \r\n\t]/.test(input[end])
+              /[^\s(),;]/.test(input[end])
             )
               expected += ' ';
             pos = end;

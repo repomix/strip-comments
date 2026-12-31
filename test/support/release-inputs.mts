@@ -410,6 +410,13 @@ function* expressions(language: string) {
   if (language === 'sql') {
     for (const input of [
       'SELECT/**/a',
+      'f(a/* x */, b)',
+      'f(/**/a/**//**/)/**/;',
+      'SELECT [x/*y*/] /* x */a; -- end',
+      '/* a /* b */ SELECT 1; */ -- a\nSELECT /* next */2; -- b',
+      'COPY t FROM STDIN; -- note\n/* data */\n\\.\n/* real */ SELECT 2; -- end',
+      "SELECT /* ' */ $$--data$$;",
+      "SELECT /*'*/2--1, 'a\n/*data*/';",
       'SELECT 1-/**/-1',
       'SELECT 1//**/*ptr',
       'a/**//**/b',

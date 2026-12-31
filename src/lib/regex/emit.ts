@@ -57,7 +57,7 @@ export function emit(
     }
     // Carry the left boundary across adjacent removed blocks.
     if (start > last) {
-      if (traits.separateTokens) separateBefore = !/[ \t\r\n]/.test(input[start - 1]);
+      if (traits.separateTokens) separateBefore = !/[\s(),;]/.test(input[start - 1]);
       else if (traits.separateWords) separateBefore = isWord(input.charCodeAt(start - 1));
     }
     output += input.slice(last, start);
@@ -68,7 +68,8 @@ export function emit(
         separateBefore = false;
       } else if (
         separateBefore &&
-        (traits.separateTokens ? end < input.length && !/[ \t\r\n]/.test(input[end]) : isWord(input.charCodeAt(end)))
+        !(traits.separateTokens && i + 3 < limit && ranges[i + 4] === end && !(ranges[i + 3] & Kind.Line)) &&
+        (traits.separateTokens ? end < input.length && !/[\s(),;]/.test(input[end]) : isWord(input.charCodeAt(end)))
       ) {
         // A gap also keeps operators apart, including -/**/- and //**/*.
         output += ' ';

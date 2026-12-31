@@ -1,9 +1,9 @@
 {
   "intended improvements": {
     "sql / corpus / fixture": {
-      "reason": "Remove closed blocks in the fixture matrix and keep dashes inside retained or unfinished blocks.",
-      "count": 294,
-      "sha256": "4c3c61ff274146348c8e53363b831277d952a1cb97b9ba8f9d12f2b832ea7fed",
+      "reason": "Strip closed SQL blocks. In line-only mode leave dashes inside those blocks intact.",
+      "count": 286,
+      "sha256": "c9542755c6b5edac22282f9c4aa0edf852e29dd589386de7be3110fb8c3de29a",
       "examples": [
         {
           "method": "strip",
@@ -15,20 +15,20 @@
           "head": "/*!\n * update-banner <https://github.com/jonschlinkert/update-banner>\n *\n * Copyright (c) 2015, Jon Schlinkert.\n * Licensed under the MIT License.\n */\n\n'use strict';\n\n\nfunction someFunction() {\n  // body...\n}"
         },
         {
-          "method": "strip",
+          "method": "line",
           "options": {
             "language": "sql"
           },
           "input": "CHAPTER 4 : Commenting\nPART 2 : COMMENTING AND NAMING\n\nCHAPTER 4 : Commenting\n4.1 Commenting fundamentals\n4.2 Comment types\n4.3 Header comments\n4.4 File Header comment\n4.5 Function header comments\n4.6 Block comments\n4.7 Trailing comments\n4.8 Commenting data\n4.9 The preprocessor and comments\n4.10 Summary\n\n<--Prev page | Next page -->\n\n4.6 Block comments\nBlock comments are typically found within functions, between 'chunks' of code. They also appear in other parts of code, for example at the start of chunks of data. There are a number of common approaches to block comments, several of which are discussed below.\n\n4.6.1 Comment size\nThere are about three different classifications of block comment, depending on its size:\n\nA single line comment will commonly describe a simple item.\nA multiple line comment, up to about 5 lines will summarize a more complex item or set of items.\nA longer comment will describe even more, although this is now tending towards a major header comment.\nGenerally, it must be remembered that a block comment has a cost in vertical space and should give value for money. For example, it may be overkill for a block comment to be bigger than the chunk of function code that it describes.\n\n4.6.2 Positioning the comment\nA block comment usually describes code below it. This association can be made clearer by using some method to explicitly associate it more closely with the code that it describes.\n\nUsing blank lines\nA simple principle is to use a blank line above the comment to physically place it closer to the line below than the line above:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nThis, however, causes a possible problem where the comment and the code are not immediately distiguishable. A solution, at the cost of more vertical space, is to put a blank line below the comment:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nIndenting the comment\nA common method of positioning is to vertically align the comment with the current indent level. This helps to associate the comment with the code below, and preserves the line of indentation. However, this reduces the amount of horizontal space available for comment, particularly at deeper levels of nesting, and may make it more difficult to distinguish between comments and code:\n\n\n\n    ResetParms();\n\n    /* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\n4.6.3 Enclosing the comment\nWhen block comments cover multiple lines, it is only necessary to use the opening and closing comment tokens. This, however, can result in the limits of the comment becoming less than immediately obvious:\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list. */\n    CheckNodes( DB_Nodes );\n\n\n\nA simple principle that can be used in most cases to clarify the limits of multi-line comments, is to put the closing '*/' directly under the opening '*/' (in a similar manner to braces).\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nHowever, reading each line from the left, it is still not immediately clear which line is a comment and which line is not, particularly if the comment is long, and contains blank lines.\n\nEnclosing from the left\nIn the previous example, you can clearly delimit the comment one line at a time by making the first character that is read an asterisk. This is using the principle of explicitness to say each time, \"This is a comment. It is not code.\"\n\n\n\n/*  Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nThere are several common variant on this, such as putting the opening '/*' on a line by itself, thus ensuring an almost-blank line before the comment and enabling easier line insertion after it. Also, the asterisk may be always put in column two or two asterisks can be used on text lines, to emphasize the comment and to be tidy in having two comment characters per line. Some horizontal space can be saved by using spaces instead of tabs to separate the text from the asterisk:\n\n\n\n/*\n** Check for all corrupt nodes and add these to the\n** Bad Data list. Any clear nodes found are added to the\n** Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n/*\n * Alternative comment block format..\n *  ..which puts one asterisk always in column 2\n */\n\n\n\nEnclosing from above\nAn alternative or an addition to white space as a method of distinguishing comments from code is to put a bar above the comment, but not below it. This dissociates the comment from the code above, whilst emphasizing its association with the code below.\n\n\n\n/***********************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nEnclosing from below\nThe comment can be dissociated more from the code below by putting a bar below it too. It is being tidy to keep it the same length as the top line. The dissociation can be further emphasized with a blank line between the comment and the code:\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n************************************************************/\n\n    CheckNodes( DB_Nodes );\n\n\n\nNote that the final '*/' is no longer below the opening '/*'. This is not so important as the limits of the comment block are very clear, although there is a danger of missing the final '/', resulting in the code below being commented out.\n\nA status comment, which describes the code above it, can be enclosed at the bottom, but not the top, to emphasize its association.\n\n\n\n/*\n*   All open databases have now been closed, with all\n*   signs of corruption reported to the corrupt data\n*   log. It is now safe to shut the system down.\n************************************************************/\n\n\n\nEnclosing from the right\nThe final step is now to tidily fill in the right hand side of the box, although this may be considered to be more trouble than it is worth, as it makes editing the comment text less easy.\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the        *\n*   Bad Data list. Any clear nodes found are added to the   *\n*   Free Data list.                                         *\n*************************************************************/\n\n\n\nA simplification of the rules about where to place the '/*' and '*/' tokens is to insist that all comments should have matching tokens on the same line. Thus all comment lines are automatically enclosed from the right and the left.\n\n\n\n/************************************************************/\n/*  Check for all corrupt nodes and add these to the        */\n/*  Bad Data list. Any clear nodes found are added to the   */\n/*  Free Data list.                                         */\n/************************************************************/\n\n\n\nWith this rule, enclosure from the top and bottom may still be optional. The right hand margin may stay justified or may collapse to a ragged right margin, which eases editing but is not as tidy:\n\n\n\n/*  Check for all corrupt nodes and add these to the */\n/*  Bad Data list. Any clear nodes found are added to the */\n/*  Free Data list. */\n\n\n\n4.6.4 Delimiters\nComments need not be used for text comments: they may also be used to separate out distinct pieces of code.\n\nSeparating chunks\nDrawing lines across the page not only separates the code from the comment, but also separates individual chunks of code, making the chunks easier to see and understand. As these are effectively single-line block comments, they can include simple comments:\n\n\n\n/*---- Close all open files ---------------------------------------*/\n\nfor ( FileNo = 0; FileNo < NofFilesOpen; FileNo++ )\n{\n    ErrNo = CloseFile( FileHandle[FileNo] );\n    if ( ErrNo != 0 )\n    {\n        FileError( ErrNo );\n    }\n}\n\n/*---- Print shutdown message ------------------------------------*/\n\nprintf( \"System closing down,\\n\" );\nprintf( \"Remove all tapes and secure in safe.\\n\");\n\n/*---- Lock terminal off ------------------------------------------*/\n...\n\n\n\nMulti-line block comments can also a similar scheme, whereby the text in the line is an effective summary for the comment block.\n\n\n\n/*---- Check window status -----------------------------------------\n*   All windows (including closed ones) must now be checked\n*   to ensure all outstanding actions have been completed.\n*-------------------------------------------------------------------*/\n\n---------------------------------------------------------------------->\n\nData/Code delimiters\nIt can be difficult to immediately find the beginning of the code at the start of a function. For example, a reader might miss the first statement (which may be mistaken for a data declaration).\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\nDoorType = WOOD;        /* set default for door construction        */\n\nLockType = Door->Lock;    <------ reader may read code from here!\n\n\n\nHowever, if we put a line across at the start of the data and code sections, no mistakes may be made, and the start of the data and code sections can instantly be found.\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\n/*---- Data --------------------------------------------------------*/\n\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\n\n/*---- Code --------------------------------------------------------*/\n\nDoorType = WOOD;            /* set default for door construction    */\nLockType = Door->Lock;\n\n\n\nDelimiter 'weight'\nThe 'weight' of the delimiter can be used to indicate importance of the section of code or data that is being delimited. The symbols used may be for single line delimiters, or to bound multi-line comment blocks.\n\nA simple scheme would be:\n\nAsterisks (/********/) Major sections, eg. functions, data areas.\n\nEquals (/*======*/) Major sub-sections\n\nMinus (/*------*/) Minor sub-sections\n\ne.g.\n\n\n\n/********************************************************************\n*    FireOnEnemy( ShipType )\n...\n\n/*==== Prepare cannon for firing ===================================*/\n\n/*---- Load cannon -------------------------------------------------*/\n...\n\n/*---- Open gun port doors -----------------------------------------*/\n...\n\n/*==== Fire and retract cannon =====================================*/\n...\n",
           "release": "CHAPTER 4 : Commenting\nPART 2 : COMMENTING AND NAMING\n\nCHAPTER 4 : Commenting\n4.1 Commenting fundamentals\n4.2 Comment types\n4.3 Header comments\n4.4 File Header comment\n4.5 Function header comments\n4.6 Block comments\n4.7 Trailing comments\n4.8 Commenting data\n4.9 The preprocessor and comments\n4.10 Summary\n\n<\n\n4.6 Block comments\nBlock comments are typically found within functions, between 'chunks' of code. They also appear in other parts of code, for example at the start of chunks of data. There are a number of common approaches to block comments, several of which are discussed below.\n\n4.6.1 Comment size\nThere are about three different classifications of block comment, depending on its size:\n\nA single line comment will commonly describe a simple item.\nA multiple line comment, up to about 5 lines will summarize a more complex item or set of items.\nA longer comment will describe even more, although this is now tending towards a major header comment.\nGenerally, it must be remembered that a block comment has a cost in vertical space and should give value for money. For example, it may be overkill for a block comment to be bigger than the chunk of function code that it describes.\n\n4.6.2 Positioning the comment\nA block comment usually describes code below it. This association can be made clearer by using some method to explicitly associate it more closely with the code that it describes.\n\nUsing blank lines\nA simple principle is to use a blank line above the comment to physically place it closer to the line below than the line above:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nThis, however, causes a possible problem where the comment and the code are not immediately distiguishable. A solution, at the cost of more vertical space, is to put a blank line below the comment:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nIndenting the comment\nA common method of positioning is to vertically align the comment with the current indent level. This helps to associate the comment with the code below, and preserves the line of indentation. However, this reduces the amount of horizontal space available for comment, particularly at deeper levels of nesting, and may make it more difficult to distinguish between comments and code:\n\n\n\n    ResetParms();\n\n    /* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\n4.6.3 Enclosing the comment\nWhen block comments cover multiple lines, it is only necessary to use the opening and closing comment tokens. This, however, can result in the limits of the comment becoming less than immediately obvious:\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list. */\n    CheckNodes( DB_Nodes );\n\n\n\nA simple principle that can be used in most cases to clarify the limits of multi-line comments, is to put the closing '*/' directly under the opening '*/' (in a similar manner to braces).\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nHowever, reading each line from the left, it is still not immediately clear which line is a comment and which line is not, particularly if the comment is long, and contains blank lines.\n\nEnclosing from the left\nIn the previous example, you can clearly delimit the comment one line at a time by making the first character that is read an asterisk. This is using the principle of explicitness to say each time, \"This is a comment. It is not code.\"\n\n\n\n/*  Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nThere are several common variant on this, such as putting the opening '/*' on a line by itself, thus ensuring an almost-blank line before the comment and enabling easier line insertion after it. Also, the asterisk may be always put in column two or two asterisks can be used on text lines, to emphasize the comment and to be tidy in having two comment characters per line. Some horizontal space can be saved by using spaces instead of tabs to separate the text from the asterisk:\n\n\n\n/*\n** Check for all corrupt nodes and add these to the\n** Bad Data list. Any clear nodes found are added to the\n** Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n/*\n * Alternative comment block format..\n *  ..which puts one asterisk always in column 2\n */\n\n\n\nEnclosing from above\nAn alternative or an addition to white space as a method of distinguishing comments from code is to put a bar above the comment, but not below it. This dissociates the comment from the code above, whilst emphasizing its association with the code below.\n\n\n\n/***********************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nEnclosing from below\nThe comment can be dissociated more from the code below by putting a bar below it too. It is being tidy to keep it the same length as the top line. The dissociation can be further emphasized with a blank line between the comment and the code:\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n************************************************************/\n\n    CheckNodes( DB_Nodes );\n\n\n\nNote that the final '*/' is no longer below the opening '/*'. This is not so important as the limits of the comment block are very clear, although there is a danger of missing the final '/', resulting in the code below being commented out.\n\nA status comment, which describes the code above it, can be enclosed at the bottom, but not the top, to emphasize its association.\n\n\n\n/*\n*   All open databases have now been closed, with all\n*   signs of corruption reported to the corrupt data\n*   log. It is now safe to shut the system down.\n************************************************************/\n\n\n\nEnclosing from the right\nThe final step is now to tidily fill in the right hand side of the box, although this may be considered to be more trouble than it is worth, as it makes editing the comment text less easy.\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the        *\n*   Bad Data list. Any clear nodes found are added to the   *\n*   Free Data list.                                         *\n*************************************************************/\n\n\n\nA simplification of the rules about where to place the '/*' and '*/' tokens is to insist that all comments should have matching tokens on the same line. Thus all comment lines are automatically enclosed from the right and the left.\n\n\n\n/************************************************************/\n/*  Check for all corrupt nodes and add these to the        */\n/*  Bad Data list. Any clear nodes found are added to the   */\n/*  Free Data list.                                         */\n/************************************************************/\n\n\n\nWith this rule, enclosure from the top and bottom may still be optional. The right hand margin may stay justified or may collapse to a ragged right margin, which eases editing but is not as tidy:\n\n\n\n/*  Check for all corrupt nodes and add these to the */\n/*  Bad Data list. Any clear nodes found are added to the */\n/*  Free Data list. */\n\n\n\n4.6.4 Delimiters\nComments need not be used for text comments: they may also be used to separate out distinct pieces of code.\n\nSeparating chunks\nDrawing lines across the page not only separates the code from the comment, but also separates individual chunks of code, making the chunks easier to see and understand. As these are effectively single-line block comments, they can include simple comments:\n\n\n\n/*---- Close all open files ---------------------------------------*/\n\nfor ( FileNo = 0; FileNo < NofFilesOpen; FileNo++ )\n{\n    ErrNo = CloseFile( FileHandle[FileNo] );\n    if ( ErrNo != 0 )\n    {\n        FileError( ErrNo );\n    }\n}\n\n/*---- Print shutdown message ------------------------------------*/\n\nprintf( \"System closing down,\\n\" );\nprintf( \"Remove all tapes and secure in safe.\\n\");\n\n/*---- Lock terminal off ------------------------------------------*/\n...\n\n\n\nMulti-line block comments can also a similar scheme, whereby the text in the line is an effective summary for the comment block.\n\n\n\n/*\n*   All windows (including closed ones) must now be checked\n*   to ensure all outstanding actions have been completed.\n*\n\n\n\nData/Code delimiters\nIt can be difficult to immediately find the beginning of the code at the start of a function. For example, a reader might miss the first statement (which may be mistaken for a data declaration).\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\nDoorType = WOOD;        /* set default for door construction        */\n\nLockType = Door->Lock;    <\n\n\n\nHowever, if we put a line across at the start of the data and code sections, no mistakes may be made, and the start of the data and code sections can instantly be found.\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\n/*---- Data --------------------------------------------------------*/\n\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\n\n/*---- Code --------------------------------------------------------*/\n\nDoorType = WOOD;            /* set default for door construction    */\nLockType = Door->Lock;\n\n\n\nDelimiter 'weight'\nThe 'weight' of the delimiter can be used to indicate importance of the section of code or data that is being delimited. The symbols used may be for single line delimiters, or to bound multi-line comment blocks.\n\nA simple scheme would be:\n\nAsterisks (/********/) Major sections, eg. functions, data areas.\n\nEquals (/*======*/) Major sub-sections\n\nMinus (/*\n\ne.g.\n\n\n\n/********************************************************************\n*    FireOnEnemy( ShipType )\n...\n\n/*==== Prepare cannon for firing ===================================*/\n\n/*---- Load cannon -------------------------------------------------*/\n...\n\n/*---- Open gun port doors -----------------------------------------*/\n...\n\n/*==== Fire and retract cannon =====================================*/\n...\n",
-          "head": "CHAPTER 4 : Commenting\nPART 2 : COMMENTING AND NAMING\n\nCHAPTER 4 : Commenting\n4.1 Commenting fundamentals\n4.2 Comment types\n4.3 Header comments\n4.4 File Header comment\n4.5 Function header comments\n4.6 Block comments\n4.7 Trailing comments\n4.8 Commenting data\n4.9 The preprocessor and comments\n4.10 Summary\n\n<--Prev page | Next page -->\n\n4.6 Block comments\nBlock comments are typically found within functions, between 'chunks' of code. They also appear in other parts of code, for example at the start of chunks of data. There are a number of common approaches to block comments, several of which are discussed below.\n\n4.6.1 Comment size\nThere are about three different classifications of block comment, depending on its size:\n\nA single line comment will commonly describe a simple item.\nA multiple line comment, up to about 5 lines will summarize a more complex item or set of items.\nA longer comment will describe even more, although this is now tending towards a major header comment.\nGenerally, it must be remembered that a block comment has a cost in vertical space and should give value for money. For example, it may be overkill for a block comment to be bigger than the chunk of function code that it describes.\n\n4.6.2 Positioning the comment\nA block comment usually describes code below it. This association can be made clearer by using some method to explicitly associate it more closely with the code that it describes.\n\nUsing blank lines\nA simple principle is to use a blank line above the comment to physically place it closer to the line below than the line above:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nThis, however, causes a possible problem where the comment and the code are not immediately distiguishable. A solution, at the cost of more vertical space, is to put a blank line below the comment:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nIndenting the comment\nA common method of positioning is to vertically align the comment with the current indent level. This helps to associate the comment with the code below, and preserves the line of indentation. However, this reduces the amount of horizontal space available for comment, particularly at deeper levels of nesting, and may make it more difficult to distinguish between comments and code:\n\n\n\n    ResetParms();\n\n    /* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\n4.6.3 Enclosing the comment\nWhen block comments cover multiple lines, it is only necessary to use the opening and closing comment tokens. This, however, can result in the limits of the comment becoming less than immediately obvious:\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list. */\n    CheckNodes( DB_Nodes );\n\n\n\nA simple principle that can be used in most cases to clarify the limits of multi-line comments, is to put the closing '*/' directly under the opening '*/' (in a similar manner to braces).\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nHowever, reading each line from the left, it is still not immediately clear which line is a comment and which line is not, particularly if the comment is long, and contains blank lines.\n\nEnclosing from the left\nIn the previous example, you can clearly delimit the comment one line at a time by making the first character that is read an asterisk. This is using the principle of explicitness to say each time, \"This is a comment. It is not code.\"\n\n\n\n/*  Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nThere are several common variant on this, such as putting the opening '/*' on a line by itself, thus ensuring an almost-blank line before the comment and enabling easier line insertion after it. Also, the asterisk may be always put in column two or two asterisks can be used on text lines, to emphasize the comment and to be tidy in having two comment characters per line. Some horizontal space can be saved by using spaces instead of tabs to separate the text from the asterisk:\n\n\n\n/*\n** Check for all corrupt nodes and add these to the\n** Bad Data list. Any clear nodes found are added to the\n** Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n/*\n * Alternative comment block format..\n *  ..which puts one asterisk always in column 2\n */\n\n\n\nEnclosing from above\nAn alternative or an addition to white space as a method of distinguishing comments from code is to put a bar above the comment, but not below it. This dissociates the comment from the code above, whilst emphasizing its association with the code below.\n\n\n\n/***********************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nEnclosing from below\nThe comment can be dissociated more from the code below by putting a bar below it too. It is being tidy to keep it the same length as the top line. The dissociation can be further emphasized with a blank line between the comment and the code:\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n************************************************************/\n\n    CheckNodes( DB_Nodes );\n\n\n\nNote that the final '*/' is no longer below the opening '/*'. This is not so important as the limits of the comment block are very clear, although there is a danger of missing the final '/', resulting in the code below being commented out.\n\nA status comment, which describes the code above it, can be enclosed at the bottom, but not the top, to emphasize its association.\n\n\n\n/*\n*   All open databases have now been closed, with all\n*   signs of corruption reported to the corrupt data\n*   log. It is now safe to shut the system down.\n************************************************************/\n\n\n\nEnclosing from the right\nThe final step is now to tidily fill in the right hand side of the box, although this may be considered to be more trouble than it is worth, as it makes editing the comment text less easy.\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the        *\n*   Bad Data list. Any clear nodes found are added to the   *\n*   Free Data list.                                         *\n*************************************************************/\n\n\n\nA simplification of the rules about where to place the '/*' and '*/' tokens is to insist that all comments should have matching tokens on the same line. Thus all comment lines are automatically enclosed from the right and the left.\n\n\n\n/************************************************************/\n/*  Check for all corrupt nodes and add these to the        */\n/*  Bad Data list. Any clear nodes found are added to the   */\n/*  Free Data list.                                         */\n/************************************************************/\n\n\n\nWith this rule, enclosure from the top and bottom may still be optional. The right hand margin may stay justified or may collapse to a ragged right margin, which eases editing but is not as tidy:\n\n\n\n/*  Check for all corrupt nodes and add these to the */\n/*  Bad Data list. Any clear nodes found are added to the */\n/*  Free Data list. */\n\n\n\n4.6.4 Delimiters\nComments need not be used for text comments: they may also be used to separate out distinct pieces of code.\n\nSeparating chunks\nDrawing lines across the page not only separates the code from the comment, but also separates individual chunks of code, making the chunks easier to see and understand. As these are effectively single-line block comments, they can include simple comments:\n\n\n\n/*---- Close all open files ---------------------------------------*/\n\nfor ( FileNo = 0; FileNo < NofFilesOpen; FileNo++ )\n{\n    ErrNo = CloseFile( FileHandle[FileNo] );\n    if ( ErrNo != 0 )\n    {\n        FileError( ErrNo );\n    }\n}\n\n/*---- Print shutdown message ------------------------------------*/\n\nprintf( \"System closing down,\\n\" );\nprintf( \"Remove all tapes and secure in safe.\\n\");\n\n/*---- Lock terminal off ------------------------------------------*/\n...\n\n\n\nMulti-line block comments can also a similar scheme, whereby the text in the line is an effective summary for the comment block.\n\n\n\n/*---- Check window status -----------------------------------------\n*   All windows (including closed ones) must now be checked\n*   to ensure all outstanding actions have been completed.\n*-------------------------------------------------------------------*/\n\n---------------------------------------------------------------------->\n\nData/Code delimiters\nIt can be difficult to immediately find the beginning of the code at the start of a function. For example, a reader might miss the first statement (which may be mistaken for a data declaration).\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\nDoorType = WOOD;        /* set default for door construction        */\n\nLockType = Door->Lock;    <------ reader may read code from here!\n\n\n\nHowever, if we put a line across at the start of the data and code sections, no mistakes may be made, and the start of the data and code sections can instantly be found.\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\n/*---- Data --------------------------------------------------------*/\n\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\n\n/*---- Code --------------------------------------------------------*/\n\nDoorType = WOOD;            /* set default for door construction    */\nLockType = Door->Lock;\n\n\n\nDelimiter 'weight'\nThe 'weight' of the delimiter can be used to indicate importance of the section of code or data that is being delimited. The symbols used may be for single line delimiters, or to bound multi-line comment blocks.\n\nA simple scheme would be:\n\nAsterisks (/********/) Major sections, eg. functions, data areas.\n\nEquals (/*======*/) Major sub-sections\n\nMinus (/*------*/) Minor sub-sections\n\ne.g.\n\n\n\n/********************************************************************\n*    FireOnEnemy( ShipType )\n...\n\n/*==== Prepare cannon for firing ===================================*/\n\n/*---- Load cannon -------------------------------------------------*/\n...\n\n/*---- Open gun port doors -----------------------------------------*/\n...\n\n/*==== Fire and retract cannon =====================================*/\n...\n"
+          "head": "CHAPTER 4 : Commenting\nPART 2 : COMMENTING AND NAMING\n\nCHAPTER 4 : Commenting\n4.1 Commenting fundamentals\n4.2 Comment types\n4.3 Header comments\n4.4 File Header comment\n4.5 Function header comments\n4.6 Block comments\n4.7 Trailing comments\n4.8 Commenting data\n4.9 The preprocessor and comments\n4.10 Summary\n\n<\n\n4.6 Block comments\nBlock comments are typically found within functions, between 'chunks' of code. They also appear in other parts of code, for example at the start of chunks of data. There are a number of common approaches to block comments, several of which are discussed below.\n\n4.6.1 Comment size\nThere are about three different classifications of block comment, depending on its size:\n\nA single line comment will commonly describe a simple item.\nA multiple line comment, up to about 5 lines will summarize a more complex item or set of items.\nA longer comment will describe even more, although this is now tending towards a major header comment.\nGenerally, it must be remembered that a block comment has a cost in vertical space and should give value for money. For example, it may be overkill for a block comment to be bigger than the chunk of function code that it describes.\n\n4.6.2 Positioning the comment\nA block comment usually describes code below it. This association can be made clearer by using some method to explicitly associate it more closely with the code that it describes.\n\nUsing blank lines\nA simple principle is to use a blank line above the comment to physically place it closer to the line below than the line above:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nThis, however, causes a possible problem where the comment and the code are not immediately distiguishable. A solution, at the cost of more vertical space, is to put a blank line below the comment:\n\n\n\n    ResetParms();\n\n/* Close all remaining open windows */\n\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\nIndenting the comment\nA common method of positioning is to vertically align the comment with the current indent level. This helps to associate the comment with the code below, and preserves the line of indentation. However, this reduces the amount of horizontal space available for comment, particularly at deeper levels of nesting, and may make it more difficult to distinguish between comments and code:\n\n\n\n    ResetParms();\n\n    /* Close all remaining open windows */\n    for ( Win = 0; Win < NofWins; Win++ )\n        CloseWin( Win );\n\n\n\n4.6.3 Enclosing the comment\nWhen block comments cover multiple lines, it is only necessary to use the opening and closing comment tokens. This, however, can result in the limits of the comment becoming less than immediately obvious:\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list. */\n    CheckNodes( DB_Nodes );\n\n\n\nA simple principle that can be used in most cases to clarify the limits of multi-line comments, is to put the closing '*/' directly under the opening '*/' (in a similar manner to braces).\n\n\n\n/*  Check for all corrupt nodes and add these to the\n    Bad Data list. Any clear nodes found are added to the\n    Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nHowever, reading each line from the left, it is still not immediately clear which line is a comment and which line is not, particularly if the comment is long, and contains blank lines.\n\nEnclosing from the left\nIn the previous example, you can clearly delimit the comment one line at a time by making the first character that is read an asterisk. This is using the principle of explicitness to say each time, \"This is a comment. It is not code.\"\n\n\n\n/*  Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nThere are several common variant on this, such as putting the opening '/*' on a line by itself, thus ensuring an almost-blank line before the comment and enabling easier line insertion after it. Also, the asterisk may be always put in column two or two asterisks can be used on text lines, to emphasize the comment and to be tidy in having two comment characters per line. Some horizontal space can be saved by using spaces instead of tabs to separate the text from the asterisk:\n\n\n\n/*\n** Check for all corrupt nodes and add these to the\n** Bad Data list. Any clear nodes found are added to the\n** Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n/*\n * Alternative comment block format..\n *  ..which puts one asterisk always in column 2\n */\n\n\n\nEnclosing from above\nAn alternative or an addition to white space as a method of distinguishing comments from code is to put a bar above the comment, but not below it. This dissociates the comment from the code above, whilst emphasizing its association with the code below.\n\n\n\n/***********************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n*/\n    CheckNodes( DB_Nodes );\n\n\n\nEnclosing from below\nThe comment can be dissociated more from the code below by putting a bar below it too. It is being tidy to keep it the same length as the top line. The dissociation can be further emphasized with a blank line between the comment and the code:\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the\n*   Bad Data list. Any clear nodes found are added to the\n*   Free Data list.\n************************************************************/\n\n    CheckNodes( DB_Nodes );\n\n\n\nNote that the final '*/' is no longer below the opening '/*'. This is not so important as the limits of the comment block are very clear, although there is a danger of missing the final '/', resulting in the code below being commented out.\n\nA status comment, which describes the code above it, can be enclosed at the bottom, but not the top, to emphasize its association.\n\n\n\n/*\n*   All open databases have now been closed, with all\n*   signs of corruption reported to the corrupt data\n*   log. It is now safe to shut the system down.\n************************************************************/\n\n\n\nEnclosing from the right\nThe final step is now to tidily fill in the right hand side of the box, although this may be considered to be more trouble than it is worth, as it makes editing the comment text less easy.\n\n\n\n/************************************************************\n*   Check for all corrupt nodes and add these to the        *\n*   Bad Data list. Any clear nodes found are added to the   *\n*   Free Data list.                                         *\n*************************************************************/\n\n\n\nA simplification of the rules about where to place the '/*' and '*/' tokens is to insist that all comments should have matching tokens on the same line. Thus all comment lines are automatically enclosed from the right and the left.\n\n\n\n/************************************************************/\n/*  Check for all corrupt nodes and add these to the        */\n/*  Bad Data list. Any clear nodes found are added to the   */\n/*  Free Data list.                                         */\n/************************************************************/\n\n\n\nWith this rule, enclosure from the top and bottom may still be optional. The right hand margin may stay justified or may collapse to a ragged right margin, which eases editing but is not as tidy:\n\n\n\n/*  Check for all corrupt nodes and add these to the */\n/*  Bad Data list. Any clear nodes found are added to the */\n/*  Free Data list. */\n\n\n\n4.6.4 Delimiters\nComments need not be used for text comments: they may also be used to separate out distinct pieces of code.\n\nSeparating chunks\nDrawing lines across the page not only separates the code from the comment, but also separates individual chunks of code, making the chunks easier to see and understand. As these are effectively single-line block comments, they can include simple comments:\n\n\n\n/*---- Close all open files ---------------------------------------*/\n\nfor ( FileNo = 0; FileNo < NofFilesOpen; FileNo++ )\n{\n    ErrNo = CloseFile( FileHandle[FileNo] );\n    if ( ErrNo != 0 )\n    {\n        FileError( ErrNo );\n    }\n}\n\n/*---- Print shutdown message ------------------------------------*/\n\nprintf( \"System closing down,\\n\" );\nprintf( \"Remove all tapes and secure in safe.\\n\");\n\n/*---- Lock terminal off ------------------------------------------*/\n...\n\n\n\nMulti-line block comments can also a similar scheme, whereby the text in the line is an effective summary for the comment block.\n\n\n\n/*---- Check window status -----------------------------------------\n*   All windows (including closed ones) must now be checked\n*   to ensure all outstanding actions have been completed.\n*-------------------------------------------------------------------*/\n\n\n\nData/Code delimiters\nIt can be difficult to immediately find the beginning of the code at the start of a function. For example, a reader might miss the first statement (which may be mistaken for a data declaration).\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\nDoorType = WOOD;        /* set default for door construction        */\n\nLockType = Door->Lock;    <\n\n\n\nHowever, if we put a line across at the start of the data and code sections, no mistakes may be made, and the start of the data and code sections can instantly be found.\n\n\n\nint\nReadDoorStatus( S_DOOR *Door )\n\n{\n/*---- Data --------------------------------------------------------*/\n\nint     DoorType;       /* Door construction - WOOD, METAL, etc.    */\nint     LockType;       /* Make of lock - CHUBB, YALE, etc.         */\n\n/*---- Code --------------------------------------------------------*/\n\nDoorType = WOOD;            /* set default for door construction    */\nLockType = Door->Lock;\n\n\n\nDelimiter 'weight'\nThe 'weight' of the delimiter can be used to indicate importance of the section of code or data that is being delimited. The symbols used may be for single line delimiters, or to bound multi-line comment blocks.\n\nA simple scheme would be:\n\nAsterisks (/********/) Major sections, eg. functions, data areas.\n\nEquals (/*======*/) Major sub-sections\n\nMinus (/*------*/) Minor sub-sections\n\ne.g.\n\n\n\n/********************************************************************\n*    FireOnEnemy( ShipType )\n...\n\n/*==== Prepare cannon for firing ===================================*/\n\n/*---- Load cannon -------------------------------------------------*/\n...\n\n/*---- Open gun port doors -----------------------------------------*/\n...\n\n/*==== Fire and retract cannon =====================================*/\n...\n"
         }
       ]
     },
     "sql / corpus / excerpt": {
-      "reason": "Remove ordinary blocks in excerpts. Keep ambiguous markers, including dashes in unclosed blocks.",
-      "count": 168,
-      "sha256": "468c4b1f75f6a2ba2143d8fd4aeeb262c1b1ac7a61f08b3c07caf240549c7b5f",
+      "reason": "Remove closed blocks and preserve executable comment text that contains dashes, including truncated directives.",
+      "count": 102,
+      "sha256": "420197c489a06d2d3c101040910830b43b08a59e74f8ea084cacbc460c524e15",
       "examples": [
         {
           "method": "strip",
@@ -53,7 +53,7 @@
       ]
     },
     "sql / first": {
-      "reason": "Skip executable SQL and remove the first ordinary block only.",
+      "reason": "Skip executable SQL and remove only the first ordinary block.",
       "count": 2,
       "sha256": "a6bbddb69972db47521173fd27903017eb48509a64d92f2ea425b2e523232e59",
       "examples": [
@@ -72,20 +72,10 @@
       ]
     },
     "sql / fragments": {
-      "reason": "Read closed blocks before their quotes or dashes. Leave a damaged block and its contents together.",
-      "count": 3,
-      "sha256": "0399f6d83322f21cff525cba26566f19855ebd522e1f5f25a130238a74be660a",
+      "reason": "Remove a complete SQL block as one range even when its contents include dashes or unmatched quotes.",
+      "count": 2,
+      "sha256": "6e2063052a5f8536480828df29f9947a2e888185415be3b6945c9752e74087d8",
       "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "-- header\r\n/*雪😀--''>'\u0005NQ'&槸q'<}'>'q'/",
-          "release": "\r\n/*雪😀",
-          "head": "\r\n/*雪😀--''>'\u0005NQ'&槸q'<}'>'q'/"
-        },
         {
           "method": "strip",
           "options": {
@@ -94,14 +84,14 @@
           },
           "input": "x = /*雪😀--|'旿煕\r\n$$/'\n\ud854斬*/\r\n\"--\" -- drop",
           "release": "x = /*雪😀\r\n$$/'\n\ud854斬*/\r\n\"--\" -- drop",
-          "head": "x = \r\n\n\r\n\"--\" "
+          "head": "x = \r\n\n\r\n\"--\" -- drop"
         }
       ]
     },
     "sql / block boundaries": {
-      "reason": "Keep tokens apart, preserve unclosed blocks and treat a line marker inside a block as text.",
-      "count": 7,
-      "sha256": "b12fa9fa632a40496af4a0f932c632d253eb5a4353e937666416bf0065b19839",
+      "reason": "Resume after ambiguous text when dialects agree again. Preserve separators between words and operators, and avoid spaces at punctuation.",
+      "count": 13,
+      "sha256": "f1321ac502b58d077d9225725941d45e3aae05e1605e65f737e4db0b513fb3af",
       "examples": [
         {
           "method": "strip",
@@ -112,16 +102,6 @@
           "input": "a/**//**/b",
           "release": "a/**//**/b",
           "head": "a b"
-        },
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "SELECT /* unclosed -- x\nSELECT 1",
-          "release": "SELECT /* unclosed \nSELECT 1",
-          "head": "SELECT /* unclosed -- x\nSELECT 1"
         }
       ]
     },
@@ -143,7 +123,7 @@
       ]
     },
     "sql / client paths": {
-      "reason": "Skip command arguments and remove the separate SQL block on the following line.",
+      "reason": "Skip client arguments and remove the separate SQL block on the following line.",
       "count": 2,
       "sha256": "563c899e61767cbed868e96d10d95e7be0fce73a3b7a3441853aa2f316e00879",
       "examples": [
@@ -160,7 +140,7 @@
       ]
     },
     "sql / block or literal": {
-      "reason": "Strip standalone SQL blocks and blocks in SQL bodies while preserving literal and template text.",
+      "reason": "Strip independent SQL blocks and comments in SQL routine bodies while preserving literals and templates.",
       "count": 6,
       "sha256": "8c6d259cbd8117f3e64959cf731ca16f89f9ee4a03064aa11ce7c4693173fd88",
       "examples": [
@@ -177,7 +157,7 @@
       ]
     },
     "sql / nested": {
-      "reason": "Quotes inside a closed block are comment text. Keep blocks with another opener inside.",
+      "reason": "Quotes inside a closed block are comment text. Only remove blocks with the same boundaries across readings.",
       "count": 16,
       "sha256": "449f8af0e25a7d7b3d4251d84600b24c7647b18a10509f72170bb92d56a4cae8",
       "examples": [
@@ -193,44 +173,10 @@
         }
       ]
     },
-    "sql / template": {
-      "reason": "Keep dashes and apparent block openers together inside template actions, even when adjacent to code.",
-      "count": 400,
-      "sha256": "ab07c1f3374f284faad0a968231ffa11237c33c6122ec57a401520bd7a8e413c",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "x{#--a /* b--#}",
-          "release": "x{#",
-          "head": "x{#--a /* b--#}"
-        }
-      ]
-    },
-    "sql / quotes": {
-      "reason": "A quoted value containing a block opener ends before the following line comment, including after a string prefix.",
-      "count": 356,
-      "sha256": "cb82de565a64ad5ddc6cafb44ad1cb9fa30520808bf57beaf8c5afc96413199a",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "R'a /* b'\ny = \"a -- b\" -- drop",
-          "release": "R'a /* b'\ny = \"a -- b\" -- drop",
-          "head": "R'a /* b'\ny = \"a -- b\" "
-        }
-      ]
-    },
     "sql / comments": {
-      "reason": "Strip ordinary blocks as a unit. Preserve nested or unfinished blocks and ambiguous inline double minus signs.",
-      "count": 2458,
-      "sha256": "78c73ab4ba829cb4cd6b8501f5eddfe676ae34288c66665ebe61f3128ed17445",
+      "reason": "Remove ordinary blocks as a unit. If a path such as @x/* is ambiguous, keep the closing delimiter and following code even when the block contains a double dash.",
+      "count": 2065,
+      "sha256": "51ad53d315b11ef4d10ca8e3b88e12ae4864e0e852af4fccb90635494e0bd3a0",
       "examples": [
         {
           "method": "strip",
@@ -238,19 +184,9 @@
             "language": "sql",
             "preserveNewlines": true
           },
-          "input": "x--a /* b",
-          "release": "x",
-          "head": "x--a /* b"
-        },
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "x/*--x*/)\ny = \"a -- b\" -- drop",
-          "release": "x/*\ny = \"a -- b\" ",
-          "head": "x )\ny = \"a -- b\" "
+          "input": "/*a -- b*/ + x\ny = \"a -- b\" -- drop",
+          "release": "/*a \ny = \"a -- b\" ",
+          "head": " + x\ny = \"a -- b\" "
         },
         {
           "method": "strip",
@@ -261,64 +197,6 @@
           "input": "/*\"*/",
           "release": "/*\"*/",
           "head": ""
-        }
-      ]
-    }
-  },
-  "known tradeoffs": {
-    "sql / corpus / generated": {
-      "reason": "Keep mixed markers where the block end or the meaning of two adjacent minus signs is unclear.",
-      "count": 84,
-      "sha256": "25c2b17aeb3ddc4ef035ee997c946c12a50c0c2be6db3cfcfdf03b2ce6dc8c52",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "line": true,
-            "block": false,
-            "keepProtected": true,
-            "preserveNewlines": false,
-            "safe": false,
-            "first": true
-          },
-          "input": "<!--/*!",
-          "release": "<!",
-          "head": "<!--/*!"
-        }
-      ]
-    },
-    "sql / arrays": {
-      "reason": "A bracket can quote a name or start an array. An ambiguous closing bracket can leave a real line comment.",
-      "count": 4,
-      "sha256": "4a3155c038c2144f97a3c069b61bd8511077649504b54039486f83c01606f700",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "SELECT ARRAY[\"/**/\", -- note\n\"/**/\"];",
-          "release": "SELECT ARRAY[\"/**/\", \n\"/**/\"];",
-          "head": "SELECT ARRAY[\"/**/\", -- note\n\"/**/\"];"
-        }
-      ]
-    },
-    "sql / oracle": {
-      "reason": "Look for a line comment after the quoted value. Keep it if a backslash makes the closing quote ambiguous.",
-      "count": 2400,
-      "sha256": "0c66e5f325282830931bebd4970b7679f211b702430bf84bb69f1657bc0a619a",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "xq'!a /* b!'\ny = \"a -- b\" -- drop",
-          "release": "xq'!a /* b!'\ny = \"a -- b\" -- drop",
-          "head": "xq'!a /* b!'\ny = \"a -- b\" "
         },
         {
           "method": "strip",
@@ -326,43 +204,33 @@
             "language": "sql",
             "preserveNewlines": true
           },
-          "input": "xq'\\a /* b\\'\ny = \"a -- b\" -- drop",
-          "release": "xq'\\a /* b\\'\ny = \"a -- b\" ",
-          "head": "xq'\\a /* b\\'\ny = \"a -- b\" -- drop"
+          "input": "@x/*--x*/",
+          "release": "@x/*",
+          "head": "@x/*--x*/"
         }
       ]
-    },
-    "sql / dollar": {
-      "reason": "An identifier can include dollars. With no clear closing block delimiter, the following line comment stays.",
-      "count": 80,
-      "sha256": "074eb378b1c3a91db1a5f89743cc526bc13a6429164f3d2ef74166716beab476",
+    }
+  },
+  "known tradeoffs": {
+    "sql / corpus / generated": {
+      "reason": "Keep executable SQL even in a damaged fragment where the directive has no closing delimiter.",
+      "count": 28,
+      "sha256": "888507ba41f1b1141c1ede5c0ddbf7cd7d31e69e04aa7fed767a025bd03ef5b5",
       "examples": [
         {
           "method": "strip",
           "options": {
             "language": "sql",
-            "preserveNewlines": true
+            "line": true,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": false,
+            "safe": true,
+            "first": false
           },
-          "input": "x$$a /* b$$\ny = \"a -- b\" -- drop",
-          "release": "x$$a /* b$$\ny = \"a -- b\" ",
-          "head": "x$$a /* b$$\ny = \"a -- b\" -- drop"
-        }
-      ]
-    },
-    "sql / copy": {
-      "reason": "Treat COPY rows as data. A damaged row terminator can leave the next line comment in place.",
-      "count": 126,
-      "sha256": "cd695ac31037122d017de031e9eeb85cd7280cb1830488b9669101a86710d6ec",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "sql",
-            "preserveNewlines": true
-          },
-          "input": "COPY t FROM STDIN;\na /* b\n\\.)\ny = \"a -- b\" -- drop",
-          "release": "COPY t FROM STDIN;\na /* b\n\\.)\ny = \"a -- b\" ",
-          "head": "COPY t FROM STDIN;\na /* b\n\\.)\ny = \"a -- b\" -- drop"
+          "input": "/*!\\#!]]//<!--",
+          "release": "/*!\\#!]]//<!",
+          "head": "/*!\\#!]]//<!--"
         }
       ]
     }

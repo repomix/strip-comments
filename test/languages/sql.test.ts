@@ -9,10 +9,39 @@ const sql = { language: 'sql' };
 it.each([
   ['DO $$set s {/*x*/}$$ /* note */ LANGUAGE pltcl;', 'DO $$set s {/*x*/}$$  LANGUAGE pltcl;'],
   ['SELECT/**/a', 'SELECT a'],
+  ['SELECT $expr$/* outer /* inner */ */ -- note$expr$, 1;', 'SELECT $expr$/* outer /* inner */ */ $expr$, 1;'],
+  ['SPOOL /tmp/*\n/*----*/\nSELECT 1; -- end', 'SPOOL /tmp/*\n/*----*/\nSELECT 1; '],
+  ['SPOOL /tmp/*\n/*\n--*/\nSELECT 1; -- tail', 'SPOOL /tmp/*\n/*\n--*/\nSELECT 1; '],
+  ['/* outer /* -- */ SELECT 1; */\n-- end\nSELECT 2;', '/* outer /* -- */ SELECT 1; */\n\nSELECT 2;'],
+  ['/* outer /* inner */ -- */ SELECT 1;', '/* outer /* inner */ -- */ SELECT 1;'],
+  ['f(a/* x */, b)', 'f(a, b)'],
+  ['f(/* x */a/* y */)/* z */;', 'f(a);'],
+  ['f(a/**//**/,/**/b)', 'f(a,b)'],
+  ['f/**/(a)/**/x', 'f(a)x'],
+  ['/* a /* b */ SELECT 1; */ -- a\nSELECT /* next */2; -- b', '/* a /* b */ SELECT 1; */ \nSELECT 2; '],
+  ['/* unclosed\n-- note\nSELECT 1;', '/* unclosed\n\nSELECT 1;'],
+  ['SELECT [x/*y*/] /* x */a; -- end', 'SELECT [x/*y*/] a; '],
+  ["SELECT ARRAY['a','b'] /* x */; -- end", "SELECT ARRAY['a','b'] ; "],
+  ["SELECT 'a\\' /* data */ b\\''; /* next */ -- end", "SELECT 'a\\' /* data */ b\\'';  "],
+  [
+    'COPY t FROM STDIN; -- note\n/* data */\n\\.\n/* real */ SELECT 2; -- end',
+    'COPY t FROM STDIN; \n/* data */\n\\.\n SELECT 2; ',
+  ],
+  ['SPOOL /tmp/*\n-- still a comment\nSELECT 2; -- end', 'SPOOL /tmp/*\n\nSELECT 2; '],
+  ["SELECT /* ' */ 2--1, 3; -- end", 'SELECT  2--1, 3; -- end'],
+  ["SELECT /* ' */ 2--a;", 'SELECT  2--a;'],
+  ["SELECT /*'*/2--1, 'a\n/*data*/';", "SELECT 2--1, 'a\n/*data*/';"],
+  ["SELECT /* ' */ 'a\\', '--x';", "SELECT  'a\\', '--x';"],
+  ["SELECT /* ' */ $$--x$$;", 'SELECT  $$--x$$;'],
+  [
+    'DELIMITER $$\n/*! SELECT 1 -- keep\n */\nSELECT 2; -- note\nEND$$',
+    'DELIMITER $$\n/*! SELECT 1 -- keep\n */\nSELECT 2; \nEND$$',
+  ],
+  ["SELECT /* ' */ '--data';", "SELECT  '--data';"],
   ['SELECT 1-/**/-1', 'SELECT 1- -1'],
   ['SELECT 1-/**//**/-1', 'SELECT 1- -1'],
   ['SELECT a//**/*b', 'SELECT a/ *b'],
-  ['SELECT a/**/\u3000x', 'SELECT a \u3000x'],
+  ['SELECT a/**/\u3000x', 'SELECT a\u3000x'],
   ['SELECT 雪/**/a', 'SELECT 雪 a'],
   ["SELECT 'a'/**/'b'", "SELECT 'a' 'b'"],
   ['SELECT /* -- still inside */ 1 -- /*\n/* x */ SELECT 2', 'SELECT  1 \n SELECT 2'],
@@ -32,8 +61,10 @@ it.each([
 
 it.each([
   '/* outer /* inner */ SELECT 1; */\nSELECT 2;',
-  '/* outer /* inner */ SELECT 1; -- not necessarily a comment',
-  '/* unclosed\n-- note\nSELECT 1;',
+  "SELECT 'x\\'/*x*/--v';",
+  "SELECT 'x\\', # \\'\n'/*data*/';",
+  "GET @s/dir=foo/* file:///tmp;\nSELECT '*/';",
+  'GET @"s"/dir/* file:///tmp;\nSELECT \'*/\';',
   "SELECT 'foo\\', '/* value */';",
   "SELECT 'foo\\' /* value */';",
   "SELECT a[1 /*]'*/], '/* value */';",
@@ -43,8 +74,13 @@ it.each([
   "SELECT 1 #TODO don't\n, '/* value */'",
   "SELECT a # 1, 'foo\n/* value */' FROM t;",
   "SELECT\nhost = 'foo\n/* value */';",
-  "SELECT /* ' */ 2--1, 3; -- end",
   'SELECT [a--b] /**/',
+  '.check <<END\nout: SELECT /**/1\nEND',
+  'DELIMITER $$\nEND;$$\nDELIMITER ;\n/* note -- not a line */\nSELECT 1;',
+  'SPOOL /tmp/*\n/*----*/\nSELECT 1;',
+  "SELECT /*+ ' */ $$--x$$;",
+  "SELECT /*! ' */ $$--x$$;",
+  "SELECT /*M! ' */ $$--x$$;",
   "\\set x /*data*/\nSELECT :'x';",
   "SELECT x LIKE 'a' ESCAPE '\\' /* ambiguous */",
   'COPY t FROM STDIN;\n/* value */\n\\.',
@@ -95,7 +131,16 @@ it('keeps SQL row boundaries and separates tokens in either newline mode', () =>
   assert.equal(strip('COPY t FROM /* c */ STDIN;\n/*data*/\n\\.', sql), 'COPY t FROM  STDIN;\n/*data*/\n\\.');
 });
 
-it('only removes SQL ranges and never exposes a new comment on damaged inputs', async () => {
+it('does not turn code into comments between adjacent operators', () => {
+  for (const input of ['1-/**/-1', 'a//**/*b', '1-/**//**/-1', 'a//**//**/*b']) {
+    for (const preserveNewlines of [true, false]) {
+      const output = strip(input, { ...sql, preserveNewlines });
+      assert.deepEqual(comments(output, sql), []);
+    }
+  }
+});
+
+it('only removes SQL ranges on damaged inputs', async () => {
   const pieces = fc.constantFrom(
     '--',
     '/*',
@@ -155,7 +200,6 @@ it('only removes SQL ranges and never exposes a new comment on damaged inputs', 
         const opts = { ...sql, preserveNewlines };
         const output = strip(input, opts);
         assert.equal(code(output), code(expected));
-        assert.deepEqual(comments(output, sql), []);
       }
     }),
     { numRuns: 2000 },

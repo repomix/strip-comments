@@ -1,5 +1,3 @@
-import { Kind } from '../comments.js';
-import { emit, layout } from './emit.js';
 import { actionEnd } from './templates.js';
 
 const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -22,152 +20,142 @@ function sqlBody(input: string, start: number, end: number) {
   return !/^as$/i.test(prefix[1]) && endOfStatement.test(input);
 }
 
-function quoted(input: string, start: number) {
+type Reading = { brackets?: boolean; nested?: boolean; mysql?: boolean; escapes?: boolean };
+type Span = { start: number; end: number; remove: boolean; nested?: boolean };
+
+function quoted(input: string, start: number, mode: Reading) {
   const quote = input[start];
-  // BigQuery triples can contain a lone quote. A different dialect may
-  // see a doubled quote and close the string much earlier.
+  // Triple-quoted values can contain lone quotes in BigQuery.
   if (input[start + 1] === quote && input[start + 2] === quote) return input.length;
-  if (quote === "'" && /[qQ]/.test(input[start - 1])) {
-    oracle.lastIndex = start;
-    const match = oracle.exec(input);
-    if (match) {
-      const close = `${pairs[match[1]] || match[1]}'`;
-      const end = input.indexOf(close, oracle.lastIndex);
-      return end < 0 ? input.length : end + close.length;
-    }
+  oracle.lastIndex = escapedString.lastIndex = start;
+  const match = quote === "'" && oracle.exec(input);
+  if (match) {
+    const end = input.indexOf(`${pairs[match[1]] || match[1]}'`, oracle.lastIndex);
+    return end < 0 ? input.length : end + 2;
   }
-  let i = input.indexOf(quote, start + 1);
-  while (i >= 0) {
-    if (input[i - 1] === '\\') {
-      let from = i - 1;
-      while (input[from - 1] === '\\') from--;
-      if ((i - from) % 2) {
-        // In standard SQL the quote ends the value. In MySQL it may
-        // be literal. E'...' explicitly selects backslash escapes.
-        escapedString.lastIndex = start;
-        if (!escapedString.test(input)) return input.length;
-        i = input.indexOf(quote, i + 1);
-        continue;
-      }
+  const escapes = mode.escapes || escapedString.test(input);
+  for (let i = start + 1; i < input.length; i++) {
+    if (escapes && input[i] === '\\') i++;
+    else if (input[i] === quote) {
+      if (input[i + 1] !== quote) return i + 1;
+      i++;
     }
-    if (input[i + 1] !== quote) return i + 1;
-    i = input.indexOf(quote, i + 2);
   }
   return input.length;
 }
 
-// Keep client commands, stage paths and templates out of the SQL token stream.
-const punctuation =
-  /--.*|\/\*|['"`[]|\{[{%#]|\$(?<![\w$\x80-\uffff]\$)(?:[a-zA-Z_\x80-\uffff][\w\x80-\uffff]*)?\$|:\/\/|@[\w%.~]+(?:\/[\w%.~-]+)*\/\*|[#\\!]/g;
-const clientWords = /\b(?:spool|host|stdin)\b/i;
-const withCommands = new RegExp(`${punctuation.source}|${clientWords.source}`, 'gi');
-const command = /(?:#|(?<=^[ \t]*)(?:\\(?:\w+|!)|spool\b|host\b|!)).*/imy;
+const special =
+  /--|\/\*|['"`[]|\{[{%#]|\$(?<![\w$\x80-\uffff]\$)(?:[a-z_\x80-\uffff][\w\x80-\uffff]*)?\$|\.check[ \t]+<<|:\/\/|@[^@\s;]*\/\*|[#\\!]|\b(?:spool|host|stdin)\b/gi;
+const command = /(?<=^[ \t]*)(?:\\(?:\w+|!)|spool\b|host\b|!).*/imy;
 const stdin = /\bstdin\b/iy;
-const from = /(?<=\bfrom\s+)stdin/iy;
+const fromStdin = /(?<=\bfrom\s+)stdin/iy;
+const delimiter = /(?<=^[ \t]*delimiter[ \t]+)\$\$/imy;
 const terminator = /^\\\.$/gm;
-const subtraction = /(?<=[^ \t\r\n;][ \t]*)--(?=[^\s+])/y;
-const blockEdge = /\*\/|\/\*|\{[{%#]/g;
+const line = /.*/y;
+const edge = /\*\/|\/\*|\{[{%#]/g;
 
-function scan(input: string, offset: number, found: number[], limit: number) {
-  // Avoid looking for words between every pair of quotes in large dumps.
-  const special = clientWords.test(input.slice(offset, limit)) ? withCommands : punctuation;
-  let lastClose: number | undefined;
+function scan(input: string, offset: number, limit: number, mode: Reading, spans: Span[]) {
   special.lastIndex = offset;
   while (special.lastIndex < limit) {
     const match = special.exec(input);
-    if (!match) return;
+    if (!match || match.index >= limit) return;
     const start = match.index;
     const token = match[0];
     const end = special.lastIndex;
-    if (token.startsWith('--')) {
-      // MySQL can read an inline 2--1 as subtraction. Removing a
-      // quoted block before it must not expose the rest as a comment.
-      subtraction.lastIndex = start;
-      if (subtraction.test(input) || /^--\+?\d/.test(token)) return;
-      found.push(Kind.Line, start, end);
+    // These markers only bound the search for blocks. The table owns lines.
+    if (token === '--' || (token === '#' && mode.mysql)) {
+      if (token === '--' && mode.mysql && /\S/.test(input[end])) continue;
+      line.lastIndex = end;
+      line.test(input);
+      special.lastIndex = line.lastIndex;
     } else if (token === '/*') {
-      // The first */ can expose code in one dialect and still be inside
-      // a comment in another. Don't guess where scanning can safely resume.
-      blockEdge.lastIndex = end;
-      if (blockEdge.exec(input)?.[0] !== '*/') return;
-      special.lastIndex = blockEdge.lastIndex;
-      if (!/[!+]/.test(input[end]) && !input.startsWith('M!', end)) found.push(Kind.Block, start, special.lastIndex);
+      edge.lastIndex = end;
+      let depth = 1;
+      let nested = false;
+      const remove = !/[!+]/.test(input[end]) && !input.startsWith('M!', end);
+      while (depth) {
+        const next = edge.exec(input)?.[0];
+        if (!next) return;
+        if (next === '*/') depth--;
+        else if (next === '/*') {
+          nested = true;
+          if (mode.nested) depth++;
+        } else return; // A template can generate either delimiter.
+      }
+      special.lastIndex = edge.lastIndex;
+      spans.push({ start, end: special.lastIndex, remove, nested });
     } else if (token === '[') {
+      if (!mode.brackets) continue;
       let i = input.indexOf(']', end);
       while (i !== -1 && input[i + 1] === ']') i = input.indexOf(']', i + 2);
-      // In a subscript or array, a ']' can itself be quoted. Don't
-      // resume after a possible identifier in the middle of a value.
       if (i < 0) return;
-      const name = input.slice(end, i);
-      if (/['"`$]|--/.test(name)) return;
-      if (name.includes('/*')) {
-        lastClose ??= input.slice(offset).lastIndexOf('*/');
-        if (lastClose > i - offset) return;
-      }
       special.lastIndex = i + 1;
     } else if (token[0] === '$') {
+      delimiter.lastIndex = start;
+      if (delimiter.test(input)) continue;
       const close = input.indexOf(token, end);
       if (close < 0) return;
-      // DO and function bodies contain SQL. Limit even an unterminated
-      // comment to that body. Other dollar quotes are literal values.
-      if (!offset && sqlBody(input, start, close + token.length)) scan(input.slice(0, close), end, found, close);
+      // Bound line comments and possible block openers by the dollar delimiter.
+      if (!offset && sqlBody(input, start, close + token.length)) {
+        scan(input.slice(0, close), end, close, mode, spans);
+      }
+      spans.push({ start: close, end: close + token.length, remove: false });
       special.lastIndex = close + token.length;
-    } else if (token[0] === '@' || token === '://') {
-      // A client path like file://dir/* or @stage/dir/* could otherwise
-      // consume a statement as far as a literal '*/' on a later line.
+    } else if (token[0] === '@' || token === '://' || token[0] === '.') {
+      // Client path globs and SQLite shell expectations can contain SQL text.
       return;
     } else if (token[0] === '{') {
-      const close = token[1] === '{' ? '}}' : `${token[1]}}`;
-      const at = actionEnd(input, end, close);
+      const at = actionEnd(input, end, token[1] === '{' ? '}}' : `${token[1]}}`);
       if (at < 0) return;
       special.lastIndex = at + 2;
     } else if (token === "'" || token === '"' || token === '`') {
-      special.lastIndex = quoted(input, start);
+      special.lastIndex = quoted(input, start, mode);
     } else {
-      command.lastIndex = stdin.lastIndex = from.lastIndex = start;
-      const row = command.exec(input);
-      if (stdin.test(input) || (row && /^\\copy\b.*\bstdin\b/i.test(row[0]))) {
-        // COPY and \copy can have comments before STDIN. The following
-        // rows are data, even when one looks exactly like a comment.
-        if (!row && !from.test(input)) return;
+      command.lastIndex = stdin.lastIndex = fromStdin.lastIndex = start;
+      const row = command.exec(input)?.[0];
+      if (stdin.test(input) || (row && /^\\copy\b.*\bstdin\b/i.test(row))) {
+        if (!row && !fromStdin.test(input)) return;
         terminator.lastIndex = end;
         if (!terminator.test(input)) return;
         special.lastIndex = terminator.lastIndex;
+        const newline = input.slice(end, special.lastIndex).search(/[\r\n]/);
+        if (newline >= 0) spans.push({ start: end + newline, end: special.lastIndex, remove: false });
       } else if (row) {
-        // HOST can be a column, # an operator. A quote on that line
-        // could open a multiline SQL value rather than belong to a command.
-        if (!row[0].startsWith('\\') && (/['"`$[]/.test(row[0]) || (token !== '!' && row[0].includes('/*')))) return;
+        if (!row.startsWith('\\') && (/['"`$[]/.test(row) || (token !== '!' && row.includes('/*')))) return;
         special.lastIndex = command.lastIndex;
       }
     }
   }
 }
 
-// Removing the last opener can switch back to the original -- reader.
-// Never expose data on a second pass, as in /**/[a--b]. Only check
-// inputs that still have markers outside the ranges we just found.
-function retainedMarker(input: string, ranges: number[]) {
-  let last = 0;
-  for (let i = 0; i < ranges.length; i += 3) {
-    const gap = input.slice(last, ranges[i + 1]);
-    if (gap.includes('--') || gap.includes('/*')) return true;
-    last = ranges[i + 2];
+// Match ordinary blocks under standard SQL, MySQL (with and without
+// backslash escapes), SQLite, SQL Server and PostgreSQL. Skip readings
+// that cannot differ before the last ordinary opener.
+export function sqlBlocks(input: string) {
+  // Simple directives, including backtick-quoted table names in dumps,
+  // need only the line table. Other quotes or dashes can affect later SQL.
+  const opener = /\/\*(?!(?:[!+]|M!)(?:[^*'"`\r\n-]|`\w+`)*\*\/)/g;
+  let limit = 0;
+  while (opener.test(input)) limit = opener.lastIndex;
+  const spans: Span[] = [];
+  scan(input, 0, limit, {}, spans);
+  if (!spans.length) return spans;
+  const prefix = input.slice(0, limit);
+  const readings: Reading[] = [];
+  if (/[\\#]|--\S/.test(prefix)) readings.push({ mysql: true, escapes: true });
+  if (prefix.includes('\\') && /#|--\S/.test(prefix)) readings.push({ mysql: true });
+  // A simple [name] contains no delimiter in either reading.
+  if (/\[(?![\w. ]*\](?!\]))/.test(prefix)) readings.push({ brackets: true }, { brackets: true, nested: true });
+  if (spans.some((s) => s.nested)) readings.push({ nested: true });
+  let agreed = spans.filter((s) => !s.nested);
+  for (const reading of readings) {
+    const other: Span[] = [];
+    scan(input, 0, limit, reading, other);
+    let i = 0;
+    agreed = agreed.filter((span) => {
+      while (i < other.length && other[i].start < span.start) i++;
+      return other[i]?.start === span.start && other[i].end === span.end;
+    });
   }
-  return input.includes('--', last) || input.includes('/*', last);
-}
-
-export function scanSql(input: string, limit: number, read: (text: string) => number[]) {
-  const found: number[] = [];
-  scan(input, 0, found, limit);
-  if (found.length && retainedMarker(input, found)) {
-    for (const preserveNewlines of [false, true]) {
-      const rest = emit(input, found, { separateTokens: true }, layout({ preserveNewlines }));
-      if (rest.includes('/*')) {
-        const next: number[] = [];
-        scan(rest, 0, next, rest.length);
-        if (next.length) return [];
-      } else if (read(rest).length) return [];
-    }
-  }
-  return found;
+  return agreed;
 }

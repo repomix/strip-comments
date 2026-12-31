@@ -300,6 +300,16 @@ const sql: Strings = {
   '`': [quoted('`', { doubled: true, multiline })],
 };
 
+// In the gaps, bracketed names and executable directives can still
+// contain -- even after the block reader has stopped.
+const sqlGaps: Strings = {
+  ...sql,
+  // Dumps contain many simple values. Skip them in one match.
+  "'": [[/(?<!\w)'[^'\\]*'(?!')/y, { close: '' }], ...sql["'"]],
+  '[': [[/\[[^['"`\]\r\n]*\]/y, { close: '' }]],
+  '/': [[/\/\*(?:[!+]|M!)/y, { close: '*/', multiline }]],
+};
+
 // The last three quotes close the value. One or two more belong to its text.
 const toml: Strings = {
   '{': [[jinjaComment, { close: '' }]],
@@ -438,6 +448,7 @@ export const strings = {
   elixir,
   lua,
   sql,
+  sqlGaps,
   css,
   sass,
   less,

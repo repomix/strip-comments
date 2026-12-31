@@ -10,7 +10,7 @@ import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
 import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
-import { scanSql } from './sql.js';
+import { sqlBlocks } from './sql.js';
 import { type Strings, strings } from './strings.js';
 import { scanYaml } from './yaml.js';
 
@@ -160,7 +160,10 @@ function setup(lang: Language) {
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
-    alternate: lang === languages.sql ? { marker: '/*', scan: scanSql } : undefined,
+    blockReader:
+      lang === languages.sql
+        ? { open: '/*', line: '--', closingLine: /^(?:(?!\/\*).)*?\*\//, scan: sqlBlocks, strings: strings.sqlGaps }
+        : undefined,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
@@ -177,7 +180,7 @@ function setup(lang: Language) {
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),
-    text: table(outside, text + newline + (markup?.end[0] ?? '')),
+    text: table(outside, text + (lang === languages.sql ? '[' : '') + newline + (markup?.end[0] ?? '')),
     block: table(inside, `\\${newline}`),
   };
 }
