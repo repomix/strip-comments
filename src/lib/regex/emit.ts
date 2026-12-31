@@ -4,6 +4,7 @@ import { blockRun, type Edges, wholeInput } from '../lines.js';
 
 interface Traits {
   separateWords?: boolean;
+  separateTokens?: boolean;
   multilineLine?: boolean;
 }
 
@@ -37,7 +38,7 @@ export function emit(
   const limit = first ? 3 : ranges.length;
   let output = '';
   let last = 0;
-  let wordBefore = false;
+  let separateBefore = false;
   let checked = -1; // last block in a run that shares a line with code
   for (let i = 0; i < limit; i += 3) {
     const block = !(ranges[i] & Kind.Line);
@@ -48,21 +49,32 @@ export function emit(
       if (run.to >= 0) {
         output += input.slice(last, run.from);
         last = run.to;
-        wordBefore = false;
+        separateBefore = false;
         i = run.index;
         continue;
       }
       checked = run.index;
     }
     // Carry the left boundary across adjacent removed blocks.
-    if (traits.separateWords && start > last) wordBefore = isWord(input.charCodeAt(start - 1));
+    if (start > last) {
+      if (traits.separateTokens) separateBefore = !/[\s(),;]/.test(input[start - 1]);
+      else if (traits.separateWords) separateBefore = isWord(input.charCodeAt(start - 1));
+    }
     output += input.slice(last, start);
     if (block) {
       const lines = preserveBlocks ? breaks(input, start, end) : '';
       if (lines) {
         output += lines;
-        wordBefore = false;
-      } else if (wordBefore && isWord(input.charCodeAt(end))) output += ' ';
+        separateBefore = false;
+      } else if (
+        separateBefore &&
+        !(traits.separateTokens && i + 3 < limit && ranges[i + 4] === end && !(ranges[i + 3] & Kind.Line)) &&
+        (traits.separateTokens ? end < input.length && !/[\s(),;]/.test(input[end]) : isWord(input.charCodeAt(end)))
+      ) {
+        // A gap also keeps operators apart, including -/**/- and //**/*.
+        output += ' ';
+        separateBefore = false;
+      }
     } else if (traits.multilineLine && preserveLines) output += breaks(input, start, end);
     last = end;
   }

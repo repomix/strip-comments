@@ -287,8 +287,6 @@ const sql: Strings = {
   // Without -- there is no SQL line comment to protect. Skipping quotes
   // in such a tag could change how a later line is stripped.
   '{': [[/(?<=^[ \t]*|[%#}]\}[ \t]*)\{#(?:(?!\{#|#\}|--)[\s\S])*?--(?:(?!\{#)[\s\S])*?#\}/my, { close: '' }]],
-  // Protect -- in simple headers without crossing a quote, nested opener or line break.
-  '/': [[/(?<=(?:^|\n)[ \t]*)\/\*[^*'"`$\r\n]*\*\/(?=[ \t]*(?:\r?\n|$))/y, { close: '' }]],
   '"': [quoted('"', { escapePrefix: backslash, doubled: true, multiline })],
   // A word-internal apostrophe in dollar-quoted prose must not shift
   // subsequent strings. Allow the common single-letter SQL prefixes.
@@ -300,6 +298,23 @@ const sql: Strings = {
     [/(?<!\w)'|(?<=(?<!\w)[NEBX])'/iy, { close: "'", escapePrefix: backslash, doubled: true, multiline }],
   ],
   '`': [quoted('`', { doubled: true, multiline })],
+};
+
+// In the gaps, bracketed names and executable directives can still
+// contain -- even after the block reader has stopped.
+const sqlGaps: Strings = {
+  ...sql,
+  // Dumps contain many simple values. Skip them in one match.
+  "'": [[/(?<!\w)'[^'\\]*'(?!')/y, { close: '' }], ...sql["'"]],
+  '[': [[/\[[^['"`\]\r\n]*\]/y, { close: '' }]],
+  '/': [[/\/\*(?:[!+]|M!)/y, { close: '*/', multiline }]],
+};
+
+// A trailing backslash does not escape the quote in standard SQL.
+// E strings and Oracle q strings still use their own escaping rules.
+const sqlStandard: Strings = {
+  ...sqlGaps,
+  "'": [[/(?<!\w)'|(?<=(?<!\w)[NBX])'/iy, { close: "'", doubled: true, multiline }], ...sql["'"]],
 };
 
 // The last three quotes close the value. One or two more belong to its text.
@@ -440,6 +455,8 @@ export const strings = {
   elixir,
   lua,
   sql,
+  sqlGaps,
+  sqlStandard,
   css,
   sass,
   less,

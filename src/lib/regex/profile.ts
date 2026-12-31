@@ -10,11 +10,16 @@ import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
 import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
+import { tokenizeSql } from './sql.js';
 import { type Strings, strings } from './strings.js';
 import { scanYaml } from './yaml.js';
 
 type Language = (typeof languages)[string];
+export type TableReader = (input: string, profile: Profile, end: number) => number[];
 interface Rules {
+  tokenize?: (input: string, profile: Profile, end: number, table: TableReader) => number[];
+  separateTokens?: boolean;
+  extraText?: string;
   hashbang?: boolean;
   escapeOutside?: boolean;
   longBrackets?: string;
@@ -28,7 +33,11 @@ const markers = new Map<Language, Markers>();
 function register(language: Language, outside: string[], inside: string[] = [], strings?: Strings, rules: Rules = {}) {
   markers.set(language, { outside, inside, strings, hashbang: outside.includes('#'), ...rules });
 }
-register(languages.sql, ['--'], [], strings.sql);
+register(languages.sql, ['--', '/*'], [], strings.sql, {
+  tokenize: tokenizeSql,
+  separateTokens: true,
+  extraText: '[',
+});
 register(languages.ada, ['--']);
 register(languages.apl, ['⍝']);
 register(languages.applescript, ['(*'], ['*)', '(*']);
@@ -159,6 +168,7 @@ function setup(lang: Language) {
     longBrackets: known?.longBrackets,
     multilineLine: known?.multilineLine,
     scan: scanners.get(lang),
+    tokenize: known?.tokenize,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
@@ -166,6 +176,7 @@ function setup(lang: Language) {
     nested: lang.NESTED_BLOCK_COMMENTS,
     lineStart,
     strings: known?.strings,
+    separateTokens: known?.separateTokens,
     separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
     markup,
     customProperties: lang === languages.scss || lang === languages.less,
@@ -174,7 +185,7 @@ function setup(lang: Language) {
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),
-    text: table(outside, text + newline + (markup?.end[0] ?? '')),
+    text: table(outside, text + (known?.extraText ?? '') + newline + (markup?.end[0] ?? '')),
     block: table(inside, `\\${newline}`),
   };
 }
