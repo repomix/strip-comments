@@ -1,4 +1,4 @@
-import { Kind, mark } from './comments.js';
+import { slashKind } from '../comments.js';
 import { type Strings, skipString } from './strings.js';
 
 const reach = 1000;
@@ -8,12 +8,6 @@ const property = /(?:[\n\r;{}]|\*\/)[ \t]*--(?:[\w\u0080-\uffff-]|\\.|[#@]\{[^\n
 const urlEnd = /[\s;"'`)\]}]|\/\*/g;
 const special = /["'`(\\]|\/[/*]/g;
 const comments = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };
-
-// All three style languages protect //!, /*! and /**!.
-export function slashKind(input: string, pos: number, block: boolean) {
-  if (!block) return mark(Kind.Line, input[pos + 2]);
-  return mark(Kind.Block, input[pos + 2] === '*' ? input[pos + 3] : input[pos + 2]);
-}
 
 function isUrl(input: string, pos: number) {
   scheme.lastIndex = pos;

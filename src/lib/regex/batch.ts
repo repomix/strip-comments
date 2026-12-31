@@ -1,4 +1,4 @@
-import { Kind, mark, type Scan } from './comments.js';
+import { Kind, mark, type Scan } from '../comments.js';
 
 // Labels inside compound commands can change cmd.exe's control flow.
 // Leave those, redirection, and continued commands alone.

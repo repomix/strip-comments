@@ -27,7 +27,7 @@ describe('linear scanning', () => {
     const ranges = scanComments(lines.join('\n'), true);
     // the old indexOf per generic took several seconds here
     assert.ok(Date.now() - start < 1000, `took ${Date.now() - start} ms`);
-    assert.strictEqual(ranges.length, 100000);
+    assert.strictEqual(ranges.length, 50000 * 3);
   });
 
   it('should stay linear on repeated ambiguous await expressions', { timeout: 10000 }, () => {

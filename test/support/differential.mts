@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as babel from '@babel/parser';
-import { scanComments } from '../../build/lib/scanner.js';
+import { certainComments } from './candidates.mts';
 
 const EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts']);
 const NO_JSX = new Set(['.ts', '.mts', '.cts']);
@@ -87,7 +87,7 @@ const compareFiles = (files: string[]) => {
     result.bytes += input.length;
     result.comments += expected.length / 2;
     result.docs.push({ input, jsx, typescript: isTypeScript(file) });
-    if (scanComments(input, jsx, isTypeScript(file)).join(',') !== expected.join(',')) {
+    if (certainComments(input, jsx, isTypeScript(file)).join(',') !== expected.join(',')) {
       result.mismatches.push(file);
     }
   }

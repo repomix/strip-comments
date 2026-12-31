@@ -1,4 +1,5 @@
 // Advance the scan through strings, templates and comments.
+import { Kind, slashKind } from '../comments.js';
 import { Bracket, Char, isLineTerminator, Mode } from './chars.js';
 import { expectExpression, pop, push, type State } from './state.js';
 
@@ -33,7 +34,7 @@ export const templateBody = (s: State) => {
 export const lineComment = (s: State) => {
   let end = s.i + 2;
   while (end < s.len && !isLineTerminator(s.input.charCodeAt(end))) end++;
-  s.ranges.push(s.i, end);
+  s.ranges.push(slashKind(s.input, s.i, false), s.i, end);
   s.i = end;
 };
 
@@ -44,11 +45,9 @@ export const blockComment = (s: State) => {
     s.i = s.len;
     return;
   }
-  if (s.metadata && s.mode === Mode.JsxTag && !s.tagAngles) {
-    if (!s.metadata.tagComments) s.metadata.tagComments = new Set();
-    s.metadata.tagComments.add(s.i);
-  }
-  s.ranges.push(s.i, close + 2);
+  let kind = slashKind(s.input, s.i, true);
+  if (s.mode === Mode.JsxTag && !s.tagAngles) kind |= Kind.JsxTag;
+  s.ranges.push(kind, s.i, close + 2);
   s.i = close + 2;
 };
 

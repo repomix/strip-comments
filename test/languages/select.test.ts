@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
 import type { StripOptions } from '../../index.js';
-import { Kind } from '../../src/lib/regex/comments.ts';
+import { Kind } from '../../src/lib/comments.ts';
 import { profile } from '../../src/lib/regex/profile.ts';
-import { select, selectedComments } from '../../src/lib/regex/select.ts';
+import { selectedComments } from '../../src/lib/regex.ts';
+import { select } from '../../src/lib/select.ts';
 
 const line = [Kind.Line, 2, 6];
 const block = [Kind.Block, 7, 12];
@@ -39,4 +40,14 @@ it('skips a dedicated scan without a marker or an applicable kind', () => {
   const rules = { ...shell, scan: () => assert.fail('unexpected scan') };
   assert.deepEqual(selectedComments('echo ok', rules, both), []);
   assert.deepEqual(selectedComments('# line', rules, { block: true }), []);
+});
+
+it('retains uncertainty and JSX marks only on selected candidates', () => {
+  const doubtful = [Kind.Line | Kind.Uncertain, 0, 3];
+  const tag = [Kind.Block | Kind.JsxTag, 5, 9];
+  const kept = [Kind.Block | Kind.Protected | Kind.Uncertain, 10, 16];
+  const ranges = [...doubtful, ...tag, ...kept];
+  assert.deepEqual(select([...ranges], { ...both, first: true }), ranges);
+  assert.deepEqual(select([...ranges], { block: true, safe: true }), tag);
+  assert.deepEqual(select([...ranges], { line: true }), doubtful);
 });

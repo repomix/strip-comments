@@ -1,8 +1,8 @@
 import type { StripOptions } from '../../index.js';
-import { Kind } from '../../src/lib/regex/comments.ts';
+import { Kind } from '../../src/lib/comments.ts';
 import { profile } from '../../src/lib/regex/profile.ts';
 import { tokenize } from '../../src/lib/regex/tokens.ts';
-import { scannerRanges } from '../../src/lib/scanner/scan.ts';
+import { scannerRanges } from '../../src/lib/scanner.ts';
 import { sections } from '../../src/lib/sfc.ts';
 
 type Comment = { type: 'line' | 'block'; start: number; end: number };
@@ -16,20 +16,13 @@ export function comments(input: string, options: Pick<StripOptions, 'language' |
   for (const [value, mode] of parts) {
     if (mode) {
       const regex = profile(mode);
-      if (regex) {
-        // Component markup has already been split around scripts and styles.
-        const rules = component && mode.language === 'html' ? { ...regex, rawText: undefined } : regex;
-        const tokens = tokenize(value, rules);
-        for (let i = 0; i < tokens.length; i += 3) {
-          const type = tokens[i] & Kind.Line ? 'line' : 'block';
-          result.push({ type, start: offset + tokens[i + 1], end: offset + tokens[i + 2] });
-        }
-      } else {
-        const { ranges } = scannerRanges(value, mode);
-        for (let i = 0; i < ranges.length; i += 2) {
-          const type = value[ranges[i] + 1] === '*' ? 'block' : 'line';
-          result.push({ type, start: offset + ranges[i], end: offset + ranges[i + 1] });
-        }
+      // Markup has already been split around scripts and styles.
+      const rules = component && mode.language === 'html' && regex ? { ...regex, rawText: undefined } : regex;
+      const ranges = rules ? tokenize(value, rules) : scannerRanges(value, mode);
+      for (let i = 0; i < ranges.length; i += 3) {
+        if (ranges[i] & Kind.Uncertain) continue;
+        const type = ranges[i] & Kind.Line ? 'line' : 'block';
+        result.push({ type, start: offset + ranges[i + 1], end: offset + ranges[i + 2] });
       }
     }
     offset += value.length;

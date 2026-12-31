@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { describe, it } from 'vitest';
-import { scanComments } from '../../build/lib/scanner.js';
+import { certainComments } from '../support/candidates.mts';
 import { babelRanges } from '../support/differential.mts';
 import { checkCandidates, checkOutput, scan } from '../support/scanner.mts';
 
@@ -166,7 +166,7 @@ describe('typed async and generator bodies', () => {
             const input = body + ' // c';
             const expected = babelRanges(input, file);
             assert.ok(expected, input);
-            assert.deepStrictEqual(scanComments(input, jsx, true), expected, input);
+            assert.deepStrictEqual(certainComments(input, jsx, true), expected, input);
             assert.strictEqual(scan(input, options), body + ' ', input);
           }
         }
@@ -185,7 +185,7 @@ describe('top-level await without a declared binding', () => {
   ]) {
     it(`should recognize ${name}`, () => {
       const input = expression + ' /* real */';
-      assert.deepStrictEqual(scanComments(input), babelRanges(input, 'a.js'));
+      assert.deepStrictEqual(certainComments(input), babelRanges(input, 'a.js'));
       assert.strictEqual(scan(input), expression + ' ');
     });
   }

@@ -1,8 +1,8 @@
 import type { StripOptions } from '../../../index.js';
+import type { Scan } from '../comments.js';
 import { languages } from '../languages.js';
 import { jsxByName } from '../scanner/scan.js';
 import { scanBatch } from './batch.js';
-import type { Scan } from './comments.js';
 import { scanDockerfile } from './dockerfile.js';
 import { scanMakefile } from './makefile.js';
 import { scanMatlab } from './matlab.js';

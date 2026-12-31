@@ -38,14 +38,9 @@ describe('strings, templates and regex literals', () => {
     });
   });
 
-  it('should capture empty candidates unless the hashbang consumes the entire input', () => {
-    const metadata = { captureCandidates: true };
-    assert.deepStrictEqual(scanComments('a / b', true, false, metadata), []);
-    assert.deepStrictEqual(metadata, { captureCandidates: true, candidates: [] });
-
-    const hashbang = { captureCandidates: true };
-    assert.deepStrictEqual(scanComments('#!/bin/node', true, false, hashbang), []);
-    assert.deepStrictEqual(hashbang, { captureCandidates: true });
+  it('reports no candidates for division or a hashbang consuming the whole input', () => {
+    assert.deepStrictEqual(scanComments('a / b', true, false), []);
+    assert.deepStrictEqual(scanComments('#!/bin/node', true, false), []);
   });
 
   checkSyntax([

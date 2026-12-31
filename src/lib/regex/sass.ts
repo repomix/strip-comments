@@ -1,7 +1,7 @@
+import { type Scan, slashKind } from '../comments.js';
 import { blankAfter, skipBlanks, wholeInput } from '../lines.js';
-import type { Scan } from './comments.js';
 import { skipString, strings } from './strings.js';
-import { lineComment, slashKind } from './url.js';
+import { lineComment } from './url.js';
 
 const special = /[\n\r"'(){}[\]/\\:]/g;
 const inExpression = { open: /\/\*/y, line: /\/\/[^\r\n]*/y };

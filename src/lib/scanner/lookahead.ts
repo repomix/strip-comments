@@ -1,4 +1,5 @@
 // Read tokens and balanced groups in either direction without advancing the scan.
+import { Kind } from '../comments.js';
 import {
   Char,
   isIdPart,
@@ -48,13 +49,10 @@ export const prevToken = (s: State, at: number) => {
       else if (!isSpace(d) && !isUnicodeSpace(d) && d !== Char.VerticalTab && d !== Char.FormFeed) break;
     }
     if (r < 0 || s.ranges[r] <= j) break;
-    if (
-      s.input.charCodeAt(s.ranges[r - 1] + 1) === Char.Asterisk &&
-      /[\n\r\u2028\u2029]/.test(s.input.slice(s.ranges[r - 1], s.ranges[r]))
-    )
+    if (!(s.ranges[r - 2] & Kind.Line) && /[\n\r\u2028\u2029]/.test(s.input.slice(s.ranges[r - 1], s.ranges[r])))
       s.prevNewline = true;
     j = s.ranges[r - 1] - 1; // skip back over a comment (it may end in spaces)
-    r -= 2;
+    r -= 3;
   }
   return j;
 };

@@ -77,8 +77,6 @@ export const enum Mode {
   JsxChildren = 2,
 }
 
-export const BLOCK_OPEN_REGEX = /^\/\*(?:\*(?!\/))?(!?)/;
-
 // Words after which a `/` starts a regex and a `<` may start JSX.
 const beforeExpression = [
   'return',

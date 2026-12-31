@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import { skim } from '../../build/lib/scanner/skim.js';
 import { scanComments } from '../../build/lib/scanner.js';
-import type { ScanMetadata } from '../../src/lib/scanner/types';
+import { Kind } from '../../src/lib/comments.ts';
 
 describe('skimming comment ranges', () => {
   for (const [name, code] of [
@@ -25,17 +25,15 @@ describe('skimming comment ranges', () => {
   ]) {
     it(`handles ${name}`, () => {
       const input = code + ' // c';
-      const expected = [code.length + 1, input.length];
-      assert.deepEqual(skim(input, true, false, expected[0]), expected);
-      const metadata: ScanMetadata = { captureCandidates: true };
-      assert.deepEqual(scanComments(input, true, false, metadata), expected);
-      assert.deepEqual(metadata.candidates, expected);
+      const expected = [Kind.Line, code.length + 1, input.length];
+      assert.deepEqual(skim(input, true, false, code.length + 1), expected);
+      assert.deepEqual(scanComments(input, true, false), expected);
     });
   }
 
   it('handles comments in JSX expressions', () => {
     const input = '<p>{/* c */}</p>';
-    assert.deepEqual(skim(input, true, false, 4), [4, 11]);
+    assert.deepEqual(skim(input, true, false, 4), [Kind.Block, 4, 11]);
   });
 
   for (const [name, code] of [
@@ -96,17 +94,17 @@ describe('skimming comment ranges', () => {
   ]) {
     it(`handles TSX in ${code}`, () => {
       const input = code + ' // c';
-      assert.deepEqual(skim(input, true, true, code.length + 1), [code.length + 1, input.length]);
+      assert.deepEqual(skim(input, true, true, code.length + 1), [Kind.Line, code.length + 1, input.length]);
     });
   }
 
   it('handles a tag ending in a line comment at EOF', () => {
-    assert.deepEqual(skim('<A //', true, true, 3), [3, 5]);
+    assert.deepEqual(skim('<A //', true, true, 3), [Kind.Line, 3, 5]);
   });
 
   it('handles TSX line comments between attributes', () => {
     const input = '<A x // c\n y />';
-    assert.deepEqual(skim(input, true, true, 5), [5, 9]);
+    assert.deepEqual(skim(input, true, true, 5), [Kind.Line, 5, 9]);
   });
 
   for (const code of [

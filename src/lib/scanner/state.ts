@@ -1,6 +1,6 @@
 // Holds the state of one scan and tracks bracket depth.
 import { type Bracket, Mode, type Word } from './chars.js';
-import type { ScanMetadata, Slashes } from './types.js';
+import type { Slashes } from './types.js';
 
 // Avoid looking up the "-1" property on empty stacks.
 export const last = <T>(stack: readonly T[]): T | undefined => (stack.length ? stack[stack.length - 1] : undefined);
@@ -66,7 +66,6 @@ export class State {
     readonly jsx: boolean,
     readonly typescript: boolean,
     readonly codeStart: number,
-    readonly metadata: ScanMetadata | undefined,
   ) {
     this.i = codeStart;
   }

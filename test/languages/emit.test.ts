@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
-import { Kind } from '../../src/lib/regex/comments.ts';
+import { Kind } from '../../src/lib/comments.ts';
 import { emit, layout } from '../../src/lib/regex/emit.ts';
 
 const block = Kind.Block;
