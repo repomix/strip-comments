@@ -30,6 +30,47 @@ Changelog entries are classified using the following labels _(from [keep-a-chang
 
 </details>
 
+## [3.0.0] - 2026-12-31
+
+JavaScript and TypeScript are now read by a real scanner by default, every language follows one rule for line breaks, and the package is a single ES module for Node.js 22.18.0 and later.
+
+On older Node.js, stay on 2.9.5. The [upgrade section](https://github.com/repomix/strip-comments#upgrading-from-2x) in the README lists what to change.
+
+### Breaking changes
+
+**Package**
+- Node.js 22.18.0 or later is required (#93)
+- The package is one ES module. `require('@repomix/strip-comments')` still returns the function on Node.js and Bun. Deep imports such as `lib/languages` no longer work, and CommonJS bundled with esbuild needs `.default` (#96)
+- `strip.parse` and the `Block` and `Node` types are gone, without a replacement (#99)
+- A string as the second argument and a `language` that is not a string throw a `TypeError` (#101)
+
+**Language names**
+
+| Before | Now |
+| --- | --- |
+| `js-scanner` | `ts` for .ts files, `tsx` for .tsx files, `javascript` with `typescript: false` for plain JavaScript |
+| `sass` for .scss files | `scss` |
+| `typscript` | `ts` or `typescript` |
+
+`sass` now reads the indented syntax of .sass files, where indentation can end a comment. A comment stays where its end is unclear (#101).
+
+**Output**
+- `javascript` (the default), `js` and `ts` use the scanner. Text that only looks like a comment in a string, template, regular expression or JSX stays. On 15,622 public files, 2.9.5 broke the code of 85 and 3.0.0 broke none (#97)
+- Files with `<T>value` type assertions need `ts`. With the default, comments can remain (#97)
+- Without `preserveNewlines`, a block comment alone on its lines goes with those lines. After code, only the comment goes and the line break stays. Before, `int a; /* c */` was joined with the next line, which broke C macros (#101)
+
+### Fixes
+
+- `keepProtected` and `safe` now also work together with `preserveNewlines` in every language (#97, #100)
+- `preserveNewlines` keeps CRLF line breaks inside a removed comment (#97, #100)
+- An unclosed `/*` in JavaScript, TypeScript or indented Sass no longer removes the rest of the file (#97, #100)
+- An unquoted URL in the value of a CSS custom property stays in Sass, SCSS and Less. Before, `--cdn-url: https://example.org` was cut to `--cdn-url: https:` (#101)
+
+### Speed
+
+- Loading the package takes about half the time: 15.0 to 6.9 ms on Linux and 18.1 to 7.4 ms on Windows in CI (#96)
+- The first strip of a large JavaScript file with the default is slower than in 2.9.5, because the scanner does more: 12 to 57 ms for 2 MB on Linux in CI. In a local run, a 15 KB file showed no difference (#97)
+
 ## [2.9.5] - 2026-12-30
 
 **Fixed**
@@ -285,6 +326,7 @@ For releases between 2.0.0 and 2.6.0, see [GitHub Releases](https://github.com/r
 
 - first commit
 
+[3.0.0]: https://github.com/repomix/strip-comments/compare/v2.9.5...v3.0.0
 [2.9.5]: https://github.com/repomix/strip-comments/compare/v2.9.4...v2.9.5
 [2.9.4]: https://github.com/repomix/strip-comments/compare/v2.9.3...v2.9.4
 [2.9.3]: https://github.com/repomix/strip-comments/compare/v2.9.2...v2.9.3

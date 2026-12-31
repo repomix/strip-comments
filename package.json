@@ -1,7 +1,7 @@
 {
   "name": "@repomix/strip-comments",
   "description": "Strip line and block comments from a string. Supports JavaScript, TypeScript, CSS, HTML, Python and many other languages.",
-  "version": "2.9.5",
+  "version": "3.0.0",
   "homepage": "https://github.com/repomix/strip-comments",
   "author": "Jon Schlinkert (https://github.com/jonschlinkert)",
   "contributors": [
