@@ -93,6 +93,8 @@ The `language` option is case-insensitive.
 
 In `batch`, `cmake`, `dockerfile`, `elixir`, `graphql`, `groovy`, `haskell`, `hcl`, `makefile`, `matlab`, `nix`, `perl`, `php`, `powershell`, `python`, `r`, `ruby`, `scala`, `shell`, `toml`, `yaml`, and `zig`, a `#!` line at the start of the file (optionally after a BOM) is kept as text. `strip.first` skips it and removes the next comment. Use `hashbang` or `shebang` to remove the directive itself.
 
+A minor release can find more or fewer comments, because the rules for a language follow what real files need. Pin an exact version if you need the same output every time.
+
 ## Contributing
 
 Development requires Node.js ^22.18.0, ^24.0.0 or >=26.0.0 to run the TypeScript compatibility checks directly. We use the version in `.tool-versions`, currently Node.js 26. Edit the TypeScript sources in `src/`. Rollup bundles the compiled modules in `build/` into `index.js`. Public types live in the handwritten `index.d.ts`.
