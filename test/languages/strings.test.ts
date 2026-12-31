@@ -109,6 +109,11 @@ function trailingComment(language: string, marker: string) {
 for (const language of ['c', 'cpp', 'java', 'go']) trailingComment(language, '//');
 
 trailingComment('python', '#');
+it('keeps the line state across a bare CR after a Python docstring', () => {
+  const options = { language: 'python' };
+  assert.equal(strip('"""one"""\r"""two"""', options), '"""two"""');
+  assert.equal(strip('"""one\n"""\r"""two"""', options), '');
+});
 it('ignores brackets and quotes in retained Python comments', () => {
   const input = '# ( """\n"""doc"""\nrun( # )\n    """keep"""\n)';
   assert.equal(strip.block(input, { language: 'python' }), input.replace('"""doc"""\n', ''));
