@@ -334,6 +334,7 @@ export function* inputs(
   { name, rules: { comments, groups, interpolation, extra } }: Mode,
   samples: string[] = [],
 ): Generator<{ group: string; input: string; flags?: StripOptions; method?: 'line' | 'block' | 'first' }> {
+  if (name === 'dockerfile') yield { group: 'directives', input: '# syntax=docker/dockerfile:1\n# note' };
   if (name === 'go') yield { group: 'quotes', input: '"\\\r\n//"' };
   if (name === 'rust') yield { group: 'word boundary', input: 'a/**/b' };
   if (name === 'javascript' || name === 'c') {
