@@ -32,28 +32,7 @@ it.each([...modes()])('reports disjoint ranges and matches line and block output
         last = end;
       }
       for (const kind of ['line', 'block'] as const) {
-        const flags = { ...options, [kind]: true, preserveNewlines };
-        if (options.language === 'sql' && input.includes('/*')) {
-          // The release has no SQL blocks. Check the selected ranges directly.
-          let expected = '';
-          let pos = 0;
-          for (const [i, { type, start, end }] of all.entries()) {
-            if (type !== kind) continue;
-            expected += input.slice(pos, start);
-            const breaks = input.slice(start, end).replace(/[^\r\n]/g, '');
-            if (breaks) expected += breaks;
-            else if (
-              kind === 'block' &&
-              !(all[i + 1]?.start === end && all[i + 1].type === 'block') &&
-              /[^\s(),;]$/.test(expected) &&
-              end < input.length &&
-              /[^\s(),;]/.test(input[end])
-            )
-              expected += ' ';
-            pos = end;
-          }
-          assert.equal(strip[kind](input, { ...flags, preserveNewlines: true }), expected + input.slice(pos));
-        } else compareOutput(strip, kind, input, flags);
+        compareOutput(strip, kind, input, { ...options, [kind]: true, preserveNewlines });
       }
     }),
   );

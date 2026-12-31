@@ -52,7 +52,7 @@
     "fast-check": "5.0.1",
     "rollup": "4.71.1",
     "scanner-corpus": "npm:lodash@4.18.1",
-    "strip-comments-release": "npm:@repomix/strip-comments@3.0.0",
+    "strip-comments-release": "npm:@repomix/strip-comments@3.1.0",
     "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
