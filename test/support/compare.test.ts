@@ -8,6 +8,7 @@ const safe = { safe: true };
 const lines = { preserveNewlines: true };
 
 it.each<[Method, string, strip.StripOptions, string]>([
+  ['strip', '_/*!', { language: 'sass' }, '_/*!'],
   ['strip', '"/*!*/ /*"', { language: 'sass', ...safe, ...lines }, '"/*!*/ /*"'],
   ['strip', '/*!*//go:/*', { language: 'scss', ...safe, ...lines }, '/*!*//go:'],
   ['strip', 'a/*\r*/a', { language: 'c', ...lines }, 'a\ra'],
@@ -26,6 +27,7 @@ it.each<[Method, string, strip.StripOptions, string]>([
 
 it.each<[Method, string, strip.StripOptions, string]>([
   ['strip', '/**/', { language: 'sass' }, '/**/'],
+  ['strip', '_/*!', { language: 'sass' }, '_'],
   ['strip', '"/*!"', { language: 'rust', ...safe }, ''],
   ['line', '/*!*/', { language: 'rust', ...safe }, ''],
   ['strip', '"/*! "', { language: 'c', ...safe, ...lines }, '"/*!"'],

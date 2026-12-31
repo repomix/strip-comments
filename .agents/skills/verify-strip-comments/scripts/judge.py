@@ -88,8 +88,6 @@ def parse(language, text):
 
 def judge(case):
     language = case['language']
-    if language == 'sass' and case['file'].endswith('.scss'):
-        language = 'scss'
     if language == 'typescript' and case['file'].endswith('.tsx'):
         language = 'tsx'
     source, valid = parse(language, case['source'])

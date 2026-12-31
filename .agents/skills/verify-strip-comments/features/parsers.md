@@ -4,7 +4,8 @@ Each row in `scripts/repositories.txt` pins a language, GitHub repository,
 commit and filename patterns. The script checks out only those patterns,
 ignores symlinks, empty files, binary or invalid UTF-8, minified and bundled
 filenames and files above 400,000 bytes. It deduplicates content per language.
-JS and TS use the scanner, with JSX off for plain TypeScript.
+Both builds use the same options. JavaScript enables JSX and disables TypeScript.
+TypeScript enables JSX only for TSX. SCSS and indented Sass have separate samples.
 
 Only files with different outputs reach a parser. Both outputs are judged
 against the original. Ruby uses Ripper, SQL uses PostgreSQL via pglast, Sass

@@ -40,7 +40,7 @@ ruby mastodon/mastodon aa681189f3ef03f319cdb8674c3bdb623f6da4f1 *.rb
 ruby discourse/discourse d5ac42c213bbf978c168ada17e29a22840c2d0cf *.rb
 ruby tauri-apps/tauri c85537e4a1bbfa75943cd8bfde9258f22b314051 Podfile
 rust tokio-rs/tokio 96a844a2f519b94690bba31e7f7d526339e3933f *.rs
-sass discourse/discourse d5ac42c213bbf978c168ada17e29a22840c2d0cf *.scss
+scss discourse/discourse d5ac42c213bbf978c168ada17e29a22840c2d0cf *.scss
 sass vuetifyjs/vuetify 91bdc61b688ef8e42fac35e5365bf60ac3839b90 *.sass
 scala typelevel/cats f5b36d257b2e863b144a755ac11332ba394bc1d2 *.scala
 scala scalalandio/chimney dd326bf3488423e3de33d8989514feb833b8d558 *.sbt

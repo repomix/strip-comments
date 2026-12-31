@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { markers, namedKeywordProgram, pieces, program, TRICKY } from '../support/generators.mts';
 import { compareOutput } from './compare.mts';
-import { entryPoint, methods, profiles, scannerLanguages, unchanged } from './results.mts';
+import { entryPoint, languages, methods, scannerLanguages, unchanged } from './results.mts';
 
 const { default: strip }: { default: typeof import('../../index.js').default } = await import(entryPoint().href);
 const numRuns = Number(process.env.FC_NUM_RUNS ?? 300);
@@ -15,7 +15,7 @@ const programs = fc.oneof(
   pieces([...TRICKY, '<p>', '</p>', '/[//]/', '\n', '\r', '\u2028', '\u2029', '\u202f', '\u205f', '\ufeff'], 80),
 );
 const scanner = fc.record({
-  language: fc.constant('javascript'),
+  language: fc.constantFrom(...scannerLanguages),
   jsx: fc.boolean(),
   typescript: fc.boolean(),
   input: programs,
@@ -31,7 +31,7 @@ const flags = fc.record({
 });
 
 const sources: Record<string, fc.Arbitrary<import('../../index.js').StripOptions & { input: string }>> = { scanner };
-for (const language of Object.keys(profiles)) {
+for (const language of languages) {
   sources[language] = fc.record({ language: fc.constant(language), input: markers });
 }
 

@@ -6,7 +6,7 @@ import * as fc from 'fast-check';
 import release from 'strip-comments-release';
 import { checkGrowth } from '../support/growth.mts';
 import { fragments, inputs, modes } from '../support/release-inputs.mts';
-import { entryPoint, releaseNames } from './results.mts';
+import { entryPoint } from './results.mts';
 
 const { default: strip }: { default: typeof release } = await import(entryPoint().href);
 const changes = new URL('./release-changes.json', import.meta.url);
@@ -35,10 +35,7 @@ for (const mode of modes()) {
   const samples = await fc.sample(fragments(mode), { seed: 83, numRuns: 100 });
   for (const { group, input, flags, method } of inputs(mode, samples)) {
     const opts = flags ? { ...options, ...flags } : options;
-    // The modes with explicit flags compare the scanners. 2.x had it only as js-scanner.
-    const name = 'jsx' in options ? 'js-scanner' : releaseNames[mode.name];
-    const old = { ...opts, language: name ?? opts.language };
-    const before = method ? release[method](input, old) : release(input, old);
+    const before = method ? release[method](input, opts) : release(input, opts);
     const head = method ? strip[method](input, opts) : strip(input, opts);
     comparisons++;
     if (before === head) continue;
