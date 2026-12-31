@@ -8,6 +8,7 @@ import { scanMakefile } from './makefile.js';
 import { scanMatlab } from './matlab.js';
 import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
+import { tokenizePython } from './python.js';
 import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
 import { tokenizeSql } from './sql.js';
@@ -51,7 +52,7 @@ register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--' });
 register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
 register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
-register(languages.python, ['#', '"""', "'''"], ['"""', "'''"], strings.python);
+register(languages.python, ['#', '"""', "'''"], [], strings.python, { tokenize: tokenizePython, extraText: '()[]{}' });
 register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
 register(languages.shell, ['#']);
 register(languages.yaml, ['#']);
@@ -107,15 +108,6 @@ const scanners = new Map<Language, Scan>([
   [languages.sass, scanSass],
 ]);
 
-const AFTER_DOCSTRING = /[ \t]*(?:[;#\r\n]|$)/y;
-
-/** A triple-quoted string that is a statement of its own, not an argument or operand. */
-function isDocstring(input: string, pos: number, end: number) {
-  if (!input.startsWith('"""', pos) && !input.startsWith("'''", pos)) return false;
-  AFTER_DOCSTRING.lastIndex = end;
-  return AFTER_DOCSTRING.test(input);
-}
-
 // Preserve the original parser's probe characters for custom languages.
 function legacyMarkers(lang: Language) {
   const chars = [...'/*-#({%=]⍝<>\r\n\'"`'];
@@ -155,12 +147,11 @@ function setup(lang: Language) {
   const known = markers.get(lang);
   const outside = known ? known.outside : legacyMarkers(lang);
   const inside = known ? known.inside : outside;
-  const sources = [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
+  const sources = known ? [] : [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
   const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
   const newline = lineStart ? '\n' : '';
   const markup = lang === languages.php ? { start: '<?', end: '?>' } : undefined;
-  const brackets = lang === languages.python ? '()[]{}' : '';
-  const text = `${brackets}\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
+  const text = `\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
   return {
     hashbang: known?.hashbang,
     escapeOutside: known?.escapeOutside ?? true,
@@ -177,11 +168,10 @@ function setup(lang: Language) {
     lineStart,
     strings: known?.strings,
     separateTokens: known?.separateTokens,
-    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && lang !== languages.python && lang !== languages.ruby,
+    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart && lang !== languages.ruby,
     markup,
     customProperties: lang === languages.scss || lang === languages.less,
     rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
-    isDocstring: lang === languages.python ? isDocstring : undefined,
     triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),

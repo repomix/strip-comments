@@ -14,6 +14,11 @@ export type Kind = typeof Kind.Block | typeof Kind.Line;
 
 export type Scan = (input: string, offset: number, found: number[]) => void;
 
+// Leave the interpreter directive as text and let the tokenizer handle its newline.
+export function hashbangEnd(input: string) {
+  return /^\uFEFF?#![^\r\n]*/.exec(input)?.[0].length ?? 0;
+}
+
 export function mark(kind: Kind, marker: string | undefined) {
   return marker === '!' ? kind | Kind.Protected : kind;
 }

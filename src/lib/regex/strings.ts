@@ -547,10 +547,10 @@ function stopMask(literal: Literal, strings: Strings) {
   return stops;
 }
 
-/** Returns the end of a literal, or -1 if none opens at pos. */
 // The comments that can hide a quote or bracket in an expression.
-type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested' | 'triple'>>;
+type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested'>>;
 
+/** Returns the end of a literal, or -1 if none opens at pos. */
 export function skipString(input: string, pos: number, strings: Strings, profile: Comments): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
@@ -570,15 +570,14 @@ export function skipString(input: string, pos: number, strings: Strings, profile
     const ch = input[i];
     if (top.depth) {
       // Keep comments inside expressions verbatim. Ignore their quotes and brackets.
-      // In Python a hash often belongs to a format specifier such as {addr:#x}.
-      if (strings !== python && profile.line) {
+      if (profile.line) {
         profile.line.lastIndex = i;
         if (profile.line.test(input)) {
           i = profile.line.lastIndex;
           continue;
         }
       }
-      if (ch === '/' && input[i + 1] === '*' && profile.open && !profile.triple) {
+      if (ch === '/' && input[i + 1] === '*' && profile.open) {
         let depth = 1;
         i += 2;
         while (i < input.length && depth) {
