@@ -35,6 +35,8 @@ export const jsxByName: ReadonlyMap<string, boolean> = new Map([
 ]);
 
 // Both paths return [kind, start, end] triples, including uncertain comments.
+// Turn off jsx for .ts files, where `<T>value` is a type assertion.
+// With typescript enabled, `f<T> / x` reads as type arguments followed by division.
 export const scanComments = (input: string, jsx = true, typescript = !jsx) => scan(input, jsx, typescript, true);
 
 export const scanFull = (input: string, jsx = true, typescript = !jsx) => scan(input, jsx, typescript, false);

@@ -104,6 +104,8 @@ export const emitScanner = (
       }
       checked = run.index;
       const after = run.after;
+      // A block comment with a line break counts as a line terminator and can
+      // end a statement. Keep the first break when code appears on both sides.
       keepBreak = run.from < 0 && after < input.length && !isLineTerminator(input.charCodeAt(after));
     }
     const value = input.slice(start, end);
