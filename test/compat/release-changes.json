@@ -1446,10 +1446,20 @@
       ]
     },
     "html / corpus / excerpt": {
-      "reason": "A quote must directly surround a comment or its opener to protect it in text. An unclosed comment can reach the end of the fragment.",
-      "count": 79,
-      "sha256": "79ae18a94ed05c6bef3fca40244aa429ed1d72db76785e64b3cff38c812d9a43",
+      "reason": "Keep a literal opener at the start of a quoted value after a bracket. Markers later in a string can still start a comment that reaches the end of the fragment.",
+      "count": 82,
+      "sha256": "00f111b3a97ddb9349925e3dd2a2ad1f9548dd610d5c02b09f4ebe5a68d95c96",
       "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "\n\r\n\u2029'''--[[\"<!--⍝ '''",
+          "release": "\n\r\n\u2029'''--[[\"",
+          "head": "\n\r\n\u2029'''--[[\"<!--⍝ '''"
+        },
         {
           "method": "strip",
           "options": {
@@ -1551,9 +1561,9 @@
       ]
     },
     "html / quotes": {
-      "reason": "Only attribute values protect quotes inside a tag. A quoted opener in character data can start a comment even when its closer is missing.",
-      "count": 4372,
-      "sha256": "671682aa4b0743351665184a8df35fc0e26f4f2d8d63fdc0d9eacc8aea6431ba",
+      "reason": "Keep literal openers at the start of quoted values, including backticks. In prose, a quote alone does not hide an unterminated comment.",
+      "count": 4348,
+      "sha256": "8f3087a83c09b701ef978d30448fa66f11e5c77e3756cdb47ec3f3eca7b2c6e4",
       "examples": [
         {
           "method": "strip",

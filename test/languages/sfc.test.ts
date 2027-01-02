@@ -169,6 +169,11 @@ it('keeps script and style tags inside Svelte raw HTML expressions', () => {
   expect(strip(input, { language: 'svelte' })).toBe(value + '<script>\n</script>');
 });
 
+it('keeps a script after {/if} in a Svelte template literal', () => {
+  const sample = '<Code code={`{#if a}\n<p/>\n{/if}\n\n<script>\n// keep\nlet a\n</script>`} />';
+  expect(strip(sample + '<script>// drop\n</script>', { language: 'svelte' })).toBe(sample + '<script>\n</script>');
+});
+
 it('does not reuse failed Svelte regex searches across inputs', () => {
   const options = { language: 'svelte' };
   expect(strip('{/[}<!--d-->', options)).toBe('{/[}');

@@ -1,5 +1,5 @@
 import type { StripOptions } from '../../index.js';
-import { nextSection } from './regex/markup.js';
+import { markupReader, nextSection } from './regex/markup.js';
 import { profile } from './regex/profile.js';
 import { stripRegex } from './regex.js';
 import { stripScanner } from './scanner.js';
@@ -18,10 +18,12 @@ export function* sections(input: string, languageName = 'vue'): Generator<[value
   const markup = { language: component };
   const script = /<\/script\s*>/gi;
   const style = /<\/style\s*>/gi;
+  // Failed delimiter searches apply to later sections of this input only.
+  const reader = markupReader(input, component);
   let last = 0;
   let pos = 0;
   while (pos < input.length) {
-    const section = nextSection(input, pos, component);
+    const section = nextSection(reader, pos);
     if (!section) break;
     const { start, end, attr, key } = section;
     pos = end;

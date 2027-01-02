@@ -4,8 +4,7 @@ import type { Profile } from './profile.js';
 import { escapedEnd } from './strings.js';
 import { actionEnd } from './templates.js';
 
-type Component = 'vue' | 'svelte';
-type Mode = 'xml' | 'html' | Component;
+type Mode = 'xml' | 'html' | 'vue' | 'svelte';
 
 const raw = /<(script|style|textarea|title|xmp)(?=[\s/>])/iy;
 const rawEnds: Record<string, RegExp> = {
@@ -120,12 +119,27 @@ const xmlText = /</g;
 const name = /[a-zA-Z]/;
 const xmlName = /[a-zA-Z_:\u0080-\uffff]/;
 
+// A quote after a word can close the preceding string, as in "a"<!-- c -->"b".
+const openingQuote = /(?<![\p{L}\p{Nd}_])["'`]/uy;
+
+// An Angular or FreeMarker value can start with a literal comment marker.
+function startsValue(input: string, pos: number) {
+  while (pos >= 0 && /\s/.test(input[pos])) pos--;
+  return '([{,=!?:'.includes(input[pos]);
+}
+
+export function markupReader(input: string, mode: Mode) {
+  const read =
+    mode === 'xml' ? undefined : mode === 'svelte' ? svelteReader(input) : templateReader(input, mode === 'vue');
+  return { input, mode, read, attribute: mode === 'vue' ? undefined : read };
+}
+
+type Markup = ReturnType<typeof markupReader>;
+
 // Without an output array, stop at the next script or style section.
-function scan(input: string, mode: Mode, pos: number, end: number, found?: number[]) {
+function scan({ input, mode, read, attribute }: Markup, pos: number, end: number, found?: number[]) {
   const xml = mode === 'xml';
   const sfc = mode === 'svelte' || mode === 'vue';
-  const read = xml ? undefined : mode === 'svelte' ? svelteReader(input) : templateReader(input, mode === 'vue');
-  const attribute = mode === 'vue' ? undefined : read;
   const text = xml ? xmlText : htmlText;
   while (pos < end) {
     text.lastIndex = pos;
@@ -147,12 +161,15 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
           const dash = input.indexOf('--', pos);
           if (dash < 0 || input[dash + 2] !== '>') continue;
         }
-        // Angular and FreeMarker expressions can compare a literal comment marker.
         const quote = input[start - 1];
-        const quoted = mode === 'html' && (quote === '"' || quote === "'");
-        if (quoted && input[pos] === quote) continue;
+        const quoted = mode === 'html' && (quote === '"' || quote === "'" || quote === '`');
+        if (quoted && (input[pos] === quote || startsValue(input, start - 2))) continue;
         pos = through(input, pos, '-->');
-        if (!quoted || input[pos] !== quote) found?.push(Kind.Block, start, pos);
+        if (quoted && input[pos] === quote) {
+          openingQuote.lastIndex = start - 1;
+          if (openingQuote.test(input)) continue;
+        }
+        found?.push(Kind.Block, start, pos);
       } else if (input.startsWith('<![CDATA[', start)) {
         pos = through(input, start + 9, ']]>');
       } else {
@@ -166,13 +183,12 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
       if (!match) continue;
       const key = match[1].toLowerCase();
       if (sfc && input[pos - 2] === '/') continue;
-      const section = key === 'script' || key === 'style';
-      // In a component, <Title> names another component.
-      if (sfc && !section && key !== match[1]) continue;
-      if (sfc && section) {
+      if (sfc && (key === 'script' || key === 'style')) {
         if (!found) return { start, attr: raw.lastIndex, end: pos, key };
         continue;
       }
+      // In a component, <Title> names another component.
+      if (sfc && key !== match[1]) continue;
       const tail = rawEnds[key];
       tail.lastIndex = pos;
       if (!tail.test(input)) break;
@@ -184,7 +200,8 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
 // Most components contain no comment or raw text before the next section.
 // Only read the intervening markup when it could hide a section boundary.
 const section = /<(?:(script|style)|title|textarea|xmp)(?=[\s/>])|<!\[CDATA\[|\{\s*@html\b/gi;
-export function nextSection(input: string, pos: number, mode: Component) {
+export function nextSection(reader: Markup, pos: number) {
+  const { input, attribute } = reader;
   section.lastIndex = pos;
   const match = section.exec(input);
   if (!match) return;
@@ -192,17 +209,20 @@ export function nextSection(input: string, pos: number, mode: Component) {
   if (
     !match[1] ||
     (before.includes('<!--') && before.lastIndexOf('<!--') > before.lastIndexOf('-->')) ||
-    (!before.endsWith('>') && !/\{\/(?:if|each|await|key|snippet)\}$/.test(before) && /["'`]/.test(before))
+    (!before.endsWith('>') &&
+      // {/if} can also end a code sample in a template string.
+      (before.includes('`') || (/["']/.test(before) && !/\{\/(?:if|each|await|key|snippet)\}$/.test(before))))
   ) {
-    return scan(input, mode, pos, input.length);
+    return scan(reader, pos, input.length);
   }
   const attr = section.lastIndex;
-  const end = tagEnd(input, attr, mode === 'svelte' ? svelteReader(input) : undefined);
+  const end = tagEnd(input, attr, attribute);
   return { start: match.index, attr, end, key: match[1].toLowerCase() };
 }
 
 export function tokenizeMarkup(input: string, profile: Profile, end: number) {
   const found: number[] = [];
-  scan(input, profile.xml ? 'xml' : (profile.sfc ?? 'html'), 0, end, found);
+  const reader = markupReader(input, profile.xml ? 'xml' : (profile.sfc ?? 'html'));
+  scan(reader, 0, end, found);
   return found;
 }

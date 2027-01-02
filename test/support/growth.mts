@@ -37,8 +37,8 @@ export function checkRepeated(options: StripOptions, unit: string, marker: strin
 
 export function checkGrowth(strip: typeof import('../../index.js').default) {
   let checked = 0;
-  function check(options: StripOptions, unit: string, marker: string) {
-    checkRepeated(options, unit, marker, (input) => strip(input, options));
+  function check(options: StripOptions, unit: string, marker: string, prefix = '') {
+    checkRepeated(options, unit, marker, (input) => strip(prefix + input, options));
     checked++;
   }
 
@@ -65,6 +65,9 @@ export function checkGrowth(strip: typeof import('../../index.js').default) {
       check({ language }, unit, '<!-- drop -->');
   }
   for (const unit of ['{#if x}a{ /if }[', '{/[}']) check({ language: 'svelte' }, unit, '<!-- drop -->');
+  check({ language: 'svelte' }, '{@html /[}<script></script>', '<!-- c -->');
+  check({ language: 'svelte' }, '<style x={/[}/>', '<!--c-->');
+  check({ language: 'vue' }, '<docs><Title/>{{</docs><style>p{}</style>', '<!--c-->', '<template><p>x</p></template>');
   check({ language: 'vue' }, '{{ {} / 2 }}[', '<!-- drop -->');
   for (const unit of ['{%ext ', '{a|', '{|', '(* "pipe *) ', '(* {id|x} *) ', '(* \\"']) {
     check({ language: 'ocaml' }, unit, '(* drop *)');
