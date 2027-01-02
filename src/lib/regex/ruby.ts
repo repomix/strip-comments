@@ -61,7 +61,7 @@ const special = /["'#$`%/\\]|(?<![a-zA-Z_])\?|<(?=[<%])|\{(?=\{)|=(?=begin)|_(?=
 const quoted = /"[^"\\#]*"|'[^'\\]*'/y;
 const continuation = /\r?\n[ \t]*(?:\.(?!\.)|&\.)/y;
 const afterParen = /(?<=\)[ \t]*)(?:[?/%]|<<)\S/y;
-const ambiguous = /[/?]|%(?![qQwWiIrxs][^\s#])|<<[^\s~-]|:[/%`]/y;
+const ambiguous = /[/?]|%(?![qQwWiIrxs][[({<|!/])|<<[^\s~-]|:[/%`]/y;
 
 function identifier(c: number) {
   return isWord(c) || c >= 128;

@@ -17,6 +17,11 @@ it('should distinguish a Ruby format operator from a percent literal after a met
   assert.equal(strip(input, options), input);
 });
 
+it('reads modulo before a one-letter local followed by a comma', () => {
+  const input = 'a = r = 5\nf(a %r, "v, #{a}")';
+  assert.equal(strip(input, options), input);
+});
+
 it('should strip a Ruby comment after a heredoc opener', () => {
   assert.equal(strip('x = <<A # c\ntext\nA', options), 'x = <<A \ntext\nA');
 });

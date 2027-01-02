@@ -7,6 +7,16 @@ it.skip('should keep PHP data after __halt_compiler()', () => {
   assert.equal(strip(input, { language: 'php' }), input);
 });
 
+it.skip('recognizes Ruby division after multiple assignment before an interpolated string', () => {
+  const input = 'w, h = 9, 3\nputs w /h, "#{w}/#{h}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('keeps Ruby block parameters in scope after an endless method inside braces', () => {
+  const input = 'K = Struct.new(:a) { def b = a }\nxs.each do |n|\n  p n /2, "#{n}/#{n}"\nend';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
 it.skip('should recognize a trailing backslash in standard SQL when MySQL escapes are disabled', () => {
   const input = "SELECT 'foo\\' COLLATE x; ";
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);
