@@ -472,6 +472,40 @@
           "head": "{|(*x|}"
         }
       ]
+    },
+    "vue / embedded": {
+      "reason": "A style tag inside a quoted attribute belongs to the value. Keep the following comment marker in the same attribute.",
+      "count": 8,
+      "sha256": "8169151e18e4f52a9c52e7e13f6c40e69c9f81af6fc489deab9786a9302e1796",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "<a b=\"<style></style><!---->\"/>",
+          "release": "<a b=\"<style></style>\"/>",
+          "head": "<a b=\"<style></style><!---->\"/>"
+        }
+      ]
+    },
+    "svelte / embedded": {
+      "reason": "A style tag inside a quoted attribute belongs to the value. Keep the following comment marker in the same attribute.",
+      "count": 8,
+      "sha256": "062fbf114eab051b3d9cda3e5a3823fde6a8311e5230280745ad90ea70914fb0",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "<a b=\"<style></style><!---->\"/>",
+          "release": "<a b=\"<style></style>\"/>",
+          "head": "<a b=\"<style></style><!---->\"/>"
+        }
+      ]
     }
   },
   "known tradeoffs": {
@@ -1323,6 +1357,580 @@
           "input": "x\"#!x\"",
           "release": "x\"",
           "head": "x\"#!x\""
+        }
+      ]
+    },
+    "xml / corpus / fixture": {
+      "reason": "The prose fixture quotes the opening and closing delimiters separately. In character data they now form one comment.",
+      "count": 42,
+      "sha256": "8105c0b40292f77c7f1d1103460943753a714259f87390fbfafcc55b95640f64",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml"
+          },
+          "input": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in <!--My favorite operators are > and <!-->.\n",
+          "release": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n",
+          "head": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n"
+        }
+      ]
+    },
+    "vue / corpus / fixture": {
+      "reason": "The prose fixture quotes the opening and closing delimiters separately. In character data they now form one comment.",
+      "count": 42,
+      "sha256": "ea77fe4125b13125aa00003d92c070c8043aa259d76d505134b0d1bddd7df387",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue"
+          },
+          "input": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in <!--My favorite operators are > and <!-->.\n",
+          "release": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n",
+          "head": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n"
+        }
+      ]
+    },
+    "svelte / corpus / fixture": {
+      "reason": "The prose fixture quotes the opening and closing delimiters separately. In character data they now form one comment.",
+      "count": 42,
+      "sha256": "7ecc683c6cbf5ad4f71672e6edd864a66d610514d9954086810f128f07a3444a",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte"
+          },
+          "input": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in <!--My favorite operators are > and <!-->.\n",
+          "release": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"<!--\".\nOptionally, text, with the additional restriction that the text must not start with the string \">\", nor start with the string \"->\", nor contain the strings \"<!--\", \"-->\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n",
+          "head": "12.1.6 Comments\nComments must have the following format:\n\nThe string \"\", or \"--!>\", nor end with the string \"<!-\".\nThe string \"-->\".\n\nThe text is allowed to end with the string \"<!\", as in .\n"
+        }
+      ]
+    },
+    "html / corpus / generated": {
+      "reason": "A backslash or quote in text does not escape the start of a comment.",
+      "count": 6,
+      "sha256": "83a213d9a122bd4b04c8cb2c7b6ca013593b2a422032d372230e1d254e7937d2",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "line": true,
+            "block": false,
+            "keepProtected": false,
+            "preserveNewlines": false,
+            "safe": false,
+            "first": true
+          },
+          "input": "//!\r-->\\<!--\"\"\"https://x.io/a\\\u2029a",
+          "release": "//!\r-->\\<!--\"\"\"https://x.io/a\\\u2029a",
+          "head": "//!\r-->\\"
+        }
+      ]
+    },
+    "vue / corpus / generated": {
+      "reason": "A backslash or quote in text does not escape the start of a comment. An incomplete expression also keeps the rest of the fragment.",
+      "count": 14,
+      "sha256": "9b8da8d39fd08850a8744ebb6076f5f83a00117e6dddd9ace723d92b53e5f821",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "line": false,
+            "block": false,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": false,
+            "first": false
+          },
+          "input": "'''%}`<!--`'",
+          "release": "'''%}`<!--`'",
+          "head": "'''%}`"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "line": false,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": false,
+            "safe": true,
+            "first": false
+          },
+          "input": "\"'_%}{-<!--\r//go://go:",
+          "release": "\"'_%}{-",
+          "head": "\"'_%}{-<!--\r//go://go:"
+        }
+      ]
+    },
+    "svelte / corpus / generated": {
+      "reason": "A backslash or quote in text does not escape the start of a comment. An incomplete expression also keeps the rest of the fragment.",
+      "count": 27,
+      "sha256": "2d939057d336a79d685c435c576a72f11c8737ac31273f65b39b1baa44f1525d",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "line": true,
+            "block": false,
+            "keepProtected": false,
+            "preserveNewlines": true,
+            "safe": false,
+            "first": false
+          },
+          "input": "//--[[--[[%{<!--",
+          "release": "//--[[--[[%{",
+          "head": "//--[[--[[%{<!--"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "line": false,
+            "block": false,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": false
+          },
+          "input": "=begin]]\\<!--%}/*!",
+          "release": "=begin]]\\<!--%}/*!",
+          "head": "=begin]]\\"
+        }
+      ]
+    },
+    "html / corpus / excerpt": {
+      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt.",
+      "count": 143,
+      "sha256": "2d3c925869289766dbdd0f1dacd6d92ea8bf198504d94ece76ff3b94fa514e70",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "'x<!--'",
+          "release": "'x<!--'",
+          "head": "'x"
+        }
+      ]
+    },
+    "xml / corpus / excerpt": {
+      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt.",
+      "count": 178,
+      "sha256": "38c321025a447bd153600ee9a7ca6ba4fc5d3cc9268fb758cb3f4ac5577be17a",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml",
+            "preserveNewlines": false
+          },
+          "input": "'雪😀<!--'",
+          "release": "'雪😀<!--'",
+          "head": "'雪😀"
+        }
+      ]
+    },
+    "vue / corpus / excerpt": {
+      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt. An incomplete expression also keeps the rest of the fragment.",
+      "count": 211,
+      "sha256": "fd46e733171416ac2a4663b583a516a82c722dd4a2d151e61dbc2b297ab2651f",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "%{?>\u2028<!--",
+          "release": "%{?>\u2028",
+          "head": "%{?>\u2028<!--"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": false
+          },
+          "input": "\"雪😀<!--\"",
+          "release": "\"雪😀<!--\"",
+          "head": "\"雪😀"
+        }
+      ]
+    },
+    "svelte / corpus / excerpt": {
+      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt. An incomplete expression also keeps the rest of the fragment.",
+      "count": 181,
+      "sha256": "1ea3c658702f9fb781305a3969d63ea2a2280c95393a597e68734ac6387adeeb",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "{-=end<!--",
+          "release": "{-=end",
+          "head": "{-=end<!--"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "\"\r\n<!--\u2029\"",
+          "release": "\"\r\n<!--\u2029\"",
+          "head": "\"\r\n"
+        }
+      ]
+    },
+    "html / fragments": {
+      "reason": "Unpaired comment markers in quoted text can reach the end of a fragment.",
+      "count": 31,
+      "sha256": "35dcb8e22c38e098ffca79d7b107198178a726f5801adea6f68117fa5c4568d0",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "'雪😀<!--'",
+          "release": "'雪😀<!--'",
+          "head": "'雪😀"
+        }
+      ]
+    },
+    "html / quotes": {
+      "reason": "Only attribute values protect quotes inside a tag. A quoted opener in character data can start a comment even when its closer is missing.",
+      "count": 4372,
+      "sha256": "671682aa4b0743351665184a8df35fc0e26f4f2d8d63fdc0d9eacc8aea6431ba",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "\"<!--x\"",
+          "release": "\"<!--x\"",
+          "head": "\""
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "x\"x\\\"<!--\"",
+          "release": "x\"x\\\"",
+          "head": "x\"x\\\"<!--\""
+        }
+      ]
+    },
+    "html / raw": {
+      "reason": "The raw element is preserved. In the generated suffix the first opener in quoted text now starts the comment.",
+      "count": 7480,
+      "sha256": "9ceafc29f2c299034e8071980b7aec054fdddfbc876341ccc457d7ad5883a8aa",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "<xmp>\"</xmp>\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "<xmp>\"</xmp>\ny = \"a <!-- b\" ",
+          "head": "<xmp>\"</xmp>\ny = \"a "
+        }
+      ]
+    },
+    "html / comments": {
+      "reason": "In the generated suffix the first opener is in quoted text and the second is inside that comment.",
+      "count": 1499,
+      "sha256": "b9acfc14c999d20f93eb53291f55d3ee589a768bfffdb29e8ca357b953e99b3d",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "<!--\"-->\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "\ny = \"a <!-- b\" ",
+          "head": "\ny = \"a "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "\"a\"<!--\"-->\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "\"a\"\ny = \"a <!-- b\" ",
+          "head": "\"a\"<!--\"-->\ny = \"a "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "html",
+            "preserveNewlines": true
+          },
+          "input": "\"a\"<!--\"-->",
+          "release": "\"a\"",
+          "head": "\"a\"<!--\"-->"
+        }
+      ]
+    },
+    "xml / fragments": {
+      "reason": "Unpaired comment markers in quoted text can reach the end of a fragment.",
+      "count": 46,
+      "sha256": "f84b5ce3aa090c74be1dc0edc8326903a46029a3fa156e3e4a4774b9cded8037",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml",
+            "preserveNewlines": true
+          },
+          "input": "`\ud800<!--`",
+          "release": "`\ud800<!--`",
+          "head": "`\ud800"
+        }
+      ]
+    },
+    "xml / quotes": {
+      "reason": "Only attribute values protect quotes inside a tag. A quoted opener in character data can start a comment even when its closer is missing.",
+      "count": 4370,
+      "sha256": "f01dd36917e33625622486fec437da47f7b64c7330c69f51a80407e65c57c057",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml",
+            "preserveNewlines": true
+          },
+          "input": "\"<!--x\"",
+          "release": "\"<!--x\"",
+          "head": "\""
+        }
+      ]
+    },
+    "xml / raw": {
+      "reason": "CDATA is preserved. In the generated suffix the first opener in quoted text now starts the comment.",
+      "count": 1496,
+      "sha256": "a511dcafd23ed594868b82b7f3ddecf55b4d9ff1cf704aa12fa955c6a9f35866",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml",
+            "preserveNewlines": true
+          },
+          "input": "<![CDATA[\"]]>\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "<![CDATA[\"]]>\ny = \"a <!-- b\" ",
+          "head": "<![CDATA[\"]]>\ny = \"a "
+        }
+      ]
+    },
+    "xml / comments": {
+      "reason": "In the generated suffix the first opener is in quoted text and the second is inside that comment.",
+      "count": 1496,
+      "sha256": "2556faaf0e8b672507e48c67584dc2a33dbe33e7cc06270159e5514e9864abe6",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "xml",
+            "preserveNewlines": true
+          },
+          "input": "<!--\"-->\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "\ny = \"a <!-- b\" ",
+          "head": "\ny = \"a "
+        }
+      ]
+    },
+    "vue / fragments": {
+      "reason": "Unpaired comment markers in quoted text can reach the end of a fragment. Raw text and expressions can instead keep markers.",
+      "count": 43,
+      "sha256": "5c08c6b62deafbb4ad4be37eb75bec882f56b703886d8867077283e089d87929",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "\"\u2029<!--\"",
+          "release": "\"\u2029<!--\"",
+          "head": "\"\u2029"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "x = <textarea>\udfff<!--</script><!--\\",
+          "release": "x = <textarea>\udfff",
+          "head": "x = <textarea>\udfff<!--</script><!--\\"
+        }
+      ]
+    },
+    "vue / quotes": {
+      "reason": "Only attribute values protect quotes inside a tag. A quoted opener in character data can start a comment even when its closer is missing.",
+      "count": 4370,
+      "sha256": "cf12f9909039f420ab7dd784debf50da7b5492f8c9d91414e133de930071825a",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "\"<!--x\"",
+          "release": "\"<!--x\"",
+          "head": "\""
+        }
+      ]
+    },
+    "vue / sections": {
+      "reason": "Keep marker text in textarea elements. After a section, quotes in the generated suffix no longer hide the first comment opener.",
+      "count": 8874,
+      "sha256": "f9577697dd4d31ef2c181147cf8f59f1b8279487c4ad31295f9c25a4e24ca770",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "<style>\"</style>\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "<style>\"</style>\ny = \"a <!-- b\" ",
+          "head": "<style>\"</style>\ny = \"a "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "<textarea><!--x</textarea>",
+          "release": "<textarea>",
+          "head": "<textarea><!--x</textarea>"
+        }
+      ]
+    },
+    "vue / comments": {
+      "reason": "In the generated suffix the first opener is in quoted text and the second is inside that comment.",
+      "count": 1496,
+      "sha256": "1aba28a6c824cac3349cf044134fdc25d76ad4dc3695758a5455ff0de8ba9fb2",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": true
+          },
+          "input": "<!--\"-->\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "\ny = \"a <!-- b\" ",
+          "head": "\ny = \"a "
+        }
+      ]
+    },
+    "svelte / fragments": {
+      "reason": "Unpaired comment markers in quoted text can reach the end of a fragment. Raw text and expressions can instead keep markers.",
+      "count": 44,
+      "sha256": "4bec0d24eb4ef734c917e59f8bb9f1f43bc9f0502a23ffd4399433043f2b91ca",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "\"\u2029<!--\"",
+          "release": "\"\u2029<!--\"",
+          "head": "\"\u2029"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "x = <textarea>\udfff<!--</script><!--\\",
+          "release": "x = <textarea>\udfff",
+          "head": "x = <textarea>\udfff<!--</script><!--\\"
+        }
+      ]
+    },
+    "svelte / quotes": {
+      "reason": "Only attribute values protect quotes inside a tag. A quoted opener in character data can start a comment even when its closer is missing.",
+      "count": 4370,
+      "sha256": "c1ba32b26e2026704fa0ae296a1c115798af226002f904cb75292bfff5ae9a46",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "\"<!--x\"",
+          "release": "\"<!--x\"",
+          "head": "\""
+        }
+      ]
+    },
+    "svelte / sections": {
+      "reason": "Keep marker text in textarea elements. After a section, quotes in the generated suffix no longer hide the first comment opener.",
+      "count": 8874,
+      "sha256": "0d6b68f99cf112ee0a1294a534ffde4f81dcf9cdac00333eb9445708bbc79ff4",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "<style>\"</style>\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "<style>\"</style>\ny = \"a <!-- b\" ",
+          "head": "<style>\"</style>\ny = \"a "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "<textarea><!--x</textarea>",
+          "release": "<textarea>",
+          "head": "<textarea><!--x</textarea>"
+        }
+      ]
+    },
+    "svelte / comments": {
+      "reason": "In the generated suffix the first opener is in quoted text and the second is inside that comment.",
+      "count": 1496,
+      "sha256": "6d7456f7bed77975fcf74b70e162a7bd0ec5397d2a9d9b62395af608210a1d14",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "svelte",
+            "preserveNewlines": true
+          },
+          "input": "<!--\"-->\ny = \"a <!-- b\" <!-- drop-->",
+          "release": "\ny = \"a <!-- b\" ",
+          "head": "\ny = \"a "
         }
       ]
     }

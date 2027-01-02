@@ -1,17 +1,8 @@
-import { hashbangEnd, isWord, Kind, mark } from '../comments.js';
+import { hashbangEnd, Kind, mark } from '../comments.js';
 import { Char } from '../scanner/chars.js';
 import { MASK, type Profile } from './profile.js';
 import { strings as literals, skipString } from './strings.js';
 import { lineComment } from './url.js';
-
-// biome-ignore lint/suspicious/noControlCharactersInRegex: The legacy [^\1] excludes the character U+0001.
-const QUOTED = /(['"`])(?:\\\1|[^\x01])+?\1/y;
-
-// For custom patterns only the first capture determines protection.
-function markedKind(input: string, start: number, pattern: RegExp, kind: Kind) {
-  pattern.lastIndex = start;
-  return mark(kind, pattern.exec(input)?.[1]);
-}
 
 // Recognize both kinds so a retained comment cannot expose or hide a marker.
 export function tokenize(input: string, profile: Profile, outerEnd = input.length): number[] {
@@ -20,11 +11,11 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
 }
 
 function table(input: string, profile: Profile, outerEnd: number) {
-  const { open, close, line, lineStart, triple, nested, strings, longBrackets } = profile;
+  const { open, close, line, nested, strings, longBrackets } = profile;
   const found: number[] = [];
   const offset = profile.hashbang ? hashbangEnd(input) : 0;
   if (profile.scan) {
-    if (profile.markers?.some((marker) => input.includes(marker))) profile.scan(input, offset, found);
+    if (profile.markers.some((marker) => input.includes(marker))) profile.scan(input, offset, found);
     return found;
   }
   const len = input.length;
@@ -35,55 +26,21 @@ function table(input: string, profile: Profile, outerEnd: number) {
   let depth = 0;
   let blockKind: number = Kind.Block;
   let blockStart = 0;
-  const { markup, rawText: raw } = profile;
+  const { markup } = profile;
   const firstTag = markup ? input.indexOf(markup.start, offset) : -1;
   // Without an opening tag, treat the input as a code snippet.
   let pos = Math.max(offset, firstTag);
   let delimiter = '';
   let lastQuasiquote: number | undefined;
-  let atLineStart = true;
   while (pos < end) {
-    const from = pos;
     if (!special.chars[input.charCodeAt(pos) & MASK]) {
       special.next.lastIndex = pos + 1;
       if (!special.next.test(depth ? input : text)) break;
       pos = special.next.lastIndex - 1;
     }
     const c = input.charCodeAt(pos);
-    if (lineStart && atLineStart && pos > from && /\S/.test(input.slice(from, pos))) atLineStart = false;
-    // Custom patterns can match arbitrary characters. Ignore table collisions.
-    if (profile.legacy && !profile.legacy.has(input[pos])) {
-      if (lineStart && atLineStart && /\S/.test(input[pos])) atLineStart = false;
-      pos++;
-      continue;
-    }
-    if (c === Char.LineFeed) {
-      pos++;
-      atLineStart = true;
-      continue;
-    }
-    if (c === Char.CarriageReturn) {
-      // Consume the entire run even if there is no following LF.
-      let k = pos + 1;
-      while (input.charCodeAt(k) === Char.CarriageReturn) k++;
-      if (input.charCodeAt(k) === Char.LineFeed) {
-        k++;
-        atLineStart = true;
-      }
-      pos = k;
-      continue;
-    }
-
-    if (raw && !depth && (c === Char.LessThan || c === Char.Backslash)) {
-      raw.section.lastIndex = c === Char.Backslash ? pos + 1 : pos;
-      if (raw.section.test(input)) {
-        pos = raw.section.lastIndex;
-        continue;
-      }
-    }
-
     // Backslash escapes use the same line terminator exclusions as /\\./.
-    if (c === Char.Backslash && profile.escapeOutside && (depth === 0 || triple)) {
+    if (c === Char.Backslash && profile.escapeOutside && depth === 0) {
       const n = input.charCodeAt(pos + 1);
       if (
         pos + 1 < len &&
@@ -93,54 +50,28 @@ function table(input: string, profile: Profile, outerEnd: number) {
         n !== Char.ParagraphSeparator
       ) {
         pos += 2;
-        atLineStart = false;
         continue;
       }
-    } else if (strings) {
-      if (depth === 0 || strings === literals.ocaml) {
-        if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
-          const next = input.indexOf(markup.start, pos + markup.end.length);
-          if (next === -1) break;
-          pos = next;
-          continue;
-        }
-        // A compact list comprehension also starts with [x|. Bound the probe
-        // once so repeated openers without a closing |] remain linear.
-        if (c === Char.BracketOpen && strings === literals.haskell) {
-          lastQuasiquote ??= input.lastIndexOf('|]');
-          if (pos > lastQuasiquote) {
-            pos++;
-            continue;
-          }
-        }
-        const at = skipString(input, pos, strings, profile);
-        if (at !== -1) {
-          pos = at;
+    } else if (strings && (depth === 0 || strings === literals.ocaml)) {
+      if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
+        const next = input.indexOf(markup.start, pos + markup.end.length);
+        if (next === -1) break;
+        pos = next;
+        continue;
+      }
+      // A compact list comprehension also starts with [x|. Bound the probe
+      // once so repeated openers without a closing |] remain linear.
+      if (c === Char.BracketOpen && strings === literals.haskell) {
+        lastQuasiquote ??= input.lastIndexOf('|]');
+        if (pos > lastQuasiquote) {
+          pos++;
           continue;
         }
       }
-    } else if (depth === 0 && (c === Char.DoubleQuote || c === Char.SingleQuote || c === Char.Backtick)) {
-      if (triple && (input.startsWith('"""', pos) || input.startsWith("'''", pos))) {
-        if (lineStart && !atLineStart) {
-          const at = input.indexOf(input.slice(pos, pos + 3), pos + 3);
-          if (at !== -1) {
-            pos = at + 3;
-            continue;
-          }
-        }
-      } else if (pos === 0 || !isWord(input.charCodeAt(pos - 1))) {
-        QUOTED.lastIndex = pos;
-        if (QUOTED.test(input)) {
-          // A quote in character data can pair with one inside a raw section.
-          const start = raw ? input.slice(pos, QUOTED.lastIndex).search(raw.open) : -1;
-          if (start >= 0) {
-            pos += start;
-            continue;
-          }
-          pos = QUOTED.lastIndex;
-          atLineStart = false;
-          continue;
-        }
+      const at = skipString(input, pos, strings, profile);
+      if (at !== -1) {
+        pos = at;
+        continue;
       }
     }
 
@@ -155,22 +86,19 @@ function table(input: string, profile: Profile, outerEnd: number) {
     // Delphi code uses (*) at both ends of a disabled block. Inside
     // such a block the star belongs to the closing delimiter.
     if (depth && strings === literals.pascal && input.startsWith('(*)', pos)) pos++;
-    if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
+    if (open && (nested || depth === 0)) {
       open.lastIndex = pos;
       if (open.test(input)) {
         if (depth++ === 0) {
           // The outermost block decides for the comments nested in it.
           // Built-in openers consume the optional ! as their last character.
-          blockKind = profile.legacy
-            ? markedKind(input, pos, open, Kind.Block)
-            : mark(Kind.Block, input[open.lastIndex - 1]);
+          blockKind = mark(Kind.Block, input[open.lastIndex - 1]);
           blockStart = pos;
           if (longBrackets) {
             const start = pos + longBrackets.length + 1;
             const level = input.slice(start, input.indexOf('[', start));
             delimiter = `]${level}]`;
           }
-          if (triple) delimiter = input.slice(pos, open.lastIndex);
           end = len;
           special = profile.block;
         }
@@ -196,7 +124,6 @@ function table(input: string, profile: Profile, outerEnd: number) {
       if (line.test(input)) {
         const lineEnd = line.lastIndex;
         if (profile.customProperties && strings) lineComment(input, pos, lineEnd, strings, found);
-        else if (profile.legacy) found.push(markedKind(input, pos, line, Kind.Line), pos, lineEnd);
         else {
           // A built-in line mark immediately follows # or // (HCL accepts both).
           const kind = profile.protectedLines ? mark(Kind.Line, input[pos + (c === Char.Hash ? 1 : 2)]) : Kind.Line;
@@ -206,7 +133,6 @@ function table(input: string, profile: Profile, outerEnd: number) {
         continue;
       }
     }
-    if (lineStart && atLineStart && !/\s/.test(input[pos])) atLineStart = false;
     pos++;
   }
   if (depth) found.push(blockKind, blockStart, len);

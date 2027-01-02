@@ -82,7 +82,51 @@ describe('HTML raw text', () => {
 
   it.each(['vue', 'svelte'])('keeps the existing %s markup rules', (language) => {
     assert.equal(strip('<script src="x"/><!-- remove -->', { language }), '<script src="x"/>');
-    assert.equal(strip('<textarea><!-- remove --></textarea>', { language }), '<textarea></textarea>');
     assert.equal(strip('<style><!-- remove -->', { language }), '<style>');
   });
+});
+
+describe.each(['html', 'xml'])('%s attributes and character data', (language) => {
+  const options = { language, preserveNewlines: true };
+
+  it.each([
+    [`<p>'a</p><!-- drop --><p>b'</p>`, `<p>'a</p><p>b'</p>`],
+    ['<p>"<!-- drop -->"</p>', '<p>""</p>'],
+    ['a < b <!-- drop --> x > y', 'a < b  x > y'],
+    ['<p x="oops>broken<!-- drop --><b id="x">', '<p x="oops>broken<b id="x">'],
+    ["<p stray'><!-- drop -->", "<p stray'>"],
+    ['<p a="unfinished><!-- drop -->', '<p a="unfinished>'],
+    ['<!--><!-- drop --><!--->', '<!--><!--->'],
+    ['<!--[if IE]><p>hello</p><![endif]-->x', 'x'],
+  ])('reads %s', (input, expected) => assert.equal(strip(input, options), expected));
+
+  it.each([
+    `<a\n href = "a > b <!-- keep -->" data-x='<!--' title="">`,
+    `<a title="a\\" data-other='<!-- keep -->'>`,
+    '<?example text="<!-- keep -->" ?>',
+    '<#assign first = "<!--"><#assign last = "-->">',
+    '<!DOCTYPE root SYSTEM "a>b" [<!ENTITY note "<!-- keep -->">]>',
+  ])('keeps delimiters inside %s', (tag) => {
+    const input = tag + '<!-- drop -->';
+    assert.equal(strip(input, options), tag);
+    assert.equal(strip.first(input, options), tag);
+    assert.equal(strip.line(input, options), input);
+    assert.deepEqual(comments(input, options), [{ type: 'block', start: tag.length, end: input.length }]);
+  });
+});
+
+it.each([
+  '<div {% if a > b %}class="<!-- keep -->"{% endif %}>',
+  `<a href="<%= f("x") %>"><%= "<!-- keep -->" %></a>`,
+  `<a href="{% url "a" %}<!-- keep -->">`,
+  `<div title="{{ f("}}", "<!-- keep -->") }}">`,
+  `{{#if a}}<div title="{{f "x"}} <!-- keep -->">{{/if}}`,
+  `{{ if gt .X 0 }}<div title='{{ printf "%s" .Y }}<!-- keep -->'>{{ end }}`,
+  `<div [title]="a > b ? '<!-- keep -->' : ''">`,
+  `<div :title="a => a > 0 ? '<!-- keep -->' : ''">`,
+  `<a href="<?= f("x") ?> <!-- keep -->">`,
+  `<?php $s = '?>'; /* ?> */ echo '<!-- keep -->'; ?>`,
+  '<script data-s=">"></script><style title="<!-- keep -->"><!-- keep --></style>',
+])('reads templates and attribute delimiters in %s', (input) => {
+  assert.equal(strip(input + '<!-- remove -->', { language: 'html' }), input);
 });

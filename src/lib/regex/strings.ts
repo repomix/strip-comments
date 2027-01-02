@@ -33,8 +33,9 @@ interface Literal {
   stops?: number;
 }
 
-/** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
-type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)];
+// A sticky opener with closing rules, or a reader for a complete literal.
+type Rule =
+  [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)] | ((input: string, pos: number) => number);
 
 /** Rules by first character, tried in order. */
 export type Strings = Record<string, Rule[]>;
@@ -67,10 +68,20 @@ const pascal: Strings = {
   '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
 };
 
-const applescript: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, multiline })],
-  '|': [[/\|/y, { close: '|', escapePrefix: backslash, multiline }]],
-};
+function escapedEnd(input: string, pos: number) {
+  // These literals only need the next delimiter preceded by an even
+  // number of backslashes. They have no interpolation or line boundary.
+  const quote = input[pos];
+  for (;;) {
+    pos = input.indexOf(quote, pos + 1);
+    if (pos < 0) return input.length;
+    let start = pos;
+    while (input[start - 1] === '\\') start--;
+    if ((pos - start) % 2 === 0) return pos + 1;
+  }
+}
+
+const applescript: Strings = { '"': [escapedEnd], '|': [escapedEnd] };
 
 const ocaml: Strings = {
   '"': [[/"[^"\\]*"/y, { close: '' }], quoted('"', { escapePrefix: backslash, multiline })],
@@ -79,11 +90,7 @@ const ocaml: Strings = {
   '{': [[/\{(?:%%?[\w'.]+(?:[ \t]+|(?=\|)))?([\p{Ll}_]*)\|/uy, ([, id]) => ({ close: `|${id}}`, multiline })]],
 };
 
-const shebang: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, multiline })],
-  "'": [quoted("'", { escapePrefix: backslash, multiline })],
-  '`': [quoted('`', { escapePrefix: backslash, multiline })],
-};
+export const escapedQuotes: Strings = { '"': [escapedEnd], "'": [escapedEnd], '`': [escapedEnd] };
 
 const c: Strings = {
   '"': [
@@ -407,7 +414,7 @@ export const strings = {
   applescript,
   pascal,
   ocaml,
-  shebang,
+  shebang: escapedQuotes,
   r,
   elixir,
   lua,
@@ -442,6 +449,7 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
   const rules = strings[input[pos]];
   if (!rules) return null;
   for (const rule of rules) {
+    if (typeof rule === 'function') return { literal: { close: '' }, end: rule(input, pos) };
     const regex = rule[0];
     const literal = rule[1];
     regex.lastIndex = pos;
@@ -491,6 +499,19 @@ type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested'>>;
 
 /** Returns the end of a literal, or -1 if none opens at pos. */
 export function skipString(input: string, pos: number, strings: Strings, profile: Comments): number {
+  const rules = strings[input[pos]];
+  if (!rules) return -1;
+  const first = rules[0];
+  if (typeof first === 'function') return first(input, pos);
+  if (rules.length === 1 && typeof first[1] !== 'function' && !first[1].close) {
+    // The sticky match consumes the entire literal.
+    first[0].lastIndex = pos;
+    return first[0].test(input) ? first[0].lastIndex : -1;
+  }
+  return skipLiteral(input, pos, strings, profile);
+}
+
+function skipLiteral(input: string, pos: number, strings: Strings, profile: Comments) {
   const first = open(input, pos, strings);
   if (!first) return -1;
   if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal.close);

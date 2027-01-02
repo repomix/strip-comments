@@ -61,7 +61,7 @@ it.skip('should strip comments inside Elixir interpolation', () => {
   assert.equal(strip('"#{1 # note\n}"', { language: 'elixir' }), '"#{1 \n}"');
 });
 
-it.skip('should strip HTML comments between empty attributes in Svelte markup', () => {
+it('should strip HTML comments between empty attributes in Svelte markup', () => {
   const input = '<img alt=""><!-- note --><img alt="">';
   assert.equal(strip(input, { language: 'svelte' }), '<img alt=""><img alt="">');
 });
@@ -144,7 +144,7 @@ it.skip('recognizes a shell comment immediately after a pipe', () => {
   assert.equal(strip('echo ok |# note\ncat', { language: 'shell' }), 'echo ok |\ncat');
 });
 
-it.skip('keeps textarea contents in single file components', () => {
+it('keeps textarea contents in single file components', () => {
   const s = '<textarea><!-- text --></textarea>';
   for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);
 });

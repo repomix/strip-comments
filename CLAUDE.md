@@ -99,9 +99,12 @@ Both writers use `blockRun` in `src/lib/lines.ts` to remove the lines of one or 
 blocks that stand alone, respecting the edges of component sections.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
 skips them, so a new kind of literal is a new row. OCaml also reads literals inside nested
-comments. Only HTML and XML still use the shared `QUOTED` pattern.
+comments.
 
-Python, SQL and Ruby register a `tokenize` reader in `regex/profile.ts`.
+Python, SQL, Ruby, HTML and XML register a `tokenize` reader in `regex/profile.ts`.
+`regex/markup.ts` distinguishes text from attribute values. It skips template
+expressions, HTML raw text and XML CDATA. In components, `sfc.ts` handles
+script and style sections before the markup reader runs.
 `regex/ruby.ts` distinguishes values, operators and command arguments.
 It skips to delimiters and reads the preceding tokens only when context
 matters. If an earlier binding or method header could change the decision,

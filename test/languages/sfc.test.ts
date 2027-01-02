@@ -81,7 +81,8 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
         fc.constantFrom('css', 'scss', 'less'),
         fc.boolean(),
         (s, ts, style, reverse) => {
-          const value = s.replace(/</g, '') + '// # /* */';
+          // Plain markup ends where a tag or component expression begins.
+          const value = s.replace(/[<{]/g, '') + '// # /* */';
           expect(strip(value, options)).toBe(value);
           const script = ts ? '<script lang=ts>let x = <T>"//";' : '<script>let x = /[//]/;';
           const css = '<style lang="' + style + '">a{background:url(//host/x)}';
@@ -100,4 +101,22 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
       ),
     );
   });
+});
+
+it.each(['vue', 'svelte'])('resumes %s markup after expressions and raw text', (language) => {
+  for (const value of [
+    `{a ? '<!--' : "b"}`,
+    `{{ a < b ? '<!--' : "b" }}`,
+    `{#if a < b}<p>{a}</p>{/if}`,
+    `<button onclick={() => { /* } */ return "<!--"; }}>`,
+    `<button onclick={() => { // don't count }\n return '<!--'; }}>`,
+    `<input title="<!--">`,
+    '<textarea><script>// keep</script><!-- keep --></textarea>',
+    '<textarea />',
+    `<div title="example <script>// keep</script>">`,
+    `{a ? 'example <style>/* keep */</style>' : ''}`,
+  ]) {
+    const input = value + '<script>// remove\n</script><!-- remove -->';
+    expect(strip(input, { language })).toBe(value + '<script>\n</script>');
+  }
 });

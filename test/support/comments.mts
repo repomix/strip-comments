@@ -11,13 +11,11 @@ type Comment = { type: 'line' | 'block'; start: number; end: number };
 export function comments(input: string, options: Pick<StripOptions, 'language' | 'jsx' | 'typescript'>): Comment[] {
   const result: Comment[] = [];
   const component = profile(options)?.sfc;
-  const parts = component ? sections(input) : [[input, options] as const];
+  const parts = component ? sections(input, options.language) : [[input, options] as const];
   let offset = 0;
   for (const [value, mode] of parts) {
     if (mode) {
-      const regex = profile(mode);
-      // Markup has already been split around scripts and styles.
-      const rules = component && mode.language === 'html' && regex ? { ...regex, rawText: undefined } : regex;
+      const rules = profile(mode);
       const ranges = rules ? tokenize(value, rules) : scannerRanges(value, mode);
       for (let i = 0; i < ranges.length; i += 3) {
         if (ranges[i] & Kind.Uncertain) continue;

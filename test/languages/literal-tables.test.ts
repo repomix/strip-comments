@@ -26,3 +26,11 @@ it.each([
 it('does not pair an OCaml type variable with a later apostrophe', () => {
   expect(strip("type 'a t = (* c *) 'a", { language: 'ocaml' })).toBe("type 'a t =  'a");
 });
+
+it.each(['applescript', 'shebang'])('counts backslashes before the closing quote in %s', (language) => {
+  const marker = language === 'applescript' ? '(* drop *)' : '#! drop';
+  for (const quote of language === 'applescript' ? '"|' : '"\'`') {
+    const value = quote + '\\' + quote + marker + '\\\\' + quote;
+    expect(strip(value + marker, { language })).toBe(value);
+  }
+});

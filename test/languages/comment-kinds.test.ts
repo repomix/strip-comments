@@ -23,7 +23,19 @@ it.each([
   assert.equal(strip.block(input, { language }), block);
 });
 
-const literalTables = new Set(['ada', 'apl', 'applescript', 'pascal', 'ocaml', 'shebang', 'hashbang']);
+const changedReaders = new Set([
+  'ada',
+  'apl',
+  'applescript',
+  'pascal',
+  'ocaml',
+  'shebang',
+  'hashbang',
+  'html',
+  'xml',
+  'vue',
+  'svelte',
+]);
 
 it.each([...modes()])('reports disjoint ranges and matches line and block output in $name', async (mode) => {
   const { options } = mode;
@@ -52,7 +64,7 @@ it.each([...modes()])('reports disjoint ranges and matches line and block output
             }
           }
           assert.equal(strip[kind](input, flags), expected + input.slice(pos));
-        } else if (literalTables.has(mode.name)) {
+        } else if (changedReaders.has(mode.name)) {
           // 3.1.0 can mistake literal contents for comments. Select the
           // requested kind from the unfiltered ranges before writing gaps.
           const ranges = all
