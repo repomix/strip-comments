@@ -67,6 +67,7 @@ export function checkGrowth(strip: typeof import('../../index.js').default) {
   for (const unit of ['{%ext ', '{a|', '{|', '(* "pipe *) ', '(* {id|x} *) ', '(* \\"']) {
     check({ language: 'ocaml' }, unit, '(* drop *)');
   }
+  check({ language: 'ocaml' }, '(* 5" pipe *) let y = "ok"\n', '(* drop *)');
   check({ language: 'dockerfile' }, '{# a #}', '#');
   check({ language: 'scala' }, 'path:/', '//');
   console.log(checked + ' repeated and unterminated opener checks');

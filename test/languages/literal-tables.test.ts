@@ -34,6 +34,12 @@ it.each(['5" pipe', '{a|b}', '{|x}', '{à|normalized|a\u0300}'])('recovers from 
   expect(strip(input, { language: 'ocaml' })).toBe('let y = 1\n');
 });
 
+it('keeps OCaml declarations when a stray quote pairs with a later string', () => {
+  const code = 'let y = "(* keep *)"';
+  const input = '(* "*)" *)\n(* 5" pipe *)\n' + code + '\n(* drop *)';
+  expect(strip(input, { language: 'ocaml' })).toBe(code + '\n');
+});
+
 it('resumes OCaml scanning after unmatched quoted string openers', () => {
   const text = 'let a = {x|b\nlet b = {à|x|a\u0300}\nlet c = {ok|(* keep *)|ok}\n';
   expect(strip(text + '(* drop *)', { language: 'ocaml' })).toBe(text);

@@ -10,7 +10,7 @@ export function tokenize(input: string, profile: Profile, outerEnd = input.lengt
   return table(input, profile, outerEnd);
 }
 
-function table(input: string, profile: Profile, outerEnd: number) {
+function table(input: string, profile: Profile, outerEnd: number, plainFrom = input.length) {
   const { open, close, line, nested, strings, longBrackets } = profile;
   const found: number[] = [];
   const offset = profile.hashbang ? hashbangEnd(input) : 0;
@@ -53,7 +53,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
         pos += 2;
         continue;
       }
-    } else if (strings && (depth === 0 || ocaml)) {
+    } else if (strings && (depth === 0 || (ocaml && pos < plainFrom))) {
       if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
         const next = input.indexOf(markup.start, pos + markup.end.length);
         if (next === -1) break;
@@ -135,6 +135,11 @@ function table(input: string, profile: Profile, outerEnd: number) {
       }
     }
     pos++;
+  }
+  // A stray quote can pair with the next declaration's string and hide *).
+  // If the block never ended, retry once with plain nested comments from here.
+  if (depth && ocaml && plainFrom === len && input.includes('*)', blockStart + 2)) {
+    return table(input, profile, outerEnd, blockStart);
   }
   if (depth) found.push(blockKind, blockStart, len);
   return found;

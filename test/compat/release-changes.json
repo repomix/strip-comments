@@ -998,7 +998,7 @@
     "ocaml / corpus / excerpt": {
       "reason": "Distinguish characters from type variables and read delimited strings even inside comments. Ignore a quoted-string opener with no matching delimiter.",
       "count": 194,
-      "sha256": "7b6b205779bc61dbfb3fbc7a43dd23309b5e4388b50917171a7700756098dc9a",
+      "sha256": "e333b86c9ca04a29ad3a8aacb79a37ab81b72242a74f316d756e5203713f5871",
       "examples": [
         {
           "method": "strip",
@@ -1203,8 +1203,8 @@
     },
     "ocaml / fragments": {
       "reason": "Distinguish characters from type variables and read delimited strings even inside comments. Ignore a quoted-string opener with no matching delimiter.",
-      "count": 46,
-      "sha256": "415be07353b190045c703e18b7e42dfc62a2102b0def93ca255e37c7f7051e42",
+      "count": 44,
+      "sha256": "e5fc27bc2a1b202c078e0b95cd76db5fc9a3b3130351ccb89f8a163a3f80d127",
       "examples": [
         {
           "method": "strip",
@@ -1225,23 +1225,6 @@
           "input": "'\u2029(*'",
           "release": "'\u2029(*'",
           "head": "'\u2029"
-        }
-      ]
-    },
-    "ocaml / comments": {
-      "reason": "Complete quoted strings can contain *) inside comments. An unmatched opener no longer hides the end of a comment.",
-      "count": 136,
-      "sha256": "2fea53940be78c4e8292e4e1df37e9f07fc0ca7e7ae1305dc31b2df9fb67841a",
-      "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "ocaml",
-            "preserveNewlines": true
-          },
-          "input": "(*\"*)\ny = \"a (* b\" (* drop*)",
-          "release": "\ny = \"a (* b\" ",
-          "head": "\n"
         }
       ]
     },
