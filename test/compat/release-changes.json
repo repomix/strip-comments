@@ -38,9 +38,9 @@
       ]
     },
     "ruby / quotes": {
-      "reason": "Read question-mark characters, punctuation globals and operator symbols as single tokens. Preserve data after a standalone __END__ marker.",
-      "count": 1420,
-      "sha256": "698d4c86a05770f6cc0feb0547dd0da3b5ebac04b34d1354cef4d22fc6abfdaa",
+      "reason": "Read punctuation globals, operator symbols and single characters as tokens. Leave data after a standalone __END__ marker intact and keep quoted branches of ternaries separate.",
+      "count": 1260,
+      "sha256": "c921447a71beb2142355234600efbc78868a333514be37fbb61ab399ab200980",
       "examples": [
         {
           "method": "strip",
@@ -58,16 +58,16 @@
             "language": "ruby",
             "preserveNewlines": true
           },
-          "input": "?#x",
-          "release": "?",
-          "head": "?#x"
+          "input": "$#x",
+          "release": "$",
+          "head": "$#x"
         }
       ]
     },
     "ruby / typedPercent": {
-      "reason": "Read typed percent literals with punctuation delimiters in value and call argument positions, including quotes and nested delimiters. After a value the percent sign is an operator.",
+      "reason": "Treat typed percent forms after a call or keyword as literals, even when the delimiter is a quote. Keep percent as an operator after numbers and other values.",
       "count": 239382,
-      "sha256": "b042682ffe5b12228739d56e805c6a4b1c61110508aacaffa2a7f660a702e350",
+      "sha256": "211a82418671946f7c7166dbf6498411aadf002661a16cd1479ad42d9184fb18",
       "examples": [
         {
           "method": "strip",
@@ -204,9 +204,9 @@
       ]
     },
     "ruby / regex": {
-      "reason": "Allow multiline patterns and patterns after keywords and method signatures. A slash after a value or in an operator symbol does not start a pattern.",
-      "count": 873,
-      "sha256": "00ee331d04d40be0a1e7f59f4dd372a1e254ad828fa087381bc52a947d71e08e",
+      "reason": "Allow patterns after keywords and method signatures. After a bare name look for a closing slash or pattern text before treating a possible divisor as a pattern. Preserve annotations in extended patterns.",
+      "count": 803,
+      "sha256": "31ea5ebca3ff480d907f737bdcb9fbf0535c6185293166130b50c82cf3f92e7f",
       "examples": [
         {
           "method": "strip",
@@ -231,9 +231,9 @@
       ]
     },
     "ruby / percent": {
-      "reason": "Allow untyped percent literals with any punctuation delimiter at a value boundary. Keep percent as modulo or formatting after a value and as an operator symbol after a symbol colon.",
-      "count": 31714,
-      "sha256": "1aeb58127c22396a1369cdb2817ae1f88963620c0ee82fbc09935303bcc3e297",
+      "reason": "Allow untyped percent literals at a value boundary. After a value read percent as an operator and let the next operand begin with a character or quote.",
+      "count": 31599,
+      "sha256": "1294488d1426ad650880269e8af556b20feab9bac2f64bc2bc5dbc40f7ceb603",
       "examples": [
         {
           "method": "strip",
@@ -384,9 +384,9 @@
       ]
     },
     "ruby / infix /": {
-      "reason": "An unbound name followed by a spaced slash can start a pattern. If an apparent closer in a path has invalid flags, keep the suffix, including a potential trailing comment.",
-      "count": 24,
-      "sha256": "51f7b57592c12998894ecbbc4fb51b065c19c2a70336438140d6a989fb5d0475",
+      "reason": "A known method can take a pattern argument across lines. If an apparent closer inside a later path has invalid flags, preserve the suffix, including possible comments.",
+      "count": 15,
+      "sha256": "96aa7a22adb87b41e58a1f96e24e32c97de6b56d37f9a6f3c108230f2048a852",
       "examples": [
         {
           "method": "strip",
@@ -394,9 +394,9 @@
             "language": "ruby",
             "preserveNewlines": true
           },
-          "input": "x /3\n\"a/b#{x}\" # drop",
-          "release": "x /3\n\"a/b#{x}\" ",
-          "head": "x /3\n\"a/b#{x}\" # drop"
+          "input": "obj.x /3\n\"a/b#{x}\" # drop",
+          "release": "obj.x /3\n\"a/b#{x}\" ",
+          "head": "obj.x /3\n\"a/b#{x}\" # drop"
         }
       ]
     },
@@ -418,9 +418,9 @@
       ]
     },
     "ruby / conditional": {
-      "reason": "Without a local binding, a spaced question mark touching its operand can start a character argument. A following hash can then start a comment even in a fragment resembling a ternary.",
-      "count": 32,
-      "sha256": "845d4cc54c1c889c872c6dc88e179b98e117fad2866356316911c6d077a38eba",
+      "reason": "In an unbound command argument, ?/ is a slash character. In fragments resembling a ternary this can expose a following hash. A quote or letter followed by a word does not start a character here.",
+      "count": 8,
+      "sha256": "f5d96157b2f371cf7de22d50799fd5edf97aa92f2b323dcc451d1eb6b9b6bf53",
       "examples": [
         {
           "method": "strip",
@@ -428,16 +428,16 @@
             "language": "ruby",
             "preserveNewlines": true
           },
-          "input": "x ?\"#x\" : nil",
-          "release": "x ?\"#x\" : nil",
-          "head": "x ?\""
+          "input": "x ?/ #x/ : nil",
+          "release": "x ?/ #x/ : nil",
+          "head": "x ?/ "
         }
       ]
     },
     "ruby / operator": {
-      "reason": "Incomplete operands can open percent literals, patterns or heredocs after a call or keyword. Preserve uncertain text through the end and consume operator symbols as names.",
-      "count": 1662,
-      "sha256": "54b1136ff9593114d67871c7d72ebcf24173ec5453a54092f02fcf2791b848c6",
+      "reason": "Read operator symbols and punctuation globals as single tokens. Preserve uncertain text when an operand starts an unclosed literal or heredoc.",
+      "count": 1645,
+      "sha256": "5839b35c66bc6bc503f7b3fc678a5a79afbf7dc151ee36232b5e5579cbd44a7c",
       "examples": [
         {
           "method": "strip",

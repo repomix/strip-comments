@@ -5,6 +5,13 @@ import { checkRepeated } from '../support/growth.mts';
 
 const options = { language: 'ruby' };
 
+// Keep the first Ruby input slash-heavy. V8 can optimize a lookbehind
+// differently depending on the input it sees first.
+it('scans long spaces linearly after a slash-heavy comment', () => {
+  strip('# ' + '/'.repeat(300) + '\n', options);
+  checkRepeated(options, '     ', '# drop', (input) => strip('x = 1' + input, options));
+});
+
 it('should distinguish a Ruby format operator from a percent literal after a method name', () => {
   const input = 'fmt = "%s"\nx = fmt %("ok) #1")';
   assert.equal(strip(input, options), input);
@@ -99,6 +106,7 @@ it.each([
 
 it.each([
   'n = 4\nn /2 # drop',
+  'a, b = 9, 3\nx = a /b# drop',
   'n = 8\nn /= 2 # drop',
   'n = 8\nn %= 3 # drop',
   'items = []\nitems <<name # drop',
@@ -159,18 +167,72 @@ it.each(['<<a, ', 'f /a', '%Q(', '#{', '<%=', '{{#x', 'x = "#{', 'do |x| ', 'x ?
   },
 );
 
-it('keeps the previous treatment of annotations in extended patterns', () => {
+it('keeps annotations inside extended patterns in every position', () => {
   const body = '/^\n  a # note\n  b # note\n$/x';
-  for (const prefix of ['r = ', 'r =\n  ', 'if ']) {
+  for (const prefix of ['', 'r = ', 'r =\n  ', 'if ', '\n  ', 'return ', 'puts ']) {
     assert.equal(strip(prefix + body + ' # drop', options), prefix + body + ' ');
   }
-  for (const prefix of ['', '\n  ', 'return ', 'puts ']) {
-    assert.equal(strip(prefix + body + ' # drop', options), prefix + body.replaceAll('# note', '') + ' ');
-  }
-  assert.equal(strip('puts /\n#pattern\n/x # drop', options), 'puts /\n\n/x ');
 });
 
 it('keeps hashes inside a multiline character class', () => {
   const source = 're = /[^\n a # keep\n b # keep\n]+/m';
   assert.equal(strip(source + ' # drop', options), source + ' ');
+});
+
+it.each([
+  'a, b = 9, 3\nx = a /b',
+  'ok, err = run\nputs ok ?"yes" : "no"',
+  "ok, err = run\nputs ok ?'yes' : 'no'",
+  'ok, err = run\nputs ok ?word : other',
+  'f = ->(n) { n /2 }',
+  'f = ->n { n /2 }',
+  'pairs.map { |(n, k)| n /2 }',
+  'items.map { _1 /2 }',
+  'items.map { it /2 }',
+  'for i in 1..3\n p i /2\nend',
+  'case v\nin {n:}\n p n /2\nend',
+  'begin\n run\nrescue => e\n e /2\nend',
+  'n = 9\ndef two = 2\nputs n /two',
+  'def m(match) = match\nexpect(x).to match /a#b/',
+  'def m\n match = f\n return if match\nend\nexpect(x).to match /a#b/',
+  'each do\n match = f\n next unless match\nend\nexpect(x).to match /a#b/',
+  'each do\n match = f\n break if match\nend\nexpect(x).to match /a#b/',
+  'while f do\n n = 1\nend\nputs n /2',
+  'until f do\n n = 1\nend\nputs n /2',
+  'for k in xs do\n n = 1\nend\nputs n /2',
+  'x = 1.5 /2',
+  'x = y > 0.5 ?"a" : "b"',
+  'x = y == 1? /a#b/ : 2',
+  'str.scan /a+\\(/',
+  'scan /a+\\(/',
+  'sub /x+"/, "#{x}"',
+  'str.sub /x+"/, "#{x}"',
+  'x = $, / 2',
+  'x = [%,a,/2]',
+  'puts \\\n/a#b/',
+  'undef :a, /',
+  'call /a\nb #{x}/',
+  'call /..a\n/u',
+  "call /.\n # note\nit's/mx",
+  'call? /a\nb # keep\n/',
+  'call! /a\nb # keep\n/',
+  'x = %r.a#.\n`echo #{x}`',
+  'foo.\n/ 2',
+  'puts %W@#@name#$!@',
+  'puts %!#$!#{x}!',
+  'def f(k: "#{match}")\n match /a#b/\nend',
+  's = "#{(x\n # keep\n .y)}#"',
+])('preserves the expression and the following interpolation in %s', (source) => {
+  const code = source + '\nputs "v/#{x}" ';
+  assert.equal(strip(code + '# drop', options), code);
+});
+
+it('keeps literals after a comment ending in a period', () => {
+  const input = '# note.\n%r{#{x}} # drop';
+  assert.equal(strip(input, options), '\n%r{#{x}} ');
+});
+
+it('keeps the receiver across comments before an operator method', () => {
+  const input = 'foo.# c\n# c\n/ 2\nputs "v/#{x}" # c';
+  assert.equal(strip(input, options), input.replaceAll('# c', ''));
 });

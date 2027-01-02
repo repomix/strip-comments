@@ -7,12 +7,11 @@ import { section } from './templates.js';
 // After a call, a space before the delimiter but none after it admits a
 // command argument. A bound name is already a value, so the same token
 // must be an operator. Members and definitions also admit operator names.
-type State = 'start' | 'value' | 'call' | 'member' | 'definition' | 'signature';
+type State = 'start' | 'value' | 'call' | 'member' | 'definition' | 'signature' | 'exit' | 'method';
 
 const beforeValue = new Set([
   'and',
   'begin',
-  'break',
   'case',
   'defined?',
   'do',
@@ -22,11 +21,8 @@ const beforeValue = new Set([
   'for',
   'if',
   'in',
-  'next',
   'not',
   'or',
-  'rescue',
-  'return',
   'then',
   'unless',
   'until',
@@ -39,33 +35,45 @@ const method =
 const variable = /(?:@@?[\w\x80-\uffff]+|\$(?:[\w\x80-\uffff]+|-[\w]|[^\s]))/y;
 const percent = /%([qQwWiIrxs]?)([^a-zA-Z0-9\r\n])/uy;
 const heredoc = /<<([-~]?)(?:(["'`])([^\r\n]*?)\2|([\w\x80-\uffff]+))/y;
-// A bare call followed by slash-newline normally divides. Keep a possible
-// extended pattern if its own closing line is visible before the next slash.
-const multiline = /\/\r?\n[^/]*\n[ \t]*\/[imounse]*x[imounsex]*(?!\w)/y;
-const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|[^\s])/uy;
+const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|[^\s](?![\w\x80-\uffff"'`#]))/uy;
 const endBlock = /\n=end(?=[ \t\r\n\v\f]|$)(?:[ \t][^\n\r]*)?/g;
 const data = /__END__(?=\r?\n|$)/y;
 const closeSection = /\{\{~?\/[a-zA-Z][\w.-]*[ \t]*~?\}\}/y;
 const erb = /<%(?:(?!<%)[\s\S])*?%>/y;
 // In a snippet the assignment to a divisor may be missing. Do not take
 // the slash from a subsequent string argument or pattern as its closer.
-const division = /[\w.]+(?:[ \t]*[,+]|[ \t]+(?:if|unless)\b)[^/#\n]*(?:\(|=~[ \t]*|["'][^"'/#\n]*)\//y;
-// A fragment may omit the binding in `v ?# comment\n1 : 0` or `n %i# rem`.
-// Require evidence of a ternary or a subsequent interpolated string.
-const ternary = /#[ \t][^#\n]*\n[^#\n]*:/y;
-const remainder = /#[ \t][^#\n]*\n[^#"\n]*"[^#\n]*#\{/y;
+const division =
+  /[\w.]+(?:[ \t]*[,+]|[ \t]+(?:if|unless)\b)[^/#\n]*(?:(?<!\\)\(|=~[ \t]*|(?<=[ \t([{,])["'][^"'/#\n]*)\//y;
+// Destructuring can bind a name without a simple assignment. Look for
+// the closer on this line. A hash or escape in the pattern, or on the
+// next line before the closer, is also evidence against division.
+const pattern = /[.^]|[^/\\\n]*(?:\/[imxounse]*(?![\w"'])|\\|(?<![ \t\w])#)/y;
+const continuedPattern = /(?:[^/\n]*\n)?[^/"'\n#\\]*[#\\][^/\n]*(?:\n[^/"'\n]*)?\//y;
+
+function argumentPattern(input: string, start: number) {
+  division.lastIndex = pattern.lastIndex = continuedPattern.lastIndex = start;
+  return !division.test(input) && (pattern.test(input) || continuedPattern.test(input));
+}
 
 // Runs that end at an unconditional literal or comment need no word lookup.
 // If the delimiter depends on its left context, read the run token by token.
-const special = /["'#$`?%/\\]|<(?=[<%])|\{(?=\{)|=(?=begin)|_(?=_END__)/g;
-const afterOperator = /(?<=(?:[,([]|(?<![:.])[=!]~)[ \t]*)\//y;
-const afterSignature = /\)[ \t]*(?:[?%/\\]|<<)/;
+const special = /["'#$`%/\\]|(?<![a-zA-Z_])\?|<(?=[<%])|\{(?=\{)|=(?=begin)|_(?=_END__)/g;
+const quoted = /"[^"\\#]*"|'[^'\\]*'/y;
+const continuation = /\r?\n[ \t]*(?:\.(?!\.)|&\.)/y;
+const afterParen = /(?<=\)[ \t]*)(?:[?/%]|<<)\S/y;
+const ambiguous = /[/?]|%(?![qQwWiIrxs][^\s#])|<<[^\s~-]|:[/%`]/y;
 
 function identifier(c: number) {
   return isWord(c) || c >= 128;
 }
 
 export function tokenizeRuby(input: string, profile: Profile, end: number): number[] {
+  // Start without local bindings. Replay once, with scopes, only if a
+  // delimiter really needs an earlier binding or a skipped method header.
+  return scan(input, profile, end);
+}
+
+function scan(input: string, profile: Profile, end: number, locals?: Locals): number[] {
   const found: number[] = [];
   const suspended: Literal[] = [];
   const pending: Literal[] = [];
@@ -77,13 +85,11 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
   let bareParameters = false;
   let through = 0;
   let lastSlash: number | undefined;
-  const locals = Locals.for(input);
-  // Both locals and method headers can affect a later delimiter across lines.
-  const skip = !locals && !afterSignature.test(input);
+  let undef = false;
   let i = hashbangEnd(input);
   while (i < end) {
     if (text) {
-      i = readLiteral(input, i, text, found);
+      i = readLiteral(input, i, text);
       if (i >= end) break;
       if (text.depth && input[i] === '\n') {
         i++;
@@ -112,29 +118,38 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       continue;
     }
 
-    if (skip && i >= through && !suspended.length && !pending.length) {
+    if (!locals && i >= through && !suspended.length && !pending.length) {
       special.lastIndex = i;
       if (!special.test(input) || special.lastIndex > end) break;
       through = special.lastIndex;
       const at = through - 1;
       const token = input[at];
-      afterOperator.lastIndex = at;
-      if (
-        token === '"' ||
-        token === "'" ||
-        token === '#' ||
-        token === '=' ||
-        (token === '/' && afterOperator.test(input))
-      ) {
+      // A receiver can end in a dot followed by comments and an operator name.
+      if (token === '#' && (state === 'member' || (at > i && input[at - 1] === '.'))) {
+        return scan(input, profile, end, new Locals());
+      }
+      if (token === '"' || token === "'" || token === '#' || token === '=') {
         i = at;
         state = 'start';
+      } else {
+        afterParen.lastIndex = at;
+        // A closing parenthesis may end a method header that we skipped.
+        if (afterParen.test(input)) return scan(input, profile, end, new Locals());
+        let j = at;
+        while (j > i && input[j - 1] !== '\n') j--;
+        if (j > i) {
+          const previous = j - (input[j - 2] === '\r' ? 3 : 2);
+          if (previous >= i) state = input[previous] === '.' ? 'member' : 'start';
+          i = j - 1;
+        }
       }
     }
     const start = i;
     const c = input[i++];
     if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') continue;
     if (c === '\n') {
-      bareParameters = false;
+      bareParameters = undef = false;
+      locals?.endStatement();
       if (state !== 'member') state = 'start';
       if (pending.length) text = startBodies(pending);
       continue;
@@ -145,11 +160,21 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       i++;
       continue;
     }
+    if (c === '"' || c === "'") {
+      quoted.lastIndex = start;
+      if (!pending.length && quoted.test(input)) {
+        i = quoted.lastIndex;
+        state = 'value';
+      } else text = literal(c, c !== "'");
+      continue;
+    }
     if (c === '#' && line) {
       line.lastIndex = start;
       if (line.test(input)) {
         i = line.lastIndex;
-        found.push(Kind.Line, start, i);
+        // A blank line can end the expression before a chained call.
+        continuation.lastIndex = i;
+        if (!suspended.length || !continuation.test(input)) found.push(Kind.Line, start, i);
       }
       continue;
     }
@@ -167,6 +192,11 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       if (c === '_' && data.test(input)) break;
     }
 
+    if (c >= '0' && c <= '9') {
+      while (identifier(input.charCodeAt(i))) i++;
+      state = 'value';
+      continue;
+    }
     if (identifier(input.charCodeAt(start))) {
       if (state === 'signature') bareParameters = true;
       while (identifier(input.charCodeAt(i))) i++;
@@ -174,56 +204,63 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       if (state === 'definition') {
         if (input[i] === '=') i++;
         state = 'signature';
-      } else if (state === 'member') state = 'call';
+      } else if (state === 'member') state = 'method';
       else if (input[i] === ':' && input[i + 1] !== ':') {
-        if (parameters || bareParameters) locals?.bind(input.slice(start, i));
+        if (!suspended.length && (parameters || bareParameters)) locals?.bind(input.slice(start, i));
         i++;
         state = 'start';
-      } else if (c >= '0' && c <= '9') state = 'value';
-      else {
+      } else {
         const name = input.slice(start, i);
-        const local = locals?.word(input, name, i, state === 'start', parameters > 0 || bareParameters);
+        const parameter = !suspended.length && (parameters > 0 || bareParameters);
+        const local = locals?.word(input, name, i, state === 'start', parameter);
         if (name === 'def') state = 'definition';
-        else if (beforeValue.has(name)) state = 'start';
+        else if (name === 'return' || name === 'break' || name === 'next' || name === 'rescue') state = 'exit';
+        else if (name === 'undef') {
+          undef = true;
+          state = 'start';
+        } else if (beforeValue.has(name)) state = 'start';
         else if (local || values.has(name)) state = 'value';
-        else state = 'call';
+        else state = name.endsWith('!') || name.endsWith('?') ? 'method' : 'call';
       }
       continue;
     }
 
     const next = input[i];
-    const argument = state === 'call' && (input[start - 1] === ' ' || input[start - 1] === '\t') && !/[\s=]/.test(next);
-    const value = state === 'start' || argument;
-    if (state === 'definition' || state === 'member' || (c === ':' && value && next !== ':')) {
+    const argument =
+      (state === 'call' || state === 'method') &&
+      (input[start - 1] === ' ' || input[start - 1] === '\t' || input[start - 1] === '\n') &&
+      !/[\s=]/.test(next);
+    const value = state === 'start' || state === 'exit' || state === 'signature' || argument;
+    if (!locals && argument && state === 'call') {
+      // A typed percent literal or an indented heredoc normally needs no lookup.
+      ambiguous.lastIndex = start;
+      if (ambiguous.test(input)) return scan(input, profile, end, new Locals());
+    }
+    if (state === 'definition' || state === 'member' || (undef && c === '/') || (c === ':' && value && next !== ':')) {
       method.lastIndex = c === ':' ? i : start;
       if (method.test(input)) {
         i = method.lastIndex;
         if (state === 'definition') state = 'signature';
-        else state = c === ':' ? 'value' : 'call';
+        else state = c === ':' ? 'value' : 'method';
         continue;
       }
     }
 
-    if (c === '"' || c === "'" || c === '`') {
-      text = literal(c, c !== "'");
+    if (c === '`') {
+      text = literal(c, true);
     } else if (c === '/') {
-      multiline.lastIndex = start;
-      division.lastIndex = i;
-      const regex = value || (state === 'call' && multiline.test(input));
-      if (regex && !(argument && division.test(input))) text = literal('/', true, true, start);
+      if (value && (!argument || state === 'method' || argumentPattern(input, i))) text = literal('/', true, true);
       else state = 'start';
     } else if (c === '%' && value) {
       percent.lastIndex = start;
       const match = percent.exec(input);
-      remainder.lastIndex = i + 1;
-      if (match && !(argument && match[1] && match[2] === '#' && remainder.test(input))) {
+      if (match) {
         i = percent.lastIndex;
         text = literal(match[2], !/[qwis]/.test(match[1]), match[1] === 'r');
       } else state = 'start';
     } else if (c === '?' && value) {
       char.lastIndex = start;
-      ternary.lastIndex = i;
-      if (char.test(input) && !(argument && next === '#' && ternary.test(input))) {
+      if (char.test(input)) {
         i = char.lastIndex;
         state = 'value';
       } else state = 'start';
@@ -272,6 +309,7 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       state = 'start';
     } else if (c === ')') {
       state = parameters === 1 ? 'start' : 'value';
+      if (parameters === 1) locals?.signature(input, i);
       if (parameters) parameters--;
     } else if (c === ']') state = 'value';
     else if (c === '.' && next === '.') {
@@ -281,7 +319,11 @@ export function tokenizeRuby(input: string, profile: Profile, end: number): numb
       if (c === ':') i++;
       state = state === 'signature' ? 'definition' : 'member';
     } else {
-      if (c === ';') bareParameters = false;
+      if (c === ';') {
+        bareParameters = undef = false;
+        locals?.endStatement();
+      }
+      if (c === '=' && state === 'signature') locals?.signature(input, start);
       if (c === '|') locals?.endParams(i);
       state = 'start';
     }

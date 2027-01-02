@@ -7,11 +7,6 @@ it.skip('should keep PHP data after __halt_compiler()', () => {
   assert.equal(strip(input, { language: 'php' }), input);
 });
 
-it.skip('should handle a multiline Ruby regex after a bare method name', () => {
-  const input = 'puts /\n#pattern\n/x';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
 it.skip('should recognize a trailing backslash in standard SQL when MySQL escapes are disabled', () => {
   const input = "SELECT 'foo\\' COLLATE x; ";
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);

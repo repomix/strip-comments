@@ -1,6 +1,4 @@
-// Only a spaced argument can change from a literal to an operator when
-// the preceding name is bound. Don't collect names if this never occurs.
-const ambiguous = /(?<=[\w\x80-\uffff][ \t]+)(?:[?/%][^\s=]|:[/%`]|<<\S)/;
+const endless = /[ \t]*=(?![=~>])/y;
 const assignment = /[ \t]*(?:=(?![=>~])|\|\|=|&&=)/y;
 const block = /[ \t]*\|(?!\|)/y;
 const conditional = new Set(['if', 'unless', 'while', 'until']);
@@ -12,9 +10,20 @@ export class Locals {
   private added: string[] = [];
   private scopes: ({ names: Set<string>; mark: number } | undefined)[] = [];
   private params = -1;
+  private loop = false;
+  private endless = 0;
 
-  static for(input: string) {
-    return ambiguous.test(input) || /\\\r?\n/.test(input) ? new Locals() : undefined;
+  endStatement() {
+    this.loop = false;
+    if (this.endless && this.scopes.length === this.endless) {
+      this.leave();
+      this.endless = 0;
+    }
+  }
+
+  signature(input: string, i: number) {
+    endless.lastIndex = i;
+    if (endless.test(input)) this.endless = this.scopes.length;
   }
 
   bind(name: string) {
@@ -38,12 +47,15 @@ export class Locals {
 
   word(input: string, name: string, i: number, start: boolean, parameter: boolean) {
     if (name === 'end') this.leave();
-    else if (name === 'do') this.enterBlock(input, i);
-    else if (name === 'def' || name === 'class' || name === 'module') {
+    else if (name === 'do') {
+      if (!this.loop) this.enterBlock(input, i);
+      this.loop = false;
+    } else if (name === 'def' || name === 'class' || name === 'module') {
       this.scopes.push({ names: this.names, mark: this.added.length });
       this.names = new Set();
     } else if (name === 'case' || name === 'begin' || name === 'for' || (start && conditional.has(name))) {
       this.scopes.push(undefined);
+      if (name === 'while' || name === 'until' || name === 'for') this.loop = true;
     } else {
       assignment.lastIndex = i;
       if (parameter || this.params >= 0 || assignment.test(input)) this.bind(name);

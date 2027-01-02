@@ -103,7 +103,9 @@ legacy `QUOTED` pattern.
 
 Python, SQL and Ruby register a `tokenize` reader in `regex/profile.ts`.
 `regex/ruby.ts` distinguishes values, operators and command arguments.
-`ruby/locals.ts` tracks bindings where a name could start a call.
+It skips to delimiters and reads the preceding tokens only when context
+matters. If an earlier binding or method header could change the decision,
+it scans once more with `ruby/locals.ts` tracking scopes and local names.
 `ruby/literals.ts` pauses literals for interpolation and starts queued
 heredocs at the next physical newline.
 
