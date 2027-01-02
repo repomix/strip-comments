@@ -4,9 +4,11 @@ import { languages } from '../languages.js';
 import { jsxByName } from '../scanner/scan.js';
 import { scanBatch } from './batch.js';
 import { scanDockerfile } from './dockerfile.js';
+import { hcl } from './hcl.js';
 import { scanMakefile } from './makefile.js';
 import { tokenizeMarkup } from './markup.js';
 import { scanMatlab } from './matlab.js';
+import { nix } from './nix.js';
 import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
 import { tokenizePython } from './python.js';
@@ -90,8 +92,8 @@ register(languages.toml, ['#'], [], strings.toml);
 register(languages.dockerfile, ['#']);
 register(languages.makefile, ['#'], [], undefined, { multilineLine: true });
 register(languages.cmake, ['#'], [']'], strings.cmake, { longBrackets: '#' });
-register(languages.hcl, ['#', '//', '/*'], ['*/'], strings.hcl);
-register(languages.nix, ['#', '/*'], ['*/'], strings.nix);
+register(languages.hcl, ['#', '//', '/*'], ['*/'], hcl);
+register(languages.nix, ['#', '/*'], ['*/'], nix);
 
 register(languages.graphql, ['#'], [], strings.graphql);
 

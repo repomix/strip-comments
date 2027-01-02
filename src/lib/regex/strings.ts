@@ -3,9 +3,9 @@ import type { Profile } from './profile.js';
 import { jinjaComment, section } from './templates.js';
 
 /**
- * A rule is found by the first character of the literal and says
- * how it ends. `skipString` walks any of them in one pass, so a new literal is
- * a new row here, not new code.
+ * `skipString` finds a rule by the first character of the literal. A row can
+ * describe how the literal ends or call a language's own reader, as in
+ * `hcl.ts` and `nix.ts`.
  *
  * An unterminated literal keeps the text up to the end of its line, or the rest
  * of the input if it may span lines: leaving a comment is better than cutting code.
@@ -16,8 +16,6 @@ interface Literal {
   close: string;
   /** Optional sticky assertion at the start of the closing delimiter. */
   closeAt?: RegExp;
-  /** A template heredoc ends on a line of its own outside interpolations. */
-  tag?: string;
   /** A heredoc closes at a label on a subsequent line. */
   heredoc?: boolean;
   /** The character after this text is part of the literal. */
@@ -319,38 +317,6 @@ const cmake: Strings = {
   '[': [[/(?<![^\s("])\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
-const hcl: Strings = {
-  '{': [
-    [/\{%(?:(?!\{%)[^\r\n])*?%\}/y, { close: '' }],
-    [jinjaComment, { close: '' }],
-    // Do not cross an assignment, string or heredoc in an ordinary object.
-    [/(?<=^[ \t]*)\{#(?:(?!\{#|#\})[^\r\n])*?\r?\n(?:(?!\{#|#\})[^"=<])*?#\}(?=[ \t]*(?:$|#|\/\/))/my, { close: '' }],
-    [/\{\{(?:-[ \t]+)?\/\*(?:(?!\{\{|\*\/)[\s\S])*?\*\/(?:[ \t]+-)?\}\}/y, { close: '' }],
-  ],
-  // Read complete ERB output tags before treating their Ruby quotes as
-  // the end of the value. Leave the rest to the usual HCL string rules.
-  '"': [
-    [
-      /"(?:(?:(?!<%=|[$%]\{)[^"\r\n])*?<%=(?:(?!<%=|%>|[$%]\{)[^\r\n])*?%>(?=[^<"\r\n]*[<"]))*/y,
-      { close: '"', escapePrefix: backslash, hole: '${', multiline },
-    ],
-  ],
-  '<': [[/<<-?([^\s<]+)[ \t]*(?=\r?\n)/y, ([, tag]) => ({ close: '\n', tag, hole: '${', multiline })]],
-};
-
-const nix: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
-  "'": [
-    // Apostrophes cannot extend a path component as they can an identifier.
-    [/(?<=(?<!\/)\/[\w+.-]+)''/y, { close: "''", hole: '${', multiline }],
-    // Consume the rest of an identifier such as foldl' or call''.
-    [/(?<=[a-zA-Z_][\w-]*)'[\w'-]*/y, { close: '' }],
-    [/''/y, { close: "''", hole: '${', multiline }],
-  ],
-  // A bare URI may contain /* and apostrophes. Probe only at the colon.
-  ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
-};
-
 const haskell: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
@@ -467,8 +433,6 @@ export const strings = {
   go,
   toml,
   cmake,
-  hcl,
-  nix,
   haskell,
   graphql,
   zig,
@@ -514,14 +478,13 @@ interface Frame {
   depth: number;
 }
 
-function stopMask(literal: Literal, strings: Strings) {
+function stopMask(literal: Literal) {
   // Shifts use the low five bits. Collisions only add probes, and even a
   // one-off delimiter needs no separate table allocation.
   let stops = literal.multiline ? 0 : 1 << Char.LineFeed;
   for (const value of Object.values(literal)) {
     if (typeof value === 'string' && value) stops |= 1 << value.charCodeAt(0);
   }
-  if (strings === hcl && literal.hole) stops |= 1 << Char.Percent;
   return stops;
 }
 
@@ -552,7 +515,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
   while (i < input.length) {
     const top = stack[stack.length - 1];
     if (!top.depth) {
-      top.literal.stops ??= stopMask(top.literal, strings);
+      top.literal.stops ??= stopMask(top.literal);
       const stops = top.literal.stops;
       while (i < input.length && !(stops & (1 << input.charCodeAt(i)))) i++;
       if (i === input.length) break;
@@ -602,14 +565,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
       i += 2;
     } else if (strings === scala && hole && ch === '$' && (input[i + 1] === '$' || input[i + 1] === '"')) {
       i += 2;
-    } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
-      i += 2;
-    } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {
-      i += 3;
-    } else if (
-      hole &&
-      ((ch === hole[0] && input.startsWith(hole, i)) || (strings === hcl && ch === '%' && input[i + 1] === '{'))
-    ) {
+    } else if (hole && ch === hole[0] && input.startsWith(hole, i)) {
       if (hole === '{' && input[i + 1] === '{') i += 2;
       else {
         top.depth = 1;
@@ -632,24 +588,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
       }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
-      // In indented Nix strings two apostrophes can also introduce an escape.
-      if (strings === nix && ch === "'") {
-        const next = input[i + 2];
-        if (next === "'" || next === '$' || next === '\\') {
-          i += next === '\\' ? 4 : 3;
-          continue;
-        }
-      }
-      const { closeAt, tag } = top.literal;
-      if (tag) {
-        const lf = input.indexOf('\n', i + 1);
-        const end = lf < 0 ? input.length : lf;
-        if (input.slice(i + 1, end).trim() !== tag) {
-          i++;
-          continue;
-        }
-        i = end - 1;
-      }
+      const { closeAt } = top.literal;
       if (closeAt) {
         closeAt.lastIndex = i;
         if (!closeAt.test(input)) {

@@ -56,7 +56,6 @@ it('stops at every delimiter the literal loop handles', () => {
         const stops = [literal.close, literal.escapePrefix, literal.hole];
         if (!literal.multiline) stops.push('\n');
         if (literal.close === '/$') stops.push('$');
-        if (name === 'hcl' && literal.hole) stops.push('%');
         for (const ch of stops) {
           if (!ch) continue;
           const bit = 1 << ch.charCodeAt(0);

@@ -97,9 +97,12 @@ in place. It returns the ranges unchanged when all comments go.
 preserves word boundaries and line breaks, and stops after the first removal with `first`.
 Both writers use `blockRun` in `src/lib/lines.ts` to remove the lines of one or more
 blocks that stand alone, respecting the edges of component sections.
-`src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
-skips them, so a new kind of literal is a new row. OCaml also reads literals inside nested
-comments.
+`src/lib/regex/strings.ts` holds the literal rules for most languages. `skipString`
+looks up a rule by the first character. A rule can also be a function that reads
+the entire literal. `regex/hcl.ts` uses this form for quoted strings and heredocs,
+tracking interpolations and template directives. `regex/nix.ts` reads quoted
+and indented strings with their own escape rules and tracks nested interpolations.
+OCaml also reads literals inside nested comments.
 
 Python, SQL, Ruby, HTML and XML register a `tokenize` reader in `regex/profile.ts`.
 `regex/markup.ts` distinguishes text from attribute values. It skips template
@@ -164,7 +167,8 @@ languages.newlang = {
 };
 ```
 
-Then add its literals to `src/lib/regex/strings.ts` and register both in `src/lib/regex/profile.ts`.
+Then add its literals to `src/lib/regex/strings.ts` or supply a reader like
+`src/lib/regex/hcl.ts`. Register the comment patterns and literal rules in `src/lib/regex/profile.ts`.
 Add the corresponding forms to `test/support/release-inputs.mts`.
 
 ## Publishing

@@ -18,17 +18,28 @@ it('keeps protected comments', () => {
 it.each([
   "foldl' f [] xs",
   "call'' x",
+  "a//b''",
   'https://example.org/*foo',
   './path/to/file',
   "./foo''# text''",
   '"${ f "${ "#inner" }" } # text"',
+  '"${ { x = "}"; } /* " } */.x } # text"',
+  '"${(a // " # ").x} # text"',
+  '"${ [ # " }\n1 ] } # text"',
   "''abc''' # text''",
   "''abc''\\' # text''",
+  "''abc''\\${ # text''",
   "''abc''${ # text''",
+  "''abc$${ # text''",
   '"$${ # text"',
   "''${ \"#\" } /* text */''",
 ])('keeps %s', (code) => {
   assert.equal(strip(code + ' # c', options), code + ' ');
+});
+
+it('keeps the rest of an unfinished indented string', () => {
+  const code = "''echo ''${HOME}\n''' # data\n";
+  assert.equal(strip(code, options), code);
 });
 
 it('keeps disabled comment kinds opaque', () => {
