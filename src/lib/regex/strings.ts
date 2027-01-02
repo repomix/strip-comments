@@ -317,19 +317,6 @@ const cmake: Strings = {
   '[': [[/(?<![^\s("])\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
-const nix: Strings = {
-  '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
-  "'": [
-    // Apostrophes cannot extend a path component as they can an identifier.
-    [/(?<=(?<!\/)\/[\w+.-]+)''/y, { close: "''", hole: '${', multiline }],
-    // Consume the rest of an identifier such as foldl' or call''.
-    [/(?<=[a-zA-Z_][\w-]*)'[\w'-]*/y, { close: '' }],
-    [/''/y, { close: "''", hole: '${', multiline }],
-  ],
-  // A bare URI may contain /* and apostrophes. Probe only at the colon.
-  ':': [[/(?<=[a-zA-Z][a-zA-Z0-9+.-]*):[\w%/?:@&=+$,.!~*'-]+/y, { close: '' }]],
-};
-
 const haskell: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline })],
   // A prime in foldl' or a promoted constructor is not a character literal.
@@ -446,7 +433,6 @@ export const strings = {
   go,
   toml,
   cmake,
-  nix,
   haskell,
   graphql,
   zig,
@@ -579,8 +565,6 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
       i += 2;
     } else if (strings === scala && hole && ch === '$' && (input[i + 1] === '$' || input[i + 1] === '"')) {
       i += 2;
-    } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
-      i += 2;
     } else if (hole && ch === hole[0] && input.startsWith(hole, i)) {
       if (hole === '{' && input[i + 1] === '{') i += 2;
       else {
@@ -604,14 +588,6 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
       }
       i += input[i] === '\r' && input[i + 1] === '\n' ? 2 : 1;
     } else if (ch === close[0] && input.startsWith(close, i)) {
-      // In indented Nix strings two apostrophes can also introduce an escape.
-      if (strings === nix && ch === "'") {
-        const next = input[i + 2];
-        if (next === "'" || next === '$' || next === '\\') {
-          i += next === '\\' ? 4 : 3;
-          continue;
-        }
-      }
       const { closeAt } = top.literal;
       if (closeAt) {
         closeAt.lastIndex = i;

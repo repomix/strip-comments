@@ -100,8 +100,9 @@ blocks that stand alone, respecting the edges of component sections.
 `src/lib/regex/strings.ts` holds the literal rules for most languages. `skipString`
 looks up a rule by the first character. A rule can also be a function that reads
 the entire literal. `regex/hcl.ts` uses this form for quoted strings and heredocs,
-tracking interpolations and template directives. OCaml also reads literals inside
-nested comments.
+tracking interpolations and template directives. `regex/nix.ts` reads quoted
+and indented strings with their own escape rules and tracks nested interpolations.
+OCaml also reads literals inside nested comments.
 
 Python, SQL, Ruby, HTML and XML register a `tokenize` reader in `regex/profile.ts`.
 `regex/markup.ts` distinguishes text from attribute values. It skips template

@@ -22,13 +22,20 @@ it.each([
   './path/to/file',
   "./foo''# text''",
   '"${ f "${ "#inner" }" } # text"',
+  '"${ { x = "}"; } /* " } */.x } # text"',
   "''abc''' # text''",
   "''abc''\\' # text''",
   "''abc''${ # text''",
+  "''abc$${ # text''",
   '"$${ # text"',
   "''${ \"#\" } /* text */''",
 ])('keeps %s', (code) => {
   assert.equal(strip(code + ' # c', options), code + ' ');
+});
+
+it('keeps the rest of an unfinished indented string', () => {
+  const code = "''echo ''${HOME}\n''' # data\n";
+  assert.equal(strip(code, options), code);
 });
 
 it('keeps disabled comment kinds opaque', () => {
