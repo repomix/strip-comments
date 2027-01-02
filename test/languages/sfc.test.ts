@@ -123,11 +123,18 @@ describe.each(['vue', 'svelte'])('%s expressions', (language) => {
     expect(strip(input, options)).toBe(value + '\n<script>\n</script>');
   });
 
+  it.each(['Title', 'Textarea', 'Xmp'])('reads comments in a <%s> component', (tag) => {
+    const input = `<${tag}><!-- drop --><b>hello</b></${tag}>`;
+    expect(strip(input, options)).toBe(`<${tag}><b>hello</b></${tag}>`);
+  });
+
   it.each([
     `<input title="<!--">`,
     '<textarea><script>// keep</script><!-- keep --></textarea>',
     '<textarea />',
-    '<textarea v={a > b} />',
+    '<input placeholder="<?php">',
+    '<input placeholder="<%">',
+    '<% <?',
     `<div title="example <script>// keep</script>">`,
   ])('skips raw text and attribute values in %s', (value) => {
     const input = value + '<script>// remove\n</script><!-- remove -->';
@@ -136,6 +143,10 @@ describe.each(['vue', 'svelte'])('%s expressions', (language) => {
 });
 
 it.each([
+  '<textarea v={a > b} />',
+  '<div style={{ a: 1 } / 2}></div>',
+  `{ #if /['"]/.test(x)}<p>{a}</p>{ /if }<br/>`,
+  `{ #each xs as x }{x}{ /each }<br/>`,
   `{#if a < b}<p>{a}</p>{/if}`,
   `{#if /['"]/.test(x)}<p>{a}</p>{/if}`,
   `<button onclick={() => { /* } */ return "<!--"; }}>`,
@@ -144,10 +155,37 @@ it.each([
   expect(strip(value + '<!-- remove -->', { language: 'svelte' })).toBe(value);
 });
 
-it.each(['<p>Use { to open</p>', '<code>{</code>', String.raw`<a :class="{ a: /\/\//.test(x) }">x</a>`])(
-  'recognizes Vue markup after %s',
-  (value) => {
-    const input = `<template>${value}<!-- drop --></template><script>x // drop\n</script>`;
-    expect(strip(input, { language: 'vue' })).toBe(`<template>${value}</template><script>x \n</script>`);
-  },
-);
+it('resumes markup, styles and scripts after a spaced Svelte closing directive', () => {
+  const block = '{#if x === "a"}x{ /if }';
+  for (const section of ['<br/>', '<style>/*d*/</style>', '<script>//d\n</script>']) {
+    const input = block + '<!--d-->' + section;
+    expect(strip(input, { language: 'svelte' })).toBe(block + section.replace('/*d*/', '').replace('//d', ''));
+  }
+});
+
+it('keeps script and style tags inside Svelte raw HTML expressions', () => {
+  const value = '{@html `<!--a--><script>x() // keep\n</script><style>/* keep */</style><!--b-->`}';
+  const input = value + '<script>// drop\n</script><!-- drop -->';
+  expect(strip(input, { language: 'svelte' })).toBe(value + '<script>\n</script>');
+});
+
+it('does not reuse failed Svelte regex searches across inputs', () => {
+  const options = { language: 'svelte' };
+  expect(strip('{/[}<!--d-->', options)).toBe('{/[}');
+  const value = `{/['"}]/.test(x)}`;
+  expect(strip(value + '<!--d-->', options)).toBe(value);
+});
+
+it.each([
+  '<p>Use { to open</p>',
+  '<code>{</code>',
+  '<span v-pre>{{#if a}}{{a}}{{/if}}</span>',
+  "<span v-pre>{{ the actor's name }}</span>",
+  '<span v-pre>{{</span>',
+  '<p>{{ "}}</p>',
+  '<p>{{ /}}/</p>',
+  String.raw`<a :class="{ a: /\/\//.test(x) }">x</a>`,
+])('recognizes Vue markup after %s', (value) => {
+  const input = `<template>${value}<!-- drop --></template><script>x // drop\n</script>`;
+  expect(strip(input, { language: 'vue' })).toBe(`<template>${value}</template><script>x \n</script>`);
+});

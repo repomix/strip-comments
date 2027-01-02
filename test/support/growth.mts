@@ -64,6 +64,8 @@ export function checkGrowth(strip: typeof import('../../index.js').default) {
     for (const unit of ['{{/', '{{ /[', '{{ `${', "{{ x.replace(/['\"]/g, '') }}"])
       check({ language }, unit, '<!-- drop -->');
   }
+  for (const unit of ['{#if x}a{ /if }[', '{/[}']) check({ language: 'svelte' }, unit, '<!-- drop -->');
+  check({ language: 'vue' }, '{{ {} / 2 }}[', '<!-- drop -->');
   for (const unit of ['{%ext ', '{a|', '{|', '(* "pipe *) ', '(* {id|x} *) ', '(* \\"']) {
     check({ language: 'ocaml' }, unit, '(* drop *)');
   }

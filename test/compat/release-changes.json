@@ -1446,9 +1446,9 @@
       ]
     },
     "html / corpus / excerpt": {
-      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt.",
-      "count": 143,
-      "sha256": "2d3c925869289766dbdd0f1dacd6d92ea8bf198504d94ece76ff3b94fa514e70",
+      "reason": "A quote must directly surround a comment or its opener to protect it in text. An unclosed comment can reach the end of the fragment.",
+      "count": 79,
+      "sha256": "79ae18a94ed05c6bef3fca40244aa429ed1d72db76785e64b3cff38c812d9a43",
       "examples": [
         {
           "method": "strip",
@@ -1534,9 +1534,9 @@
       ]
     },
     "html / fragments": {
-      "reason": "Unpaired comment markers in quoted text can reach the end of a fragment.",
-      "count": 31,
-      "sha256": "35dcb8e22c38e098ffca79d7b107198178a726f5801adea6f68117fa5c4568d0",
+      "reason": "A quote must directly surround a comment or its opener to protect it in text. An unclosed comment can reach the end of the fragment.",
+      "count": 19,
+      "sha256": "848dba487c65b4b27e4e03552076cb7204ed91c09f4cb50cdf4697980fe9fb04",
       "examples": [
         {
           "method": "strip",

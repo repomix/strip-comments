@@ -91,7 +91,9 @@ describe.each(['html', 'xml'])('%s attributes and character data', (language) =>
 
   it.each([
     [`<p>'a</p><!-- drop --><p>b'</p>`, `<p>'a</p><p>b'</p>`],
-    ['<p>"<!-- drop -->"</p>', '<p>""</p>'],
+    ['<p>"before <!-- drop --> after"</p>', '<p>"before  after"</p>'],
+    ['<p>"<!-- drop --> after"</p>', '<p>" after"</p>'],
+    ['<p>"before <!-- drop -->"</p>', '<p>"before "</p>'],
     ['a < b <!-- drop --> x > y', 'a < b  x > y'],
     ['<p x="oops>broken<!-- drop --><b>', '<p x="oops>broken<b>'],
     ["<p stray'><!-- drop -->", "<p stray'>"],
@@ -104,7 +106,6 @@ describe.each(['html', 'xml'])('%s attributes and character data', (language) =>
     `<a\n href = "a > b <!-- keep -->" data-x='<!--' title="">`,
     `<a title="a\\" data-other='<!-- keep -->'>`,
     '<?example text="<!-- keep -->" ?>',
-    '<#assign first = "<!--"><#assign last = "-->">',
     '<!DOCTYPE root SYSTEM "a>b" [<!ENTITY note "<!-- keep -->">]>',
   ])('keeps delimiters inside %s', (tag) => {
     const input = tag + '<!-- drop -->';
@@ -115,7 +116,27 @@ describe.each(['html', 'xml'])('%s attributes and character data', (language) =>
   });
 });
 
+it('removes XML comments even directly between quotes', () => {
+  assert.equal(strip('<p>"<!-- drop -->"</p>', { language: 'xml' }), '<p>""</p>');
+});
+
+it('uses the first HTML comment closer even after a nested opener', () => {
+  assert.equal(strip('<!-- a <!---> <p>2</p><!-- c -->', { language: 'html' }), ' <p>2</p>');
+});
+
+it.each(['{%}', '{#}', '<%>', '<?>'])('does not pair two %s markers across an HTML comment', (marker) => {
+  const text = `<p>value${marker}</p>`;
+  assert.equal(strip(text + '<!-- drop -->' + text, { language: 'html' }), text + text);
+});
+
 it.each([
+  '<p>"<!--more-->"</p>',
+  `@if (s.includes('<!--')) {<p>x</p>}`,
+  `@if (s.includes('<!--more-->')) {<p>x</p>}`,
+  '<#if text?contains("<!--")><b>x</b></#if>',
+  '<#if text?contains("<!--more-->")><b>x</b></#if>',
+  '<p>${s!"<!--k-->"}</p>',
+  '<#assign first = "<!--"><#assign last = "-->">',
   '<div {% if a > b %}class="<!-- keep -->"{% endif %}>',
   `<a href="<%= f("x") %>"><%= "<!-- keep -->" %></a>`,
   `<a href="{% url "a" %}<!-- keep -->">`,

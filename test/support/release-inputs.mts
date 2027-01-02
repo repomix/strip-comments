@@ -606,8 +606,9 @@ function* expressions(language: string) {
     }
   }
   if (language === 'vue' || language === 'svelte') {
+    const values = language === 'svelte' ? ['{a > b}', '{a < b}', '{x => x}'] : ['"a > b"', '"a < b"', '"x => x"'];
     for (const tag of ['script', 'style', 'textarea', 'Textarea', 'X']) {
-      for (const value of ['{a > b}', '{a < b}', '{x => x}', '">"']) {
+      for (const value of [...values, '">"']) {
         yield { group: 'attributes', input: '<' + tag + ' v=' + value + ' /><!-- note -->' };
       }
       for (const q of quotes) {

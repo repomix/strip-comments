@@ -58,24 +58,28 @@ const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) =
     if (ranges) return ranges;
   }
   const s = new State(input, len, jsx, typescript, i);
-  scanTokens(s, last, false);
+  scanTokens(s, last);
   markUncertain(s.input, s.ranges, s.slashes, s.jsx);
   return s.ranges;
 };
 
-// Component expressions end at the first unmatched brace. Their comments
-// stay inside the expression and do not need filtering or emission.
-export function expressionEnd(input: string, start: number) {
-  const s = new State(input, input.length, false, true, start);
-  scanTokens(s, input.length - 1, true);
-  return Math.min(s.i + 1, input.length);
+// Only failed regex searches are reusable across expressions in one input.
+export function expressionReader(input: string) {
+  let regexDead: Uint8Array | null = null;
+  return (start: number) => {
+    const s = new State(input, input.length, false, true, start, true);
+    s.regexDead = regexDead;
+    scanTokens(s, input.length - 1);
+    regexDead = s.regexDead;
+    return Math.min(s.i + 1, input.length);
+  };
 }
 
-function scanTokens(s: State, last: number, expression: boolean) {
+function scanTokens(s: State, last: number) {
   const { input } = s;
   while (s.i <= last) {
     const c = input.charCodeAt(s.i);
-    if (expression && c === Char.BraceClose && !s.depth) return;
+    if (s.expression && c === Char.BraceClose && !s.depth) return;
 
     if (s.mode === Mode.JsxChildren) {
       scanJsxChildren(s, c);
