@@ -144,6 +144,10 @@ it.skip('recognizes a shell comment immediately after a pipe', () => {
   assert.equal(strip('echo ok |# note\ncat', { language: 'shell' }), 'echo ok |\ncat');
 });
 
+it.skip('removes an HTML comment after a quoted sentence ending in punctuation', () => {
+  assert.equal(strip('<p>"Hi!"<!--x--></p>', { language: 'html' }), '<p>"Hi!"</p>');
+});
+
 it('keeps textarea contents in single file components', () => {
   const s = '<textarea><!-- text --></textarea>';
   for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);

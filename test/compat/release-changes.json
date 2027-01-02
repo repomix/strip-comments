@@ -1561,9 +1561,9 @@
       ]
     },
     "html / quotes": {
-      "reason": "Keep literal openers at the start of quoted values, including backticks. In prose, a quote alone does not hide an unterminated comment.",
-      "count": 4348,
-      "sha256": "8f3087a83c09b701ef978d30448fa66f11e5c77e3756cdb47ec3f3eca7b2c6e4",
+      "reason": "Keep literal openers at the start of quoted values, including backticks and values after +. In prose, a quote alone does not hide an unterminated comment.",
+      "count": 4342,
+      "sha256": "cd268a8e27449c6bbbb829e423b233cda4c8319c64f7afe59d0ead6671596a25",
       "examples": [
         {
           "method": "strip",

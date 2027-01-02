@@ -125,7 +125,7 @@ const openingQuote = /(?<![\p{L}\p{Nd}_])["'`]/uy;
 // An Angular or FreeMarker value can start with a literal comment marker.
 function startsValue(input: string, pos: number) {
   while (pos >= 0 && /\s/.test(input[pos])) pos--;
-  return '([{,=!?:'.includes(input[pos]);
+  return '([{,=!?:+|&'.includes(input[pos]);
 }
 
 export function markupReader(input: string, mode: Mode) {
