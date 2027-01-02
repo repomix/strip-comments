@@ -66,6 +66,7 @@ export class State {
     readonly jsx: boolean,
     readonly typescript: boolean,
     readonly codeStart: number,
+    readonly expression = false,
   ) {
     this.i = codeStart;
   }

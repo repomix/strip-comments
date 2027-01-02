@@ -37,8 +37,8 @@ export function checkRepeated(options: StripOptions, unit: string, marker: strin
 
 export function checkGrowth(strip: typeof import('../../index.js').default) {
   let checked = 0;
-  function check(options: StripOptions, unit: string, marker: string) {
-    checkRepeated(options, unit, marker, (input) => strip(input, options));
+  function check(options: StripOptions, unit: string, marker: string, prefix = '') {
+    checkRepeated(options, unit, marker, (input) => strip(prefix + input, options));
     checked++;
   }
 
@@ -54,6 +54,25 @@ export function checkGrowth(strip: typeof import('../../index.js').default) {
     if (options.language === 'vue' || options.language === 'svelte') for (const open of sectionOpeners) units.add(open);
     for (const unit of units) check(options, unit, rules.comments[0][0]);
   }
+  for (const language of ['html', 'xml', 'vue', 'svelte']) {
+    for (const unit of ['<a x="', '<a x="<!-- keep -->">', '<!-->', '<script x="{', '<%=', '{{', '<?php ']) {
+      check({ language }, unit, '<!-- drop -->');
+    }
+  }
+  for (const unit of ['{{', '{% raw', '{#', '<?', '<a title="{{">']) check({ language: 'html' }, unit, '<!-- drop -->');
+  for (const language of ['vue', 'svelte']) {
+    for (const unit of ['{{/', '{{ /[', '{{ `${', "{{ x.replace(/['\"]/g, '') }}"])
+      check({ language }, unit, '<!-- drop -->');
+  }
+  for (const unit of ['{#if x}a{ /if }[', '{/[}']) check({ language: 'svelte' }, unit, '<!-- drop -->');
+  check({ language: 'svelte' }, '{@html /[}<script></script>', '<!-- c -->');
+  check({ language: 'svelte' }, '<style x={/[}/>', '<!--c-->');
+  check({ language: 'vue' }, '<docs><Title/>{{</docs><style>p{}</style>', '<!--c-->', '<template><p>x</p></template>');
+  check({ language: 'vue' }, '{{ {} / 2 }}[', '<!-- drop -->');
+  for (const unit of ['{%ext ', '{a|', '{|', '(* "pipe *) ', '(* {id|x} *) ', '(* \\"']) {
+    check({ language: 'ocaml' }, unit, '(* drop *)');
+  }
+  check({ language: 'ocaml' }, '(* 5" pipe *) let y = "ok"\n', '(* drop *)');
   check({ language: 'dockerfile' }, '{# a #}', '#');
   check({ language: 'scala' }, 'path:/', '//');
   console.log(checked + ' repeated and unterminated opener checks');

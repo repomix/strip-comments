@@ -3,8 +3,7 @@ import type { Profile } from './profile.js';
 import { jinjaComment, section } from './templates.js';
 
 /**
- * String rules for the languages whose literals the shared QUOTED pattern
- * cannot read. A rule is found by the first character of the literal and says
+ * A rule is found by the first character of the literal and says
  * how it ends. `skipString` walks any of them in one pass, so a new literal is
  * a new row here, not new code.
  *
@@ -34,8 +33,9 @@ interface Literal {
   stops?: number;
 }
 
-/** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
-type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)];
+// A sticky opener with closing rules, or a reader for a complete literal.
+type Rule =
+  [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)] | ((input: string, pos: number) => number);
 
 /** Rules by first character, tried in order. */
 export type Strings = Record<string, Rule[]>;
@@ -48,6 +48,80 @@ const quoted = (quote: string, options: Omit<Literal, 'close'> = { escapePrefix:
   new RegExp(quote, 'y'),
   { close: quote, ...options },
 ];
+
+// A doubled quote can be read as the end of one run and the start of
+// the next when the delimiter has no backslash escape.
+const apostrophe: Rule = [/'[^'\r\n]*'?/y, { close: '' }];
+const ada: Strings = {
+  '"': [[/"[^"\r\n]*"?/y, { close: '' }]],
+  // Only the double quote can start a string. Matching any three characters
+  // would consume the qualification in Character'('"') as '('.
+  "'": [[/'"'/y, { close: '' }]],
+};
+
+const apl: Strings = { "'": [apostrophe], '"': [quoted('"')] };
+const pascal: Strings = {
+  // Delphi uses the same odd number of quotes on the closing line.
+  "'": [[/(?<!')('''(?:'')*)(?=[\r\n]).*?(?:[\r\n][ \t]*\1|$)/sy, { close: '' }], apostrophe],
+  // Leave these forms intact. Wildcards such as (*.png) are common here.
+  '{': [[/\{[^}]*(?:\}|$)/y, { close: '' }]],
+  '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
+};
+
+export function escapedEnd(input: string, pos: number, missing = input.length) {
+  // These literals only need the next delimiter preceded by an even
+  // number of backslashes. They have no interpolation or line boundary.
+  const quote = input[pos];
+  for (;;) {
+    pos = input.indexOf(quote, pos + 1);
+    if (pos < 0) return missing;
+    let start = pos;
+    while (input[start - 1] === '\\') start--;
+    if ((pos - start) % 2 === 0) return pos + 1;
+  }
+}
+
+const applescript: Strings = {
+  '"': [escapedEnd],
+  '|': [escapedEnd],
+  // Keep line comments, and do not read quotes or block openers in them.
+  '-': [[/--[^\r\n]*/y, { close: '' }]],
+  '#': [[/#[^\r\n]*/y, { close: '' }]],
+};
+
+const ocaml: Strings = {
+  '"': [escapedEnd],
+  // An apostrophe can also extend an identifier or begin a type variable.
+  "'": [[/(?<![\p{L}\p{N}_'])'(?:\\(?:\d{3}|x[\da-fA-F]{2}|o[0-3][0-7]{2}|.)|[^\\'])'/uy, { close: '' }]],
+  '{': [[/\{(?:%%?[\w'.]+(?:[ \t]+|(?=\|)))?([\p{Ll}_]*)\|/uy, ([, id]) => ({ close: `|${id}}`, multiline })]],
+};
+
+// A failed literal in an OCaml comment must not hide its closing *).
+// After a failed search, bound later probes even for different quoted IDs.
+export function ocamlReader(input: string) {
+  let noQuote = false;
+  let last: Map<string, number> | undefined;
+  return (pos: number, depth: number) => {
+    if (depth && input[pos] === '"') {
+      if (noQuote) return -1;
+      const end = escapedEnd(input, pos, -1);
+      noQuote = end < 0;
+      return end;
+    }
+    if (input[pos] !== '{') return skipString(input, pos, ocaml, {});
+    const first = open(input, pos, ocaml);
+    if (!first) return -1;
+    const close = first.literal.close;
+    if (last && (last.get(close) ?? -1) < first.end) return -1;
+    const end = input.indexOf(close, first.end);
+    if (end >= 0) return end + close.length;
+    last = new Map();
+    for (const m of input.matchAll(/\|[\p{Ll}_]*\}/gu)) last.set(m[0], m.index);
+    return -1;
+  };
+}
+
+const escapedQuotes: Strings = { '"': [escapedEnd], "'": [escapedEnd], '`': [escapedEnd] };
 
 const c: Strings = {
   '"': [
@@ -366,6 +440,12 @@ const r: Strings = {
 };
 
 export const strings = {
+  ada,
+  apl,
+  applescript,
+  pascal,
+  ocaml,
+  shebang: escapedQuotes,
   r,
   elixir,
   lua,
@@ -400,6 +480,7 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
   const rules = strings[input[pos]];
   if (!rules) return null;
   for (const rule of rules) {
+    if (typeof rule === 'function') return { literal: { close: '' }, end: rule(input, pos) };
     const regex = rule[0];
     const literal = rule[1];
     regex.lastIndex = pos;
@@ -449,6 +530,19 @@ type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested'>>;
 
 /** Returns the end of a literal, or -1 if none opens at pos. */
 export function skipString(input: string, pos: number, strings: Strings, profile: Comments): number {
+  const rules = strings[input[pos]];
+  if (!rules) return -1;
+  const first = rules[0];
+  if (typeof first === 'function') return first(input, pos);
+  if (rules.length === 1 && typeof first[1] !== 'function' && !first[1].close) {
+    // The sticky match consumes the entire literal.
+    first[0].lastIndex = pos;
+    return first[0].test(input) ? first[0].lastIndex : -1;
+  }
+  return skipLiteral(input, pos, strings, profile);
+}
+
+function skipLiteral(input: string, pos: number, strings: Strings, profile: Comments) {
   const first = open(input, pos, strings);
   if (!first) return -1;
   if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal.close);

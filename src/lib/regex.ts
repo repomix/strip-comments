@@ -8,7 +8,8 @@ import { select } from './select.js';
 
 export function selectedComments(input: string, profile: Profile, options: StripOptions) {
   if (!(options.line && profile.line) && !(options.block && profile.open)) return [];
-  const end = !profile.scan && profile.markers ? lastMarker(input, profile.markers) + 1 : input.length;
+  const end = !profile.scan ? lastMarker(input, profile.markers) + 1 : input.length;
+  if (!end) return [];
   return select(tokenize(input, profile, end), options);
 }
 

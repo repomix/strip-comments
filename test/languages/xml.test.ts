@@ -34,3 +34,8 @@ describe('XML', () => {
     );
   });
 });
+
+it('reads comments and entity values separately in the internal subset', () => {
+  const input = '<!DOCTYPE d [<!--> note --><!ENTITY text "<!-- keep -->">]><d>{?name}<!-- drop --></d>';
+  expect(strip(input, options)).toBe('<!DOCTYPE d [<!ENTITY text "<!-- keep -->">]><d>{?name}</d>');
+});

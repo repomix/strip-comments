@@ -98,10 +98,15 @@ preserves word boundaries and line breaks, and stops after the first removal wit
 Both writers use `blockRun` in `src/lib/lines.ts` to remove the lines of one or more
 blocks that stand alone, respecting the edges of component sections.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
-skips them, so a new kind of literal is a new row. Languages without a table use the
-legacy `QUOTED` pattern.
+skips them, so a new kind of literal is a new row. OCaml also reads literals inside nested
+comments.
 
-Python, SQL and Ruby register a `tokenize` reader in `regex/profile.ts`.
+Python, SQL, Ruby, HTML and XML register a `tokenize` reader in `regex/profile.ts`.
+`regex/markup.ts` distinguishes text from attribute values. It skips template
+expressions, HTML raw text and XML CDATA. Vue interpolations end at the first
+`}}`. For Svelte expressions with a slash or backtick, `scanner/scan.ts` reads
+to the unmatched closing brace. In components, `sfc.ts`
+handles script and style sections before the markup reader runs.
 `regex/ruby.ts` distinguishes values, operators and command arguments.
 It skips to delimiters and reads the preceding tokens only when context
 matters. If an earlier binding or method header could change the decision,

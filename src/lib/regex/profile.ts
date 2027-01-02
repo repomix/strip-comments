@@ -5,6 +5,7 @@ import { jsxByName } from '../scanner/scan.js';
 import { scanBatch } from './batch.js';
 import { scanDockerfile } from './dockerfile.js';
 import { scanMakefile } from './makefile.js';
+import { tokenizeMarkup } from './markup.js';
 import { scanMatlab } from './matlab.js';
 import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
@@ -20,7 +21,9 @@ type Language = (typeof languages)[string];
 export type TableReader = (input: string, profile: Profile, end: number) => number[];
 interface Rules {
   tokenize?: (input: string, profile: Profile, end: number, table: TableReader) => number[];
+  sfc?: 'vue' | 'svelte';
   separateTokens?: boolean;
+  separateWords?: boolean;
   extraText?: string;
   hashbang?: boolean;
   escapeOutside?: boolean;
@@ -40,24 +43,35 @@ register(languages.sql, ['--', '/*'], [], strings.sql, {
   separateTokens: true,
   extraText: '[',
 });
-register(languages.ada, ['--']);
-register(languages.apl, ['⍝']);
-register(languages.applescript, ['(*'], ['*)', '(*']);
+register(languages.ada, ['--'], [], strings.ada, { escapeOutside: false });
+register(languages.apl, ['⍝'], [], strings.apl, { escapeOutside: false });
+const parenBlocks = { escapeOutside: false, separateWords: false };
+register(languages.applescript, ['(*'], ['*)', '(*'], strings.applescript, parenBlocks);
+register(languages.pascal, ['(*'], ['*)', '(*'], strings.pascal, parenBlocks);
+register(languages.ocaml, ['(*'], ['*)', '(*'], strings.ocaml, parenBlocks);
 register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
   hashbang: true,
   escapeOutside: false,
 });
-register(languages.html, ['<!--'], ['-->']);
-register(languages.xml, ['<!--'], ['-->']);
+for (const lang of [languages.html, languages.xml]) {
+  register(lang, ['<!--'], [], undefined, { tokenize: tokenizeMarkup });
+}
+for (const sfc of ['vue', 'svelte'] as const) {
+  register(languages[sfc], ['<!--'], [], undefined, { tokenize: tokenizeMarkup, sfc });
+}
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--' });
 register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
 register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
-register(languages.python, ['#', '"""', "'''"], [], strings.python, { tokenize: tokenizePython, extraText: '()[]{}' });
+register(languages.python, ['#', '"""', "'''"], [], strings.python, {
+  tokenize: tokenizePython,
+  separateWords: false,
+  extraText: '()[]{}\n',
+});
 register(languages.ruby, ['#', '=begin'], [], undefined, { tokenize: tokenizeRuby });
 register(languages.shell, ['#']);
 register(languages.yaml, ['#']);
-register(languages.shebang, ['#!']);
+register(languages.shebang, ['#!'], [], strings.shebang);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.css, ['/*'], ['*/'], strings.css);
@@ -109,75 +123,57 @@ const scanners = new Map<Language, Scan>([
   [languages.sass, scanSass],
 ]);
 
-// Preserve the original parser's probe characters for custom languages.
-function legacyMarkers(lang: Language) {
-  const chars = [...'/*-#({%=]⍝<>\r\n\'"`'];
-  for (const regex of [lang.BLOCK_OPEN_REGEX, lang.LINE_REGEX]) {
-    if (!regex) continue;
-    const first = regex.source.replace(/^\^/, '')[0];
-    if (first && first !== '\\' && first !== '[') chars.push(first);
-  }
-  return chars;
-}
-
 // Fold character codes into 128 buckets, including APL's ⍝. A collision
 // only adds a probe: the tokenizer still checks the original character.
 export const MASK = 127;
 function table(prefixes: string[], extra: string) {
   const chars = new Uint8Array(MASK + 1);
   let pattern = '';
+  let paren = '';
   for (const prefix of [...prefixes, ...extra]) {
     const code = prefix.charCodeAt(0);
     chars[code & MASK] = 1;
-    pattern += `\\u${code.toString(16).padStart(4, '0')}`;
+    // Skip ordinary parentheses in OCaml and Pascal.
+    // The bounded text ends just after the ( of the final opener.
+    if (prefix === '(*') paren += '\\((?=\\*|$)|';
+    else if (prefix === '*)') paren += '\\*(?=\\))|';
+    else pattern += `\\u${code.toString(16).padStart(4, '0')}`;
   }
-  return { chars, next: new RegExp(`[${pattern}]`, 'g') };
+  return { chars, next: new RegExp(`${paren}[${pattern}]`, 'g') };
 }
 
 function sticky(regex?: RegExp) {
   return regex && new RegExp(regex.source.replace(/^\^/, ''), 'y');
 }
 
-const xmlText = { open: /<!\[CDATA\[/, section: /<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/y };
-const htmlText = {
-  open: /<(?:script|style|textarea|title|xmp)(?=[\s/>])/i,
-  section: /<(script|style|textarea|title|xmp)(?=[\s/>])[^>]*(?:>[\s\S]*?(?:<\/\1\s*>|$)|$)/iy,
-};
-
 function setup(lang: Language) {
   const known = markers.get(lang);
-  const outside = known ? known.outside : legacyMarkers(lang);
-  const inside = known ? known.inside : outside;
-  const sources = known ? [] : [lang.BLOCK_OPEN_REGEX, lang.BLOCK_CLOSE_REGEX].filter(Boolean);
-  const lineStart = !!lang.BLOCK_REQUIRES_LINE_START;
-  const newline = lineStart ? '\n' : '';
+  if (!known) throw new Error('Missing language profile');
+  const { outside, inside } = known;
   const markup = lang === languages.php ? { start: '<?', end: '?>' } : undefined;
-  const text = `\\${known?.strings ? Object.keys(known.strings).join('') : '\'"`'}`;
+  const text = `\\${Object.keys(known.strings ?? {}).join('')}`;
   return {
-    hashbang: known?.hashbang,
-    escapeOutside: known?.escapeOutside ?? true,
-    sfc: lang === languages.vue,
-    longBrackets: known?.longBrackets,
-    multilineLine: known?.multilineLine,
+    hashbang: known.hashbang,
+    escapeOutside: known.escapeOutside ?? true,
+    sfc: known.sfc,
+    longBrackets: known.longBrackets,
+    multilineLine: known.multilineLine,
     scan: scanners.get(lang),
-    tokenize: known?.tokenize,
+    tokenize: known.tokenize,
     open: sticky(lang.BLOCK_OPEN_REGEX),
     close: sticky(lang.BLOCK_CLOSE_REGEX),
     line: sticky(lang.LINE_REGEX),
     protectedLines: lang.PROTECTED_LINE_COMMENTS,
     nested: lang.NESTED_BLOCK_COMMENTS,
-    lineStart,
-    strings: known?.strings,
-    separateTokens: known?.separateTokens,
-    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart,
+    strings: known.strings,
+    separateTokens: known.separateTokens,
+    separateWords: known.separateWords ?? (!!known.strings && !!lang.BLOCK_OPEN_REGEX),
     markup,
     customProperties: lang === languages.scss || lang === languages.less,
-    rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
-    triple: sources.length > 0 && sources.every((regex) => regex && /"""|'''/.test(regex.source)),
-    markers: known && outside,
-    legacy: known ? undefined : new Set([...outside, '\\']),
-    text: table(outside, text + (known?.extraText ?? '') + newline + (markup?.end[0] ?? '')),
-    block: table(inside, `\\${newline}`),
+    xml: lang === languages.xml,
+    markers: outside,
+    text: table(outside, text + (known.extraText ?? '') + (markup?.end[0] ?? '')),
+    block: table(inside, lang === languages.ocaml ? text : '\\'),
   };
 }
 

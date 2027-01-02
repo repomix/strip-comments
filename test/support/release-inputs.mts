@@ -50,10 +50,29 @@ function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra
   return { comments, groups: { ...literals, comments } as Groups, interpolation, extra };
 }
 
+const component = rules(markup, {
+  quotes: backtick,
+  sections: [
+    ...tags('script', 'style', 'textarea'),
+    ['<script lang="ts">', '</script>'],
+    ['<style lang="scss">', '</style>'],
+    ['<style lang="sass">', '</style>'],
+  ],
+});
+
 const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rules>> = {
   ada: rules(dash, { quotes }),
   apl: rules([line('⍝')], { quotes }),
-  applescript: rules([['(*', '*)']], { quotes: backtick }),
+  applescript: rules([['(*', '*)']], { quotes: [...backtick, '|'] }),
+  pascal: rules([['(*', '*)']], { quotes: backtick }),
+  ocaml: rules([['(*', '*)']], {
+    quotes: backtick,
+    raw: [
+      ['{|', '|}'],
+      ['{id|', '|id}'],
+      ['{%ext|', '|}'],
+    ],
+  }),
   javascript: rules(slash, js),
   c: rules(slash, {
     quotes: [...quotes, ...prefixed(['u8', 'u', 'U', 'L'], quotes)],
@@ -100,15 +119,8 @@ const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rul
   less: rules(slash, { quotes: backtick, url: [['url(', ')']] }, '@{x}'),
   html: rules(markup, { quotes: backtick, raw: tags('script', 'style', 'textarea', 'title', 'xmp') }),
   xml: rules(markup, { quotes: backtick, raw: [['<![CDATA[', ']]>']] }),
-  vue: rules(markup, {
-    quotes: backtick,
-    sections: [
-      ...tags('script', 'style', 'textarea'),
-      ['<script lang="ts">', '</script>'],
-      ['<style lang="scss">', '</style>'],
-      ['<style lang="sass">', '</style>'],
-    ],
-  }),
+  vue: component,
+  svelte: component,
   haskell: rules([...dash, ['{-', '-}']], {
     quotes: [...quotes, '"""', ['[q|', '|]'], ['[|', '|]'], ['[||', '||]']],
     directive: [['{-#', '#-}'], ['{- stack', '-}'], line('-- stack ')],
@@ -594,8 +606,9 @@ function* expressions(language: string) {
     }
   }
   if (language === 'vue' || language === 'svelte') {
+    const values = language === 'svelte' ? ['{a > b}', '{a < b}', '{x => x}'] : ['"a > b"', '"a < b"', '"x => x"'];
     for (const tag of ['script', 'style', 'textarea', 'Textarea', 'X']) {
-      for (const value of ['{a > b}', '{a < b}', '{x => x}', '">"']) {
+      for (const value of [...values, '">"']) {
         yield { group: 'attributes', input: '<' + tag + ' v=' + value + ' /><!-- note -->' };
       }
       for (const q of quotes) {

@@ -3,7 +3,6 @@ interface Language {
   PROTECTED_LINE_COMMENTS?: boolean;
   BLOCK_OPEN_REGEX?: RegExp;
   BLOCK_CLOSE_REGEX?: RegExp;
-  BLOCK_REQUIRES_LINE_START?: boolean;
   NESTED_BLOCK_COMMENTS?: boolean;
 }
 
@@ -46,10 +45,7 @@ languages.haskell = {
   NESTED_BLOCK_COMMENTS: true,
 };
 
-languages.html = {
-  BLOCK_OPEN_REGEX: /^<!--(?!-?>)/,
-  BLOCK_CLOSE_REGEX: /^(?<!(?:<!-))-->/,
-};
+languages.html = { BLOCK_OPEN_REGEX: /^<!--/ };
 
 languages.lua = {
   BLOCK_OPEN_REGEX: /^--\[={0,16}\[/,
@@ -76,7 +72,6 @@ languages.php = {
 languages.python = {
   BLOCK_OPEN_REGEX: /^(?:"""|''')/,
   BLOCK_CLOSE_REGEX: /^(?:"""|''')/,
-  BLOCK_REQUIRES_LINE_START: true,
   LINE_REGEX: /^#.*/,
 };
 
@@ -101,8 +96,8 @@ languages.cc = languages.c;
 languages.css = slashBlocks;
 languages.java = { ...slashComments };
 languages.less = { ...slashComments };
-languages.pascal = languages.applescript;
-languages.ocaml = languages.applescript;
+languages.pascal = { ...languages.applescript };
+languages.ocaml = { ...languages.applescript };
 languages.sass = { ...slashComments };
 languages.sql = { ...languages.ada, ...slashBlocks };
 languages.swift = {
@@ -120,8 +115,8 @@ languages.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
 
 languages.elixir = { LINE_REGEX: languages.python.LINE_REGEX };
 
-languages.vue = {};
-languages.svelte = languages.vue;
+languages.vue = { ...languages.html };
+languages.svelte = { ...languages.html };
 
 languages.toml = { ...hashComments };
 

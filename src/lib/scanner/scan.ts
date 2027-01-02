@@ -58,8 +58,28 @@ const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) =
     if (ranges) return ranges;
   }
   const s = new State(input, len, jsx, typescript, i);
+  scanTokens(s, last);
+  markUncertain(s.input, s.ranges, s.slashes, s.jsx);
+  return s.ranges;
+};
+
+// Only failed regex searches are reusable across expressions in one input.
+export function expressionReader(input: string) {
+  let regexDead: Uint8Array | null = null;
+  return (start: number) => {
+    const s = new State(input, input.length, false, true, start, true);
+    s.regexDead = regexDead;
+    scanTokens(s, input.length - 1);
+    regexDead = s.regexDead;
+    return Math.min(s.i + 1, input.length);
+  };
+}
+
+function scanTokens(s: State, last: number) {
+  const { input } = s;
   while (s.i <= last) {
     const c = input.charCodeAt(s.i);
+    if (s.expression && c === Char.BraceClose && !s.depth) return;
 
     if (s.mode === Mode.JsxChildren) {
       scanJsxChildren(s, c);
@@ -105,10 +125,7 @@ const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) =
     endTypeBeforePunctuation(s, c);
     scanSymbol(s, c);
   }
-
-  markUncertain(s.input, s.ranges, s.slashes, s.jsx);
-  return s.ranges;
-};
+}
 
 const scanSymbol = (s: State, c: number) => {
   const wasDot: boolean = s.afterDot;

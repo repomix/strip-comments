@@ -27,7 +27,9 @@ it('stops at every delimiter the literal loop handles', () => {
       .flat()
       .map((form) => (typeof form === 'string' ? form : form[0]));
     samples.push("q'Ω");
-    for (const [open, rule] of Object.values(table).flat()) {
+    for (const entry of Object.values(table).flat()) {
+      if (typeof entry === 'function') continue; // Complete literals do not use the stop mask.
+      const [open, rule] = entry;
       const literals = [];
       if (typeof rule !== 'function') literals.push(rule);
       else {

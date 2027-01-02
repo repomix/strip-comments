@@ -8,7 +8,7 @@ import type { State } from './state.js';
 // statement position from an expression position for `function` and `class`.
 export const isBlockBrace = (s: State, at = s.i) => {
   const j = prevToken(s, at);
-  if (j < s.codeStart) return true;
+  if (j < s.codeStart) return !s.expression;
   // `x as {}`, `x satisfies {}`: a type literal, a value after its `}`
   if (s.assertion && s.lastWord) return false;
   // After a value: `class A {`, `function f() {`.
