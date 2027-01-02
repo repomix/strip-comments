@@ -5,10 +5,12 @@ it.each([
   ['ada', 'S := "C:\\" & "say ""--""";', '-- drop'],
   ['ada', `C := Character'('"'); N := X'Length;`, '-- drop'],
   ['apl', "s←'C:\\' 'I''m ⍝' ''", '⍝ drop'],
+  ['apl', 'a←"it⍝s" "\\"⍝"', '⍝ drop'],
   ['applescript', 'set |a\\|(* b *)| to "a \\" (* text *)\nb"', '(* drop *)'],
   ['applescript', '-- keep\n# keep\nset x to ""', '(* drop *)'],
   ['pascal', "s := 'C:\\'; t := '(* keep *)';", '(* drop *)'],
   ['pascal', "s := 'it''s (* text *)'; // (*.png)\n{ (*.txt) }", '(* drop *)'],
+  ['pascal', "s := '''\n  it's (* keep *)\n  ''';", '(* drop *)'],
   ['pascal', 'begin', '(*) disabled (*)'],
   ['ocaml', `let c = '"', '\\'', '\\x22', '\\123' in "(* keep *)"`, '(* drop *)'],
   ['ocaml', "type 'a t = 'a", '(* drop *)'],
@@ -25,6 +27,16 @@ it.each([
 
 it('does not pair an OCaml type variable with a later apostrophe', () => {
   expect(strip("type 'a t = (* c *) 'a", { language: 'ocaml' })).toBe("type 'a t =  'a");
+});
+
+it.each(['5" pipe', '{a|b}', '{|x}', '{à|normalized|a\u0300}'])('recovers from %s inside an OCaml comment', (body) => {
+  const input = `(* ${body} *)\nlet y = 1\n(* drop *)`;
+  expect(strip(input, { language: 'ocaml' })).toBe('let y = 1\n');
+});
+
+it('resumes OCaml scanning after unmatched quoted string openers', () => {
+  const text = 'let a = {x|b\nlet b = {à|x|a\u0300}\nlet c = {ok|(* keep *)|ok}\n';
+  expect(strip(text + '(* drop *)', { language: 'ocaml' })).toBe(text);
 });
 
 it.each(['applescript', 'shebang'])('counts backslashes before the closing quote in %s', (language) => {

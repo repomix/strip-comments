@@ -1,7 +1,7 @@
 import { hashbangEnd, Kind, mark } from '../comments.js';
 import { Char } from '../scanner/chars.js';
 import { MASK, type Profile } from './profile.js';
-import { strings as literals, skipString } from './strings.js';
+import { strings as literals, ocamlReader, skipString } from './strings.js';
 import { lineComment } from './url.js';
 
 // Recognize both kinds so a retained comment cannot expose or hide a marker.
@@ -32,6 +32,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
   let pos = Math.max(offset, firstTag);
   let delimiter = '';
   let lastQuasiquote: number | undefined;
+  const ocaml = strings === literals.ocaml ? ocamlReader(input) : undefined;
   while (pos < end) {
     if (!special.chars[input.charCodeAt(pos) & MASK]) {
       special.next.lastIndex = pos + 1;
@@ -52,7 +53,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
         pos += 2;
         continue;
       }
-    } else if (strings && (depth === 0 || strings === literals.ocaml)) {
+    } else if (strings && (depth === 0 || ocaml)) {
       if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
         const next = input.indexOf(markup.start, pos + markup.end.length);
         if (next === -1) break;
@@ -68,7 +69,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
           continue;
         }
       }
-      const at = skipString(input, pos, strings, profile);
+      const at = ocaml ? ocaml(pos, depth) : skipString(input, pos, strings, profile);
       if (at !== -1) {
         pos = at;
         continue;

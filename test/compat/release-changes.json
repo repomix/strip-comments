@@ -339,9 +339,9 @@
       ]
     },
     "apl / quotes": {
-      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp.",
-      "count": 2910,
-      "sha256": "1378dc8a0345cf9b79bd82b04aded195822c8e79457fc714c24e21ba443d9bca",
+      "reason": "Keep doubled apostrophes in APL and escaped double quotes in GNU APL. An unterminated string can protect text up to the next line.",
+      "count": 916,
+      "sha256": "cc966c31ce23ad1898d8115ba03ed116b98ef0447d5da364996e2a417ffb257c",
       "examples": [
         {
           "method": "strip",
@@ -349,9 +349,9 @@
             "language": "apl",
             "preserveNewlines": true
           },
-          "input": "\"⍝x\"",
-          "release": "\"⍝x\"",
-          "head": "\""
+          "input": "\"\" ⍝ x\"",
+          "release": "\"\" ⍝ x\"",
+          "head": "\"\" "
         },
         {
           "method": "strip",
@@ -359,19 +359,9 @@
             "language": "apl",
             "preserveNewlines": true
           },
-          "input": "x'⍝x'",
-          "release": "x'",
-          "head": "x'⍝x'"
-        },
-        {
-          "method": "strip",
-          "options": {
-            "language": "apl",
-            "preserveNewlines": true
-          },
-          "input": "x'a ⍝ b')\ny = \"a ⍝ b\" ⍝ drop",
-          "release": "x'a \ny = \"a ⍝ b\" ",
-          "head": "x'a ⍝ b')\ny = \"a "
+          "input": "x\"⍝x\"",
+          "release": "x\"",
+          "head": "x\"⍝x\""
         }
       ]
     },
@@ -403,9 +393,9 @@
       ]
     },
     "pascal / quotes": {
-      "reason": "Only single quotes delimit strings. Protect doubled quotes, leave brace and slash forms intact and treat a trailing backslash as data.",
+      "reason": "Protect apostrophe strings and Delphi triple-quoted lines. Backslashes are ordinary text.",
       "count": 4330,
-      "sha256": "1fc02be4c102a9b1cb7a02534485dc6aabdba3233cd31c301d5bf15200507a45",
+      "sha256": "e83e54d4e157fb297bd072845f3975ecb22934811b699bf93ea5364a8e99d834",
       "examples": [
         {
           "method": "strip",
@@ -711,24 +701,24 @@
       ]
     },
     "apl / corpus / generated": {
-      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
-      "count": 38,
-      "sha256": "5e62b38279dccd462f2686f13e49147641e3ee33b44bb5bbac627395b2b0eeda",
+      "reason": "Keep doubled apostrophes in APL and escaped double quotes in GNU APL. An unterminated string can protect text up to the next line.",
+      "count": 62,
+      "sha256": "a2a5cc387c31b20b17ee5f005bc244dd4a8b40fabb072da3a52d9c04cf0c3db8",
       "examples": [
         {
           "method": "strip",
           "options": {
             "language": "apl",
-            "line": false,
+            "line": true,
             "block": false,
             "keepProtected": true,
-            "preserveNewlines": true,
+            "preserveNewlines": false,
             "safe": true,
-            "first": false
+            "first": true
           },
-          "input": "{-<!--/*!'-}%}⍝",
-          "release": "{-<!--/*!'-}%}",
-          "head": "{-<!--/*!'-}%}⍝"
+          "input": "\"\"\"⍝",
+          "release": "\"\"\"",
+          "head": "\"\"\"⍝"
         }
       ]
     },
@@ -851,9 +841,9 @@
       ]
     },
     "ocaml / corpus / generated": {
-      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
-      "count": 24,
-      "sha256": "9ae851eb9285a5ca2d4cc73153a273b3f9d8556328899184bc9514463256c052",
+      "reason": "Distinguish characters from type variables and read delimited strings even inside comments. Ignore a quoted-string opener with no matching delimiter.",
+      "count": 16,
+      "sha256": "0f586ef136b6b38a49127fe27ba1174eb4b2ee7ff6020120b1748a009f68c81a",
       "examples": [
         {
           "method": "strip",
@@ -925,9 +915,9 @@
       ]
     },
     "apl / corpus / excerpt": {
-      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
-      "count": 217,
-      "sha256": "1c30129dd9d4ed97a7188c8d8ee64d94bef0e3098d8facb4559ba21ce4d906e9",
+      "reason": "Keep doubled apostrophes in APL and escaped double quotes in GNU APL. An unterminated string can protect text up to the next line.",
+      "count": 124,
+      "sha256": "f626d864315ffd74a818beeaccec5c6f3c83803ff9d78fea6e8f3a524261d5e7",
       "examples": [
         {
           "method": "strip",
@@ -945,19 +935,9 @@
             "language": "apl",
             "preserveNewlines": false
           },
-          "input": "\"\r⍝\"'",
-          "release": "\"\r⍝\"'",
-          "head": "\"\r"
-        },
-        {
-          "method": "first",
-          "options": {
-            "language": "apl",
-            "preserveNewlines": false
-          },
-          "input": "\"é⍝\"\udfff\"雪\"\r\n\"⍝\" ⍝ drop",
-          "release": "\"é⍝\"\udfff\"雪\"\r\n\"⍝\" ",
-          "head": "\"é\r\n\"⍝\" ⍝ drop"
+          "input": "x = \"\r\n⍝雪\"'\udfff\u2029\r淾'\\",
+          "release": "x = \"\r\n⍝雪\"'\udfff\u2029\r淾'\\",
+          "head": "x = \"\r\n\u2029\r淾'\\"
         }
       ]
     },
@@ -1016,9 +996,9 @@
       ]
     },
     "ocaml / corpus / excerpt": {
-      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
-      "count": 292,
-      "sha256": "05e255baec781a118086a6a46382a7580ccfba7177f4f5cfd9ba3ac0fa8d0a2e",
+      "reason": "Distinguish characters from type variables and read delimited strings even inside comments. Ignore a quoted-string opener with no matching delimiter.",
+      "count": 194,
+      "sha256": "7b6b205779bc61dbfb3fbc7a43dd23309b5e4388b50917171a7700756098dc9a",
       "examples": [
         {
           "method": "strip",
@@ -1114,9 +1094,9 @@
       ]
     },
     "apl / fragments": {
-      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
-      "count": 62,
-      "sha256": "b81906d09320763407a026a6b4bfffda5498950327d6a92adecf501f40151a81",
+      "reason": "Keep doubled apostrophes in APL and escaped double quotes in GNU APL. An unterminated string can protect text up to the next line.",
+      "count": 32,
+      "sha256": "eeaca0279f6825ba0b1e11f1a0af1a085e1295bfb78ab83d8cff189a4b375153",
       "examples": [
         {
           "method": "strip",
@@ -1134,26 +1114,19 @@
             "language": "apl",
             "preserveNewlines": true
           },
-          "input": "\"\ud800⍝\"",
-          "release": "\"\ud800⍝\"",
-          "head": "\"\ud800"
-        }
-      ]
-    },
-    "apl / comments": {
-      "reason": "The following generated line encloses a lamp in double quotes, which do not delimit Dyalog APL strings.",
-      "count": 1496,
-      "sha256": "4db940e19dc54d9d39bb886ba666783ea0af021ce6e4893cf51ae3e2041b03dd",
-      "examples": [
+          "input": "\"\r\n⍝''\\'\r\n紼␝\"",
+          "release": "\"\r\n⍝''\\'\r\n紼␝\"",
+          "head": "\"\r\n\r\n紼␝\""
+        },
         {
           "method": "strip",
           "options": {
             "language": "apl",
             "preserveNewlines": true
           },
-          "input": "⍝\"\ny = \"a ⍝ b\" ⍝ drop",
-          "release": "\ny = \"a ⍝ b\" ",
-          "head": "\ny = \"a "
+          "input": "x = \"雪😀⍝ڌ\u2029峵\"\r\n\\⍝ᯂ\"\r\n\"⍝\" ⍝ drop",
+          "release": "x = \"雪😀⍝ڌ\u2029峵\"\r\n\\⍝ᯂ\"\r\n\"",
+          "head": "x = \"雪😀⍝ڌ\u2029峵\"\r\n\\\r\n\"⍝\" "
         }
       ]
     },
@@ -1229,9 +1202,9 @@
       ]
     },
     "ocaml / fragments": {
-      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
-      "count": 61,
-      "sha256": "e73d637761355294cd07b6247264b4d9f6ae6bb7ef527d650a719ea97580c0cf",
+      "reason": "Distinguish characters from type variables and read delimited strings even inside comments. Ignore a quoted-string opener with no matching delimiter.",
+      "count": 46,
+      "sha256": "415be07353b190045c703e18b7e42dfc62a2102b0def93ca255e37c7f7051e42",
       "examples": [
         {
           "method": "strip",
@@ -1256,7 +1229,7 @@
       ]
     },
     "ocaml / comments": {
-      "reason": "A string inside a comment can contain *). If its closing quote is missing the outer comment can reach the end of a fragment.",
+      "reason": "Complete quoted strings can contain *) inside comments. An unmatched opener no longer hides the end of a comment.",
       "count": 136,
       "sha256": "2fea53940be78c4e8292e4e1df37e9f07fc0ca7e7ae1305dc31b2df9fb67841a",
       "examples": [

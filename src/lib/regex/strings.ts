@@ -50,7 +50,7 @@ const quoted = (quote: string, options: Omit<Literal, 'close'> = { escapePrefix:
 ];
 
 // A doubled quote can be read as the end of one run and the start of
-// the next. These languages have no backslash escapes or multiline text.
+// the next when the delimiter has no backslash escape.
 const apostrophe: Rule = [/'[^'\r\n]*'?/y, { close: '' }];
 const ada: Strings = {
   '"': [[/"[^"\r\n]*"?/y, { close: '' }]],
@@ -60,21 +60,21 @@ const ada: Strings = {
   "'": [[/'"'|(?<!\w)'--'/y, { close: '' }]],
 };
 
-const apl: Strings = { "'": [apostrophe] };
+const apl: Strings = { "'": [apostrophe], '"': [quoted('"')] };
 const pascal: Strings = {
-  "'": [apostrophe],
+  "'": [[/'''(?=[\r\n])/y, { close: "'''", closeAt: /(?<=^[ \t]*)'''/my, multiline }], apostrophe],
   // Leave these forms intact. Wildcards such as (*.png) are common here.
   '{': [[/\{[^}]*(?:\}|$)/y, { close: '' }]],
   '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
 };
 
-function escapedEnd(input: string, pos: number) {
+function escapedEnd(input: string, pos: number, missing = input.length) {
   // These literals only need the next delimiter preceded by an even
   // number of backslashes. They have no interpolation or line boundary.
   const quote = input[pos];
   for (;;) {
     pos = input.indexOf(quote, pos + 1);
-    if (pos < 0) return input.length;
+    if (pos < 0) return missing;
     let start = pos;
     while (input[start - 1] === '\\') start--;
     if ((pos - start) % 2 === 0) return pos + 1;
@@ -84,11 +84,36 @@ function escapedEnd(input: string, pos: number) {
 const applescript: Strings = { '"': [escapedEnd], '|': [escapedEnd] };
 
 const ocaml: Strings = {
-  '"': [[/"[^"\\]*"/y, { close: '' }], quoted('"', { escapePrefix: backslash, multiline })],
+  '"': [escapedEnd],
   // An apostrophe can also extend an identifier or begin a type variable.
   "'": [[/(?<![\p{L}\p{N}_'])'(?:\\(?:\d{3}|x[\da-fA-F]{2}|o[0-3][0-7]{2}|.)|[^\\'])'/uy, { close: '' }]],
   '{': [[/\{(?:%%?[\w'.]+(?:[ \t]+|(?=\|)))?([\p{Ll}_]*)\|/uy, ([, id]) => ({ close: `|${id}}`, multiline })]],
 };
+
+// A failed literal in an OCaml comment must not hide its closing *).
+// After a failed search, bound later probes even for different quoted IDs.
+export function ocamlReader(input: string) {
+  let noQuote = false;
+  let last: Map<string, number> | undefined;
+  return (pos: number, depth: number) => {
+    if (depth && input[pos] === '"') {
+      if (noQuote) return -1;
+      const end = escapedEnd(input, pos, -1);
+      noQuote = end < 0;
+      return end;
+    }
+    if (input[pos] !== '{') return skipString(input, pos, ocaml, {});
+    const first = open(input, pos, ocaml);
+    if (!first) return -1;
+    const close = first.literal.close;
+    if (last && (last.get(close) ?? -1) < first.end) return -1;
+    const end = input.indexOf(close, first.end);
+    if (end >= 0) return end + close.length;
+    last = new Map();
+    for (const m of input.matchAll(/\|[\p{Ll}_]*\}/gu)) last.set(m[0], m.index);
+    return -1;
+  };
+}
 
 export const escapedQuotes: Strings = { '"': [escapedEnd], "'": [escapedEnd], '`': [escapedEnd] };
 
