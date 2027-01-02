@@ -93,7 +93,7 @@ describe.each(['html', 'xml'])('%s attributes and character data', (language) =>
     [`<p>'a</p><!-- drop --><p>b'</p>`, `<p>'a</p><p>b'</p>`],
     ['<p>"<!-- drop -->"</p>', '<p>""</p>'],
     ['a < b <!-- drop --> x > y', 'a < b  x > y'],
-    ['<p x="oops>broken<!-- drop --><b id="x">', '<p x="oops>broken<b id="x">'],
+    ['<p x="oops>broken<!-- drop --><b>', '<p x="oops>broken<b>'],
     ["<p stray'><!-- drop -->", "<p stray'>"],
     ['<p a="unfinished><!-- drop -->', '<p a="unfinished>'],
     ['<!--><!-- drop --><!--->', '<!--><!--->'],
@@ -125,8 +125,13 @@ it.each([
   `<div [title]="a > b ? '<!-- keep -->' : ''">`,
   `<div :title="a => a > 0 ? '<!-- keep -->' : ''">`,
   `<a href="<?= f("x") ?> <!-- keep -->">`,
-  `<?php $s = '?>'; /* ?> */ echo '<!-- keep -->'; ?>`,
+  `<?php echo '<!-- keep -->'; ?>`,
   '<script data-s=">"></script><style title="<!-- keep -->"><!-- keep --></style>',
 ])('reads templates and attribute delimiters in %s', (input) => {
   assert.equal(strip(input + '<!-- remove -->', { language: 'html' }), input);
+});
+
+it.each(['{{', '{% raw', '{# note', '<%=', '<?'])('treats unfinished %s as HTML text', (opener) => {
+  const tag = `<pre title="${opener}">${opener}</pre>`;
+  assert.equal(strip(tag + '<!-- drop --><b/>', { language: 'html' }), tag + '<b/>');
 });

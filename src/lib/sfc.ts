@@ -14,13 +14,14 @@ function language(attributes: string) {
 
 // A missing mode marks a tag to copy verbatim.
 export function* sections(input: string, languageName = 'vue'): Generator<[value: string, mode?: StripOptions]> {
-  const markup = { language: languageName };
+  const component = languageName.toLowerCase() === 'svelte' ? 'svelte' : 'vue';
+  const markup = { language: component };
   const script = /<\/script\s*>/gi;
   const style = /<\/style\s*>/gi;
   let last = 0;
   let pos = 0;
   while (pos < input.length) {
-    const section = nextSection(input, pos);
+    const section = nextSection(input, pos, component);
     if (!section) break;
     const { start, end, attr, key } = section;
     pos = end;
@@ -28,7 +29,9 @@ export function* sections(input: string, languageName = 'vue'): Generator<[value
     const close = key === 'script' ? script : style;
     // A failed search rules out every later opener of this kind.
     if (close.lastIndex === -1) continue;
-    close.lastIndex = end;
+    const firstClose = input.indexOf('</', end);
+    if (firstClose < 0) break;
+    close.lastIndex = firstClose;
     const tail = close.exec(input);
     if (!tail) {
       close.lastIndex = -1;
@@ -51,7 +54,7 @@ export function* sections(input: string, languageName = 'vue'): Generator<[value
 }
 
 export function stripSfc(input: string, options: StripOptions) {
-  if (!input.includes('<!--') && !input.includes('//') && !input.includes('/*')) return input;
+  if (!input.includes('//') && !input.includes('/*') && !input.includes('<!--')) return input;
   let output = '';
   let removed = false;
   let pos = 0;

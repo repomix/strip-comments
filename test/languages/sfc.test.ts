@@ -103,20 +103,51 @@ describe.each(['vue', 'svelte'])('%s', (language) => {
   });
 });
 
-it.each(['vue', 'svelte'])('resumes %s markup after expressions and raw text', (language) => {
-  for (const value of [
-    `{a ? '<!--' : "b"}`,
-    `{{ a < b ? '<!--' : "b" }}`,
-    `{#if a < b}<p>{a}</p>{/if}`,
-    `<button onclick={() => { /* } */ return "<!--"; }}>`,
-    `<button onclick={() => { // don't count }\n return '<!--'; }}>`,
+describe.each(['vue', 'svelte'])('%s expressions', (language) => {
+  const options = { language };
+  const expression = (s: string) => (language === 'vue' ? `{{ ${s} }}` : `{${s}}`);
+
+  it.each([
+    `a ? '<!--' : "b"`,
+    `a < b ? '<!--' : "b"`,
+    `a ? 'example <style>/* keep */</style>' : ''`,
+    String.raw`url.replace(/^https?:\/\//, '')`,
+    String.raw`item.command.replace(/^\//, '')`,
+    `x.replace(/['"]/g, '')`,
+    `a / b + c / d`,
+    "`a ${b ? `x}` : ''} c`",
+    "`a ${b ? `x}` : ''} <!-- keep -->`",
+  ])('resumes markup after %s', (body) => {
+    const value = `<p>${expression(body)}</p>`;
+    const input = value + '\n<!-- remove -->\n<script>// remove\n</script>';
+    expect(strip(input, options)).toBe(value + '\n<script>\n</script>');
+  });
+
+  it.each([
     `<input title="<!--">`,
     '<textarea><script>// keep</script><!-- keep --></textarea>',
     '<textarea />',
+    '<textarea v={a > b} />',
     `<div title="example <script>// keep</script>">`,
-    `{a ? 'example <style>/* keep */</style>' : ''}`,
-  ]) {
+  ])('skips raw text and attribute values in %s', (value) => {
     const input = value + '<script>// remove\n</script><!-- remove -->';
-    expect(strip(input, { language })).toBe(value + '<script>\n</script>');
-  }
+    expect(strip(input, options)).toBe(value + '<script>\n</script>');
+  });
 });
+
+it.each([
+  `{#if a < b}<p>{a}</p>{/if}`,
+  `{#if /['"]/.test(x)}<p>{a}</p>{/if}`,
+  `<button onclick={() => { /* } */ return "<!--"; }}>`,
+  `<button onclick={() => { // don't count }\n return '<!--'; }}>`,
+])('recognizes Svelte blocks and attributes in %s', (value) => {
+  expect(strip(value + '<!-- remove -->', { language: 'svelte' })).toBe(value);
+});
+
+it.each(['<p>Use { to open</p>', '<code>{</code>', String.raw`<a :class="{ a: /\/\//.test(x) }">x</a>`])(
+  'recognizes Vue markup after %s',
+  (value) => {
+    const input = `<template>${value}<!-- drop --></template><script>x // drop\n</script>`;
+    expect(strip(input, { language: 'vue' })).toBe(`<template>${value}</template><script>x \n</script>`);
+  },
+);

@@ -1404,9 +1404,9 @@
       ]
     },
     "vue / corpus / generated": {
-      "reason": "A backslash or quote in text does not escape the start of a comment. An incomplete expression also keeps the rest of the fragment.",
-      "count": 14,
-      "sha256": "9b8da8d39fd08850a8744ebb6076f5f83a00117e6dddd9ace723d92b53e5f821",
+      "reason": "Only double braces open Vue interpolations in text. Quoted prose can contain comments, and incomplete interpolations can keep markers.",
+      "count": 3,
+      "sha256": "ab82b20de90082a23ac2aa0a4022a5f7d9e0d57a864803f053f2e1bf3b5886bf",
       "examples": [
         {
           "method": "strip",
@@ -1422,21 +1422,6 @@
           "input": "'''%}`<!--`'",
           "release": "'''%}`<!--`'",
           "head": "'''%}`"
-        },
-        {
-          "method": "strip",
-          "options": {
-            "language": "vue",
-            "line": false,
-            "block": true,
-            "keepProtected": true,
-            "preserveNewlines": false,
-            "safe": true,
-            "first": false
-          },
-          "input": "\"'_%}{-<!--\r//go://go:",
-          "release": "\"'_%}{-",
-          "head": "\"'_%}{-<!--\r//go://go:"
         }
       ]
     },
@@ -1512,20 +1497,10 @@
       ]
     },
     "vue / corpus / excerpt": {
-      "reason": "A quote in text no longer hides a following opener. An unfinished comment runs to the end of the excerpt. An incomplete expression also keeps the rest of the fragment.",
-      "count": 211,
-      "sha256": "fd46e733171416ac2a4663b583a516a82c722dd4a2d151e61dbc2b297ab2651f",
+      "reason": "Only double braces open Vue interpolations in text. Quoted prose can contain comments, and incomplete interpolations can keep markers.",
+      "count": 172,
+      "sha256": "c30eff5ff5eb75d07ba72f986f20199b09a4fe176a0dc51cbfc4dc030e90b15f",
       "examples": [
-        {
-          "method": "strip",
-          "options": {
-            "language": "vue",
-            "preserveNewlines": true
-          },
-          "input": "%{?>\u2028<!--",
-          "release": "%{?>\u2028",
-          "head": "%{?>\u2028<!--"
-        },
         {
           "method": "strip",
           "options": {
@@ -1535,6 +1510,16 @@
           "input": "\"雪😀<!--\"",
           "release": "\"雪😀<!--\"",
           "head": "\"雪😀"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "vue",
+            "preserveNewlines": false
+          },
+          "input": "x = <textarea>\u2028<!--\udfff\ud800\u2028",
+          "release": "x = <textarea>\u2028",
+          "head": "x = <textarea>\u2028<!--\udfff\ud800\u2028"
         }
       ]
     },

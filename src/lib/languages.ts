@@ -116,7 +116,7 @@ languages.yaml = { LINE_REGEX: /^#[^\r\n]*/ };
 languages.elixir = { LINE_REGEX: languages.python.LINE_REGEX };
 
 languages.vue = { ...languages.html };
-languages.svelte = languages.vue;
+languages.svelte = { ...languages.html };
 
 languages.toml = { ...hashComments };
 

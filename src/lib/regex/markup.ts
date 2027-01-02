@@ -1,9 +1,11 @@
 import { Kind } from '../comments.js';
+import { expressionEnd } from '../scanner/scan.js';
 import type { Profile } from './profile.js';
-import { escapedQuotes, skipString, strings } from './strings.js';
+import { escapedEnd } from './strings.js';
 import { actionEnd } from './templates.js';
 
-type Mode = 'xml' | 'html' | 'sfc';
+type Component = 'vue' | 'svelte';
+type Mode = 'xml' | 'html' | Component;
 
 const raw = /<(script|style|textarea|title|xmp)(?=[\s/>])/iy;
 const rawEnds: Record<string, RegExp> = {
@@ -19,50 +21,47 @@ function through(input: string, pos: number, close: string) {
   return at < 0 ? input.length : at + close.length;
 }
 
-const expression = /[{}'"`]|\/\*|\/\/[^\r\n]*/g;
-const php = /"[^"\\]*"|'[^'\\]*'|\?>|\/\*|(?:\/\/|#(?!\[))[^\r\n]*?(?=\?>|[\r\n]|$)|['"`]|<<</g;
+const special = /[{}'"`/]/g;
+const directive = /\/(?:if|each|await|key|snippet)\s*\}|[#:@][a-z]+(?:\s+if)?\s+/y;
 
-// A PHP string or block comment may itself contain ?>. In component
-// expressions, braces in a string or comment do not close the expression.
-function expressionEnd(input: string, pos: number, inPhp: boolean) {
-  const next = inPhp ? php : expression;
-  const literals = inPhp ? strings.php : escapedQuotes;
+function componentEnd(input: string, pos: number, mode: Component) {
+  // Most expressions can be skipped without tokenizing JavaScript. A slash
+  // or template literal needs the scanner's full expression context.
   let depth = 1;
-  next.lastIndex = pos;
-  for (let match = next.exec(input); match; match = next.exec(input)) {
-    const c = match[0];
-    if (c === '?>') return next.lastIndex;
-    if (c === '{') depth++;
-    else if (c === '}') {
-      if (!--depth) return next.lastIndex;
-    } else if (c === '/*') next.lastIndex = through(input, next.lastIndex, '*/');
-    else if (c === '<<<' || (c.length === 1 && literals[c])) {
-      const end = skipString(input, match.index, literals, {});
-      if (end >= 0) next.lastIndex = end;
+  special.lastIndex = pos;
+  while (special.test(input)) {
+    const c = input[special.lastIndex - 1];
+    if (c === '}') {
+      if (!--depth) return special.lastIndex;
+    } else if (c === '{') depth++;
+    else if (c === '"' || c === "'") special.lastIndex = escapedEnd(input, special.lastIndex - 1);
+    else {
+      if (mode === 'svelte') {
+        // {/if} closes a block. In {#if /.../}, JavaScript starts after #if.
+        directive.lastIndex = pos;
+        if (directive.test(input)) {
+          pos = directive.lastIndex;
+          if (input[pos - 1] === '}') return pos;
+        }
+      }
+      return expressionEnd(input, pos);
     }
   }
   return input.length;
 }
 
-const phpStart = /<\?(?:php\b|=)/iy;
-
-function template(input: string, pos: number, component: boolean) {
+function template(input: string, pos: number, mode: Mode, missing?: Set<string>) {
   const c = input[pos + 1];
-  if (input[pos] === '<') {
-    if (c === '%') return through(input, pos + 2, '%>');
-    if (c === '?') {
-      const close = input.indexOf('?>', pos + 2);
-      if (close < 0) return input.length;
-      phpStart.lastIndex = pos;
-      return phpStart.test(input) ? expressionEnd(input, phpStart.lastIndex, true) : close + 2;
-    }
-  } else {
-    if (component) return expressionEnd(input, pos + 1, false);
-    if (c === '{' || c === '%' || c === '#') {
-      const end = actionEnd(input, pos + 2, c === '{' ? '}}' : `${c}}`);
-      return end < 0 ? input.length : end + 2;
-    }
-  }
+  const angle = input[pos] === '<';
+  if (!angle && (mode === 'svelte' || mode === 'vue')) return componentEnd(input, pos + 1, mode);
+  if (angle ? c !== '%' && c !== '?' : c !== '{' && c !== '%' && c !== '#') return -1;
+  const close = angle ? `${c}>` : c === '{' ? '}}' : `${c}}`;
+  if (missing?.has(close)) return -1;
+  const end = angle ? input.indexOf(close, pos + 2) : actionEnd(input, pos + 2, close);
+  if (end >= 0) return end + 2;
+  // Keep scanning markup without searching the same suffix for every opener.
+  if (!missing) return input.length;
+  missing.add(close);
   return -1;
 }
 
@@ -71,9 +70,8 @@ const declaration = /[<>"'[]/g;
 const single = /['<{]/g;
 const double = /["<{]/g;
 
-// Only a quote after '=' opens a value. An incomplete tag must not borrow
-// the end of a later tag. Declarations also have standalone quoted strings.
-function tagEnd(input: string, pos: number, mode: Mode, declare = false) {
+// Only a quote after '=' opens a value. Declarations allow standalone strings.
+function tagEnd(input: string, pos: number, mode: Mode, missing?: Set<string>, declare = false) {
   const stop = declare ? declaration : tag;
   stop.lastIndex = pos;
   while (stop.test(input)) {
@@ -81,24 +79,24 @@ function tagEnd(input: string, pos: number, mode: Mode, declare = false) {
     const c = input[start];
     if (c === '>' || c === '[') return start + 1;
     if (c === '<' || c === '{') {
-      const end = mode === 'xml' ? -1 : template(input, start, mode === 'sfc');
+      const end = mode === 'xml' ? -1 : template(input, start, mode, missing);
       if (end >= 0) stop.lastIndex = end;
       else if (c === '<') return start;
       continue;
     }
+    if (mode === 'vue' || mode === 'xml') {
+      // Vue bindings use the outer HTML delimiter even for a JS object.
+      const end = input.indexOf(c, start + 1);
+      if (end < 0) return start + 1;
+      stop.lastIndex = end + 1;
+      continue;
+    }
     const value = c === '"' ? double : single;
-    let nestedTag = false;
     value.lastIndex = start + 1;
     while (value.test(input)) {
       const i = value.lastIndex - 1;
-      if (input[i] === c) {
-        // An unclosed value can run into the next tag's attr="value".
-        if (nestedTag && input[i - 1] === '=' && !/[\s/>]/.test(input[i + 1])) return start + 1;
-        break;
-      }
-      if (input[i] === '<' && name.test(input[i + 1])) nestedTag = true;
-      if (mode === 'xml') continue;
-      const end = template(input, i, mode === 'sfc');
+      if (input[i] === c) break;
+      const end = template(input, i, mode, missing);
       if (end === input.length) return end;
       if (end >= 0) value.lastIndex = end;
     }
@@ -117,7 +115,8 @@ const close = /(?<!<!-)-->/g;
 // Without an output array, stop at the next script or style section.
 function scan(input: string, mode: Mode, pos: number, end: number, found?: number[]) {
   const xml = mode === 'xml';
-  const sfc = mode === 'sfc';
+  const sfc = mode === 'svelte' || mode === 'vue';
+  const missing = mode === 'html' ? new Set<string>() : undefined;
   const text = xml ? xmlText : htmlText;
   let prose: boolean | undefined;
   while (pos < end) {
@@ -131,8 +130,13 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
         if (c === '?') pos = through(input, pos + 1, '?>');
         continue;
       }
-      const next = template(input, start, sfc);
-      if (next >= 0) pos = next;
+      if (mode === 'vue' && input[start] === '{') {
+        // A single brace in Vue text is ordinary prose.
+        if (c === '{') pos = componentEnd(input, pos + 1, mode);
+      } else {
+        const next = template(input, start, mode, missing);
+        if (next >= 0) pos = next;
+      }
     } else if (c === '!') {
       if (input.startsWith('<!--', start)) {
         pos = start + 4;
@@ -154,13 +158,13 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
       } else if (input.startsWith('<![CDATA[', start)) {
         pos = through(input, start + 9, ']]>');
       } else {
-        pos = tagEnd(input, pos + 1, mode, true);
+        pos = tagEnd(input, pos + 1, mode, missing, true);
       }
     } else if (c === '#' && name.test(input[pos + 1])) {
       // FreeMarker directives can assign the opening and closing delimiters separately.
-      pos = tagEnd(input, pos + 1, mode);
+      pos = tagEnd(input, pos + 1, mode, missing);
     } else if (xml ? xmlName.test(c) : name.test(c)) {
-      pos = tagEnd(input, pos + 1, mode);
+      pos = tagEnd(input, pos + 1, mode, missing);
       if (xml || pos >= end || input[pos - 1] !== '>') continue;
       raw.lastIndex = start;
       const match = raw.exec(input);
@@ -181,22 +185,27 @@ function scan(input: string, mode: Mode, pos: number, end: number, found?: numbe
 
 // Most components contain no comment or raw text before the next section.
 // Only read the intervening markup when it could hide a section boundary.
-const section = /<!--|<!\[CDATA\[|<(?:title|textarea|xmp)(?=[\s/>])|<(script|style)(?=[\s/>])/gi;
-export function nextSection(input: string, pos: number) {
+const section = /<(script|style)(?=[\s/>])/gi;
+const rawBefore = /<!\[CDATA\[|<(?:title|textarea|xmp)(?=[\s/>])/i;
+export function nextSection(input: string, pos: number, mode: Component) {
   section.lastIndex = pos;
   const match = section.exec(input);
   if (!match) return;
   const before = input.slice(pos, match.index).trimEnd();
-  if (!match[1] || (!before.endsWith('>') && /["'`]/.test(before))) {
-    return scan(input, 'sfc', pos, input.length);
+  if (
+    rawBefore.test(before) ||
+    (before.includes('<!--') && before.lastIndexOf('<!--') > before.lastIndexOf('-->')) ||
+    (!before.endsWith('>') && /["'`]/.test(before))
+  ) {
+    return scan(input, mode, pos, input.length);
   }
   const attr = section.lastIndex;
-  const end = tagEnd(input, attr, 'sfc');
+  const end = tagEnd(input, attr, mode);
   return { start: match.index, attr, end, key: match[1].toLowerCase() };
 }
 
 export function tokenizeMarkup(input: string, profile: Profile, end: number) {
   const found: number[] = [];
-  scan(input, profile.xml ? 'xml' : profile.sfc ? 'sfc' : 'html', 0, end, found);
+  scan(input, profile.xml ? 'xml' : (profile.sfc ?? 'html'), 0, end, found);
   return found;
 }

@@ -68,7 +68,7 @@ const pascal: Strings = {
   '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
 };
 
-function escapedEnd(input: string, pos: number, missing = input.length) {
+export function escapedEnd(input: string, pos: number, missing = input.length) {
   // These literals only need the next delimiter preceded by an even
   // number of backslashes. They have no interpolation or line boundary.
   const quote = input[pos];
@@ -115,7 +115,7 @@ export function ocamlReader(input: string) {
   };
 }
 
-export const escapedQuotes: Strings = { '"': [escapedEnd], "'": [escapedEnd], '`': [escapedEnd] };
+const escapedQuotes: Strings = { '"': [escapedEnd], "'": [escapedEnd], '`': [escapedEnd] };
 
 const c: Strings = {
   '"': [

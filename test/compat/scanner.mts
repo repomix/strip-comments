@@ -92,7 +92,7 @@ for (const { input, jsx, typescript, group, file } of cases()) {
 if (differences) {
   const { recorded } = readChanges();
   const message = [differences + ' scanner cases differ from base', ...examples.values()].join('\n');
-  if (recorded.has('javascript') || recorded.has('vue')) {
+  if (recorded.has('javascript') || recorded.has('vue') || recorded.has('svelte')) {
     console.warn('::warning::' + message.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A'));
   } else {
     console.error(message);

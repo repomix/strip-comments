@@ -21,6 +21,7 @@ type Language = (typeof languages)[string];
 export type TableReader = (input: string, profile: Profile, end: number) => number[];
 interface Rules {
   tokenize?: (input: string, profile: Profile, end: number, table: TableReader) => number[];
+  sfc?: 'vue' | 'svelte';
   separateTokens?: boolean;
   separateWords?: boolean;
   extraText?: string;
@@ -52,8 +53,11 @@ register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
   hashbang: true,
   escapeOutside: false,
 });
-for (const lang of [languages.html, languages.xml, languages.vue]) {
+for (const lang of [languages.html, languages.xml]) {
   register(lang, ['<!--'], [], undefined, { tokenize: tokenizeMarkup });
+}
+for (const sfc of ['vue', 'svelte'] as const) {
+  register(languages[sfc], ['<!--'], [], undefined, { tokenize: tokenizeMarkup, sfc });
 }
 register(languages.lua, ['--'], [']'], strings.lua, { longBrackets: '--' });
 register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: true });
@@ -151,7 +155,7 @@ function setup(lang: Language) {
   return {
     hashbang: known.hashbang,
     escapeOutside: known.escapeOutside ?? true,
-    sfc: lang === languages.vue,
+    sfc: known.sfc,
     longBrackets: known.longBrackets,
     multilineLine: known.multilineLine,
     scan: scanners.get(lang),

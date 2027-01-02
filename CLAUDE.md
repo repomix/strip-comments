@@ -103,8 +103,10 @@ comments.
 
 Python, SQL, Ruby, HTML and XML register a `tokenize` reader in `regex/profile.ts`.
 `regex/markup.ts` distinguishes text from attribute values. It skips template
-expressions, HTML raw text and XML CDATA. In components, `sfc.ts` handles
-script and style sections before the markup reader runs.
+expressions, HTML raw text and XML CDATA. Vue interpolations start with `{{`,
+Svelte expressions with `{`. When a slash or backtick needs JavaScript context,
+`scanner/scan.ts` reads to the unmatched closing brace. In components, `sfc.ts`
+handles script and style sections before the markup reader runs.
 `regex/ruby.ts` distinguishes values, operators and command arguments.
 It skips to delimiters and reads the preceding tokens only when context
 matters. If an earlier binding or method header could change the decision,

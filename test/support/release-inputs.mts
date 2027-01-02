@@ -50,6 +50,16 @@ function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra
   return { comments, groups: { ...literals, comments } as Groups, interpolation, extra };
 }
 
+const component = rules(markup, {
+  quotes: backtick,
+  sections: [
+    ...tags('script', 'style', 'textarea'),
+    ['<script lang="ts">', '</script>'],
+    ['<style lang="scss">', '</style>'],
+    ['<style lang="sass">', '</style>'],
+  ],
+});
+
 const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rules>> = {
   ada: rules(dash, { quotes }),
   apl: rules([line('⍝')], { quotes }),
@@ -109,15 +119,8 @@ const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rul
   less: rules(slash, { quotes: backtick, url: [['url(', ')']] }, '@{x}'),
   html: rules(markup, { quotes: backtick, raw: tags('script', 'style', 'textarea', 'title', 'xmp') }),
   xml: rules(markup, { quotes: backtick, raw: [['<![CDATA[', ']]>']] }),
-  vue: rules(markup, {
-    quotes: backtick,
-    sections: [
-      ...tags('script', 'style', 'textarea'),
-      ['<script lang="ts">', '</script>'],
-      ['<style lang="scss">', '</style>'],
-      ['<style lang="sass">', '</style>'],
-    ],
-  }),
+  vue: component,
+  svelte: component,
   haskell: rules([...dash, ['{-', '-}']], {
     quotes: [...quotes, '"""', ['[q|', '|]'], ['[|', '|]'], ['[||', '||]']],
     directive: [['{-#', '#-}'], ['{- stack', '-}'], line('-- stack ')],

@@ -58,8 +58,24 @@ const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) =
     if (ranges) return ranges;
   }
   const s = new State(input, len, jsx, typescript, i);
+  scanTokens(s, last, false);
+  markUncertain(s.input, s.ranges, s.slashes, s.jsx);
+  return s.ranges;
+};
+
+// Component expressions end at the first unmatched brace. Their comments
+// stay inside the expression and do not need filtering or emission.
+export function expressionEnd(input: string, start: number) {
+  const s = new State(input, input.length, false, true, start);
+  scanTokens(s, input.length - 1, true);
+  return Math.min(s.i + 1, input.length);
+}
+
+function scanTokens(s: State, last: number, expression: boolean) {
+  const { input } = s;
   while (s.i <= last) {
     const c = input.charCodeAt(s.i);
+    if (expression && c === Char.BraceClose && !s.depth) return;
 
     if (s.mode === Mode.JsxChildren) {
       scanJsxChildren(s, c);
@@ -105,10 +121,7 @@ const scan = (input: string, jsx: boolean, typescript: boolean, fast: boolean) =
     endTypeBeforePunctuation(s, c);
     scanSymbol(s, c);
   }
-
-  markUncertain(s.input, s.ranges, s.slashes, s.jsx);
-  return s.ranges;
-};
+}
 
 const scanSymbol = (s: State, c: number) => {
   const wasDot: boolean = s.afterDot;
