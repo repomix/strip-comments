@@ -31,6 +31,25 @@ it('recognizes a regex on the same line as a Ruby method signature', () => {
   assert.equal(strip(code, options), code);
 });
 
+it.each([
+  'def f(a=b)=b /#/',
+  'def f(a=b)=b <<X\n#\nX',
+  'def f(a=b)=b <<X\n=begin\nX',
+  'def f(a = b)\n  b /#/\nend',
+  'def f a = b\n  b /#/\nend',
+  'def f(a: b) = b /#/',
+  'def f(a = g(c, b)) = b /#/',
+  'def f(a = g(b: 1)) = b /#/',
+])('leaves names in default values available as method calls in %s', (input) => {
+  assert.equal(strip(input, options), input);
+});
+
+it('keeps the percent literal when a later pattern triggers a second pass', () => {
+  const code = 'def f(a=b)=b %w[#]\nx /x/';
+  assert.equal(strip(code, options), code);
+  assert.equal(strip(code + ' #', options), code + ' ');
+});
+
 it('keeps data after Ruby __END__', () => {
   const s = '__END__\n# data';
   assert.equal(strip(s, options), s);
@@ -59,6 +78,10 @@ it('pairs Ruby percent literals when only the replacement contains a quote', () 
 it('keeps a Ruby hash character after a multiline pattern', () => {
   const input = 'phone.gsub(/\n  \\d\n/x, ?#)';
   assert.equal(strip(input, options), input);
+});
+
+it('keeps a Ruby hash character immediately before a comment', () => {
+  assert.equal(strip('a==?##', options), 'a==?#');
 });
 
 it('distinguishes a Ruby regex closer from a path segment that looks like flags', () => {
@@ -118,6 +141,10 @@ it.each([
   'def f(n)\n n /2 # drop\nend',
   'def f(n:)\n n /2 # drop\nend',
   'def f n\n n /2 # drop\nend',
+  'def f((a, b))\n a %("a) # b")\n b %("b) # c")\nend',
+  'def f(a = g(x, y), b:)\n b %("b) # c")\nend',
+  'def f(*a, &b)\n a %("a) # b")\n b %("b) # c")\nend',
+  'def f *a, &b\n a %("a) # b")\n b %("b) # c")\nend',
   'items.map { |n| n /2 } # drop',
   'items.map do |n| n /2 # drop\nend',
   'items.each { |fmt| fmt %("a) # b") } # drop',
@@ -130,8 +157,13 @@ it.each([
   assert.equal(strip(input, options), input.replaceAll('# drop', ''));
 });
 
-it('keeps a possible path after an unknown regex flag in a fragment', () => {
+it('recognizes division before a path in a fragment', () => {
   const input = 'width /2\n"images/banner-#{id}"';
+  assert.equal(strip(input, options), input);
+});
+
+it('keeps a possible path after an unknown regex flag in a fragment', () => {
+  const input = 'obj.x /3\n"a/b#{x}" # drop';
   assert.equal(strip(input, options), input);
 });
 
