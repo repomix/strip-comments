@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798867147410,
+  "lastUpdate": 1798898951881,
   "repoUrl": "https://github.com/repomix/strip-comments",
   "entries": {
     "Strip Comments Performance": [
@@ -8112,6 +8112,186 @@ window.BENCHMARK_DATA = {
             "value": 97.5,
             "unit": "% of 2.9.0",
             "extra": "34.28 ms with 2.9.0, 33.43 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "koukun0120@gmail.com",
+            "name": "Kazuki Yamada",
+            "username": "yamadashy"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "60730b7d1e62290f07b44c4374051a956e83c653",
+          "message": "fix: read Ruby literals with a dedicated reader (#117)\n\nIn Ruby, a slash, percent sign, question mark or shift starts a literal\nor works on the value before it. The shared table guessed this from\nnearby characters. A wrong guess made the next interpolation look like\na comment, and code was lost in 13 of 47,370 public files.\n\nRuby now has its own reader. It jumps from one delimiter to the next,\nworks out whether a value can begin and looks up local names only where\nthey decide the meaning. Text inside a regular expression always stays.\n\nNo file in 34 public projects loses code any more, and none got worse.\nA few rare combinations remain as skipped tests.\n\nCo-Authored-By: OpenAI Codex <codex@openai.com>\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2027-01-02T23:06:18+09:00",
+          "tree_id": "1b0da01275c147f44387795ffcdee8e04bd0b065",
+          "url": "https://github.com/repomix/strip-comments/commit/60730b7d1e62290f07b44c4374051a956e83c653"
+        },
+        "date": 1798898951307,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "require (Linux)",
+            "value": 48.6,
+            "unit": "% of 2.9.0",
+            "extra": "14.63 ms with 2.9.0, 7.12 ms now\nMean of the middle 80% of 480 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "JavaScript (Linux)",
+            "value": 95.1,
+            "unit": "% of 2.9.0",
+            "extra": "48.61 ms with 2.9.0, 46.22 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "JavaScript (default) (Linux)",
+            "value": 339.7,
+            "unit": "% of 2.9.0",
+            "extra": "14.64 ms with 2.9.0, 49.73 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "TypeScript (Linux)",
+            "value": 96,
+            "unit": "% of 2.9.0",
+            "extra": "55.29 ms with 2.9.0, 53.10 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "TSX (Linux)",
+            "value": 94.4,
+            "unit": "% of 2.9.0",
+            "extra": "55.84 ms with 2.9.0, 52.74 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "C (Linux)",
+            "value": 63.2,
+            "unit": "% of 2.9.0",
+            "extra": "23.53 ms with 2.9.0, 14.87 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Python (Linux)",
+            "value": 61.6,
+            "unit": "% of 2.9.0",
+            "extra": "43.81 ms with 2.9.0, 26.97 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Ruby (Linux)",
+            "value": 96.2,
+            "unit": "% of 2.9.0",
+            "extra": "27.26 ms with 2.9.0, 26.21 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "SQL (Linux)",
+            "value": 403.9,
+            "unit": "% of 2.9.0",
+            "extra": "19.74 ms with 2.9.0, 79.71 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "Shell (Linux)",
+            "value": 72.7,
+            "unit": "% of 2.9.0",
+            "extra": "39.10 ms with 2.9.0, 28.44 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "HTML (Linux)",
+            "value": 96.5,
+            "unit": "% of 2.9.0",
+            "extra": "24.82 ms with 2.9.0, 23.96 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "CSS (Linux)",
+            "value": 75.2,
+            "unit": "% of 2.9.0",
+            "extra": "25.07 ms with 2.9.0, 18.85 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "YAML (Linux)",
+            "value": 100.8,
+            "unit": "% of 2.9.0",
+            "extra": "25.05 ms with 2.9.0, 25.25 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, Intel(R) Xeon(R) 6975P-C x4"
+          },
+          {
+            "name": "require (Windows)",
+            "value": 47.2,
+            "unit": "% of 2.9.0",
+            "extra": "22.51 ms with 2.9.0, 10.62 ms now\nMean of the middle 80% of 480 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "JavaScript (Windows)",
+            "value": 93.5,
+            "unit": "% of 2.9.0",
+            "extra": "71.79 ms with 2.9.0, 67.16 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "JavaScript (default) (Windows)",
+            "value": 385.3,
+            "unit": "% of 2.9.0",
+            "extra": "19.13 ms with 2.9.0, 73.70 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "TypeScript (Windows)",
+            "value": 94.2,
+            "unit": "% of 2.9.0",
+            "extra": "85.90 ms with 2.9.0, 80.89 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "TSX (Windows)",
+            "value": 91.5,
+            "unit": "% of 2.9.0",
+            "extra": "87.06 ms with 2.9.0, 79.68 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "C (Windows)",
+            "value": 63.7,
+            "unit": "% of 2.9.0",
+            "extra": "34.25 ms with 2.9.0, 21.82 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Python (Windows)",
+            "value": 59.9,
+            "unit": "% of 2.9.0",
+            "extra": "60.75 ms with 2.9.0, 36.39 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Ruby (Windows)",
+            "value": 90.1,
+            "unit": "% of 2.9.0",
+            "extra": "39.28 ms with 2.9.0, 35.38 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "SQL (Windows)",
+            "value": 395.5,
+            "unit": "% of 2.9.0",
+            "extra": "28.31 ms with 2.9.0, 111.98 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "Shell (Windows)",
+            "value": 80.6,
+            "unit": "% of 2.9.0",
+            "extra": "50.96 ms with 2.9.0, 41.06 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "HTML (Windows)",
+            "value": 99.5,
+            "unit": "% of 2.9.0",
+            "extra": "31.14 ms with 2.9.0, 30.97 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "CSS (Windows)",
+            "value": 65.9,
+            "unit": "% of 2.9.0",
+            "extra": "37.09 ms with 2.9.0, 24.45 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
+          },
+          {
+            "name": "YAML (Windows)",
+            "value": 97.8,
+            "unit": "% of 2.9.0",
+            "extra": "34.86 ms with 2.9.0, 34.07 ms now\nMean of the middle 80% of 40 fresh processes each\nNode v26.15.1, INTEL(R) XEON(R) PLATINUM 8573C x4"
           }
         ]
       }
