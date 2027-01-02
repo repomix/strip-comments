@@ -81,10 +81,8 @@ languages.python = {
 };
 
 languages.ruby = {
-  // Check the literal before looking back: most equals signs are assignments.
-  BLOCK_OPEN_REGEX: /^=begin(?<![^\n]=begin)/,
-  BLOCK_CLOSE_REGEX: /^=end(?<![^\n]=end)/,
-  LINE_REGEX: /^#.*/,
+  BLOCK_OPEN_REGEX: /^=begin(?=[ \t\r\n\v\f]|$)/,
+  LINE_REGEX: /^#[^\r\n]*/,
 };
 
 languages.shebang = languages.hashbang = {

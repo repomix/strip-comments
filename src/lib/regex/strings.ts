@@ -1,6 +1,6 @@
 import { Char } from '../scanner/chars.js';
 import type { Profile } from './profile.js';
-import { jinjaComment } from './templates.js';
+import { jinjaComment, section } from './templates.js';
 
 /**
  * String rules for the languages whose literals the shared QUOTED pattern
@@ -20,9 +20,7 @@ interface Literal {
   /** A template heredoc ends on a line of its own outside interpolations. */
   tag?: string;
   /** A heredoc closes at a label on a subsequent line. */
-  heredoc?: 'word' | 'line' | 'indented';
-  /** Paired delimiters in percent literals can nest. */
-  nest?: string;
+  heredoc?: boolean;
   /** The character after this text is part of the literal. */
   escapePrefix?: string;
   /** Two successive delimiters stand for one literal quote. */
@@ -37,7 +35,7 @@ interface Literal {
 }
 
 /** The pattern is sticky. It reads a prefix such as `r#` by lookbehind. */
-type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal | null)];
+type Rule = [open: RegExp, literal: Literal | ((match: RegExpExecArray) => Literal)];
 
 /** Rules by first character, tried in order. */
 export type Strings = Record<string, Rule[]>;
@@ -153,7 +151,7 @@ const php: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '{$' })],
   "'": [quoted("'", { escapePrefix: backslash, multiline })],
   '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '{$' })],
-  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: 'word' })]],
+  '<': [[/<<<[ \t]*(["']?)(\w+)\1(?=\r?\n)/y, ([, , tag]) => ({ close: tag, heredoc: true })]],
 };
 
 const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
@@ -184,89 +182,6 @@ const elixir: Strings = {
       }),
     ],
   ],
-};
-
-const percent = (kind: string, bracket: string): Literal => ({
-  close: PAIRS[bracket] || bracket,
-  nest: PAIRS[bracket] && bracket,
-  escapePrefix: backslash,
-  multiline,
-  hole: /[qwis]/.test(kind) ? undefined : '#{',
-});
-
-const rubyRegex = (multiline = false): Literal => ({ close: '/', escapePrefix: backslash, multiline, hole: '#{' });
-// Only extend a regex across lines for /x. Each probe stops at the next
-// unescaped slash, so successive probes cannot rescan the same gap.
-function extendedRegex({ input, index }: RegExpExecArray) {
-  const flags = /[imounse]*x[imounsex]*(?!\w)/y;
-  flags.lastIndex = index + 1;
-  if (flags.test(input)) return null;
-  for (let i = index + 1; i < input.length; i++) {
-    if (input[i] === '\\') i++;
-    else if (input[i] === '/') {
-      flags.lastIndex = i + 1;
-      return flags.test(input) ? rubyRegex(true) : null;
-    }
-  }
-  return null;
-}
-
-const section: Rule = [/\{\{~?#[a-zA-Z](?:(?!\{\{)[^\r\n])*?\}\}/y, { close: '' }];
-
-const ruby: Strings = {
-  // A closing tag's slash would otherwise open a Ruby regex.
-  '{': [section, [/\{\{~?\/[a-zA-Z][\w.-]*[ \t]*~?\}\}/y, { close: '' }]],
-  '?': [[/(?<===[ \t]*)\?#/y, { close: '' }]],
-  '"': [quoted('"', { escapePrefix: backslash, multiline, hole: '#{' })],
-  "'": [quoted("'", { escapePrefix: backslash, multiline })],
-  '`': [quoted('`', { escapePrefix: backslash, multiline, hole: '#{' })],
-  '<': [
-    // `x <<name` appends. Only <<~name, <<-name and <<NAME open a heredoc.
-    [
-      /(?<![\w)\]])<<(?:[~-](?:(["'`])([^"'\r\n`]+)\1|(\w+))|(["'`]?)([A-Z_]\w*)\4)/y,
-      ([, , quotedTag, indented, , plain]) => ({
-        close: quotedTag || indented || plain,
-        heredoc: plain ? 'line' : 'indented',
-      }),
-    ],
-  ],
-  '%': [
-    // A quote before the first hash can change how the next line is read.
-    // Stop the probe at the next percent sign so adjacent probes stay linear.
-    [
-      /(?<=(?:^|[\n=(,~[{])[ \t]*)%([qQwWiIrxs])([^a-zA-Z0-9\s])(?:(?<=#)|(?![^#%'"`\r\n]*['"`]))/y,
-      ([, kind, bracket]) => percent(kind, bracket),
-    ],
-    // RDoc and Rails also pass percent literals without parentheses.
-    [
-      /(?<=(?:\.g?sub|(?<![\w@$.:])(?:assert_equal|assert_match|refute_match))[ \t]+)%r%(?=[^%'"`\r\n]*#)/y,
-      percent('r', '%'),
-    ],
-    [/(?<=(?<![\w@$.:])assert_equal[ \t]+)%q;(?=[^%'"`\r\n]*#)/y, percent('q', ';')],
-    [/(?<![\w)\]])%([qQwWiIrxs])([([{<|!/])/y, ([, kind, bracket]) => percent(kind, bracket)],
-    [/(?:(?<![\w)\]}"'][ \t]*)|(?<=[A-Za-z_][ \t]+))%([([{<|!])/y, ([, bracket]) => percent('Q', bracket)],
-  ],
-  '/': [
-    [/(?<=(?<!\?)[([{,]\s*:)\/(?=[,)])/y, { close: '' }],
-    // Allow a regex to cross lines only at a value boundary or on a line of its own.
-    [/(?<=(?:(?<![\\/])[=(,]|=>|=~)\s*|\+[ \t]+|:\s+)\/|(?<=(?<![\w@$.:])if[ \t]+)\/(?=\^)/y, extendedRegex],
-    // Inside a method, require an indented pattern after a standalone slash.
-    [/(?<=(?<!\\\r?)\n[ \t]+)\/(?=[ \t]*\r?\n[ \t])/y, extendedRegex],
-    // A slash after a value divides. It opens a regex after an operator or a keyword,
-    // and after names that can only be methods.
-    [
-      /(?<!(?:[)\]}"']|\w[?!]?)[ \t]*)\/|(?<=(?:\b(?:when|if|elsif|unless|while|until|and|or|not|return|split)|\w[?!])[ \t]+)\/(?![\s=])/y,
-      rubyRegex(),
-    ],
-    // `name /x/, y` passes a regex. It divides if the next slash is inside a string
-    // or opens a regex, as in `name /2, "/x"`, or if a value follows that slash.
-    [
-      /(?<=(?<![\w@$])[A-Za-z_]\w*[ \t]+)\/(?![\s=]|[^/\n]*(?:=~[ \t]*|\(|[ \t([{,]["'][^"'/\n]*)\/)(?=(?:\\.|[^\\/\n])+\/[imxounse]*[ \t]*(?:[^\s\w"'/]|\r?\n|$|(?:if|unless|and|or|do|then|rescue|end)\b))/y,
-      rubyRegex(),
-    ],
-  ],
-  // Punctuation globals such as $' consist of just the two characters.
-  $: [[/\$["'`/<]/y, { close: '' }]],
 };
 
 const url = (options: Partial<Literal> = {}): Rule => [
@@ -382,7 +297,7 @@ const haskell: Strings = {
 };
 
 const graphql: Strings = {
-  '{': [section],
+  '{': [[section, { close: '' }]],
   // ERB ends at the first %>, even inside a Ruby string.
   '<': [[/<%=(?:(?!<%=)[\s\S])*?%>/y, { close: '' }]],
   // Only a backslash immediately before three quotes escapes a block delimiter.
@@ -460,7 +375,6 @@ export const strings = {
   css,
   sass,
   less,
-  ruby,
   php,
   swift,
   csharp,
@@ -500,31 +414,15 @@ function open(input: string, pos: number, strings: Strings): { literal: Literal;
 
 // Compare one physical line at a time. A label can be arbitrarily long,
 // so do not compile it as a pattern or look beyond the current line.
-function skipHeredoc(input: string, pos: number, literal: Literal, strings: Strings) {
+function skipHeredoc(input: string, pos: number, tag: string) {
   let end = input.indexOf('\n', pos);
-  const tags = [literal];
-  // Ruby can open several bodies on one line. Consume them in order.
-  if (literal.heredoc !== 'word') {
-    for (let i = pos; i < end; i++) {
-      if (input[i] !== '<') continue;
-      const next = open(input, i, strings);
-      if (next?.literal.heredoc) {
-        tags.push(next.literal);
-        i = next.end - 1;
-      }
-    }
-  }
-  let pending = 0;
   while (end !== -1) {
     const start = end + 1;
     end = input.indexOf('\n', start);
     const line = input.slice(start, end === -1 ? input.length : end);
-    const { close: tag, heredoc } = tags[pending];
-    const indent = heredoc === 'line' ? 0 : line.search(/[^ \t]/);
+    const indent = line.search(/[^ \t]/);
     if (indent === -1 || !line.startsWith(tag, indent)) continue;
-    const tail = line.slice(indent + tag.length);
-    if (heredoc !== 'word' ? !/^\r?$/.test(tail) : /^\w/.test(tail)) continue;
-    if (++pending === tags.length) return start + indent + tag.length;
+    if (!/^\w/.test(line.slice(indent + tag.length))) return start + indent + tag.length;
   }
   return input.length;
 }
@@ -533,7 +431,6 @@ interface Frame {
   literal: Literal;
   /** Zero in text, positive while balancing brackets in an expression. */
   depth: number;
-  nested: number;
 }
 
 function stopMask(literal: Literal, strings: Strings) {
@@ -554,9 +451,9 @@ type Comments = Partial<Pick<Profile, 'open' | 'line' | 'nested'>>;
 export function skipString(input: string, pos: number, strings: Strings, profile: Comments): number {
   const first = open(input, pos, strings);
   if (!first) return -1;
-  if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal, strings);
+  if (first.literal.heredoc) return skipHeredoc(input, first.end, first.literal.close);
   if (!first.literal.close) return first.end;
-  const stack: Frame[] = [{ literal: first.literal, depth: 0, nested: 0 }];
+  const stack: Frame[] = [{ literal: first.literal, depth: 0 }];
   let i = first.end;
   while (i < input.length) {
     const top = stack[stack.length - 1];
@@ -594,7 +491,7 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       const inner = strings[ch] && open(input, i, strings);
       if (inner) {
         if (inner.literal.heredoc) return input.length;
-        if (inner.literal.close) stack.push({ literal: inner.literal, depth: 0, nested: 0 });
+        if (inner.literal.close) stack.push({ literal: inner.literal, depth: 0 });
         i = inner.end;
         continue;
       }
@@ -666,11 +563,6 @@ export function skipString(input: string, pos: number, strings: Strings, profile
           continue;
         }
       }
-      if (top.nested) {
-        top.nested--;
-        i++;
-        continue;
-      }
       if (top.literal.doubled && input[i + 1] === close) {
         i += 2;
         continue;
@@ -678,10 +570,7 @@ export function skipString(input: string, pos: number, strings: Strings, profile
       i += close.length;
       stack.pop();
       if (!stack.length) return i;
-    } else {
-      if (ch === top.literal.nest) top.nested++;
-      i++;
-    }
+    } else i++;
   }
   return input.length;
 }

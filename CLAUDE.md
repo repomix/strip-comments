@@ -101,6 +101,14 @@ blocks that stand alone, respecting the edges of component sections.
 skips them, so a new kind of literal is a new row. Languages without a table use the
 legacy `QUOTED` pattern.
 
+Python, SQL and Ruby register a `tokenize` reader in `regex/profile.ts`.
+`regex/ruby.ts` distinguishes values, operators and command arguments.
+It skips to delimiters and reads the preceding tokens only when context
+matters. If an earlier binding or method header could change the decision,
+it scans once more with `ruby/locals.ts` tracking scopes and local names.
+`ruby/literals.ts` pauses literals for interpolation and starts queued
+heredocs at the next physical newline.
+
 Dedicated scanners such as `regex/shell.ts`, `regex/yaml.ts` and `regex/sass.ts`
 (indented syntax, `scss` is a plain profile) append ranges to the tokenizer's array.
 

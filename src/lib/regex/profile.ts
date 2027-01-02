@@ -9,6 +9,7 @@ import { scanMatlab } from './matlab.js';
 import { scanPerl } from './perl.js';
 import { scanPowershell } from './powershell.js';
 import { tokenizePython } from './python.js';
+import { tokenizeRuby } from './ruby.js';
 import { scanSass } from './sass.js';
 import { scanShell } from './shell.js';
 import { tokenizeSql } from './sql.js';
@@ -53,7 +54,7 @@ register(languages.matlab, ['%', '...'], ['%}', '%{'], undefined, { hashbang: tr
 register(languages.perl, ['#', '=']);
 register(languages.php, ['#', '//', '/*'], ['*/'], strings.php);
 register(languages.python, ['#', '"""', "'''"], [], strings.python, { tokenize: tokenizePython, extraText: '()[]{}' });
-register(languages.ruby, ['#', '=begin'], ['=end'], strings.ruby);
+register(languages.ruby, ['#', '=begin'], [], undefined, { tokenize: tokenizeRuby });
 register(languages.shell, ['#']);
 register(languages.yaml, ['#']);
 register(languages.shebang, ['#!']);
@@ -168,7 +169,7 @@ function setup(lang: Language) {
     lineStart,
     strings: known?.strings,
     separateTokens: known?.separateTokens,
-    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart && lang !== languages.ruby,
+    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart,
     markup,
     customProperties: lang === languages.scss || lang === languages.less,
     rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,

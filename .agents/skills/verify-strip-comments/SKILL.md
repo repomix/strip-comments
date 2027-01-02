@@ -69,7 +69,7 @@ node "$scripts/ruby-statements.mjs"
 ruby "$scripts/ripper.rb" "$out/diff.jsonl" "$out/worse.jsonl"
 ```
 
-The first command checks 126 statements alone, in every ordered pair and
+The first command checks each statement alone, in every ordered pair and
 in 20,000 seeded groups of four. The second checks the Ruby differences
 from the release comparison above. Use a current Ruby with Ripper. Neither runs in CI.
 
