@@ -11,6 +11,7 @@ it.each([
   ['pascal', "s := 'C:\\'; t := '(* keep *)';", '(* drop *)'],
   ['pascal', "s := 'it''s (* text *)'; // (*.png)\n{ (*.txt) }", '(* drop *)'],
   ['pascal', "s := '''\n  it's (* keep *)\n  ''';", '(* drop *)'],
+  ['pascal', "s := '''''\n  '''\n  (* keep *)\n  ''''';", '(* drop *)'],
   ['pascal', 'begin', '(*) disabled (*)'],
   ['ocaml', `let c = '"', '\\'', '\\x22', '\\123' in "(* keep *)"`, '(* drop *)'],
   ['ocaml', "type 'a t = 'a", '(* drop *)'],
@@ -23,6 +24,17 @@ it.each([
 ])('reads literals in %s before %s', (language, code, comment) => {
   const input = code + ' ' + comment + '\nnext';
   expect(strip(input, { language, preserveNewlines: true })).toBe(code + ' \nnext');
+});
+
+it('reads an Ada line comment adjacent to a character literal', () => {
+  expect(strip("X := '-'--'x'\n;", { language: 'ada' })).toBe("X := '-'\n;");
+});
+
+it.each(['--', '#'])('keeps AppleScript %s lines without interpreting delimiters in them', (prefix) => {
+  const toggle = `${prefix}(*\ndisplay dialog "debug"\n${prefix}*)`;
+  const pattern = `${prefix} name | pattern\nreturn "a|(*.png)"`;
+  const input = `${toggle}\n${pattern}\n${prefix} 5" pipe\n`;
+  expect(strip(input + '(* drop *)', { language: 'applescript' })).toBe(input);
 });
 
 it('does not pair an OCaml type variable with a later apostrophe', () => {

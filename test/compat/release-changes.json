@@ -393,9 +393,9 @@
       ]
     },
     "pascal / quotes": {
-      "reason": "Protect apostrophe strings and Delphi triple-quoted lines. Backslashes are ordinary text.",
+      "reason": "Protect apostrophe strings and Delphi multiline strings delimited by matching odd runs of quotes. Backslashes are ordinary text.",
       "count": 4330,
-      "sha256": "e83e54d4e157fb297bd072845f3975ecb22934811b699bf93ea5364a8e99d834",
+      "sha256": "576968fb5499a6efb0544efe42e3f9aa1d100a7d41ead60b28f04d6ea5d6051f",
       "examples": [
         {
           "method": "strip",
@@ -723,39 +723,39 @@
       ]
     },
     "applescript / corpus / generated": {
-      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text. Incomplete literals may keep more text.",
-      "count": 25,
-      "sha256": "aca9cdc75dc072163676e7797659166fdde33f80f326d39b14cad65d63d83c1d",
+      "reason": "Keep -- and # lines as text, including quotes and block markers in them. Protect escaped double quotes and vertical-bar identifiers.",
+      "count": 66,
+      "sha256": "0105d780739402e2dc45a93721db35cdb5a9d76259e1478b505eb53a16253730",
       "examples": [
         {
           "method": "strip",
           "options": {
             "language": "applescript",
             "line": false,
-            "block": false,
+            "block": true,
             "keepProtected": true,
             "preserveNewlines": true,
             "safe": false,
             "first": false
           },
-          "input": "/*!\"\"\"\u2029//go:\\{-(*//",
-          "release": "/*!\"\"\"\u2029//go:\\{-",
-          "head": "/*!\"\"\"\u2029//go:\\{-(*//"
+          "input": "/*!#!(*/*!",
+          "release": "/*!#!",
+          "head": "/*!#!(*/*!"
         },
         {
           "method": "strip",
           "options": {
             "language": "applescript",
-            "line": true,
+            "line": false,
             "block": true,
             "keepProtected": false,
             "preserveNewlines": true,
             "safe": true,
-            "first": true
+            "first": false
           },
-          "input": "*/-->\\(*",
-          "release": "*/-->\\(*",
-          "head": "*/-->\\"
+          "input": "//\\(*\\\u2028//",
+          "release": "//\\(*\\\u2028//",
+          "head": "//\\"
         }
       ]
     },
@@ -878,9 +878,9 @@
       ]
     },
     "ada / corpus / excerpt": {
-      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes. Incomplete literals may keep more text.",
+      "reason": "Double quotes enclose strings. A doubled quote keeps the string open. Apostrophes do not protect a following --.",
       "count": 251,
-      "sha256": "817c9e62b2dee31d09a411e5cfb41d7a55bfe23f64283b9ec12a9a662a6db2cd",
+      "sha256": "7c07d7f50e00c7c54ba4540d65bc48bb05e324776d341458bf6323406a11ce4a",
       "examples": [
         {
           "method": "strip",
@@ -942,9 +942,9 @@
       ]
     },
     "applescript / corpus / excerpt": {
-      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text. Incomplete literals may keep more text.",
-      "count": 206,
-      "sha256": "783d70bb4dd345c749882a2a9085d12982e6478dc4cacc7316c01e732c4cb62c",
+      "reason": "Keep -- and # lines as text, including quotes and block markers in them. Protect escaped double quotes and vertical-bar identifiers.",
+      "count": 224,
+      "sha256": "7061d316758e083b819192425d7080659ffd4964563c03e9381b8a0ae50d54ae",
       "examples": [
         {
           "method": "strip",
@@ -1057,9 +1057,9 @@
       ]
     },
     "ada / fragments": {
-      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes. Incomplete literals may keep more text.",
-      "count": 39,
-      "sha256": "c9d939cd1e972e97852afca72347b1ae19b65a8604995f46cef85ddc4df823f1",
+      "reason": "Double quotes enclose strings. A doubled quote keeps the string open. Apostrophes do not protect a following --.",
+      "count": 40,
+      "sha256": "9807ff878f5363f99c291d10a33ed39f10feb05fe0e03ecafd59deab31a3573b",
       "examples": [
         {
           "method": "strip",

@@ -56,13 +56,13 @@ const ada: Strings = {
   '"': [[/"[^"\r\n]*"?/y, { close: '' }]],
   // Only the double quote can start a string. Matching any three characters
   // would consume the qualification in Character'('"') as '('.
-  // Keep the quoted '--' spelling in the Ada prose fixture as well.
-  "'": [[/'"'|(?<!\w)'--'/y, { close: '' }]],
+  "'": [[/'"'/y, { close: '' }]],
 };
 
 const apl: Strings = { "'": [apostrophe], '"': [quoted('"')] };
 const pascal: Strings = {
-  "'": [[/'''(?=[\r\n])/y, { close: "'''", closeAt: /(?<=^[ \t]*)'''/my, multiline }], apostrophe],
+  // Delphi uses the same odd number of quotes on the closing line.
+  "'": [[/(?<!')('''(?:'')*)(?=[\r\n]).*?(?:[\r\n][ \t]*\1|$)/sy, { close: '' }], apostrophe],
   // Leave these forms intact. Wildcards such as (*.png) are common here.
   '{': [[/\{[^}]*(?:\}|$)/y, { close: '' }]],
   '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
@@ -81,7 +81,13 @@ export function escapedEnd(input: string, pos: number, missing = input.length) {
   }
 }
 
-const applescript: Strings = { '"': [escapedEnd], '|': [escapedEnd] };
+const applescript: Strings = {
+  '"': [escapedEnd],
+  '|': [escapedEnd],
+  // Keep line comments, and do not read quotes or block openers in them.
+  '-': [[/--[^\r\n]*/y, { close: '' }]],
+  '#': [[/#[^\r\n]*/y, { close: '' }]],
+};
 
 const ocaml: Strings = {
   '"': [escapedEnd],
