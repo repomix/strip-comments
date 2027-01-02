@@ -17,6 +17,21 @@ it.skip('keeps Ruby block parameters in scope after an endless method inside bra
   assert.equal(strip(input, { language: 'ruby' }), input);
 });
 
+it.skip('scopes a Ruby parameter with a default value to its lambda', () => {
+  const input = '->x=0{};x /#/';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('keeps consecutive comments before a chained call inside Ruby interpolation', () => {
+  const input = '"#{a\n#\n#\n.b}"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
+it.skip('recognizes a Ruby operator symbol as the second argument to alias', () => {
+  const input = 'alias :a :/\n"/#"';
+  assert.equal(strip(input, { language: 'ruby' }), input);
+});
+
 it.skip('should recognize a trailing backslash in standard SQL when MySQL escapes are disabled', () => {
   const input = "SELECT 'foo\\' COLLATE x; ";
   assert.equal(strip(input + '-- c', { language: 'sql' }), input);

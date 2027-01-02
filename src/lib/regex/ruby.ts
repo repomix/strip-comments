@@ -7,6 +7,7 @@ import { section } from './templates.js';
 // After a call, a space before the delimiter but none after it admits a
 // command argument. A bound name is already a value, so the same token
 // must be an operator. Members and definitions also admit operator names.
+// A 'call' may still be a local name. A 'method' is unambiguous.
 type State = 'start' | 'value' | 'call' | 'member' | 'definition' | 'signature' | 'exit' | 'method';
 
 const beforeValue = new Set([
@@ -35,7 +36,7 @@ const method =
 const variable = /(?:@@?[\w\x80-\uffff]+|\$(?:[\w\x80-\uffff]+|-[\w]|[^\s]))/y;
 const percent = /%([qQwWiIrxs]?)([^a-zA-Z0-9\r\n])/uy;
 const heredoc = /<<([-~]?)(?:(["'`])([^\r\n]*?)\2|([\w\x80-\uffff]+))/y;
-const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|[^\s](?![\w\x80-\uffff"'`#]))/uy;
+const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|[#()](?=#)|[^\s](?![\w\x80-\uffff"'`#]))/uy;
 const endBlock = /\n=end(?=[ \t\r\n\v\f]|$)(?:[ \t][^\n\r]*)?/g;
 const data = /__END__(?=\r?\n|$)/y;
 const closeSection = /\{\{~?\/[a-zA-Z][\w.-]*[ \t]*~?\}\}/y;
@@ -83,6 +84,7 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
   let braces = 0;
   let parameters = 0;
   let bareParameters = false;
+  let defaultDepth = 0;
   let through = 0;
   let lastSlash: number | undefined;
   let undef = false;
@@ -199,6 +201,8 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
     }
     if (identifier(input.charCodeAt(start))) {
       if (state === 'signature') bareParameters = true;
+      const parameter = !suspended.length && !defaultDepth && (parameters > 0 || bareParameters);
+      if (parameter) defaultDepth = 1;
       while (identifier(input.charCodeAt(i))) i++;
       if ((input[i] === '?' || input[i] === '!') && input[i + 1] !== '=') i++;
       if (state === 'definition') {
@@ -206,15 +210,16 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
         state = 'signature';
       } else if (state === 'member') state = 'method';
       else if (input[i] === ':' && input[i + 1] !== ':') {
-        if (!suspended.length && (parameters || bareParameters)) locals?.bind(input.slice(start, i));
+        if (parameter) locals?.bind(input.slice(start, i));
         i++;
         state = 'start';
       } else {
         const name = input.slice(start, i);
-        const parameter = !suspended.length && (parameters > 0 || bareParameters);
         const local = locals?.word(input, name, i, state === 'start', parameter);
-        if (name === 'def') state = 'definition';
-        else if (name === 'return' || name === 'break' || name === 'next' || name === 'rescue') state = 'exit';
+        if (name === 'def') {
+          state = 'definition';
+          defaultDepth = 0;
+        } else if (name === 'return' || name === 'break' || name === 'next' || name === 'rescue') state = 'exit';
         else if (name === 'undef') {
           undef = true;
           state = 'start';
@@ -246,6 +251,12 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
       }
     }
 
+    // After a parameter name, ignore commas nested in its default value.
+    if (defaultDepth && !suspended.length) {
+      if (c === ',' && defaultDepth === 1) defaultDepth = 0;
+      else if ('([{'.includes(c)) defaultDepth++;
+      else if (')]}'.includes(c)) defaultDepth--;
+    }
     if (c === '`') {
       text = literal(c, true);
     } else if (c === '/') {
@@ -324,6 +335,7 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
         locals?.endStatement();
       }
       if (c === '=' && state === 'signature') locals?.signature(input, start);
+      if (state === 'signature' && (c === '*' || c === '&')) bareParameters = true;
       if (c === '|') locals?.endParams(i);
       state = 'start';
     }
