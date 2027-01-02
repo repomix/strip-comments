@@ -36,7 +36,7 @@ const method =
 const variable = /(?:@@?[\w\x80-\uffff]+|\$(?:[\w\x80-\uffff]+|-[\w]|[^\s]))/y;
 const percent = /%([qQwWiIrxs]?)([^a-zA-Z0-9\r\n])/uy;
 const heredoc = /<<([-~]?)(?:(["'`])([^\r\n]*?)\2|([\w\x80-\uffff]+))/y;
-const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|#(?=#)|[^\s](?![\w\x80-\uffff"'`#]))/uy;
+const char = /\?(?:\\(?:[CM]-\\?|c\\?){0,2}.|[#()](?=#)|[^\s](?![\w\x80-\uffff"'`#]))/uy;
 const endBlock = /\n=end(?=[ \t\r\n\v\f]|$)(?:[ \t][^\n\r]*)?/g;
 const data = /__END__(?=\r?\n|$)/y;
 const closeSection = /\{\{~?\/[a-zA-Z][\w.-]*[ \t]*~?\}\}/y;
@@ -194,13 +194,6 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
       if (c === '_' && data.test(input)) break;
     }
 
-    // After a parameter name, ignore commas nested in its default value.
-    if (!parameters && !bareParameters) defaultDepth = 0;
-    else if (defaultDepth && !suspended.length) {
-      if (c === ',' && defaultDepth === 1) defaultDepth = 0;
-      else if ('([{'.includes(c)) defaultDepth++;
-      else if (')]}'.includes(c)) defaultDepth--;
-    }
     if (c >= '0' && c <= '9') {
       while (identifier(input.charCodeAt(i))) i++;
       state = 'value';
@@ -223,8 +216,10 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
       } else {
         const name = input.slice(start, i);
         const local = locals?.word(input, name, i, state === 'start', parameter);
-        if (name === 'def') state = 'definition';
-        else if (name === 'return' || name === 'break' || name === 'next' || name === 'rescue') state = 'exit';
+        if (name === 'def') {
+          state = 'definition';
+          defaultDepth = 0;
+        } else if (name === 'return' || name === 'break' || name === 'next' || name === 'rescue') state = 'exit';
         else if (name === 'undef') {
           undef = true;
           state = 'start';
@@ -256,6 +251,12 @@ function scan(input: string, profile: Profile, end: number, locals?: Locals): nu
       }
     }
 
+    // After a parameter name, ignore commas nested in its default value.
+    if (defaultDepth && !suspended.length) {
+      if (c === ',' && defaultDepth === 1) defaultDepth = 0;
+      else if ('([{'.includes(c)) defaultDepth++;
+      else if (')]}'.includes(c)) defaultDepth--;
+    }
     if (c === '`') {
       text = literal(c, true);
     } else if (c === '/') {

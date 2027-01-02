@@ -84,6 +84,11 @@ it('keeps a Ruby hash character immediately before a comment', () => {
   assert.equal(strip('a==?##', options), 'a==?#');
 });
 
+it('recognizes a parenthesis character before a comment in a parameter default', () => {
+  const input = 'def f(a=?(#\n)=0\ndef g(b)=b ?/^#/:0';
+  assert.equal(strip(input, options), 'def f(a=?(\n)=0\ndef g(b)=b ?/^#/:0');
+});
+
 it('distinguishes a Ruby regex closer from a path segment that looks like flags', () => {
   const input = 'header.match?(/a\ntitle: /)\nputs "docs/ex/#{slug}"';
   assert.equal(strip(input, options), input);
@@ -143,6 +148,8 @@ it.each([
   'def f n\n n /2 # drop\nend',
   'def f((a, b))\n a %("a) # b")\n b %("b) # c")\nend',
   'def f(a = g(x, y), b:)\n b %("b) # c")\nend',
+  'def f(a = x&.[](1), b)\n b %("b) # c")\nend',
+  'def f(a=x.[],b)=b ?/^#/:0',
   'def f(*a, &b)\n a %("a) # b")\n b %("b) # c")\nend',
   'def f *a, &b\n a %("a) # b")\n b %("b) # c")\nend',
   'items.map { |n| n /2 } # drop',
