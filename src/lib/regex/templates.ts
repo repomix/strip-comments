@@ -1,3 +1,5 @@
+export const section = /\{\{~?#[a-zA-Z](?:(?!\{\{)[^\r\n])*?\}\}/y;
+
 // Bound each failed search by the next opener. A tag cannot borrow a
 // later tag's closer, even in a long run of unfinished templates.
 export const jinjaComment =

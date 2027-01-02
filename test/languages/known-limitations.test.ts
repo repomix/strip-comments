@@ -7,17 +7,9 @@ it.skip('should keep PHP data after __halt_compiler()', () => {
   assert.equal(strip(input, { language: 'php' }), input);
 });
 
-it.skip('should distinguish a Ruby format operator from a percent literal after a method name', () => {
-  const input = 'fmt = "%s"\nx = fmt %("ok) #1")';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
 it.skip('should handle a multiline Ruby regex after a bare method name', () => {
   const input = 'puts /\n#pattern\n/x';
   assert.equal(strip(input, { language: 'ruby' }), input);
-});
-it.skip('should strip a Ruby comment after a heredoc opener', () => {
-  assert.equal(strip('x = <<A # c\ntext\nA', { language: 'ruby' }), 'x = <<A \ntext\nA');
 });
 
 it.skip('should recognize a trailing backslash in standard SQL when MySQL escapes are disabled', () => {
@@ -110,11 +102,6 @@ it.skip('recognizes raw strings with more than sixteen delimiters', () => {
   assert.equal(strip(s, { language: 'rust' }), s);
 });
 
-it.skip('recognizes a regex on the same line as a Ruby method signature', () => {
-  const code = 'def f(x) /#{x}/ end';
-  assert.equal(strip(code, { language: 'ruby' }), code);
-});
-
 it.skip('ends an indented Sass comment before a later block', () => {
   assert.equal(strip('/* heading\na\n  color: red\n/* next */', { language: 'sass' }), '\na\n  color: red\n');
 });
@@ -140,16 +127,6 @@ it.skip('recognizes a shell comment immediately after a pipe', () => {
 it.skip('keeps textarea contents in single file components', () => {
   const s = '<textarea><!-- text --></textarea>';
   for (const language of ['vue', 'svelte']) assert.equal(strip(s, { language }), s);
-});
-
-it.skip('keeps data after Ruby __END__', () => {
-  const s = '__END__\n# data';
-  assert.equal(strip(s, { language: 'ruby' }), s);
-});
-
-it.skip('keeps a quoted lowercase Ruby heredoc body', () => {
-  const s = "puts <<'html'\n# body\nhtml";
-  assert.equal(strip(s, { language: 'ruby' }), s);
 });
 
 it.skip('keeps PostgreSQL COPY rows and SQL Server bracketed identifiers', () => {
@@ -180,44 +157,4 @@ it.skip('keeps // without a scheme and URLs below the name in custom properties'
   const keeps = (s: string, language: string) => assert.equal(strip(s, { language }), s);
   for (const language of ['sass', 'scss']) keeps('--cdn: //cdn.test/a', language);
   for (const language of ['scss', 'less']) keeps('--cdn: a,\n  https://cdn.test', language);
-});
-
-it.skip('ignores slashes inside interpolation when finding a Ruby regex flag', () => {
-  const input = 're = /\n  ^#{Regexp.escape(path.split("/").last)}$\n/x';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('recognizes a Ruby quote character across a line boundary', () => {
-  const input = 'when ?"\nputs "#{}"';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('pairs Ruby percent literals when only the replacement contains a quote', () => {
-  const input = 'html.gsub(%r%a+/b%, %q%src="/c%)\nputs "updated=#{id}"';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('keeps a Ruby hash character after a multiline pattern', () => {
-  const input = 'phone.gsub(/\n  \\d\n/x, ?#)';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('distinguishes a Ruby regex closer from a path segment that looks like flags', () => {
-  const input = 'header.match?(/a\ntitle: /)\nputs "docs/ex/#{slug}"';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('reads a Ruby regex after an escaped comma in a ternary', () => {
-  const input = 'row.split(csv ? ?\\, :/,\\s*/).map { |t| "tags/#{t}" }';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('reads a Ruby format operator after a line continuation', () => {
-  const input = 'key = "%s" \\\n  %s.strip\nputs "cache.#{key}"';
-  assert.equal(strip(input, { language: 'ruby' }), input);
-});
-
-it.skip('pairs quotes in consecutive Ruby patterns when the first spans lines', () => {
-  const input = 'r = /\na="?b\n/x\nvalue.gsub /["\\\\]/, ""\nputs "name=#{name}"';
-  assert.equal(strip(input, { language: 'ruby' }), input);
 });

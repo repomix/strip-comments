@@ -26,7 +26,7 @@ it('stops at every delimiter the literal loop handles', () => {
     const samples = Object.values(rules.groups)
       .flat()
       .map((form) => (typeof form === 'string' ? form : form[0]));
-    samples.push('= /a/x', '\n  /\n  x/x', '%QΩ', "q'Ω");
+    samples.push("q'Ω");
     for (const [open, rule] of Object.values(table).flat()) {
       const literals = [];
       if (typeof rule !== 'function') literals.push(rule);
@@ -51,7 +51,7 @@ it('stops at every delimiter the literal loop handles', () => {
           if (previous) table['@'] = previous;
           else delete table['@'];
         }
-        const stops = [literal.close, literal.nest, literal.escapePrefix, literal.hole];
+        const stops = [literal.close, literal.escapePrefix, literal.hole];
         if (!literal.multiline) stops.push('\n');
         if (literal.close === '/$') stops.push('$');
         if (name === 'hcl' && literal.hole) stops.push('%');
