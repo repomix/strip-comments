@@ -1,10 +1,10 @@
 import type { Strings } from './strings.js';
 import { jinjaComment } from './templates.js';
 
-// A Jinja comment must not cross an assignment, string or heredoc in an ordinary object.
 const templates = [
   /\{%(?:(?!\{%)[^\r\n])*?%\}/y,
   jinjaComment,
+  // A Jinja comment must not cross an assignment, string or heredoc in an ordinary object.
   /(?<=^[ \t]*)\{#(?:(?!\{#|#\})[^\r\n])*?\r?\n(?:(?!\{#|#\})[^"=<])*?#\}(?=[ \t]*(?:$|#|\/\/))/my,
   /\{\{(?:-[ \t]+)?\/\*(?:(?!\{\{|\*\/)[\s\S])*?\*\/(?:[ \t]+-)?\}\}/y,
 ];
@@ -14,7 +14,7 @@ const openQuote = /"(?:(?:(?!<%=|[$%]\{)[^"\r\n])*?<%=(?:(?!<%=|%>|[$%]\{)[^\r\n
 const openHeredoc = /<<-?([^\s<]+)[ \t]*(?=\r?\n)/y;
 const expression = /(?:#|\/\/)[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)|["{}<]/g;
 const quoted = /\\[\s\S]|(?:\$\$|%%|[$%])\{|"/g;
-const heredoc = /(?:\$\$|%%|[$%])\{|\n/g;
+const heredoc = /(?:\$\$|%%|[$%])\{|\n(?=([^\n]*))/g;
 
 // Each frame is a quoted string, a heredoc label or an expression ending at }.
 function read(input: string, pos: number) {
@@ -51,13 +51,9 @@ function read(input: string, pos: number) {
       } else if (token === '}') stack.pop();
     } else if (token === '${' || token === '%{') stack.push(expression);
     else if (token === '"') stack.pop();
-    else if (token === '\n') {
-      const lf = input.indexOf('\n', pos);
-      const end = lf < 0 ? input.length : lf;
-      if (input.slice(pos, end).trim() === frame) {
-        stack.pop();
-        pos = end;
-      }
+    else if (token === '\n' && match[1].trim() === frame) {
+      stack.pop();
+      pos += match[1].length;
     }
   } while (stack.length);
   return pos;

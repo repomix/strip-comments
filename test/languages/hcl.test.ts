@@ -18,11 +18,15 @@ it('keeps protected comments', () => {
 it.each([
   '"${ f("${ "#inner" }") } // text"',
   '"${ {x = "}"} /* " } */.x } # text"',
+  '"${ [ # " }\n1] } # text"',
+  '"${ [ // " }\n1] } # text"',
   '"%{ if a == "#" } /* text */ %{ endif }"',
   '"$${ %%{ # text"',
   '<<EOF\n# data\n// keep\nEOF\n',
+  '<<A \n# $${ %%{\nA\n',
   '<<-END\r\nENDx\r\n# data\r\n  END\r\n',
   '<<OUT\n${ <<IN\nOUT\n# inner\nIN\n}\n# outer\nOUT\n',
+  '<<OUT\n%{ if <<IN\nOUT\n# inner\nIN\n}\n# outer\nOUT\n',
 ])('keeps %s', (code) => {
   assert.equal(strip(code + '// c', options), code);
 });

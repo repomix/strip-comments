@@ -3,9 +3,9 @@ import type { Profile } from './profile.js';
 import { jinjaComment, section } from './templates.js';
 
 /**
- * A rule is found by the first character of the literal and says
- * how it ends. `skipString` walks any of them in one pass, so a new literal is
- * a new row here, not new code.
+ * `skipString` finds a rule by the first character of the literal. A row can
+ * describe how the literal ends or call a language's own reader, as in
+ * `hcl.ts` and `nix.ts`.
  *
  * An unterminated literal keeps the text up to the end of its line, or the rest
  * of the input if it may span lines: leaving a comment is better than cutting code.
