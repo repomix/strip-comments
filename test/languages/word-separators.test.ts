@@ -71,6 +71,6 @@ it.each(['html', 'xml', 'vue', 'svelte'])('keeps adjacent %s markup together', (
   expect(strip('a<!--x-->b', { language })).toBe('ab');
 });
 
-it('keeps legacy profiles unchanged', () => {
-  expect(strip('a(* x *)b', { language: 'ocaml' })).toBe('ab');
+it.each(['ocaml', 'pascal', 'applescript'])('keeps the existing spacing around %s blocks', (language) => {
+  expect(strip('a(* x *)b', { language })).toBe('ab');
 });

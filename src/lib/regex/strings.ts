@@ -3,8 +3,7 @@ import type { Profile } from './profile.js';
 import { jinjaComment, section } from './templates.js';
 
 /**
- * String rules for the languages whose literals the shared QUOTED pattern
- * cannot read. A rule is found by the first character of the literal and says
+ * A rule is found by the first character of the literal and says
  * how it ends. `skipString` walks any of them in one pass, so a new literal is
  * a new row here, not new code.
  *
@@ -48,6 +47,43 @@ const quoted = (quote: string, options: Omit<Literal, 'close'> = { escapePrefix:
   new RegExp(quote, 'y'),
   { close: quote, ...options },
 ];
+
+// A doubled quote can be read as the end of one run and the start of
+// the next. These languages have no backslash escapes or multiline text.
+const apostrophe: Rule = [/'[^'\r\n]*'?/y, { close: '' }];
+const ada: Strings = {
+  '"': [[/"[^"\r\n]*"?/y, { close: '' }]],
+  // Only the double quote can start a string. Matching any three characters
+  // would consume the qualification in Character'('"') as '('.
+  // Keep the quoted '--' spelling in the Ada prose fixture as well.
+  "'": [[/'"'|(?<!\w)'--'/y, { close: '' }]],
+};
+
+const apl: Strings = { "'": [apostrophe] };
+const pascal: Strings = {
+  "'": [apostrophe],
+  // Leave these forms intact. Wildcards such as (*.png) are common here.
+  '{': [[/\{[^}]*(?:\}|$)/y, { close: '' }]],
+  '/': [[/\/\/[^\r\n]*/y, { close: '' }]],
+};
+
+const applescript: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  '|': [[/\|/y, { close: '|', escapePrefix: backslash, multiline }]],
+};
+
+const ocaml: Strings = {
+  '"': [[/"[^"\\]*"/y, { close: '' }], quoted('"', { escapePrefix: backslash, multiline })],
+  // An apostrophe can also extend an identifier or begin a type variable.
+  "'": [[/(?<![\p{L}\p{N}_'])'(?:\\(?:\d{3}|x[\da-fA-F]{2}|o[0-3][0-7]{2}|.)|[^\\'])'/uy, { close: '' }]],
+  '{': [[/\{(?:%%?[\w'.]+(?:[ \t]+|(?=\|)))?([\p{Ll}_]*)\|/uy, ([, id]) => ({ close: `|${id}}`, multiline })]],
+};
+
+const shebang: Strings = {
+  '"': [quoted('"', { escapePrefix: backslash, multiline })],
+  "'": [quoted("'", { escapePrefix: backslash, multiline })],
+  '`': [quoted('`', { escapePrefix: backslash, multiline })],
+};
 
 const c: Strings = {
   '"': [
@@ -366,6 +402,12 @@ const r: Strings = {
 };
 
 export const strings = {
+  ada,
+  apl,
+  applescript,
+  pascal,
+  ocaml,
+  shebang,
   r,
   elixir,
   lua,

@@ -53,7 +53,16 @@ function rules(comments: Pair[], literals: Groups, interpolation = '${x}', extra
 const syntax: Record<keyof typeof profiles | 'javascript', ReturnType<typeof rules>> = {
   ada: rules(dash, { quotes }),
   apl: rules([line('⍝')], { quotes }),
-  applescript: rules([['(*', '*)']], { quotes: backtick }),
+  applescript: rules([['(*', '*)']], { quotes: [...backtick, '|'] }),
+  pascal: rules([['(*', '*)']], { quotes: backtick }),
+  ocaml: rules([['(*', '*)']], {
+    quotes: backtick,
+    raw: [
+      ['{|', '|}'],
+      ['{id|', '|id}'],
+      ['{%ext|', '|}'],
+    ],
+  }),
   javascript: rules(slash, js),
   c: rules(slash, {
     quotes: [...quotes, ...prefixed(['u8', 'u', 'U', 'L'], quotes)],

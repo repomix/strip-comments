@@ -98,7 +98,7 @@ test('line terminators, Unicode spaces and BOM preserve scanner boundaries', () 
   assert.equal(strip('\ufeff/[/*]/ /* c */', scanner), '\ufeff/[/*]/ ');
 });
 
-test('legacy quote and newline patterns retain their exact boundaries', () => {
+test('Ada comments start outside strings and stop before carriage returns', () => {
   const ada = { language: 'ada' };
   assert.equal(strip.line('-- c\r\r\n', ada), '\r\r\n');
   assert.equal(strip("'\x01--' b", ada), "'\x01");

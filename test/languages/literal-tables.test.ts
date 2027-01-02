@@ -1,0 +1,28 @@
+import { expect, it } from 'vitest';
+import strip from '../../index.js';
+
+it.each([
+  ['ada', 'S := "C:\\" & "say ""--""";', '-- drop'],
+  ['ada', `C := Character'('"'); N := X'Length;`, '-- drop'],
+  ['apl', "s←'C:\\' 'I''m ⍝' ''", '⍝ drop'],
+  ['applescript', 'set |a\\|(* b *)| to "a \\" (* text *)\nb"', '(* drop *)'],
+  ['applescript', '-- keep\n# keep\nset x to ""', '(* drop *)'],
+  ['pascal', "s := 'C:\\'; t := '(* keep *)';", '(* drop *)'],
+  ['pascal', "s := 'it''s (* text *)'; // (*.png)\n{ (*.txt) }", '(* drop *)'],
+  ['pascal', 'begin', '(*) disabled (*)'],
+  ['ocaml', `let c = '"', '\\'', '\\x22', '\\123' in "(* keep *)"`, '(* drop *)'],
+  ['ocaml', "type 'a t = 'a", '(* drop *)'],
+  ['ocaml', "let f' x = x", '(* drop *)'],
+  ['ocaml', 'let x = {|(* keep *)|}, {id||} (* keep *)\n|id}', '(* drop *)'],
+  ['ocaml', 'let x = {%ext tag|(* keep *)|tag}', '(* drop *)'],
+  ['ocaml', 'let x = 0', `(* "*)" (* '"') {|*)|} *) {tag|(*|tag} *)`],
+  ['shebang', '"#!" `#!` \'#!\' ""', '#! drop'],
+  ['hashbang', '"#!"', '#! drop'],
+])('reads literals in %s before %s', (language, code, comment) => {
+  const input = code + ' ' + comment + '\nnext';
+  expect(strip(input, { language, preserveNewlines: true })).toBe(code + ' \nnext');
+});
+
+it('does not pair an OCaml type variable with a later apostrophe', () => {
+  expect(strip("type 'a t = (* c *) 'a", { language: 'ocaml' })).toBe("type 'a t =  'a");
+});

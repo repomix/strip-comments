@@ -21,6 +21,7 @@ export type TableReader = (input: string, profile: Profile, end: number) => numb
 interface Rules {
   tokenize?: (input: string, profile: Profile, end: number, table: TableReader) => number[];
   separateTokens?: boolean;
+  separateWords?: boolean;
   extraText?: string;
   hashbang?: boolean;
   escapeOutside?: boolean;
@@ -40,9 +41,12 @@ register(languages.sql, ['--', '/*'], [], strings.sql, {
   separateTokens: true,
   extraText: '[',
 });
-register(languages.ada, ['--']);
-register(languages.apl, ['⍝']);
-register(languages.applescript, ['(*'], ['*)', '(*']);
+register(languages.ada, ['--'], [], strings.ada, { escapeOutside: false });
+register(languages.apl, ['⍝'], [], strings.apl, { escapeOutside: false });
+const parenBlocks = { escapeOutside: false, separateWords: false };
+register(languages.applescript, ['(*'], ['*)', '(*'], strings.applescript, parenBlocks);
+register(languages.pascal, ['(*'], ['*)', '(*'], strings.pascal, parenBlocks);
+register(languages.ocaml, ['(*'], ['*)', '(*'], strings.ocaml, parenBlocks);
 register(languages.haskell, ['--', '{-'], ['-}', '{-'], strings.haskell, {
   hashbang: true,
   escapeOutside: false,
@@ -57,7 +61,7 @@ register(languages.python, ['#', '"""', "'''"], [], strings.python, { tokenize: 
 register(languages.ruby, ['#', '=begin'], [], undefined, { tokenize: tokenizeRuby });
 register(languages.shell, ['#']);
 register(languages.yaml, ['#']);
-register(languages.shebang, ['#!']);
+register(languages.shebang, ['#!'], [], strings.shebang);
 register(languages.go, ['//', '/*'], ['*/'], strings.go);
 register(languages.c, ['//', '/*'], ['*/'], strings.c);
 register(languages.css, ['/*'], ['*/'], strings.css);
@@ -169,7 +173,7 @@ function setup(lang: Language) {
     lineStart,
     strings: known?.strings,
     separateTokens: known?.separateTokens,
-    separateWords: !!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart,
+    separateWords: known?.separateWords ?? (!!known?.strings && !!lang.BLOCK_OPEN_REGEX && !lineStart),
     markup,
     customProperties: lang === languages.scss || lang === languages.less,
     rawText: lang === languages.xml ? xmlText : lang === languages.html ? htmlText : undefined,
@@ -177,7 +181,7 @@ function setup(lang: Language) {
     markers: known && outside,
     legacy: known ? undefined : new Set([...outside, '\\']),
     text: table(outside, text + (known?.extraText ?? '') + newline + (markup?.end[0] ?? '')),
-    block: table(inside, `\\${newline}`),
+    block: table(inside, lang === languages.ocaml ? text : `\\${newline}`),
   };
 }
 

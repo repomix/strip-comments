@@ -310,6 +310,168 @@
           "head": "\n\n\n"
         }
       ]
+    },
+    "ada / quotes": {
+      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes.",
+      "count": 1246,
+      "sha256": "e6ebb7560a133b0947f78610137c6fdc8915abe44cf23297b6b7dc6a31bdac58",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "'--x'",
+          "release": "'--x'",
+          "head": "'"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "x\"--x\"",
+          "release": "x\"",
+          "head": "x\"--x\""
+        }
+      ]
+    },
+    "apl / quotes": {
+      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp.",
+      "count": 2910,
+      "sha256": "1378dc8a0345cf9b79bd82b04aded195822c8e79457fc714c24e21ba443d9bca",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "\"⍝x\"",
+          "release": "\"⍝x\"",
+          "head": "\""
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "x'⍝x'",
+          "release": "x'",
+          "head": "x'⍝x'"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "x'a ⍝ b')\ny = \"a ⍝ b\" ⍝ drop",
+          "release": "x'a \ny = \"a ⍝ b\" ",
+          "head": "x'a ⍝ b')\ny = \"a "
+        }
+      ]
+    },
+    "applescript / quotes": {
+      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text.",
+      "count": 3156,
+      "sha256": "b071ec3b53624bea3dfa99f838b4319b7450b92713e578681b6143548d26d2ab",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": true
+          },
+          "input": "'(*x'",
+          "release": "'(*x'",
+          "head": "'"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": true
+          },
+          "input": "|(*x|",
+          "release": "|",
+          "head": "|(*x|"
+        }
+      ]
+    },
+    "pascal / quotes": {
+      "reason": "Only single quotes delimit strings. Protect doubled quotes, leave brace and slash forms intact and treat a trailing backslash as data.",
+      "count": 4330,
+      "sha256": "1fc02be4c102a9b1cb7a02534485dc6aabdba3233cd31c301d5bf15200507a45",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "\"(*x\"",
+          "release": "\"(*x\"",
+          "head": "\""
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "x'(*x'",
+          "release": "x'",
+          "head": "x'(*x'"
+        }
+      ]
+    },
+    "ocaml / quotes": {
+      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes.",
+      "count": 2062,
+      "sha256": "f54eb9d79cb9f90ff3731c41ac62d5a11f255b5d96bd95c9f258a243d15f28e4",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "'(*x'",
+          "release": "'(*x'",
+          "head": "'"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "x\"(*x\"",
+          "release": "x\"",
+          "head": "x\"(*x\""
+        }
+      ]
+    },
+    "ocaml / raw": {
+      "reason": "Keep quoted strings up to the matching delimiter, including empty tags and extension payloads.",
+      "count": 2958,
+      "sha256": "be4f120230f05b053ed0e3229654e3dc449e5e17a1470f7247678a355b1acc70",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "{|(*x|}",
+          "release": "{|",
+          "head": "{|(*x|}"
+        }
+      ]
     }
   },
   "known tradeoffs": {
@@ -458,6 +620,709 @@
           "input": ":/#x",
           "release": ":/#x",
           "head": ":/"
+        }
+      ]
+    },
+    "ada / corpus / fixture": {
+      "reason": "The Lua prose fixture uses backticks around --, which do not delimit Ada strings.",
+      "count": 42,
+      "sha256": "d35b3ad1e4ebc32295d6d007d0113e32ce434a2b3a8580d51940e301dff46271",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada"
+          },
+          "input": "Lua\nThe Lua programming language uses double-hyphens, `--`, for single line comments in a similar way to Ada, Eiffel, Haskell, SQL and VHDL languages. Lua also has block comments, which start with `--[[` and run until a closing `]]`\n\nFor example:\n\n--[[A multi-line\nlong comment\n]]\nprint(20)   -- print the result\nA common technique to comment out a piece of code,[44] is to enclose the code between `--[[` and `--]]`, as below:\n\n--[[\nprint(10)\n--]]\n-- no action (commented out)\nIn this case, it's possible to reactivate the code by adding a single hyphen to the first line:\n\n---[[\nprint(10)\n--]]\n--> 10\nIn the first example, the `--[[` in the first line starts a long comment, and the two hyphens in the last line are still inside that comment. In the second example, the sequence `---[[` starts an ordinary, single-line comment, so that the first and the last lines become independent comments. In this case, the print is outside comments. In this case, the last line becomes an independent comment, as it starts with `--`.\n\nLong comments in Lua can be more complex than these, as you can read in the section called \"Long strings\" c.f. Programming in Lua.\n",
+          "release": "Lua\nThe Lua programming language uses double-hyphens, `--`, for single line comments in a similar way to Ada, Eiffel, Haskell, SQL and VHDL languages. Lua also has block comments, which start with `--[[` and run until a closing `]]`\n\nFor example:\n\n\nlong comment\n]]\nprint(20)   \nA common technique to comment out a piece of code,[44] is to enclose the code between `--[[` and `--]]`, as below:\n\n\nprint(10)\n\n\nIn this case, it's possible to reactivate the code by adding a single hyphen to the first line:\n\n\nprint(10)\n\n\nIn the first example, the `--[[` in the first line starts a long comment, and the two hyphens in the last line are still inside that comment. In the second example, the sequence `---[[` starts an ordinary, single-line comment, so that the first and the last lines become independent comments. In this case, the print is outside comments. In this case, the last line becomes an independent comment, as it starts with `--`.\n\nLong comments in Lua can be more complex than these, as you can read in the section called \"Long strings\" c.f. Programming in Lua.\n",
+          "head": "Lua\nThe Lua programming language uses double-hyphens, `\n\nFor example:\n\n\nlong comment\n]]\nprint(20)   \nA common technique to comment out a piece of code,[44] is to enclose the code between `\n\n\nprint(10)\n\n\nIn this case, it's possible to reactivate the code by adding a single hyphen to the first line:\n\n\nprint(10)\n\n\nIn the first example, the `\n\nLong comments in Lua can be more complex than these, as you can read in the section called \"Long strings\" c.f. Programming in Lua.\n"
+        }
+      ]
+    },
+    "ada / corpus / generated": {
+      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes. Incomplete literals may keep more text.",
+      "count": 106,
+      "sha256": "d57260a76902e61a96ff570f8567f76e16725d5d62288583c334406122d13e8e",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "line": true,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": false,
+            "safe": true,
+            "first": false
+          },
+          "input": "?>\"--\r\n{-",
+          "release": "?>\"\r\n{-",
+          "head": "?>\"--\r\n{-"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "line": false,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": false,
+            "safe": false,
+            "first": false
+          },
+          "input": "\u2028//a\"'//go:\r=end\\--",
+          "release": "\u2028//a\"'//go:\r=end\\--",
+          "head": "\u2028//a\"'//go:\r=end\\"
+        }
+      ]
+    },
+    "apl / corpus / generated": {
+      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
+      "count": 38,
+      "sha256": "5e62b38279dccd462f2686f13e49147641e3ee33b44bb5bbac627395b2b0eeda",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "line": false,
+            "block": false,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": false
+          },
+          "input": "{-<!--/*!'-}%}⍝",
+          "release": "{-<!--/*!'-}%}",
+          "head": "{-<!--/*!'-}%}⍝"
+        }
+      ]
+    },
+    "applescript / corpus / generated": {
+      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text. Incomplete literals may keep more text.",
+      "count": 25,
+      "sha256": "aca9cdc75dc072163676e7797659166fdde33f80f326d39b14cad65d63d83c1d",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "line": false,
+            "block": false,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": false,
+            "first": false
+          },
+          "input": "/*!\"\"\"\u2029//go:\\{-(*//",
+          "release": "/*!\"\"\"\u2029//go:\\{-",
+          "head": "/*!\"\"\"\u2029//go:\\{-(*//"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "line": true,
+            "block": true,
+            "keepProtected": false,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": true
+          },
+          "input": "*/-->\\(*",
+          "release": "*/-->\\(*",
+          "head": "*/-->\\"
+        }
+      ]
+    },
+    "hashbang / corpus / generated": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 31,
+      "sha256": "5adf280854e7809349f64007a3642dcd937a5f59ab254906e4141f73537a58b3",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "hashbang",
+            "line": false,
+            "block": false,
+            "keepProtected": false,
+            "preserveNewlines": true,
+            "safe": false,
+            "first": false
+          },
+          "input": "%{\"\"\"#!'\u2028",
+          "release": "%{\"\"\"\u2028",
+          "head": "%{\"\"\"#!'\u2028"
+        }
+      ]
+    },
+    "shebang / corpus / generated": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 34,
+      "sha256": "93353be51f49bdcee5f5c73e619b0c1341040f2ebdeafda90594fa2ba4a68a1e",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "shebang",
+            "line": true,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": false,
+            "first": true
+          },
+          "input": "'%}#!#!",
+          "release": "'%}",
+          "head": "'%}#!#!"
+        }
+      ]
+    },
+    "pascal / corpus / generated": {
+      "reason": "Only single quotes delimit strings. Protect doubled quotes, leave brace and slash forms intact and treat a trailing backslash as data. Incomplete literals may keep more text.",
+      "count": 60,
+      "sha256": "8621dad7e5e0f553f2a902c20f1b834c68e47c37dcbb0763b19d560546c96b04",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "line": true,
+            "block": true,
+            "keepProtected": false,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": true
+          },
+          "input": "//'?>(*\u2029",
+          "release": "//'?>",
+          "head": "//'?>(*\u2029"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "line": true,
+            "block": false,
+            "keepProtected": false,
+            "preserveNewlines": false,
+            "safe": true,
+            "first": true
+          },
+          "input": "\\(*",
+          "release": "\\(*",
+          "head": "\\"
+        }
+      ]
+    },
+    "ocaml / corpus / generated": {
+      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
+      "count": 24,
+      "sha256": "9ae851eb9285a5ca2d4cc73153a273b3f9d8556328899184bc9514463256c052",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "line": true,
+            "block": true,
+            "keepProtected": true,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": true
+          },
+          "input": "{--->\"//go:{-`(*/",
+          "release": "{--->\"//go:{-`",
+          "head": "{--->\"//go:{-`(*/"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "line": false,
+            "block": true,
+            "keepProtected": false,
+            "preserveNewlines": true,
+            "safe": true,
+            "first": true
+          },
+          "input": "\\\u0001{-?>'''\u0001?>\\(**)",
+          "release": "\\\u0001{-?>'''\u0001?>\\(**)",
+          "head": "\\\u0001{-?>'''\u0001?>\\"
+        }
+      ]
+    },
+    "ada / corpus / excerpt": {
+      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes. Incomplete literals may keep more text.",
+      "count": 251,
+      "sha256": "817c9e62b2dee31d09a411e5cfb41d7a55bfe23f64283b9ec12a9a662a6db2cd",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": false
+          },
+          "input": "/*!\"*<!--*/'#",
+          "release": "/*!\"*<!",
+          "head": "/*!\"*<!--*/'#"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "\\--//go:",
+          "release": "\\--//go:",
+          "head": "\\"
+        },
+        {
+          "method": "first",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": false
+          },
+          "input": "\"\r\n----ꖶ'\"\r\n\"--\" -- drop",
+          "release": "\"\r\n----ꖶ'\"\r\n\"--\" ",
+          "head": "\"\r\n\r\n\"--\" -- drop"
+        }
+      ]
+    },
+    "apl / corpus / excerpt": {
+      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
+      "count": 217,
+      "sha256": "1c30129dd9d4ed97a7188c8d8ee64d94bef0e3098d8facb4559ba21ce4d906e9",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "'\ud800⍝",
+          "release": "'\ud800",
+          "head": "'\ud800⍝"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": false
+          },
+          "input": "\"\r⍝\"'",
+          "release": "\"\r⍝\"'",
+          "head": "\"\r"
+        },
+        {
+          "method": "first",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": false
+          },
+          "input": "\"é⍝\"\udfff\"雪\"\r\n\"⍝\" ⍝ drop",
+          "release": "\"é⍝\"\udfff\"雪\"\r\n\"⍝\" ",
+          "head": "\"é\r\n\"⍝\" ⍝ drop"
+        }
+      ]
+    },
+    "applescript / corpus / excerpt": {
+      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text. Incomplete literals may keep more text.",
+      "count": 206,
+      "sha256": "783d70bb4dd345c749882a2a9085d12982e6478dc4cacc7316c01e732c4cb62c",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": false
+          },
+          "input": "|\ud800(*\udfff",
+          "release": "|\ud800",
+          "head": "|\ud800(*\udfff"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": true
+          },
+          "input": "'\ud800(*'",
+          "release": "'\ud800(*'",
+          "head": "'\ud800"
+        }
+      ]
+    },
+    "pascal / corpus / excerpt": {
+      "reason": "Only single quotes delimit strings. Protect doubled quotes, leave brace and slash forms intact and treat a trailing backslash as data. Incomplete literals may keep more text.",
+      "count": 243,
+      "sha256": "c19a3612ea14bf2ecd29f0faa61f23c24ac6973bd60ae4d409d6d18ba0268bbd",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "'\udfff(*\\",
+          "release": "'\udfff",
+          "head": "'\udfff(*\\"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": false
+          },
+          "input": "\\(*%\u2029#a*)",
+          "release": "\\(*%\u2029#a*)",
+          "head": "\\"
+        }
+      ]
+    },
+    "ocaml / corpus / excerpt": {
+      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
+      "count": 292,
+      "sha256": "05e255baec781a118086a6a46382a7580ccfba7177f4f5cfd9ba3ac0fa8d0a2e",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": false
+          },
+          "input": "{|\u2029(*|}",
+          "release": "{|\u2029",
+          "head": "{|\u2029(*|}"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "'\ud800(*'",
+          "release": "'\ud800(*'",
+          "head": "'\ud800"
+        }
+      ]
+    },
+    "shebang / corpus / excerpt": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 130,
+      "sha256": "3b364b1e004ebbe28c925e14107de63a1ae3bdddbad9ea58c274d70189badb85",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "shebang",
+            "preserveNewlines": false
+          },
+          "input": "\"\r#!",
+          "release": "\"\r",
+          "head": "\"\r#!"
+        }
+      ]
+    },
+    "hashbang / corpus / excerpt": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 173,
+      "sha256": "9a6c66ac9354f6b26f9bbe87b7ae999c520591b9d0c652a0975dd95fb008893e",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "hashbang",
+            "preserveNewlines": false
+          },
+          "input": "\"\u2029#!",
+          "release": "\"\u2029",
+          "head": "\"\u2029#!"
+        }
+      ]
+    },
+    "ada / fragments": {
+      "reason": "Only double quotes enclose strings. A doubled quote keeps the string open and a backslash does not escape the end. Apostrophes can introduce attributes. Incomplete literals may keep more text.",
+      "count": 39,
+      "sha256": "c9d939cd1e972e97852afca72347b1ae19b65a8604995f46cef85ddc4df823f1",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "'\u2029--'",
+          "release": "'\u2029--'",
+          "head": "'\u2029"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "\"x--\\",
+          "release": "\"x",
+          "head": "\"x--\\"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ada",
+            "preserveNewlines": true
+          },
+          "input": "x = \"雪😀--ڌ\u2029峵\"\r\n\\--ᯂ\"\r\n\"--\" -- drop",
+          "release": "x = \"雪😀--ڌ\u2029峵\"\r\n\\--ᯂ\"\r\n\"",
+          "head": "x = \"雪😀--ڌ\u2029峵\"\r\n\\\r\n\"--\" "
+        }
+      ]
+    },
+    "apl / fragments": {
+      "reason": "Single quotes delimit character arrays, including doubled quotes. Double quotes and backslashes outside them no longer hide the lamp. Incomplete literals may keep more text.",
+      "count": 62,
+      "sha256": "b81906d09320763407a026a6b4bfffda5498950327d6a92adecf501f40151a81",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "'x⍝",
+          "release": "'x",
+          "head": "'x⍝"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "\"\ud800⍝\"",
+          "release": "\"\ud800⍝\"",
+          "head": "\"\ud800"
+        }
+      ]
+    },
+    "apl / comments": {
+      "reason": "The following generated line encloses a lamp in double quotes, which do not delimit Dyalog APL strings.",
+      "count": 1496,
+      "sha256": "4db940e19dc54d9d39bb886ba666783ea0af021ce6e4893cf51ae3e2041b03dd",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "apl",
+            "preserveNewlines": true
+          },
+          "input": "⍝\"\ny = \"a ⍝ b\" ⍝ drop",
+          "release": "\ny = \"a ⍝ b\" ",
+          "head": "\ny = \"a "
+        }
+      ]
+    },
+    "applescript / fragments": {
+      "reason": "Protect double-quoted text and vertical-bar identifiers with backslash escapes. Apostrophes and backticks do not delimit AppleScript text. Incomplete literals may keep more text.",
+      "count": 51,
+      "sha256": "e44e1183137a6b1dea962bcc6fb9b11a7c8bdb06b54a304934d6760a84f0d9fb",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": true
+          },
+          "input": "`\ud800(*`",
+          "release": "`\ud800(*`",
+          "head": "`\ud800"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "applescript",
+            "preserveNewlines": true
+          },
+          "input": "|x(*\\",
+          "release": "|x",
+          "head": "|x(*\\"
+        }
+      ]
+    },
+    "pascal / fragments": {
+      "reason": "Only single quotes delimit strings. Protect doubled quotes, leave brace and slash forms intact and treat a trailing backslash as data. Incomplete literals may keep more text.",
+      "count": 52,
+      "sha256": "f10aa90cca0e59576692433844a94019b37cc6277512869062e1da826e5f7bc8",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "\"\u2029(*\"",
+          "release": "\"\u2029(*\"",
+          "head": "\"\u2029"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "'\udfff(*😀",
+          "release": "'\udfff",
+          "head": "'\udfff(*😀"
+        }
+      ]
+    },
+    "pascal / comments": {
+      "reason": "The generated suffix uses double quotes, so an unmatched (* there begins a comment.",
+      "count": 816,
+      "sha256": "48500c9c89b1a185cb4a1fe994d1ebadcbe701c7776e37e8ce24e208c214c70d",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "pascal",
+            "preserveNewlines": true
+          },
+          "input": "(*\"*)\ny = \"a (* b\" (* drop*)",
+          "release": "\ny = \"a (* b\" ",
+          "head": "\ny = \"a "
+        }
+      ]
+    },
+    "ocaml / fragments": {
+      "reason": "Keep double-quoted and delimited strings, including inside comments. Distinguish characters from type variables and identifier suffixes. Incomplete literals may keep more text.",
+      "count": 61,
+      "sha256": "e73d637761355294cd07b6247264b4d9f6ae6bb7ef527d650a719ea97580c0cf",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "\"\r\n(*雪\\",
+          "release": "\"\r\n",
+          "head": "\"\r\n(*雪\\"
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "'\u2029(*'",
+          "release": "'\u2029(*'",
+          "head": "'\u2029"
+        }
+      ]
+    },
+    "ocaml / comments": {
+      "reason": "A string inside a comment can contain *). If its closing quote is missing the outer comment can reach the end of a fragment.",
+      "count": 136,
+      "sha256": "2fea53940be78c4e8292e4e1df37e9f07fc0ca7e7ae1305dc31b2df9fb67841a",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "ocaml",
+            "preserveNewlines": true
+          },
+          "input": "(*\"*)\ny = \"a (* b\" (* drop*)",
+          "release": "\ny = \"a (* b\" ",
+          "head": "\n"
+        }
+      ]
+    },
+    "shebang / fragments": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 34,
+      "sha256": "5355ff351e9937f810e16e204a0f4ced9959ca8f4504db56efedf9584cc88442",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "shebang",
+            "preserveNewlines": true
+          },
+          "input": "\"x#!\u2028",
+          "release": "\"x\u2028",
+          "head": "\"x#!\u2028"
+        }
+      ]
+    },
+    "shebang / quotes": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 1070,
+      "sha256": "1c48b9fda1659939be12c4988fd4174f05c8e2dc0546aff73d3bd1e690630c5c",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "shebang",
+            "preserveNewlines": true
+          },
+          "input": "\"\" #! x\"",
+          "release": "\"\" #! x\"",
+          "head": "\"\" "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "shebang",
+            "preserveNewlines": true
+          },
+          "input": "x\"#!x\"",
+          "release": "x\"",
+          "head": "x\"#!x\""
+        }
+      ]
+    },
+    "hashbang / fragments": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 33,
+      "sha256": "133556fa9f897a7aa2eb35104846846f9f9cbea59d742998dbb99e38d49ca33e",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "hashbang",
+            "preserveNewlines": true
+          },
+          "input": "\"x#!\u2028",
+          "release": "\"x\u2028",
+          "head": "\"x#!\u2028"
+        }
+      ]
+    },
+    "hashbang / quotes": {
+      "reason": "Read escaped, empty and adjacent quoted strings before looking for #!. An incomplete multiline string can hide later directives.",
+      "count": 1070,
+      "sha256": "072452d1d2194c283186fdce651bfe6e8500efec6b5b5a63deec98f278e8f5f6",
+      "examples": [
+        {
+          "method": "strip",
+          "options": {
+            "language": "hashbang",
+            "preserveNewlines": true
+          },
+          "input": "\"\" #! x\"",
+          "release": "\"\" #! x\"",
+          "head": "\"\" "
+        },
+        {
+          "method": "strip",
+          "options": {
+            "language": "hashbang",
+            "preserveNewlines": true
+          },
+          "input": "x\"#!x\"",
+          "release": "x\"",
+          "head": "x\"#!x\""
         }
       ]
     }

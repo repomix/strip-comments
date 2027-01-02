@@ -98,8 +98,8 @@ preserves word boundaries and line breaks, and stops after the first removal wit
 Both writers use `blockRun` in `src/lib/lines.ts` to remove the lines of one or more
 blocks that stand alone, respecting the edges of component sections.
 `src/lib/regex/strings.ts` holds a table of string literals per language. `skipString`
-skips them, so a new kind of literal is a new row. Languages without a table use the
-legacy `QUOTED` pattern.
+skips them, so a new kind of literal is a new row. OCaml also reads literals inside nested
+comments. Only HTML and XML still use the shared `QUOTED` pattern.
 
 Python, SQL and Ruby register a `tokenize` reader in `regex/profile.ts`.
 `regex/ruby.ts` distinguishes values, operators and command arguments.

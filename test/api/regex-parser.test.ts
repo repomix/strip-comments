@@ -31,7 +31,7 @@ describe('regex parser', () => {
     });
   }
 
-  it('should ignore a quote after a word character in the legacy quote pattern', () => {
+  it('should allow apostrophes in OCaml identifiers', () => {
     assert.strictEqual(strip("don't (*remove*)'", { language: 'ocaml' }), "don't '");
   });
 

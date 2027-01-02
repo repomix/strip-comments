@@ -97,7 +97,7 @@ function table(input: string, profile: Profile, outerEnd: number) {
         continue;
       }
     } else if (strings) {
-      if (depth === 0) {
+      if (depth === 0 || strings === literals.ocaml) {
         if (markup && firstTag !== -1 && input.startsWith(markup.end, pos)) {
           const next = input.indexOf(markup.start, pos + markup.end.length);
           if (next === -1) break;
@@ -152,6 +152,9 @@ function table(input: string, profile: Profile, outerEnd: number) {
       /^(?:--)?\[={17,}\[/.test(input.slice(pos))
     )
       break;
+    // Delphi code uses (*) at both ends of a disabled block. Inside
+    // such a block the star belongs to the closing delimiter.
+    if (depth && strings === literals.pascal && input.startsWith('(*)', pos)) pos++;
     if (open && (!lineStart || atLineStart) && (nested || depth === 0)) {
       open.lastIndex = pos;
       if (open.test(input)) {
