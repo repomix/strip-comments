@@ -17,12 +17,19 @@ it('keeps protected comments', () => {
 
 it.each([
   '"${ f("${ "#inner" }") } // text"',
+  '"${ {x = "}"} /* " } */.x } # text"',
   '"%{ if a == "#" } /* text */ %{ endif }"',
   '"$${ %%{ # text"',
   '<<EOF\n# data\n// keep\nEOF\n',
+  '<<-END\r\nENDx\r\n# data\r\n  END\r\n',
   '<<OUT\n${ <<IN\nOUT\n# inner\nIN\n}\n# outer\nOUT\n',
 ])('keeps %s', (code) => {
   assert.equal(strip(code + '// c', options), code);
+});
+
+it('keeps the rest of an unfinished heredoc', () => {
+  const code = 'x = <<END\n${a}\nENDx\n# data\n';
+  assert.equal(strip(code, options), code);
 });
 
 it('keeps disabled comment kinds opaque', () => {

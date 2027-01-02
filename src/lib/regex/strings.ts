@@ -16,8 +16,6 @@ interface Literal {
   close: string;
   /** Optional sticky assertion at the start of the closing delimiter. */
   closeAt?: RegExp;
-  /** A template heredoc ends on a line of its own outside interpolations. */
-  tag?: string;
   /** A heredoc closes at a label on a subsequent line. */
   heredoc?: boolean;
   /** The character after this text is part of the literal. */
@@ -319,25 +317,6 @@ const cmake: Strings = {
   '[': [[/(?<![^\s("])\[(=*)\[/y, ([, level]) => ({ close: `]${level}]`, multiline })]],
 };
 
-const hcl: Strings = {
-  '{': [
-    [/\{%(?:(?!\{%)[^\r\n])*?%\}/y, { close: '' }],
-    [jinjaComment, { close: '' }],
-    // Do not cross an assignment, string or heredoc in an ordinary object.
-    [/(?<=^[ \t]*)\{#(?:(?!\{#|#\})[^\r\n])*?\r?\n(?:(?!\{#|#\})[^"=<])*?#\}(?=[ \t]*(?:$|#|\/\/))/my, { close: '' }],
-    [/\{\{(?:-[ \t]+)?\/\*(?:(?!\{\{|\*\/)[\s\S])*?\*\/(?:[ \t]+-)?\}\}/y, { close: '' }],
-  ],
-  // Read complete ERB output tags before treating their Ruby quotes as
-  // the end of the value. Leave the rest to the usual HCL string rules.
-  '"': [
-    [
-      /"(?:(?:(?!<%=|[$%]\{)[^"\r\n])*?<%=(?:(?!<%=|%>|[$%]\{)[^\r\n])*?%>(?=[^<"\r\n]*[<"]))*/y,
-      { close: '"', escapePrefix: backslash, hole: '${', multiline },
-    ],
-  ],
-  '<': [[/<<-?([^\s<]+)[ \t]*(?=\r?\n)/y, ([, tag]) => ({ close: '\n', tag, hole: '${', multiline })]],
-};
-
 const nix: Strings = {
   '"': [quoted('"', { escapePrefix: backslash, hole: '${', multiline })],
   "'": [
@@ -467,7 +446,6 @@ export const strings = {
   go,
   toml,
   cmake,
-  hcl,
   nix,
   haskell,
   graphql,
@@ -514,14 +492,13 @@ interface Frame {
   depth: number;
 }
 
-function stopMask(literal: Literal, strings: Strings) {
+function stopMask(literal: Literal) {
   // Shifts use the low five bits. Collisions only add probes, and even a
   // one-off delimiter needs no separate table allocation.
   let stops = literal.multiline ? 0 : 1 << Char.LineFeed;
   for (const value of Object.values(literal)) {
     if (typeof value === 'string' && value) stops |= 1 << value.charCodeAt(0);
   }
-  if (strings === hcl && literal.hole) stops |= 1 << Char.Percent;
   return stops;
 }
 
@@ -552,7 +529,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
   while (i < input.length) {
     const top = stack[stack.length - 1];
     if (!top.depth) {
-      top.literal.stops ??= stopMask(top.literal, strings);
+      top.literal.stops ??= stopMask(top.literal);
       const stops = top.literal.stops;
       while (i < input.length && !(stops & (1 << input.charCodeAt(i)))) i++;
       if (i === input.length) break;
@@ -604,12 +581,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
       i += 2;
     } else if (hole && strings === nix && ch === '$' && input[i + 1] === '$') {
       i += 2;
-    } else if (hole && strings === hcl && (ch === '$' || ch === '%') && input[i + 1] === ch && input[i + 2] === '{') {
-      i += 3;
-    } else if (
-      hole &&
-      ((ch === hole[0] && input.startsWith(hole, i)) || (strings === hcl && ch === '%' && input[i + 1] === '{'))
-    ) {
+    } else if (hole && ch === hole[0] && input.startsWith(hole, i)) {
       if (hole === '{' && input[i + 1] === '{') i += 2;
       else {
         top.depth = 1;
@@ -640,16 +612,7 @@ function skipLiteral(input: string, pos: number, strings: Strings, profile: Comm
           continue;
         }
       }
-      const { closeAt, tag } = top.literal;
-      if (tag) {
-        const lf = input.indexOf('\n', i + 1);
-        const end = lf < 0 ? input.length : lf;
-        if (input.slice(i + 1, end).trim() !== tag) {
-          i++;
-          continue;
-        }
-        i = end - 1;
-      }
+      const { closeAt } = top.literal;
       if (closeAt) {
         closeAt.lastIndex = i;
         if (!closeAt.test(input)) {
