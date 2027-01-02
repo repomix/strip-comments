@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@babel/parser": "^8.1.9",
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "5.0.1",
